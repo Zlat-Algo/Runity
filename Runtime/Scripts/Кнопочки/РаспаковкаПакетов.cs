@@ -131,30 +131,49 @@ internal static class РаспаковкаМодели
         Dictionary<Object, Object> замены = new Dictionary<Object, Object>();
         Object[] части = AssetDatabase.LoadAllAssetsAtPath(путь);
 
-        // Встроенные текстуры: если такая картинка уже лежит рядом в проекте, берём её, иначе сохраняем картинкой PNG
+        // Встроенные текстуры: если такая картинка уже лежит рядом в проекте, берём её, иначе сохраняем картинкой PNG.
+        // Пиксели читаются с видеокарты по очереди, а PNG сжимаются параллельно на всех ядрах и импортируются одним разом
         Dictionary<Texture2D, string> новые = new Dictionary<Texture2D, string>();
+        HashSet<Texture> карты = new HashSet<Texture>(части.OfType<Material>().Where(м => м.HasProperty("_BumpMap") && м.GetTexture("_BumpMap") != null).Select(м => м.GetTexture("_BumpMap")));
+        List<(string файл, byte[] пиксели, int ширина, int высота)> задачи = new List<(string, byte[], int, int)>();
+        foreach (Texture2D текстура in части.OfType<Texture2D>())
+        {
+            Texture2D рядом = НайтиКартинкуРядом(путь, текстура.name);
+            if (рядом != null) { замены[текстура] = рядом; continue; }
+            string файл = Уникальный(папка, текстура.name, ".png");
+            // Имя занято сразу, чтобы следующая картинка с тем же именем получила другое
+            File.WriteAllBytes(файл, new byte[0]);
+            задачи.Add((файл, Пиксели(текстура), текстура.width, текстура.height));
+            новые[текстура] = файл;
+        }
+        System.Threading.Tasks.Parallel.ForEach(задачи, задача =>
+            File.WriteAllBytes(задача.файл, ImageConversion.EncodeArrayToPNG(задача.пиксели, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm, (uint)задача.ширина, (uint)задача.высота)));
         try
         {
             AssetDatabase.StartAssetEditing();
-            foreach (Texture2D текстура in части.OfType<Texture2D>())
-            {
-                Texture2D рядом = НайтиКартинкуРядом(путь, текстура.name);
-                if (рядом != null) { замены[текстура] = рядом; continue; }
-                string файл = Уникальный(папка, текстура.name, ".png");
-                File.WriteAllBytes(файл, ВКартинку(текстура));
-                новые[текстура] = файл;
-            }
+            foreach (string файл in новые.Values) AssetDatabase.ImportAsset(файл);
         }
-        finally
-        {
-            AssetDatabase.StopAssetEditing();
-        }
+        finally { AssetDatabase.StopAssetEditing(); }
         foreach (KeyValuePair<Texture2D, string> картинка in новые)
         {
-            AssetDatabase.ImportAsset(картинка.Value);
-            замены[картинка.Key] = AssetDatabase.LoadAssetAtPath<Texture2D>(картинка.Value);
+            // Карты неровностей сразу настраиваются как Normal Map, а не переимпортируются потом по одной
+            if (карты.Contains(картинка.Key) && AssetImporter.GetAtPath(картинка.Value) is TextureImporter импорт) импорт.textureType = TextureImporterType.NormalMap;
         }
+        try
+        {
+            AssetDatabase.StartAssetEditing();
+            foreach (KeyValuePair<Texture2D, string> картинка in новые)
+                if (карты.Contains(картинка.Key)) AssetDatabase.ImportAsset(картинка.Value, ImportAssetOptions.ForceUpdate);
+        }
+        finally { AssetDatabase.StopAssetEditing(); }
+        foreach (KeyValuePair<Texture2D, string> картинка in новые) замены[картинка.Key] = AssetDatabase.LoadAssetAtPath<Texture2D>(картинка.Value);
 
+        // Сетки, материалы и анимации создаются пачкой: Unity импортирует их один раз в конце, а не после каждого файла
+        GameObject экземпляр;
+        List<AnimationClip> клипы, копии;
+        AssetDatabase.StartAssetEditing();
+        try
+        {
         foreach (Mesh сетка in части.OfType<Mesh>())
         {
             Mesh копия = Object.Instantiate(сетка);
@@ -170,16 +189,18 @@ internal static class РаспаковкаМодели
         ПометитьКартыНеровностей(части.OfType<Material>(), замены);
 
         // Префаб: та же модель, но с распакованными ассетами и без лишних обёрток сверху
-        GameObject экземпляр = Object.Instantiate(модель);
+        экземпляр = Object.Instantiate(модель);
         экземпляр.name = имя;
-        List<AnimationClip> клипы = части.OfType<AnimationClip>().Where(к => !к.name.StartsWith("__preview__")).ToList();
-        List<AnimationClip> копии = клипы.Select(к => { AnimationClip копия = Object.Instantiate(к); копия.name = к.name; return копия; }).ToList();
+        клипы = части.OfType<AnimationClip>().Where(к => !к.name.StartsWith("__preview__")).ToList();
+        копии = клипы.Select(к => { AnimationClip копия = Object.Instantiate(к); копия.name = к.name; return копия; }).ToList();
         СократитьОбёртки(экземпляр.transform, копии);
         for (int i = 0; i < копии.Count; i++)
         {
             AssetDatabase.CreateAsset(копии[i], Уникальный(папка, копии[i].name, ".anim"));
             замены[клипы[i]] = копии[i];
         }
+        }
+        finally { AssetDatabase.StopAssetEditing(); }
 
         foreach (MeshFilter фильтр in экземпляр.GetComponentsInChildren<MeshFilter>(true))
             if (фильтр.sharedMesh != null && замены.TryGetValue(фильтр.sharedMesh, out Object сетка)) фильтр.sharedMesh = (Mesh)сетка;
@@ -307,8 +328,8 @@ internal static class РаспаковкаМодели
         return AssetDatabase.GenerateUniqueAssetPath($"{папка}/{имя}{расширение}");
     }
 
-    // Текстура внутри модели может быть нечитаемой и сжатой, поэтому она перерисовывается через видеокарту
-    static byte[] ВКартинку(Texture2D текстура)
+    // Пиксели текстуры (RGBA, по 8 бит) - их можно сжимать в PNG в другом потоке
+    static byte[] Пиксели(Texture2D текстура)
     {
         RenderTexture холст = RenderTexture.GetTemporary(текстура.width, текстура.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
         Graphics.Blit(текстура, холст);
@@ -316,12 +337,11 @@ internal static class РаспаковкаМодели
         RenderTexture.active = холст;
         Texture2D копия = new Texture2D(текстура.width, текстура.height, TextureFormat.RGBA32, false);
         копия.ReadPixels(new Rect(0, 0, текстура.width, текстура.height), 0, 0);
-        копия.Apply();
         RenderTexture.active = было;
         RenderTexture.ReleaseTemporary(холст);
-        byte[] png = копия.EncodeToPNG();
+        byte[] пиксели = копия.GetRawTextureData();
         Object.DestroyImmediate(копия);
-        return png;
+        return пиксели;
     }
 
     // Обычные материалы (Lit, Standard) становятся Материалами Runity, особые - копируются как есть

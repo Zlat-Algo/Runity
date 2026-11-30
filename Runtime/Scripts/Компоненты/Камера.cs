@@ -85,11 +85,32 @@ public class Камера : RunityComponent
     }
 
 #if UNITY_EDITOR
+    static PostProcessData ДанныеПостобработки() => AssetDatabase.LoadAssetAtPath<PostProcessData>(AssetDatabase.GUIDToAssetPath("41439944d30ece34e96484bdb6645b55"));
+
+    /// <summary>
+    /// Включает постобработку во всех 3D-отрисовщиках URP, где её нет. Без неё Эффекты экрана не видны
+    /// </summary>
+    internal static void ВключитьПостобработкуВОтрисовщиках()
+    {
+        if (!(UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)) return;
+        PostProcessData данные = ДанныеПостобработки();
+        if (данные == null) return;
+        foreach (ScriptableRendererData отрисовщик in urp.rendererDataList)
+        {
+            if (!(отрисовщик is UniversalRendererData трёхмерный) || трёхмерный.postProcessData != null) continue;
+            трёхмерный.postProcessData = данные;
+            EditorUtility.SetDirty(трёхмерный);
+            Консоль.Напечатать($"Runity включил постобработку в отрисовщике {AssetDatabase.GetAssetPath(трёхмерный)}, чтобы работали Эффекты экрана");
+        }
+    }
+
     // Добавляет отрисовщик в список настроек URP. Основной отрисовщик проекта не меняется
     static void ДобавитьОтрисовщик(UniversalRenderPipelineAsset urp, bool нужен2D)
     {
         string папка = System.IO.Path.GetDirectoryName(AssetDatabase.GetAssetPath(urp)).Replace('\\', '/');
         ScriptableRendererData новый = нужен2D ? ScriptableObject.CreateInstance<Renderer2DData>() : (ScriptableRendererData)ScriptableObject.CreateInstance<UniversalRendererData>();
+        // Без данных постобработки отрисовщик не показывает Эффекты экрана
+        if (новый is UniversalRendererData трёхмерный) трёхмерный.postProcessData = ДанныеПостобработки();
         AssetDatabase.CreateAsset(новый, AssetDatabase.GenerateUniqueAssetPath($"{папка}/{(нужен2D ? "Renderer2D" : "Renderer3D")}.asset"));
 
         SerializedObject ассет = new SerializedObject(urp);

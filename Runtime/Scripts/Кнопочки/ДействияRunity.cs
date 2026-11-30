@@ -40,12 +40,53 @@ public static class ДействияRunity
     [InitializeOnLoadMethod]
     static void ДобавитьВМенюИерархии()
     {
+        // Старое окно иерархии
         UnityEditor.SceneManagement.SceneHierarchyHooks.addItemsToGameObjectContextMenu += (меню, объект) =>
         {
             if (Selection.gameObjects.Length == 0) return;
             меню.AddSeparator("");
             меню.AddItem(new GUIContent("Выбрать всё внутри"), false, ВыбратьВсёВнутри);
         };
+
+        // Новое окно иерархии (Unity 6.3 и новее) старое меню не вызывает, у него своё событие. Оно ищется по имени,
+        // чтобы Runity собирался и в Unity 6.0, где такого окна нет
+        System.Type окно = System.Type.GetType("Unity.Hierarchy.Editor.HierarchyWindow, UnityEditor.HierarchyModule");
+        событиеМеню = окно?.GetEvent("PopulateContextMenu", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance);
+        if (событиеМеню == null) return;
+        обработчикМеню = System.Delegate.CreateDelegate(событиеМеню.EventHandlerType, typeof(ДействияRunity).GetMethod(nameof(МенюНовойИерархии), System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic), false);
+        if (обработчикМеню == null) return;
+        if (событиеМеню.GetAddMethod().IsStatic) событиеМеню.AddEventHandler(null, обработчикМеню);
+        else
+        {
+            типОкна = окно;
+            EditorApplication.update += ПодключитьОкнаИерархии;
+        }
+    }
+
+    static System.Reflection.EventInfo событиеМеню;
+    static System.Delegate обработчикМеню;
+    static System.Type типОкна;
+    static readonly HashSet<Object> подключённыеОкна = new HashSet<Object>();
+    static double следующаяПроверка;
+
+    // Если событие у каждого окна своё - подключаемся к каждому открытому окну иерархии
+    static void ПодключитьОкнаИерархии()
+    {
+        if (EditorApplication.timeSinceStartup < следующаяПроверка) return;
+        следующаяПроверка = EditorApplication.timeSinceStartup + 1;
+        foreach (Object найденное in Resources.FindObjectsOfTypeAll(типОкна))
+        {
+            if (!подключённыеОкна.Add(найденное)) continue;
+            событиеМеню.AddEventHandler(найденное, обработчикМеню);
+        }
+        подключённыеОкна.RemoveWhere(о => о == null);
+    }
+
+    static void МенюНовойИерархии(object окно, object вид, object элемент, UnityEngine.UIElements.DropdownMenu меню)
+    {
+        if (элемент == null || Selection.gameObjects.Length == 0) return;
+        меню.AppendSeparator();
+        меню.AppendAction("Выбрать всё внутри", _ => ВыбратьВсёВнутри());
     }
 
     [MenuItem("Edit/Выбрать всё внутри", false, 150)]

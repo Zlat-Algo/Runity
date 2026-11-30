@@ -65,6 +65,134 @@ public class RunityComponent : Компонент
 }
 
 #if UNITY_EDITOR
+// Узнаёт, какие настройки компонентов Unity меняет каждое свойство компонента Runity. Для этого один раз на каждый тип
+// создаётся невидимый объект, свойства по очереди меняются, и смотрится, что изменилось у компонентов Unity
+internal static class СвязиСUnity
+{
+    static readonly System.Collections.Generic.Dictionary<Type, System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>> кэш =
+        new System.Collections.Generic.Dictionary<Type, System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>>();
+
+    // Свойства, которые при изменении создают файлы в проекте - их не трогаем
+    static readonly System.Collections.Generic.HashSet<string> опасные = new System.Collections.Generic.HashSet<string> { "Камера.отрисовка" };
+
+    public static System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>> Связи(Type тип)
+    {
+        if (кэш.TryGetValue(тип, out var готовые)) return готовые;
+        var связи = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>();
+        кэш[тип] = связи;
+        // Компонент может запомнить себя в статическом поле (например, главная камера) - потом вернём как было
+        var статические = new System.Collections.Generic.List<(FieldInfo поле, object значение)>();
+        for (Type т = тип; т != null && т != typeof(MonoBehaviour); т = т.BaseType)
+            foreach (FieldInfo поле in т.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                if (!поле.IsInitOnly && !поле.IsLiteral) статические.Add((поле, поле.GetValue(null)));
+        GameObject проба = new GameObject("Runity проба") { hideFlags = HideFlags.HideAndDontSave };
+        try
+        {
+            Component компонент = проба.AddComponent(тип);
+            if (компонент == null) return связи;
+            var было = Снимок(проба);
+            foreach (PropertyInfo свойство in тип.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (!свойство.CanRead || !свойство.CanWrite || свойство.GetIndexParameters().Length > 0 || свойство.GetSetMethod() == null) continue;
+                if (свойство.DeclaringType == typeof(RunityComponent) || !typeof(RunityComponent).IsAssignableFrom(свойство.DeclaringType)) continue;
+                if (опасные.Contains(тип.Name + "." + свойство.Name)) continue;
+                foreach (int попытка in new[] { 0, 1 })
+                {
+                    try
+                    {
+                        object старое = свойство.GetValue(компонент);
+                        object новое = Другое(старое, свойство.PropertyType, попытка);
+                        if (новое == null) break;
+                        свойство.SetValue(компонент, новое);
+                    }
+                    catch (Exception) { break; }
+                    var стало = Снимок(проба);
+                    System.Collections.Generic.HashSet<string> изменённые = new System.Collections.Generic.HashSet<string>();
+                    foreach (var пара in стало)
+                        if (!было.TryGetValue(пара.Key, out string прежнее) || прежнее != пара.Value) ДобавитьСРодителями(изменённые, пара.Key);
+                    было = стало;
+                    if (изменённые.Count == 0) continue;
+                    связи[свойство.Name] = изменённые;
+                    break;
+                }
+            }
+        }
+        catch (Exception) { }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(проба);
+            foreach (var (поле, значение) in статические)
+            {
+                try { поле.SetValue(null, значение); } catch (Exception) { }
+            }
+        }
+        return связи;
+    }
+
+    static void ДобавитьСРодителями(System.Collections.Generic.HashSet<string> куда, string ключ) => куда.Add(ключ);
+
+    // Значения всех настроек компонентов Unity на объекте
+    static System.Collections.Generic.Dictionary<string, string> Снимок(GameObject объект)
+    {
+        var снимок = new System.Collections.Generic.Dictionary<string, string>();
+        foreach (Component чужой in объект.GetComponents<Component>())
+        {
+            if (чужой == null || чужой is Transform || чужой is Компонент) continue;
+            SerializedObject данные = new SerializedObject(чужой);
+            SerializedProperty п = данные.GetIterator();
+            for (bool есть = п.Next(true); есть; есть = п.Next(true))
+            {
+                if (п.isArray && п.propertyType != SerializedPropertyType.String) continue;
+                string значение = п.propertyType switch
+                {
+                    SerializedPropertyType.Integer => п.longValue.ToString(),
+                    SerializedPropertyType.Boolean => п.boolValue.ToString(),
+                    SerializedPropertyType.Float => п.doubleValue.ToString("R"),
+                    SerializedPropertyType.String => п.stringValue,
+                    SerializedPropertyType.Enum => п.intValue.ToString(),
+                    SerializedPropertyType.ObjectReference => п.objectReferenceValue != null ? п.objectReferenceValue.GetHashCode().ToString() : "-",
+                    SerializedPropertyType.LayerMask => п.intValue.ToString(),
+                    _ => null
+                };
+                if (значение != null) снимок[чужой.GetType().Name + "|" + п.propertyPath] = значение;
+            }
+        }
+        return снимок;
+    }
+
+    // Чуть другое значение того же типа. Вторая попытка - в другую сторону, если первую не пустило ограничение
+    static object Другое(object старое, Type тип, int попытка)
+    {
+        double сдвиг = попытка == 0 ? 0.37 : -0.29;
+        if (тип == typeof(bool)) return !(bool)старое;
+        if (тип == typeof(float)) return (float)((float)старое + сдвиг);
+        if (тип == typeof(double)) return (double)старое + сдвиг;
+        if (тип == typeof(int)) return (int)старое + (попытка == 0 ? 1 : -1);
+        if (тип.IsEnum)
+        {
+            Array значения = Enum.GetValues(тип);
+            if (значения.Length < 2) return null;
+            int где = Array.IndexOf(значения, старое);
+            return значения.GetValue((где + (попытка == 0 ? 1 : значения.Length - 1)) % значения.Length);
+        }
+        if (тип == typeof(Color)) { Color ц = (Color)старое; return new Color(1 - ц.r, 1 - ц.g, 1 - ц.b, попытка == 0 ? ц.a : 1 - ц.a); }
+        if (тип == typeof(Vector2)) return (Vector2)старое + Vector2.one * (float)сдвиг;
+        if (тип == typeof(Vector3)) return (Vector3)старое + Vector3.one * (float)сдвиг;
+        // Типы Runity (Флажок, Дробное, Число, Направление): через их превращение в обычный тип и обратно
+        foreach (Type обычный in new[] { typeof(bool), typeof(double), typeof(float), typeof(int), typeof(Vector3), typeof(Vector2), typeof(Color) })
+        {
+            MethodInfo туда = Превращение(тип, тип, обычный), обратно = Превращение(тип, обычный, тип);
+            if (туда == null || обратно == null) continue;
+            object новое = Другое(туда.Invoke(null, new[] { старое }), обычный, попытка);
+            return новое == null ? null : обратно.Invoke(null, new[] { новое });
+        }
+        return null;
+    }
+
+    static MethodInfo Превращение(Type где, Type из, Type в) => где.GetMethods(BindingFlags.Public | BindingFlags.Static)
+        .FirstOrDefault(м => м.Name == "op_Implicit" && м.ReturnType == в && м.GetParameters().Length == 1 && м.GetParameters()[0].ParameterType == из);
+}
+
 internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 {
     /// <summary>
@@ -124,6 +252,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             serializedObject.ApplyModifiedProperties();
         }
 
+        System.Collections.Generic.HashSet<string> занятые = ЗанятыеНастройки();
         foreach (Type тип in оригиналы)
         {
             UnityEngine.Object[] части = components.Select(к => (UnityEngine.Object)к.GetComponent(тип)).Where(к => к != null).ToArray();
@@ -148,7 +277,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             for (bool есть = настройка.NextVisible(true); есть; есть = настройка.NextVisible(false))
             {
                 if (настройка.name == "m_Script" || настройка.name == "m_ObjectHideFlags") continue;
-                НастройкаUnity(настройка, тип.Name);
+                НастройкаUnity(настройка, тип.Name, занятые);
             }
             данные.ApplyModifiedProperties();
         }
@@ -157,8 +286,11 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
     // Настройка компонента Unity с понятным русским названием и описанием. Составные настройки (цвета кнопки, пределы шарнира)
     // раскрываются по частям, чтобы и внутри всё было по-русски. События и списки рисуются как в Unity
-    static void НастройкаUnity(SerializedProperty настройка, string компонент)
+    static void НастройкаUnity(SerializedProperty настройка, string компонент, System.Collections.Generic.HashSet<string> занятые)
     {
+        // То, что уже показано среди главных полей компонента Runity, второй раз не показываем
+        string ключ = компонент + "|" + настройка.propertyPath;
+        if (занятые.Contains(ключ)) return;
         var (имя, описание) = ОписаниеНастроек.Найти(компонент, настройка.displayName);
         if (имя == null) return;
         GUIContent подпись = new GUIContent(имя, описание);
@@ -166,6 +298,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             && настройка.FindPropertyRelative("m_PersistentCalls") == null;
         if (!составная)
         {
+            // Вектор или цвет: его части (x, y, z) могли быть изменены главным полем
+            if (занятые.Any(з => з.StartsWith(ключ + "."))) return;
             EditorGUILayout.PropertyField(настройка, подпись, true);
             return;
         }
@@ -176,8 +310,18 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         SerializedProperty часть = настройка.Copy();
         SerializedProperty конец = настройка.GetEndProperty();
         for (bool есть = часть.NextVisible(true); есть && !SerializedProperty.EqualContents(часть, конец); есть = часть.NextVisible(false))
-            НастройкаUnity(часть, компонент);
+            НастройкаUnity(часть, компонент, занятые);
         EditorGUI.indentLevel--;
+    }
+
+    // Настройки Unity («Компонент|путь»), которые меняют уже нарисованные главные поля. Вместе с родительскими путями:
+    // если главное поле меняет часть составной настройки, вся она тоже считается показанной, только если других частей нет
+    System.Collections.Generic.HashSet<string> ЗанятыеНастройки()
+    {
+        System.Collections.Generic.HashSet<string> занятые = new System.Collections.Generic.HashSet<string>();
+        foreach (var связь in СвязиСUnity.Связи(target.GetType()))
+            if (видимые.Contains(связь.Key)) занятые.UnionWith(связь.Value);
+        return занятые;
     }
 
     // Компоненты Unity, на которых построен этот компонент Runity: его оригинал и всё, что он требует

@@ -83,6 +83,7 @@ internal static class СетьМеню
     {
         GameObject игрок = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         игрок.name = "Сетевой игрок";
+        игрок.tag = "Player";
         Object.DestroyImmediate(игрок.GetComponent<Collider>());
         GameObjectUtility.SetParentAndAlign(игрок, команда.context as GameObject);
         Undo.RegisterCreatedObjectUndo(игрок, "Create Сетевой игрок");

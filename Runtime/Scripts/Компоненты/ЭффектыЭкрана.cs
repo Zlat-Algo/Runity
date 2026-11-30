@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -23,7 +23,7 @@ public enum Тонирование { Нет, Нейтральное, Кино }
 [ExecuteAlways]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Volume))]
-[AddComponentMenu("  Runity/Эффекты Экрана")]
+[AddComponentMenu("  Runity/ Эффекты/Эффекты Экрана")]
 public class ЭффектыЭкрана : RunityComponent
 {
     protected override void OnEnable()
@@ -373,6 +373,9 @@ public class ЭффектыЭкрана : RunityComponent
     // Без постобработки у камеры эффекты не видны, поэтому включаем её сами
     static void ВключитьПостобработкуКамеры()
     {
+#if UNITY_EDITOR
+        Камера.ВключитьПостобработкуВОтрисовщиках();
+#endif
         Camera камера = Camera.main;
         if (камера == null || !камера.TryGetComponent(out UniversalAdditionalCameraData данные) || данные.renderPostProcessing) return;
         данные.renderPostProcessing = true;

@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -72,6 +72,12 @@ public class НастройкиГрафики : ScriptableObject
     /// </summary>
     public Число высотаОкна { get => _высотаОкна; set { _высотаОкна = value; ПрименитьВИгре(); } }
 
+    [SerializeField] Флажок _можноМенятьРазмерОкна = true;
+    /// <summary>
+    /// Если "да", окно игры можно растягивать мышкой
+    /// </summary>
+    public Флажок можноМенятьРазмерОкна { get => _можноМенятьРазмерОкна; set { _можноМенятьРазмерОкна = value; ПрименитьВИгре(); } }
+
     [SerializeField] Сглаживание _сглаживание = Сглаживание.Нет;
     /// <summary>
     /// Сглаживание краёв объектов. Чем оно сильнее, тем красивее и тем больше нагрузка
@@ -123,7 +129,34 @@ public class НастройкиГрафики : ScriptableObject
     void ПрименитьВИгре()
     {
         if (Application.isPlaying) Применить();
+#if UNITY_EDITOR
+        else ПрименитьВРедакторе();
+#endif
     }
+
+#if UNITY_EDITOR
+    // В редакторе настройки действуют сразу: качество видно в окне Game, а окно игры записывается в настройки сборки,
+    // поэтому собранная игра сразу открывается нужного размера, без скачка при запуске
+    void OnValidate() => EditorApplication.delayCall += () => { if (this != null && !Application.isPlaying) ПрименитьВРедакторе(); };
+
+    void ПрименитьВРедакторе()
+    {
+        if (!EditorUtility.IsPersistent(this) || AssetDatabase.GetAssetPath(this) != путь) return;
+        if (режимЭкрана != РежимЭкрана.НеМенять)
+        {
+            PlayerSettings.fullScreenMode = режимЭкрана switch
+            {
+                РежимЭкрана.ПолныйЭкран => FullScreenMode.ExclusiveFullScreen,
+                РежимЭкрана.ОкноНаВесьЭкран => FullScreenMode.FullScreenWindow,
+                _ => FullScreenMode.Windowed
+            };
+            PlayerSettings.defaultScreenWidth = Mathf.Max(64, ширинаОкна);
+            PlayerSettings.defaultScreenHeight = Mathf.Max(64, высотаОкна);
+        }
+        PlayerSettings.resizableWindow = можноМенятьРазмерОкна;
+        if (применятьПриЗапуске) Применить();
+    }
+#endif
 
     /// <summary>
     /// Применяет все настройки прямо сейчас
@@ -146,11 +179,15 @@ public class НастройкиГрафики : ScriptableObject
         if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
         {
 #if UNITY_EDITOR
-            ЗапомнитьНастройкиURP(urp);
+            // Во время игры в редакторе изменения временные, а вне игры - это и есть настройки проекта
+            if (Application.isPlaying) ЗапомнитьНастройкиURP(urp);
 #endif
             urp.msaaSampleCount = выборка;
             urp.renderScale = Mathf.Clamp(масштабОтрисовки, 0.1f, 2f);
             urp.shadowDistance = тени ? (float)дальностьТеней : 0;
+#if UNITY_EDITOR
+            if (!Application.isPlaying) EditorUtility.SetDirty(urp);
+#endif
         }
 
         if (!Application.isEditor && режимЭкрана != РежимЭкрана.НеМенять)
@@ -241,7 +278,7 @@ internal class НастройкиГрафикиEditor : Editor
 
     public override void OnInspectorGUI()
     {
-        EditorGUILayout.HelpBox("Здесь собраны настройки графики игры. Они применятся сами, когда игра запустится", MessageType.None);
+        EditorGUILayout.HelpBox("Здесь собраны настройки графики и окна игры. Они действуют сразу (качество видно в окне Game) и ещё раз применяются при запуске игры: игрок может поменять их в меню настроек, и игра запомнит его выбор", MessageType.None);
 
         if (AssetDatabase.GetAssetPath(настройки) != НастройкиГрафики.путь)
         {
@@ -273,6 +310,7 @@ internal class НастройкиГрафикиEditor : Editor
             Поле("Ширина окна", "ширинаОкна");
             Поле("Высота окна", "высотаОкна");
         }
+        Поле("Можно менять размер окна", "можноМенятьРазмерОкна");
 
         EditorGUILayout.Space();
         Поле("Сглаживание", "сглаживание");
@@ -292,7 +330,7 @@ internal class НастройкиГрафикиEditor : Editor
         }
 
         EditorGUILayout.Space();
-        Справка.ОтобразитьВИнспекторе(typeof(НастройкиГрафики), new[] { "применятьПриЗапуске", "уровеньКачества", "вертикальнаяСинхронизация", "ограничениеКадров", "режимЭкрана", "ширинаОкна", "высотаОкна", "сглаживание", "масштабОтрисовки", "тени", "дальностьТеней", "качествоТекстур", "чёткиеТекстурыПодУглом", "Применить", "ОткрытьВРедакторе" });
+        Справка.ОтобразитьВИнспекторе(typeof(НастройкиГрафики), new[] { "применятьПриЗапуске", "уровеньКачества", "вертикальнаяСинхронизация", "ограничениеКадров", "режимЭкрана", "ширинаОкна", "высотаОкна", "можноМенятьРазмерОкна", "сглаживание", "масштабОтрисовки", "тени", "дальностьТеней", "качествоТекстур", "чёткиеТекстурыПодУглом", "Применить", "ОткрытьВРедакторе" });
     }
 }
 #endif

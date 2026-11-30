@@ -245,6 +245,9 @@ public class Управление : RunityComponent
     static UnityEngine.InputSystem.Controls.ButtonControl Кнопка(Клавиша клавиша)
     {
         if ((int)клавиша < 1000) return Keyboard.current?[(Key)клавиша];
+        if (клавиша == Клавиша.Контрол) return Keyboard.current?.ctrlKey;
+        if (клавиша == Клавиша.Шифт) return Keyboard.current?.shiftKey;
+        if (клавиша == Клавиша.Альт) return Keyboard.current?.altKey;
 
         Mouse мышь = Mouse.current;
         if (мышь == null) return null;

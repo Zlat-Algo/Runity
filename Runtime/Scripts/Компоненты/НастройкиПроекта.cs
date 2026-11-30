@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -339,10 +339,8 @@ internal class НастройкиПроектаEditor : Editor
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("Окно игры", EditorStyles.boldLabel);
-        Поле("Режим экрана", "режимЭкрана", н.режимЭкрана, (п, з) => (FullScreenMode)EditorGUILayout.EnumPopup(п, з), з => н.режимЭкрана = з);
-        Поле("Ширина окна", "ширинаОкна", (int)н.ширинаОкна, (п, з) => EditorGUILayout.DelayedIntField(п, з), з => н.ширинаОкна = з);
-        Поле("Высота окна", "высотаОкна", (int)н.высотаОкна, (п, з) => EditorGUILayout.DelayedIntField(п, з), з => н.высотаОкна = з);
-        Поле("Можно менять размер окна", "можноМенятьРазмерОкна", (bool)н.можноМенятьРазмерОкна, (п, з) => EditorGUILayout.Toggle(п, з), з => н.можноМенятьРазмерОкна = з);
+        EditorGUILayout.HelpBox("Размер и режим окна теперь в Настройках графики: там же игрок меняет их во время игры", MessageType.None);
+        if (GUILayout.Button("Окно игры - в Настройках графики")) НастройкиГрафики.ОткрытьВРедакторе();
         Поле("Работать в фоне", "работатьВФоне", (bool)н.работатьВФоне, (п, з) => EditorGUILayout.Toggle(п, з), з => н.работатьВФоне = з);
 
         EditorGUILayout.Space();

@@ -197,6 +197,9 @@ internal class СкрытиеЗаПрепятствиямиEditor : RunityEditor
     protected override void Отрисовать()
     {
         Текст("Этот объект не рисуется, когда его целиком загораживают стены и другие объекты с коллайдерами. Рамка в сцене показывает проверяемую область: зелёная - виден, красная - спрятан");
+        if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp && urp.gpuResidentDrawerEnableOcclusionCullingInCameras
+            && new SerializedObject(urp).FindProperty("m_GPUResidentDrawerMode") is SerializedProperty режим && режим.intValue != 0)
+            EditorGUILayout.HelpBox("В проекте включено «Отсечение заслонённых»: видеокарта сама не рисует закрытые обычные модели. Этот компонент всё ещё полезен для анимированных персонажей (их видеокарта так не скрывает), для событий «При скрытии» и на устройствах, где отсечение видеокартой не работает", MessageType.Info);
 
         Пробел();
 

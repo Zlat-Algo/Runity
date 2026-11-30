@@ -107,6 +107,7 @@ public class RunityCustomObjects
     private static void ИгрокДляПлатформера(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Игрок");
+        newObj.tag = "Player";
 
         newObj.AddComponent<Спрайтер>().СпрайтБелогоКвадрата();
         newObj.AddComponent<КоллайдерПрямоугольник2D>();
@@ -129,6 +130,7 @@ public class RunityCustomObjects
     private static void ИгрокДляВидаСверху(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Игрок");
+        newObj.tag = "Player";
 
         newObj.AddComponent<Спрайтер>().СпрайтБелогоКвадрата();
         newObj.AddComponent<КоллайдерПрямоугольник2D>();
@@ -319,6 +321,9 @@ public class RunityCustomObjects
         GameObject newObj = CreateObject(menuCommand, пресет.ToString());
         newObj.AddComponent<Частицы>().ПрименитьПресет(пресет);
     }
+
+    [MenuItem("GameObject/Runity/Эффекты/Эффекты экрана", false, 0)]
+    private static void ЭффектыЭкранаНаСцену(MenuCommand menuCommand) => CreateObject(menuCommand, "Эффекты экрана").AddComponent<ЭффектыЭкрана>();
 
     [MenuItem("GameObject/Runity/Эффекты/Линия", false, 0)]
     private static void СоздатьЛинию(MenuCommand menuCommand)
