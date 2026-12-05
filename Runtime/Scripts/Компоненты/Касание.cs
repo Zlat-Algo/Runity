@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -63,6 +63,13 @@ public class Касание : RunityComponent
     public Число входов { get; private set; }
 
     readonly List<GameObject> внутриОбъекты = new List<GameObject>();
+    // У одного объекта может быть несколько коллайдеров: он вышел, только когда вышли все
+    readonly Dictionary<GameObject, int> коллайдеровВнутри = new Dictionary<GameObject, int>();
+
+    /// <summary>
+    /// Все, кто сейчас внутри
+    /// </summary>
+    public IReadOnlyList<GameObject> объектыВнутри => внутриОбъекты;
 
     void Reset()
     {
@@ -73,8 +80,14 @@ public class Касание : RunityComponent
 
     void Вход(GameObject объект)
     {
-        if (!enabled || !теги.Подходит(объект) || внутриОбъекты.Contains(объект)) return;
+        if (!enabled || !теги.Подходит(объект)) return;
+        if (внутриОбъекты.Contains(объект))
+        {
+            коллайдеровВнутри[объект] = (коллайдеровВнутри.TryGetValue(объект, out int было) ? было : 1) + 1;
+            return;
+        }
         if (толькоОдинРаз && входов > 0) return;
+        коллайдеровВнутри[объект] = 1;
 
         внутриОбъекты.Add(объект);
         последний = объект;
@@ -84,7 +97,14 @@ public class Касание : RunityComponent
 
     void Выход(GameObject объект)
     {
-        if (!внутриОбъекты.Remove(объект)) return;
+        if (!внутриОбъекты.Contains(объект)) return;
+        if (коллайдеровВнутри.TryGetValue(объект, out int осталось) && осталось > 1)
+        {
+            коллайдеровВнутри[объект] = осталось - 1;
+            return;
+        }
+        коллайдеровВнутри.Remove(объект);
+        внутриОбъекты.Remove(объект);
         _приВыходе.Вызвать();
     }
 
@@ -97,6 +117,7 @@ public class Касание : RunityComponent
             if (объект == null || !объект.activeInHierarchy)
             {
                 внутриОбъекты.RemoveAt(i);
+                коллайдеровВнутри.Remove(объект);
                 _приВыходе.Вызвать();
             }
         }

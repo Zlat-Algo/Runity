@@ -13,7 +13,12 @@ using UnityEngine;
 public class Прыжок : RunityComponent
 {
     protected override void OnEnable() { }
-    protected override void OnDisable() { }
+    // Выключенный объект не узнает, что отошёл от земли: забываем касания, иначе после включения он «стоял бы» в воздухе
+    protected override void OnDisable()
+    {
+        contacts.Clear();
+        земля.Clear();
+    }
 
     void Awake() => оригинальныйКомпонент = GetComponent<ФизическоеТелоЛюбое>();
     void OnValidate() => Awake();

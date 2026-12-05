@@ -105,7 +105,15 @@ public class Взаимодействие : RunityComponent
     static int кадрЛуча = -1;
     static Transform подПрицелом;
     static float расстояниеДоЦели;
-    static readonly RaycastHit[] попадания = new RaycastHit[16];
+    static RaycastHit[] попадания = new RaycastHit[16];
+
+    // Без перезагрузки кода между запусками игры (быстрый вход в Play) прошлый луч иначе остался бы в памяти
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Сбросить()
+    {
+        кадрЛуча = -1;
+        подПрицелом = null;
+    }
 
     static Transform ЧтоПодПрицелом(out float расстояние)
     {
@@ -129,14 +137,21 @@ public class Взаимодействие : RunityComponent
     static void НайтиВ3D(Ray луч)
     {
         int сколько = Physics.RaycastNonAlloc(луч, попадания, 1000, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+        // Попадания приходят не по порядку: если их больше, чем помещается, ближайшее могло потеряться - ищем с запасом
+        if (сколько == попадания.Length)
+        {
+            попадания = new RaycastHit[попадания.Length * 2];
+            сколько = Physics.RaycastNonAlloc(луч, попадания, 1000, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+        }
         for (int i = 0; i < сколько; i++)
         {
             RaycastHit попадание = попадания[i];
             if (попадание.distance >= расстояниеДоЦели) continue;
             // Невидимые зоны-триггеры не загораживают объекты, если с ними самими нельзя взаимодействовать
             if (попадание.collider.isTrigger && попадание.collider.GetComponentInParent<Взаимодействие>() == null) continue;
-            // Свой персонаж тоже не загораживает: камера часто стоит внутри него
-            if (попадание.collider is CharacterController) continue;
+            // Свой персонаж тоже не загораживает: камера стоит внутри него (первое лицо) или за ним (третье лицо).
+            // Другие персонажи (жители, торговцы) не пропускаются - с ними можно говорить
+            if (попадание.collider is CharacterController && (попадание.collider.transform.root.CompareTag("Player") || попадание.collider.bounds.Contains(луч.origin))) continue;
             подПрицелом = попадание.collider.transform;
             расстояниеДоЦели = попадание.distance;
         }

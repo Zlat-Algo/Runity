@@ -23,6 +23,9 @@ public class Сцены : RunityComponent
 
     static ЭкранЗагрузки выбранныйЭкран;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Сбросить() => выбранныйЭкран = null;
+
     /// <summary>
     /// Какой экран загрузки показывается при переходах между сценами. Его можно менять прямо во время игры.
     /// Если не выбран, берётся образец «Экран загрузки» из папки Resources, а если и его нет - сцены загружаются без экрана
@@ -43,7 +46,7 @@ public class Сцены : RunityComponent
     /// </summary>
     public static void Запустить(Число номерСцены)
     {
-        if (номерСцены < количествоСцен)
+        if (номерСцены >= 0 && номерСцены < количествоСцен)
         {
             ЗагрузитьСцену(номерСцены);
         }

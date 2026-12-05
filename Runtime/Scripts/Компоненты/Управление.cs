@@ -5,12 +5,14 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
+// Нажатия считаются раньше всех остальных компонентов: тогда «нажато в этом кадре» видят все в один и тот же кадр
 /// <summary>
 /// Читает нажатия кнопок. Если его нет на сцене, он появляется сам, как только какой-нибудь компонент захочет узнать о нажатых кнопках.
 /// Добавлять его вручную нужно, только чтобы поменять набор клавиш
 /// </summary>
 [RequireComponent(typeof(PlayerInput))]
 [DisallowMultipleComponent]
+[DefaultExecutionOrder(-1000)]
 [AddComponentMenu("  Runity/ Ввод/Управление")]
 public class Управление : RunityComponent
 {
@@ -21,7 +23,31 @@ public class Управление : RunityComponent
         оригинальныйКомпонент = GetComponent<PlayerInput>();
         main = this;
     }
-    void OnValidate() => Awake();
+    void OnValidate()
+    {
+        // Префаб в окне Project - не настоящее управление на сцене
+        if (gameObject.scene.IsValid()) Awake();
+        else оригинальныйКомпонент = GetComponent<PlayerInput>();
+    }
+
+    // Пока управления не было (загрузка сцены), клавишу могли нажать или отпустить, а сообщения об этом не дошли.
+    // Поэтому новое управление сверяется с тем, что зажато на самом деле
+    void Start()
+    {
+        if (оригинал == null || оригинал.actions == null) return;
+        bool Зажато(string действие) => оригинал.actions.FindAction(действие) is InputAction найденное && найденное.IsPressed();
+        _вперёд = Зажато("Вперёд"); _влево = Зажато("Влево"); _назад = Зажато("Назад"); _вправо = Зажато("Вправо");
+        _пробел = Зажато("Пробел"); _выход = Зажато("Выход"); _ЛКМ = Зажато("ЛКМ"); _ПКМ = Зажато("ПКМ");
+        _использовать = Зажато("Использовать"); _ускорение = Зажато("Ускорение");
+    }
+
+    // Без перезагрузки кода между запусками игры прошлое управление иначе осталось бы в памяти
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Сбросить()
+    {
+        main = null;
+        _вперёд = _влево = _назад = _вправо = _пробел = _выход = _ЛКМ = _ПКМ = _использовать = _ускорение = false;
+    }
     /// <summary>
     /// Оригинальный компонент Unity
     /// </summary>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net;
@@ -88,6 +88,10 @@ internal static class ПоискИгр
             }
         }
     }
+
+    // Без перезагрузки кода между запусками игры старый слушатель занимал бы порт и новый не начинал бы слушать
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Сбросить() => ПерестатьСлушать();
 
     internal static void НачатьСлушать()
     {

@@ -24,7 +24,8 @@ public class Камера : RunityComponent
     {
         оригинальныйКомпонент = GetComponent<Camera>();
         //if (TryGetComponent(out UniversalAdditionalCameraData cameraData)) twinComponent = cameraData;
-        главная = this;
+        // Камера префаба в окне Project не становится главной
+        if (gameObject.scene.IsValid()) главная = this;
         ПрименитьОтрисовку();
     }
     void OnValidate() => Awake();
@@ -292,9 +293,23 @@ public class Камера : RunityComponent
     }
 
     /// <summary>
-    /// Камера, созданная последней
+    /// Главная камера: та, у которой тег MainCamera, а если такой нет - созданная последней
     /// </summary>
-    public static Камера главная;
+    public static Камера главная
+    {
+        get
+        {
+            Camera основная = Camera.main;
+            if (основная != null && основная.TryGetComponent(out Камера своя)) return своя;
+            return последняя;
+        }
+        set => последняя = value;
+    }
+
+    static Камера последняя;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Сбросить() => последняя = null;
 }
 
 #if UNITY_EDITOR

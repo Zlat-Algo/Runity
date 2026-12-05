@@ -106,6 +106,17 @@ public class РаспаковкаАрхивов : AssetPostprocessor
             РаспаковатьВложенные(временная);
             УбратьДублиКартинок(временная);
 
+            // Скрипты из пакета или архива сразу начинают работать в Unity (в том числе в редакторе), поэтому спрашиваем,
+            // как это делает обычный импорт пакетов Unity. Картинки, модели и звуки так не опасны
+            string[] код = Directory.GetFiles(временная, "*", SearchOption.AllDirectories)
+                .Where(ф => new[] { ".cs", ".dll", ".asmdef", ".asmref", ".rsp" }.Contains(Path.GetExtension(ф).ToLowerInvariant())).ToArray();
+            if (код.Length > 0 && !UnityEngine.Application.isBatchMode)
+            {
+                string список = string.Join("\n", код.Take(12).Select(ф => "  " + Path.GetFileName(ф))) + (код.Length > 12 ? $"\n  ...и ещё {код.Length - 12}" : "");
+                if (!EditorUtility.DisplayDialog("Распаковать с кодом?", $"В {Path.GetFileName(архив)} есть скрипты ({код.Length}). Они сразу начнут работать в Unity, поэтому распаковывайте только то, чему доверяете:\n\n{список}", "Распаковать", "Оставить архивом"))
+                    return false;
+            }
+
             // Если всё содержимое архива лежит в одной папке, лишняя вложенность не нужна
             string корень = временная;
             string[] файлы = Directory.GetFiles(корень);

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 public enum РежимМышки { Отключенная, Ограниченная, ОграниченнаяНевидимая, Свободная}
@@ -54,6 +54,16 @@ public static class Мышка
     /// </summary>
     public static Направление2D смещение => Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
 
+    static bool предупреждён;
+
+    // Без мыши (геймпад, телевизор) сообщаем один раз, а не в каждом кадре
+    static void ПредупредитьОдинРаз()
+    {
+        if (предупреждён) return;
+        предупреждён = true;
+        Debug.LogWarning("Runity: мышь не найдена. Вместо курсора используется середина экрана");
+    }
+
     /// <summary>
     /// Где находится курсор на экране, в пикселях
     /// </summary>
@@ -61,26 +71,17 @@ public static class Мышка
     {
         get
         {
-            if (Mouse.current != null)
-            {
-                return Mouse.current.position.ReadValue();
-            }
-            else
-            {
-                Debug.LogError("Мышь не найдена");
-                return Vector2.zero;
-            }
+            if (Mouse.current != null) return Mouse.current.position.ReadValue();
+            // На телефоне и планшете мыши нет: «курсор» - это палец, а без него - середина экрана
+            if (UnityEngine.InputSystem.Touchscreen.current != null) return UnityEngine.InputSystem.Touchscreen.current.primaryTouch.position.ReadValue();
+            if (Pointer.current != null) return Pointer.current.position.ReadValue();
+            ПредупредитьОдинРаз();
+            return new Vector2(Screen.width / 2f, Screen.height / 2f);
         }
         set
         {
-            if (Mouse.current != null)
-            {
-                Mouse.current.WarpCursorPosition(value);
-            }
-            else
-            {
-                Debug.LogError("Мышь не найдена");
-            }
+            if (Mouse.current != null) Mouse.current.WarpCursorPosition(value);
+            else ПредупредитьОдинРаз();
         }
     }
     /// <summary>

@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -12,7 +12,11 @@ using UnityEngine;
 public class Мигание : RunityComponent
 {
     protected override void OnEnable() { }
-    protected override void OnDisable() => ПоказатьВсё(да);
+    // Выключенный объект не доигрывает мигание: заканчиваем его сразу, иначе он остался бы бессмертным
+    protected override void OnDisable()
+    {
+        if (мигает) Закончить();
+    }
 
     [SerializeField] Дробное _частота = 10;
     /// <summary>
@@ -56,6 +60,10 @@ public class Мигание : RunityComponent
     public Флажок мигает { get; private set; }
 
     Coroutine процесс;
+    // Что было видно и было ли бессмертие до мигания: после мигания возвращаем как было
+    readonly System.Collections.Generic.List<Renderer> мигающие = new System.Collections.Generic.List<Renderer>();
+    readonly System.Collections.Generic.Dictionary<CanvasGroup, float> мигающиеГруппы = new System.Collections.Generic.Dictionary<CanvasGroup, float>();
+    bool былоБессмертие;
 
     void Update()
     {
@@ -90,6 +98,14 @@ public class Мигание : RunityComponent
 
     IEnumerator Мигать(float время)
     {
+        if (!мигает)
+        {
+            мигающие.Clear();
+            foreach (Renderer отрисовщик in GetComponentsInChildren<Renderer>()) if (отрисовщик.enabled) мигающие.Add(отрисовщик);
+            мигающиеГруппы.Clear();
+            foreach (CanvasGroup группа in GetComponentsInChildren<CanvasGroup>()) мигающиеГруппы[группа] = группа.alpha;
+            if (TryGetComponent(out Здоровье своё)) былоБессмертие = своё.бессмертие;
+        }
         мигает = да;
         осталось = время;
         if (бессмертиеВоВремяМигания && TryGetComponent(out Здоровье здоровье)) здоровье.бессмертие = да;
@@ -122,19 +138,20 @@ public class Мигание : RunityComponent
         мигает = нет;
         процесс = null;
         ПоказатьВсё(да);
-        if (бессмертиеВоВремяМигания && TryGetComponent(out Здоровье здоровье)) здоровье.бессмертие = нет;
+        if (бессмертиеВоВремяМигания && TryGetComponent(out Здоровье здоровье)) здоровье.бессмертие = былоБессмертие;
         if (былоМигание) _приОкончании.Вызвать();
     }
 
+    // Мигают только те части, что были видны до начала: специально спрятанные остаются спрятанными
     void ПоказатьВсё(bool видно)
     {
-        foreach (Renderer отрисовщик in GetComponentsInChildren<Renderer>())
+        foreach (Renderer отрисовщик in мигающие)
         {
-            отрисовщик.enabled = видно;
+            if (отрисовщик != null) отрисовщик.enabled = видно;
         }
-        foreach (CanvasGroup группа in GetComponentsInChildren<CanvasGroup>())
+        foreach (var группа in мигающиеГруппы)
         {
-            группа.alpha = видно ? 1 : 0;
+            if (группа.Key != null) группа.Key.alpha = видно ? группа.Value : 0;
         }
     }
 }

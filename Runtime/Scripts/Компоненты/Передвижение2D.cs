@@ -18,7 +18,11 @@ public class Передвижение2D : Передвижение
         оригинальныйКомпонент = GetComponent<ФизическоеТело2D>();
         // Без трения персонаж не цепляется за стены, когда в прыжке прижимается к ним
         if (Application.isPlaying && неЦеплятьсяЗаСтены && TryGetComponent(out Collider2D коллайдер) && коллайдер.sharedMaterial == null)
-            коллайдер.sharedMaterial = безТрения ??= new PhysicsMaterial2D("Без трения") { friction = 0, bounciness = 0 };
+        {
+            // Материал создаётся во время игры и пропадает после неё: проверяем по-юнитиевски, а не через ??=
+            if (безТрения == null) безТрения = new PhysicsMaterial2D("Без трения") { friction = 0, bounciness = 0 };
+            коллайдер.sharedMaterial = безТрения;
+        }
     }
 
     static PhysicsMaterial2D безТрения;

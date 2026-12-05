@@ -132,7 +132,8 @@ public class Снаряд : RunityComponent
 
     void Start()
     {
-        if (!направлениеЗадано) направление = (Направление3D)transform.right;
+        // Снаряд, поставленный на сцену вручную, летит туда, куда смотрит: в 2D - вправо, в 3D - вперёд
+        if (!направлениеЗадано) направление = (Направление3D)(тело2D == null && (тело3D != null || GetComponent<Collider>() != null) ? transform.forward : transform.right);
         Удалить(gameObject, времяЖизни);
     }
 
