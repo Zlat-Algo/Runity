@@ -46,6 +46,12 @@ public class ОбзорМышкой : RunityComponent
 
     float наклон;
 
+    // Начинаем с того наклона, который у камеры уже есть, иначе при первом движении мыши она рывком выпрямится
+    void Start()
+    {
+        if (камера != null) наклон = Mathf.DeltaAngle(0, камера.localEulerAngles.x);
+    }
+
     static bool НадИнтерфейсом() => UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
 
     void Update()

@@ -181,6 +181,7 @@ public class ТаблицаРекордов : RunityComponent
     {
         список.строки.Clear();
         PlayerPrefs.DeleteKey(ключ);
+        Сохранения.ЗаписатьПозже();
         ОбновитьТекст();
     }
 

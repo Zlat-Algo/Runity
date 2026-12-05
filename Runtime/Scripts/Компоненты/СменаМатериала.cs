@@ -142,7 +142,8 @@ public class СменаМатериала : RunityComponent
 
         foreach (Renderer отрисовщик in вместеСДетьми ? GetComponentsInChildren<Renderer>(true) : GetComponents<Renderer>())
         {
-            if (отрисовщик is ParticleSystemRenderer) continue;
+            // Текст рисуется своим материалом шрифта: чужой материал превратил бы буквы в прямоугольники
+            if (отрисовщик is ParticleSystemRenderer || отрисовщик.TryGetComponent(out TMPro.TMP_Text _)) continue;
             Material[] набор = отрисовщик.sharedMaterials;
             for (int i = 0; i < набор.Length; i++)
                 if (слот < 0 || i == слот) набор[i] = материал;
@@ -150,6 +151,7 @@ public class СменаМатериала : RunityComponent
         }
         foreach (Graphic картинка in вместеСДетьми ? GetComponentsInChildren<Graphic>(true) : GetComponents<Graphic>())
         {
+            if (картинка is TMPro.TMP_Text) continue;
             картинка.material = материал;
         }
     }

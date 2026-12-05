@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -10,29 +10,30 @@ using UnityEngine;
 [AddComponentMenu("  Runity/ Передвижение/ Самостоятельное/Преследователь")]
 public class Преследователь : RunityComponent
 {
+    [SerializeField] Transform _цель;
     /// <summary>
     /// За кем движется объект
     /// </summary>
     [Обязательное]
     public Transform цель { get => _цель; set => _цель = value; }
+
+    [SerializeField] bool _режим2D;
     /// <summary>
     /// Если "да", то объект не двигается по оси Z
     /// </summary>
-    [SerializeField] Transform _цель;
     public bool режим2D { get => _режим2D; set => _режим2D = value; }
+
+    [SerializeField] float _скорость;
     /// <summary>
     /// На сколько объект сдвигается за физический кадр
     /// </summary>
-    [SerializeField] bool _режим2D;
     public float скорость { get => _скорость; set => _скорость = value; }
+
+    [SerializeField] bool _относительнаяСкорость;
     /// <summary>
     /// Если "да", то чем дальше цель, тем быстрее движется объект
     /// </summary>
-    [SerializeField] float _скорость;
     public bool относительнаяСкорость { get => _относительнаяСкорость; set => _относительнаяСкорость = value; }
-    [SerializeField] bool _относительнаяСкорость;
-    //public float скоростьПоворота;
-    //public bool плавныйПоворот;
 
     [SerializeField] float _зонаДостиженияЦели = .5f;
     /// <summary>
@@ -88,29 +89,11 @@ public class Преследователь : RunityComponent
             return;
         }
         цельДостигнута = false;
-
-        if (режим2D)
-        {
-            if (относительнаяСкорость)
-            {
-                transform.position += (Vector3)(Vector2)(цель.position - transform.position) * скорость;
-            }
-            else
-            {
-                transform.position += (Vector3)(Vector2)(цель.position - transform.position).normalized * скорость;
-            }
-        }
-        else
-        {
-            if (относительнаяСкорость)
-            {
-                transform.position += (цель.position - transform.position) * скорость;
-            }
-            else
-            {
-                transform.position += (цель.position - transform.position).normalized * скорость;
-            }
-        }
+        Vector3 шаг = относительнаяСкорость ? доЦели * скорость : доЦели.normalized * скорость;
+        // Шаг не длиннее, чем осталось до цели: иначе быстрый объект перелетал бы её и дрожал рядом
+        float можно = доЦели.magnitude - зонаДостиженияЦели * 0.5f;
+        if (шаг.magnitude > можно) шаг = доЦели.normalized * Mathf.Max(0, можно);
+        transform.position += шаг;
     }
 }
 

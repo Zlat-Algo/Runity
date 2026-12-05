@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -142,7 +142,7 @@ public class Счётчик : RunityComponent
         int было = _значение;
         _значение = число;
         ОбновитьТекст();
-        if (!string.IsNullOrEmpty(сохранятьПодИменем) && Application.isPlaying) PlayerPrefs.SetInt(сохранятьПодИменем, число);
+        if (!string.IsNullOrEmpty(сохранятьПодИменем) && Application.isPlaying) { PlayerPrefs.SetInt(сохранятьПодИменем, число); Сохранения.ЗаписатьПозже(); }
         if (!Application.isPlaying) return;
 
         _приИзменении.Вызвать();

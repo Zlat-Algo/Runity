@@ -110,6 +110,13 @@ public class ЭкранЗагрузки : RunityComponent
         GameObject копия = Instantiate(шаблон.transform.root.gameObject);
         копия.name = шаблон.transform.root.name;
         ЭкранЗагрузки экран = копия.GetComponentInChildren<ЭкранЗагрузки>();
+        // Экран в образце выключен: показать его нельзя, поэтому сцена загрузится обычным способом
+        if (экран == null || !экран.isActiveAndEnabled)
+        {
+            Destroy(копия);
+            Debug.LogWarning("Экран загрузки в образце выключен, поэтому сцена загрузится без него", шаблон);
+            return false;
+        }
         экран.StartCoroutine(экран.Загрузка(начать));
         return true;
     }
@@ -211,7 +218,12 @@ public class ЭкранЗагрузки : RunityComponent
         }
         if (текст != null)
         {
-            ЗаписьТекста.Записать(текст, string.Format(надпись, Mathf.RoundToInt(прогресс * 100)));
+            int проценты = Mathf.RoundToInt(прогресс * 100);
+            string строка;
+            // Ошибка в надписи (например, одинокая фигурная скобка) не должна обрывать загрузку
+            try { строка = string.Format(надпись, проценты); }
+            catch (FormatException) { строка = $"{надпись} {проценты}%"; }
+            ЗаписьТекста.Записать(текст, строка);
         }
     }
 }

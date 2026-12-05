@@ -11,7 +11,11 @@ using UnityEngine;
 [AddComponentMenu("  Runity/ Звук/Источник Звука")]
 public class ИсточникЗвука : RunityComponent
 {
-    void Awake() => оригинальныйКомпонент = GetComponent<AudioSource>();
+    void Awake()
+    {
+        оригинальныйКомпонент = GetComponent<AudioSource>();
+        исходнаяВысота = оригинал.pitch;
+    }
     void OnValidate() => Awake();
     /// <summary>
     /// Оригинальный компонент Unity
@@ -97,9 +101,10 @@ public class ИсточникЗвука : RunityComponent
     bool игралВПрошломКадре;
     float исходнаяВысота;
 
+    // Исходную высоту запоминаем в Awake: если звук включат раньше Start, случайная высота не станет нулём
     void Start()
     {
-        исходнаяВысота = высота;
+        if (исходнаяВысота <= 0) исходнаяВысота = высота;
     }
 
     void Update()

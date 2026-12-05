@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -16,6 +16,18 @@ internal static class ВидимостьОтрисовщиков
 
     static readonly Dictionary<Renderer, Состояние> состояния = new Dictionary<Renderer, Состояние>();
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Сбросить() => состояния.Clear();
+
+    // Удалённые отрисовщики больше не вернутся: записи о них убираются, чтобы учёт не рос бесконечно
+    static void УбратьУдалённые()
+    {
+        List<Renderer> удалённые = null;
+        foreach (Renderer отрисовщик in состояния.Keys)
+            if (отрисовщик == null) (удалённые ??= new List<Renderer>()).Add(отрисовщик);
+        if (удалённые != null) foreach (Renderer отрисовщик in удалённые) состояния.Remove(отрисовщик);
+    }
+
     public static void Далеко(Renderer отрисовщик, bool далеко) => Изменить(отрисовщик, с => с.далеко = далеко);
 
     public static void Заслонён(Renderer отрисовщик, bool заслонён, bool оставлятьТени) => Изменить(отрисовщик, с => { с.заслонён = заслонён; с.тениЗаслонённого = оставлятьТени; });
@@ -26,6 +38,7 @@ internal static class ВидимостьОтрисовщиков
         if (!состояния.TryGetValue(отрисовщик, out Состояние с))
         {
             с = new Состояние { исходныеТени = отрисовщик.shadowCastingMode };
+            if (состояния.Count >= 4096) УбратьУдалённые();
             состояния[отрисовщик] = с;
         }
         изменение(с);

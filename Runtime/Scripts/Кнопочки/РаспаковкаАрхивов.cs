@@ -10,7 +10,7 @@ using UnityEditor;
 using Debug = UnityEngine.Debug;
 
 /// <summary>
-/// Когда в проект закидывают архив, он сам превращается в папку с тем же названием, а архив удаляется
+/// Когда в проект закидывают архив, рядом появляется папка с тем же названием и его содержимым, а сам архив остаётся на месте
 /// </summary>
 public class РаспаковкаАрхивов : AssetPostprocessor
 {
@@ -70,7 +70,7 @@ public class РаспаковкаАрхивов : AssetPostprocessor
     }
 
     /// <summary>
-    /// Распаковывает архив в папку рядом с ним и удаляет сам архив. Даёт "да", если всё получилось
+    /// Распаковывает архив в папку рядом с ним. Сам архив остаётся на месте. Даёт "да", если всё получилось
     /// </summary>
     public static bool Распаковать(string архив)
     {
@@ -129,8 +129,7 @@ public class РаспаковкаАрхивов : AssetPostprocessor
             if (расширение == ".unitypackage")
                 foreach (string файл in Directory.GetFiles(папка, "*", SearchOption.AllDirectories))
                     АвтораспаковкаМоделей.пропустить.Add(файл.Replace('\\', '/'));
-            File.Delete(архив);
-            if (File.Exists(архив + ".meta")) File.Delete(архив + ".meta");
+            // Сам архив остаётся на месте: распаковка - это копия его содержимого, а не перенос
 
             Debug.Log($"Архив {Path.GetFileName(архив)} распакован в папку {папка}");
             return true;

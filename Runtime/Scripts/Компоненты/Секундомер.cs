@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -137,16 +137,21 @@ public class Секундомер : RunityComponent
         начатКруг = 0;
         круги.Clear();
         идёт = да;
+        запущен = true;
         ОбновитьТекст();
         _приЗапуске.Вызвать();
     }
+
+    // Секундомер запущен, даже если он на паузе: остановка после паузы тоже засчитывает время
+    bool запущен;
 
     /// <summary>
     /// Останавливает отсчёт и проверяет, не рекорд ли это
     /// </summary>
     public void Остановить()
     {
-        if (!идёт) return;
+        if (!идёт && !запущен) return;
+        запущен = false;
         идёт = нет;
         ОбновитьТекст();
         _приОстановке.Вызвать();
@@ -175,6 +180,7 @@ public class Секундомер : RunityComponent
     public void Сбросить()
     {
         идёт = нет;
+        запущен = false;
         прошло = 0;
         круги.Clear();
         ОбновитьТекст();

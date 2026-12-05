@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -72,7 +72,8 @@ public class Прокрутка : RunityComponent
     public Дробное прокрученоВниз
     {
         get => 1 - оригинал.verticalNormalizedPosition;
-        set => оригинал.verticalNormalizedPosition = 1 - Mathf.Clamp01(value);
+        // Без содержимого прокручивать нечего (Unity в этом случае падает с ошибкой)
+        set { if (оригинал.content != null) оригинал.verticalNormalizedPosition = 1 - Mathf.Clamp01(value); }
     }
 
     /// <summary>
@@ -81,7 +82,7 @@ public class Прокрутка : RunityComponent
     public Дробное прокрученоВправо
     {
         get => оригинал.horizontalNormalizedPosition;
-        set => оригинал.horizontalNormalizedPosition = Mathf.Clamp01(value);
+        set { if (оригинал.content != null) оригинал.horizontalNormalizedPosition = Mathf.Clamp01(value); }
     }
 
     /// <summary>

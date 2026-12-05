@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -96,12 +96,21 @@ public class Спрайтер : RunityComponent
         set => оригинал.tileMode = value ? SpriteTileMode.Adaptive : SpriteTileMode.Continuous;
     }
 
+    static Sprite белыйКвадрат;
+
     /// <summary>
     /// Ставит белый квадрат вместо картинки
     /// </summary>
     public void СпрайтБелогоКвадрата()
     {
-        спрайт = НайтиАссет<Sprite>("1c08e50202374ce42bca6cb30aa4bbbf");
+        Sprite белый = НайтиАссет<Sprite>("1c08e50202374ce42bca6cb30aa4bbbf");
+        // В собранной игре ассеты по коду не найти, поэтому квадрат делается из белой текстуры размером в 1 клетку
+        if (белый == null)
+        {
+            if (белыйКвадрат == null) белыйКвадрат = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.one / 2, 4);
+            белый = белыйКвадрат;
+        }
+        спрайт = белый;
     }
 }
 

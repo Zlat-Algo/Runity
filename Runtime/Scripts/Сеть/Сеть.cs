@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using Unity.Netcode;
@@ -369,6 +369,11 @@ public class Сеть : RunityComponent
             return null;
         }
 
+        if (образец == null || !образец.TryGetComponent(out NetworkObject _))
+        {
+            Консоль.НапечататьОшибку(образец == null ? "Не указан образец для создания в сети" : $"На образце {образец.name} нет Сетевого объекта, поэтому его нельзя создать в сети", образец);
+            return null;
+        }
         GameObject копия = Instantiate(образец, где, образец.transform.rotation);
         копия.GetComponent<NetworkObject>().Spawn(true);
         return копия;

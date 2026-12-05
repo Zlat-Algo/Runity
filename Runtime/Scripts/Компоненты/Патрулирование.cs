@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -50,7 +50,7 @@ public class Патрулирование : ДвижениеКТочке
 
     void Start()
     {
-        if (точки.Count > 0) ИдтиК(точки[0].position);
+        if (точки.Count > 0 && точки[0] != null) ИдтиК(точки[0].position);
     }
 
     /// <summary>
@@ -64,7 +64,7 @@ public class Патрулирование : ДвижениеКТочке
         ожидание = 0;
         шаг = 1;
         номерТочки = 0;
-        ИдтиК(точки[0].position);
+        if (точки[0] != null) ИдтиК(точки[0].position);
     }
 
     protected override void FixedUpdate()

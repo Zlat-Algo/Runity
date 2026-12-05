@@ -58,7 +58,7 @@ public class ВыпадающийСписок : RunityComponent
     /// <summary>
     /// Текст выбранного варианта
     /// </summary>
-    public Строка выбранныйТекст => оригинал.options.Count > 0 ? оригинал.options[оригинал.value].text : "";
+    public Строка выбранныйТекст => оригинал.value >= 0 && оригинал.value < оригинал.options.Count ? оригинал.options[оригинал.value].text : "";
 
     /// <summary>
     /// Если "нет", то список станет серым и перестанет открываться

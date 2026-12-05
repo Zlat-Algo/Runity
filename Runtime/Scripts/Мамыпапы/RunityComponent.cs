@@ -736,83 +736,52 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         return value;
     }*/
 
+    /// <summary>
+    /// Число, которое бывает постоянным или случайным из диапазона. Кнопка ↕ переключает: одно число или «от ... до»
+    /// </summary>
     protected (Дробное, Дробное) ПолеСДиапазоном(string title, Expression<Func<T, float>> propertyMin, Expression<Func<T, float>> propertyMax, Expression<Func<T, bool>> propertyMode)
     {
-        PropertyInfo propertyMinInfo = GetPropertyInfo(propertyMin);
-        PropertyInfo propertyMaxInfo = GetPropertyInfo(propertyMax);
-        PropertyInfo propertyModeInfo = GetPropertyInfo(propertyMode);
+        PropertyInfo мин = GetPropertyInfo(propertyMin);
+        PropertyInfo макс = GetPropertyInfo(propertyMax);
+        PropertyInfo режим = GetPropertyInfo(propertyMode);
+        GUIContent подпись = Подпись(title, мин.Name);
+        Отметить(макс.Name, режим.Name);
 
-        (Дробное, Дробное) Get(T component)
-        {
-            (Дробное, Дробное) диапазон = ((float)Привести(propertyMinInfo.GetValue(component), typeof(float)), (float)Привести(propertyMaxInfo.GetValue(component), typeof(float)));
-            //диапазон.диапазон = (bool)propertyModeInfo.GetValue(component);
-            return диапазон;
-        }
-
-        void Set(T component, (Дробное, Дробное) value)
-        {
-            Записать(propertyMinInfo, component, value.Item1);
-            Записать(propertyMaxInfo, component, value.Item2);
-            //propertyModeInfo.SetValue(component, value.диапазон);
-        }
-
-        EditorGUI.showMixedValue = IsChanged(Get);
+        float от = (float)Привести(мин.GetValue(компонент), typeof(float));
+        float до = (float)Привести(макс.GetValue(компонент), typeof(float));
+        bool случайно = (bool)Привести(режим.GetValue(компонент), typeof(bool));
+        EditorGUI.showMixedValue = components.Any(к => !Equals(мин.GetValue(к), мин.GetValue(компонент)) || !Equals(макс.GetValue(к), макс.GetValue(компонент)));
 
         EditorGUI.BeginChangeCheck();
-
         НачатьГоризонтальнуюГруппу();
-
-        (Дробное, Дробное) value = Get(компонент);
-        GUIContent подпись = Подпись(title, propertyMinInfo.Name);
-        Отметить(propertyMaxInfo.Name, propertyModeInfo.Name);
-
-        /*Диапазон value = drawer(
-            new GUIContent(title),
-            Get(component)
-        );*/
-
-        //if (value.диапазон)
-        //{
+        if (случайно)
+        {
             GUILayout.Label(подпись);
             GUILayout.Label(" от ", GUILayout.Width(25));
-            value.Item1 = EditorGUILayout.FloatField(value.Item1, GUILayout.Width(75));
+            от = EditorGUILayout.FloatField(от, GUILayout.Width(60));
             GUILayout.Label(" до ", GUILayout.Width(25));
-            value.Item2 = EditorGUILayout.FloatField(value.Item2, GUILayout.Width(75));
-            /*if (МиниКнопка("↕", "Случайное"))
-            {
-                value.диапазон = false;
-                //Set(component, value);
-            }*/
-        //}
-        /*else
-        {
-            value.минимальное = EditorGUILayout.FloatField(new GUIContent(title), value.минимальное);
-            if (МиниКнопка("=", "Постоянное"))
-            {
-                value.диапазон = true;
-                //Set(component, value);
-            }
-        }*/
+            до = EditorGUILayout.FloatField(до, GUILayout.Width(60));
+        }
+        else от = EditorGUILayout.FloatField(подпись, от);
+        bool новыйРежим = GUILayout.Toggle(случайно, new GUIContent("↕", случайно ? "Сейчас время случайное из диапазона. Нажмите, чтобы было одно число" : "Нажмите, чтобы время выбиралось случайно из диапазона «от ... до»"), EditorStyles.miniButton, GUILayout.Width(22));
         ЗакончитьГоризонтальнуюГруппу();
+        EditorGUI.showMixedValue = false;
 
         if (EditorGUI.EndChangeCheck())
         {
+            от = Mathf.Max(0, от);
+            до = Mathf.Max(от, до);
             foreach (T component in components)
             {
-                Undo.RecordObject(
-                    component,
-                    $"Change {title}"
-                );
-
-                Set(component, value);
-
+                Undo.RecordObject(component, $"Change {title}");
+                Записать(мин, component, от);
+                // Одно число: верхняя граница равна нижней, чтобы старые проекты не считали время случайным
+                Записать(макс, component, новыйРежим ? до : от);
+                Записать(режим, component, новыйРежим);
                 EditorUtility.SetDirty(component);
             }
         }
-
-        EditorGUI.showMixedValue = false;
-
-        return value;
+        return (от, до);
     }
 
     protected bool2 СинхрополеСДвойнымBool(string title, Expression<Func<T, bool>> propertyFirst, Expression<Func<T, bool>> propertySecond)
