@@ -483,6 +483,34 @@ internal class СобытиеDrawer : PropertyDrawer
         return значения;
     }
 
+    // Варианты запоминаются ненадолго: инспектор перерисовывается много раз в секунду, а перебор всех членов всех компонентов дорогой
+    static readonly Dictionary<GameObject, (double время, List<Событие.Вариант> варианты)> запомненные = new Dictionary<GameObject, (double, List<Событие.Вариант>)>();
+
+    static List<Событие.Вариант> Варианты(GameObject объект)
+    {
+        double сейчас = EditorApplication.timeSinceStartup;
+        if (запомненные.TryGetValue(объект, out var запись) && сейчас - запись.время < 1) return запись.варианты;
+        if (запомненные.Count > 200) запомненные.Clear();
+        List<Событие.Вариант> варианты = Событие.Варианты(объект).ToList();
+        запомненные[объект] = (сейчас, варианты);
+        return варианты;
+    }
+
+    // В списке показываются русские названия типов вместо названий C#: «Дробное» вместо «Single». Хранится всё равно исходное название
+    static readonly (string, string)[] русскиеТипы =
+    {
+        ("Single", "Дробное"), ("Boolean", "Флажок"), ("Int32", "Число"), ("String", "Строка"), ("Vector3", "Направление3D"),
+        ("Vector2", "Направление2D"), ("Color", "Цвет"), ("GameObject", "Объект"), ("Transform", "Трансформация"), ("Sprite", "Спрайт"),
+    };
+
+    static string ПоРусски(string название)
+    {
+        foreach ((string было, string стало) in русскиеТипы)
+            название = System.Text.RegularExpressions.Regex.Replace(название, $@"(?<=[ (,]){было}(?= )", стало);
+        // Действия компонентов Unity лежат в разделе «Unity», а не «_»
+        return название.StartsWith("_/") ? "Unity/" + название.Substring(2) : название;
+    }
+
     static GameObject ВыбранныйОбъект(SerializedProperty property)
     {
         UnityEngine.Object ссылка = property.FindPropertyRelative("объект").objectReferenceValue;
@@ -509,7 +537,7 @@ internal class СобытиеDrawer : PropertyDrawer
 
         if (go != null)
         {
-            List<Событие.Вариант> все = Событие.Варианты(go).ToList();
+            List<Событие.Вариант> все = Варианты(go);
             List<Событие.Вариант> варианты = все.Where(Событие.ВидноВСписке).ToList();
             string выбрано = compProp.stringValue;
             int найдено = варианты.FindIndex(в => в.название == выбрано);
@@ -522,7 +550,7 @@ internal class СобытиеDrawer : PropertyDrawer
                 if (служебный >= 0) { особый = все[служебный]; первый = "(служебное) " + выбрано.Replace("/", " \u2215"); }
                 else первый = "⚠ Не найдено: " + выбрано.Replace("/", " \u2215");
             }
-            string[] названия = new[] { первый }.Concat(варианты.Select(в => в.название)).ToArray();
+            string[] названия = new[] { первый }.Concat(варианты.Select(в => ПоРусски(в.название))).ToArray();
             int selectedIndex = найдено >= 0 ? найдено + 1 : 0;
 
             Color былЦвет = GUI.color;
@@ -565,7 +593,7 @@ internal class СобытиеDrawer : PropertyDrawer
 
         if (go != null && !string.IsNullOrEmpty(выбранный))
         {
-            foreach (Событие.Вариант вариант in Событие.Варианты(go))
+            foreach (Событие.Вариант вариант in Варианты(go))
             {
                 if (вариант.название != выбранный) continue;
                 argumentCount = Значения(вариант.член).Count;

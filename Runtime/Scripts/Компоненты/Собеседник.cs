@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -31,6 +31,17 @@ public class Собеседник : RunityComponent
     /// Если "да", то разговор начнётся сам, когда в зону объекта (триггер) войдёт объект с подходящим тегом
     /// </summary>
     public Флажок начинатьПриКасании { get => _начинатьПриКасании; set => _начинатьПриКасании = value; }
+
+    [SerializeField] Флажок _начатьСразу = нет;
+    /// <summary>
+    /// Если "да", разговор начнётся сам при запуске сцены - например, вступление визуальной новеллы
+    /// </summary>
+    public Флажок начатьСразу { get => _начатьСразу; set => _начатьСразу = value; }
+
+    void Start()
+    {
+        if (_начатьСразу) Поговорить();
+    }
 
     [SerializeField] Теги _теги = new Теги("Player");
     /// <summary>
@@ -135,6 +146,7 @@ internal class СобеседникEditor : RunityEditor<Собеседник>
         Поле("Диалог", x => x.диалог, (title, value) => ПолеОбъекта<Диалог>(title, value));
         Поле("Окно", x => x.окно, (title, value) => ПолеОбъекта<ОкноДиалога>(title, value, true));
         Поле("Только один раз", x => x.толькоОдинРаз, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Начать сразу", x => x.начатьСразу, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Начинать при касании", x => x.начинатьПриКасании, (title, value) => EditorGUILayout.Toggle(title, value));
         if (компонент.начинатьПриКасании)
         {

@@ -1,0 +1,144 @@
+﻿#if UNITY_EDITOR
+using UnityEditor;
+#endif
+using UnityEngine;
+
+/// <summary>
+/// Простая аркадная машина: W и S - газ и задний ход, A и D - руль, пробел - тормоз. Едет физическим телом,
+/// поэтому врезается в стены и катится с горок. Ставится на машину с коллайдером
+/// </summary>
+[DisallowMultipleComponent]
+[RequireComponent(typeof(ФизическоеТело))]
+[AddComponentMenu("  Runity/ Передвижение/ Управление игроком/Машина")]
+public class Машина : RunityComponent
+{
+    protected override void OnEnable() { }
+    protected override void OnDisable() { }
+
+    [SerializeField] Дробное _максимальнаяСкорость = 20;
+    /// <summary>
+    /// Быстрее этого машина не разгоняется (единиц в секунду)
+    /// </summary>
+    public Дробное максимальнаяСкорость { get => _максимальнаяСкорость; set => _максимальнаяСкорость = value; }
+
+    [SerializeField] Дробное _разгон = 10;
+    /// <summary>
+    /// Насколько быстро машина набирает скорость
+    /// </summary>
+    public Дробное разгон { get => _разгон; set => _разгон = value; }
+
+    [SerializeField] Дробное _поворот = 100;
+    /// <summary>
+    /// Насколько быстро машина поворачивает (градусов в секунду на полной скорости)
+    /// </summary>
+    public Дробное поворот { get => _поворот; set => _поворот = value; }
+
+    [SerializeField] Дробное _сцепление = 5;
+    /// <summary>
+    /// Как сильно колёса держат дорогу. Меньше - машину сильнее заносит
+    /// </summary>
+    public Дробное сцепление { get => _сцепление; set => _сцепление = value; }
+
+    [SerializeField] Флажок _управляетИгрок = да;
+    /// <summary>
+    /// Если "да", машиной управляют клавиши. Если "нет", её ведут из событий и кода (Газ, Руль)
+    /// </summary>
+    public Флажок управляетИгрок { get => _управляетИгрок; set => _управляетИгрок = value; }
+
+    /// <summary>
+    /// Скорость машины вперёд (отрицательная - назад), единиц в секунду. Удобно для спидометра через Вывод значения
+    /// </summary>
+    public Дробное скорость => тело != null ? Vector3.Dot(тело.linearVelocity, transform.forward) : 0;
+
+    /// <summary>
+    /// Газ из кода: 1 - вперёд, -1 - назад, 0 - отпущен
+    /// </summary>
+    public Дробное газ { get; set; }
+
+    /// <summary>
+    /// Руль из кода: 1 - вправо, -1 - влево
+    /// </summary>
+    public Дробное руль { get; set; }
+
+    Rigidbody тело;
+
+    static PhysicsMaterial безТрения;
+
+    void Awake()
+    {
+        оригинальныйКомпонент = GetComponent<ФизическоеТело>();
+        тело = GetComponent<Rigidbody>();
+        // Колёса здесь - это сама логика машины (разгон и сцепление). Трение кузова о дорогу тормозило бы её, поэтому его нет
+        if (!Application.isPlaying) return;
+        if (безТрения == null) безТрения = new PhysicsMaterial("Машина без трения") { dynamicFriction = 0, staticFriction = 0, frictionCombine = PhysicsMaterialCombine.Minimum };
+        foreach (Collider коллайдер in GetComponentsInChildren<Collider>())
+            if (!коллайдер.isTrigger && коллайдер.sharedMaterial == null) коллайдер.sharedMaterial = безТрения;
+    }
+
+    void Reset()
+    {
+        if (!TryGetComponent(out Rigidbody своё)) return;
+        своё.mass = 1000;
+        своё.interpolation = RigidbodyInterpolation.Interpolate;
+        своё.centerOfMass = new Vector3(0, -0.3f, 0);
+    }
+
+    void FixedUpdate()
+    {
+        if (тело == null || тело.isKinematic) return;
+        float газСейчас = газ, рульСейчас = руль;
+        bool тормоз = false;
+        if (управляетИгрок)
+        {
+            bool можно = Управление.игрокУправляет;
+            газСейчас = !можно ? 0 : (Управление.вперёдУдерживается ? 1 : 0) - (Управление.назадУдерживается ? 1 : 0);
+            рульСейчас = !можно ? 0 : (Управление.вправоУдерживается ? 1 : 0) - (Управление.влевоУдерживается ? 1 : 0);
+            тормоз = можно && Управление.пробелУдерживается;
+        }
+
+        float время = Time.fixedDeltaTime;
+        Vector3 вперёд = transform.forward;
+        float вдоль = Vector3.Dot(тело.linearVelocity, вперёд);
+        float предел = газСейчас < 0 ? (float)максимальнаяСкорость * 0.4f : (float)максимальнаяСкорость;
+
+        // Газ разгоняет до предела, тормоз и отпущенный газ - замедляют
+        if (тормоз) вдоль = Mathf.MoveTowards(вдоль, 0, (float)разгон * 2 * время);
+        else if (газСейчас != 0) вдоль = Mathf.MoveTowards(вдоль, газСейчас * предел, (float)разгон * время);
+        else вдоль = Mathf.MoveTowards(вдоль, 0, (float)разгон * 0.3f * время);
+
+        // Колёса гасят скольжение вбок: чем больше сцепление, тем меньше заносит
+        Vector3 вбок = Vector3.Project(тело.linearVelocity, transform.right);
+        вбок = Vector3.Lerp(вбок, Vector3.zero, 1 - Mathf.Exp(-(float)сцепление * время));
+        Vector3 вверх = Vector3.Project(тело.linearVelocity, transform.up);
+        тело.linearVelocity = вперёд * вдоль + вбок + вверх;
+
+        // Поворачивает только едущая машина, а задним ходом руль работает наоборот, как у настоящей
+        float доля = Mathf.Clamp(вдоль / Mathf.Max(1, (float)максимальнаяСкорость * 0.3f), -1, 1);
+        тело.MoveRotation(тело.rotation * Quaternion.Euler(0, рульСейчас * (float)поворот * доля * время, 0));
+    }
+}
+
+#if UNITY_EDITOR
+[CanEditMultipleObjects]
+[CustomEditor(typeof(Машина))]
+internal class МашинаEditor : RunityEditor<Машина>
+{
+    protected override void Отрисовать()
+    {
+        Текст("Машина: W и S - газ и задний ход, A и D - руль, пробел - тормоз. Для кругов на трассе есть компонент Трасса");
+
+        if (компонент.GetComponentInChildren<Collider>() == null)
+            Текст("Добавьте машине коллайдер (например, Коллайдер куб), иначе она провалится сквозь дорогу", MessageType.Warning);
+
+        Пробел();
+
+        ПредупреждениеПроУправление();
+
+        Поле("Максимальная скорость", x => x.максимальнаяСкорость, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Разгон", x => x.разгон, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Поворот", x => x.поворот, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Сцепление с дорогой", x => x.сцепление, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Управляет игрок", x => x.управляетИгрок, (title, value) => EditorGUILayout.Toggle(title, value));
+    }
+}
+#endif

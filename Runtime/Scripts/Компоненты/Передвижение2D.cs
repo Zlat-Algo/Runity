@@ -27,6 +27,38 @@ public class Передвижение2D : Передвижение
 
     static PhysicsMaterial2D безТрения;
 
+    // Опора под ногами: если она движется (платформа, лифт), игрок едет вместе с ней, как в 3D у Персонажа
+    Transform опора;
+    Vector3 прошлоеМестоОпоры;
+
+    void OnCollisionStay2D(Collision2D касание)
+    {
+        for (int i = 0; i < касание.contactCount; i++)
+        {
+            if (касание.GetContact(i).normal.y <= 0.5f) continue;
+            if (опора != касание.transform)
+            {
+                опора = касание.transform;
+                прошлоеМестоОпоры = опора.position;
+            }
+            return;
+        }
+    }
+
+    void OnCollisionExit2D(Collision2D касание)
+    {
+        if (касание.transform == опора) опора = null;
+    }
+
+    void FixedUpdate()
+    {
+        if (опора == null || оригинал == null) return;
+        Vector3 сдвиг = опора.position - прошлоеМестоОпоры;
+        прошлоеМестоОпоры = опора.position;
+        // Огромный сдвиг - это телепорт опоры, а не движение: за ним не прыгаем
+        if (сдвиг.sqrMagnitude > 0.0000001f && сдвиг.sqrMagnitude < 4) оригинал.оригинал.position += (Vector2)сдвиг;
+    }
+
     [SerializeField] Флажок _неЦеплятьсяЗаСтены = да;
     /// <summary>
     /// Если "да", персонаж не прилипает к стенам, когда прыгает и прижимается к ним. Работает, если у коллайдера не выбран свой физический материал

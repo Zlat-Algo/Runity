@@ -54,6 +54,12 @@ public class ОкноДиалога : RunityComponent, IPointerClickHandler
     /// </summary>
     public Image портрет { get => _портрет; set => _портрет = value; }
 
+    [SerializeField] Image _фон;
+    /// <summary>
+    /// Картинка во весь экран за окном - фон сцены для визуальной новеллы. Реплика с указанным фоном меняет его
+    /// </summary>
+    public Image фон { get => _фон; set => _фон = value; }
+
     [SerializeField] Button _образецОтвета;
     /// <summary>
     /// Кнопка-образец для ответов. Для каждого ответа создаётся её копия рядом с ней, а сама она прячется
@@ -319,6 +325,12 @@ public class ОкноДиалога : RunityComponent, IPointerClickHandler
             портрет.sprite = реплика.портрет;
             портрет.enabled = реплика.портрет != null;
         }
+        // Фон меняется, только если у реплики он указан, и остаётся до следующей смены
+        if (_фон != null && реплика.фон != null)
+        {
+            _фон.sprite = реплика.фон;
+            _фон.enabled = true;
+        }
 
         УбратьКнопки();
         int показано = 0;
@@ -420,6 +432,7 @@ internal class ОкноДиалогаEditor : RunityEditor<ОкноДиалог�
         Поле("Текст имени", x => x.текстИмени, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
         Поле("Текст реплики", x => x.текстРеплики, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
         Поле("Портрет", x => x.портрет, (title, value) => ПолеОбъекта<Image>(title, value, true));
+        Поле("Фон", x => x.фон, (title, value) => ПолеОбъекта<Image>(title, value, true));
         Поле("Образец ответа", x => x.образецОтвета, (title, value) => ПолеОбъекта<Button>(title, value, true));
         if (компонент.образецОтвета == null)
             Текст("Без образца ответа у реплик с ответами не будет кнопок: игроку придётся выбирать ответ цифрами 1-9", MessageType.Warning);

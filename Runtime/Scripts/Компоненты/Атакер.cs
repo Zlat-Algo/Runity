@@ -243,6 +243,8 @@ public class Атакер : RunityComponent
     void Awake()
     {
         _вОбойме = _размерОбоймы;
+        // Снаряд можно указать прямо со сцены: он становится образцом и прячется, а вылетают его копии
+        if (_снаряд != null && _снаряд.scene.IsValid() && !_снаряд.transform.IsChildOf(transform)) _снаряд.SetActive(false);
         ПоискОбъектов.ПеренестиТег(ref _тегЦелей, _тегиЦелей);
         TryGetComponent(out полеЗрения);
     }
@@ -359,6 +361,8 @@ public class Атакер : RunityComponent
         Vector3 направление = НаправлениеВыстрела(откуда);
 
         GameObject копия = Instantiate(снаряд, откуда, ПоворотПоНаправлению(направление));
+        // Образец со сцены спрятан, и его копии появляются спрятанными
+        if (!копия.activeSelf) копия.SetActive(true);
 
         if (копия.TryGetComponent(out Снаряд компонентСнаряда))
         {
@@ -492,7 +496,9 @@ internal class АтакерEditor : RunityEditor<Атакер>
         else
         {
             Поле("Снаряд", x => x.снаряд,
-                (title, value) => ПолеОбъекта<GameObject>(title, value));
+                (title, value) => ПолеОбъекта<GameObject>(title, value, true));
+            if (компонент.снаряд != null && компонент.снаряд.scene.IsValid())
+                Текст("Снаряд со сцены - образец: в игре он спрячется, а вылетать будут его копии", MessageType.None);
 
             Поле("Точка вылета", x => x.точкаВылета,
                 (title, value) => ПолеОбъекта<Transform>(title, value, true));

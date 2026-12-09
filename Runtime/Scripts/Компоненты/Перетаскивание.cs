@@ -60,6 +60,7 @@ public class Перетаскивание : RunityComponent
             if (Управление.игрокУправляет && Управление.ЛКМНажата && !НадИнтерфейсом() && Верхний(камера) == this && ПодМышью(камера, out Vector3 точка))
             {
                 перетаскивается = да;
+                позицияДо = transform.position;
                 смещение = transform.position - точка;
                 _приНачалеПеретаскивания.Вызвать();
             }
@@ -74,10 +75,31 @@ public class Перетаскивание : RunityComponent
         if (!Управление.ЛКМУдерживается) Отпустить();
     }
 
+    Vector3 позицияДо;
+    static readonly System.Collections.Generic.List<Перетаскивание> все = new System.Collections.Generic.List<Перетаскивание>();
+
+    void Awake() => все.Add(this);
+    void OnDestroy() => все.Remove(this);
+
     void Отпустить()
     {
         перетаскивается = нет;
-        Поставить(ПоКлеткам(transform.position));
+        Слот.Освободить(gameObject);
+        Слот слот = Слот.Подходящий(gameObject, transform.position);
+        if (слот != null)
+        {
+            // Рядом слот - объект встаёт ровно в него
+            Поставить(слот.transform.position);
+            слот.Положить(gameObject);
+        }
+        else
+        {
+            Vector3 куда = ПоКлеткам(transform.position);
+            // В занятую клетку не кладут: объект возвращается туда, откуда его взяли
+            if (Слот.Отказал(gameObject, transform.position)) куда = позицияДо;
+            else if (_размерКлетки > 0 && все.Exists(д => д != null && д != this && (д.transform.position - куда).sqrMagnitude < 0.0001f)) куда = позицияДо;
+            Поставить(куда);
+        }
         _приОтпускании.Вызвать();
     }
 

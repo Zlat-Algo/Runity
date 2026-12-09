@@ -12,9 +12,10 @@ using UnityEngine.Events;
 [AddComponentMenu("  Runity/ Механики/Взаимодействие")]
 public class Взаимодействие : RunityComponent
 {
-    protected override void OnEnable() { }
+    protected override void OnEnable() => все.Add(this);
     protected override void OnDisable()
     {
+        все.Remove(this);
         if (!взаимодействиеДоступно) return;
         взаимодействиеДоступно = нет;
         _когдаНельзяВзаимодействовать.Вызвать();
@@ -113,6 +114,7 @@ public class Взаимодействие : RunityComponent
     {
         кадрЛуча = -1;
         подПрицелом = null;
+        все.Clear();
     }
 
     static Transform ЧтоПодПрицелом(out float расстояние)
@@ -129,6 +131,9 @@ public class Взаимодействие : RunityComponent
                 Vector2 точка = Мышка.режим == РежимМышки.Отключенная || UnityEngine.InputSystem.Mouse.current == null ? new Vector2(Screen.width / 2f, Screen.height / 2f) : (Vector2)Мышка.позицияНаЭкране;
                 НайтиВ3D(камера.ScreenPointToRay(точка));
                 if (подПрицелом == null) НайтиВ2D(камера, точка);
+                // В 2D к предмету подходят и нажимают E, не наводя на него курсор: берётся ближайший к игроку
+                if (игрок != null && (подПрицелом == null || подПрицелом.GetComponentInParent<Взаимодействие>() == null) && ПоискОбъектов.ПохожеНа2D(игрок.gameObject))
+                    БлижайшееВ2D();
             }
         }
         расстояние = расстояниеДоЦели;
@@ -136,6 +141,23 @@ public class Взаимодействие : RunityComponent
     }
 
     static Transform игрок;
+    static readonly System.Collections.Generic.HashSet<Взаимодействие> все = new System.Collections.Generic.HashSet<Взаимодействие>();
+
+    static void БлижайшееВ2D()
+    {
+        float ближе = float.MaxValue;
+        foreach (Взаимодействие объект in все)
+        {
+            if (объект == null || !объект.включен || объект.transform.IsChildOf(игрок)) continue;
+            Collider2D коллайдер = объект.GetComponentInChildren<Collider2D>();
+            Vector3 точка = коллайдер != null ? (Vector3)коллайдер.ClosestPoint(игрок.position) : объект.transform.position;
+            float расстояние = ОтИгрока(точка, float.MaxValue);
+            if (расстояние > объект.дальностьВзаимодействия || расстояние >= ближе) continue;
+            ближе = расстояние;
+            подПрицелом = объект.transform;
+            расстояниеДоЦели = расстояние;
+        }
+    }
 
     // Расстояние меряется от игрока: камера от третьего лица стоит в нескольких метрах позади него
     static float ОтИгрока(Vector3 точка, float запасное)

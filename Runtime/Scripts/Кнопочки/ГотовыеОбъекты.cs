@@ -45,7 +45,13 @@ internal static class ГотовыеОбъекты
     static void Внешность3D(GameObject объект, ФормаМодели форма, Color цвет, Vector3 размер)
     {
         объект.AddComponent<Моделлер>();
-        GameObject образец = GameObject.CreatePrimitive(форма == ФормаМодели.Цилиндр ? PrimitiveType.Cylinder : форма == ФормаМодели.Капсула ? PrimitiveType.Capsule : PrimitiveType.Cube);
+        GameObject образец = GameObject.CreatePrimitive(форма switch
+        {
+            ФормаМодели.Цилиндр => PrimitiveType.Cylinder,
+            ФормаМодели.Капсула => PrimitiveType.Capsule,
+            ФормаМодели.Сфера => PrimitiveType.Sphere,
+            _ => PrimitiveType.Cube
+        });
         объект.GetComponent<MeshFilter>().sharedMesh = образец.GetComponent<MeshFilter>().sharedMesh;
         // Общий материал не перекрашивается: у объекта свой
         Material материал = new Material(образец.GetComponent<MeshRenderer>().sharedMaterial) { color = цвет, name = объект.name };
@@ -249,6 +255,102 @@ internal static class ГотовыеОбъекты
         урон.GetComponent<Касание>().теги = new Теги("Player");
         Закончить(враг);
     }
+
+    // Пуля - образец для Атакера: лежит на сцене спрятанной, а Атакер выпускает её копии.
+    // Если при создании выделен объект с Атакером, пуля сразу ему назначается
+    static void Пуля(MenuCommand команда, bool режим2D)
+    {
+        Атакер стрелок = (команда.context as GameObject)?.GetComponentInParent<Атакер>();
+        GameObject пуля = new GameObject("Пуля");
+        Undo.RegisterCreatedObjectUndo(пуля, "Create Пуля");
+        if (режим2D)
+        {
+            Внешность2D(пуля, new Color(1, 0.9f, 0.3f), 0.2f);
+            пуля.AddComponent<КоллайдерКруг2D>();
+            пуля.GetComponent<Collider2D>().isTrigger = true;
+            ФизическоеТело2D тело = пуля.AddComponent<ФизическоеТело2D>();
+            пуля.GetComponent<Rigidbody2D>().gravityScale = 0;
+        }
+        else
+        {
+            Внешность3D(пуля, ФормаМодели.Сфера, new Color(1, 0.9f, 0.3f), Vector3.one * 0.15f);
+            пуля.AddComponent<КоллайдерСфера>();
+            пуля.GetComponent<Collider>().isTrigger = true;
+            пуля.AddComponent<ФизическоеТело>();
+            пуля.GetComponent<Rigidbody>().useGravity = false;
+        }
+        пуля.AddComponent<Снаряд>();
+        if (стрелок != null)
+        {
+            Undo.RecordObject(стрелок, "Назначить пулю");
+            стрелок.режим = РежимАтаки.Снарядами;
+            стрелок.снаряд = пуля;
+            пуля.transform.position = стрелок.transform.position + Vector3.up * 10;
+        }
+        else Debug.Log("Пуля создана. Укажите её в поле «Снаряд» у Атакера (режим «Снарядами»): в игре она спрячется, а вылетать будут её копии", пуля);
+        Закончить(пуля);
+    }
+
+    [MenuItem("GameObject/Runity/Готовые объекты/2D/Пуля", false, -40)]
+    static void Пуля2D(MenuCommand команда) => Пуля(команда, true);
+
+    [MenuItem("GameObject/Runity/Готовые объекты/3D/Пуля", false, -40)]
+    static void Пуля3D(MenuCommand команда) => Пуля(команда, false);
+
+    [MenuItem("GameObject/Runity/Готовые объекты/3D/Машина", false, -40)]
+    static void Машина(MenuCommand команда)
+    {
+        GameObject машина = Создать(команда, "Машина");
+        машина.tag = "Player";
+        GameObject кузов = new GameObject("Кузов");
+        Undo.RegisterCreatedObjectUndo(кузов, "Create Кузов");
+        кузов.transform.SetParent(машина.transform, false);
+        кузов.transform.localPosition = new Vector3(0, 0.5f, 0);
+        Внешность3D(кузов, ФормаМодели.Куб, new Color(0.9f, 0.25f, 0.2f), new Vector3(1.8f, 0.8f, 3.6f));
+        машина.AddComponent<КоллайдерКуб>();
+        BoxCollider коробка = машина.GetComponent<BoxCollider>();
+        коробка.center = new Vector3(0, 0.5f, 0);
+        коробка.size = new Vector3(1.8f, 0.8f, 3.6f);
+        машина.AddComponent<Машина>();
+        Rigidbody тело = машина.GetComponent<Rigidbody>();
+        тело.mass = 1000;
+        тело.interpolation = RigidbodyInterpolation.Interpolate;
+        тело.centerOfMass = new Vector3(0, 0.2f, 0);
+        Закончить(машина);
+    }
+
+    static void Лестница(MenuCommand команда, bool режим2D)
+    {
+        GameObject лестница = Создать(команда, "Лестница");
+        if (режим2D)
+        {
+            Внешность2D(лестница, new Color(0.6f, 0.4f, 0.2f), 1);
+            лестница.transform.localScale = new Vector3(0.8f, 4, 1);
+            лестница.AddComponent<КоллайдерПрямоугольник2D>();
+            лестница.GetComponent<Collider2D>().isTrigger = true;
+        }
+        else
+        {
+            GameObject доска = new GameObject("Модель");
+            Undo.RegisterCreatedObjectUndo(доска, "Create Модель");
+            доска.transform.SetParent(лестница.transform, false);
+            доска.transform.localPosition = new Vector3(0, 2, 0);
+            Внешность3D(доска, ФормаМодели.Куб, new Color(0.6f, 0.4f, 0.2f), new Vector3(1, 4, 0.1f));
+            лестница.AddComponent<КоллайдерКуб>();
+            BoxCollider коробка = лестница.GetComponent<BoxCollider>();
+            коробка.isTrigger = true;
+            коробка.center = new Vector3(0, 2, -0.3f);
+            коробка.size = new Vector3(1.2f, 4.2f, 0.8f);
+        }
+        лестница.AddComponent<Лестница>();
+        Закончить(лестница);
+    }
+
+    [MenuItem("GameObject/Runity/Готовые объекты/2D/Лестница", false, -40)]
+    static void Лестница2D(MenuCommand команда) => Лестница(команда, true);
+
+    [MenuItem("GameObject/Runity/Готовые объекты/3D/Лестница", false, -40)]
+    static void Лестница3D(MenuCommand команда) => Лестница(команда, false);
 
     [MenuItem("GameObject/Runity/Интерфейс/Элементы/Прицел", false, 19)]
     static void Прицел(MenuCommand команда)
