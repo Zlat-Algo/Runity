@@ -20,6 +20,9 @@ public class ПолеЗрения : RunityComponent
     /// </summary>
     public Флажок режим2D { get => _режим2D; set => _режим2D = value; }
 
+    // Новый компонент сам выбирает 2D или 3D по объекту, на который его положили
+    void Reset() => _режим2D = ПоискОбъектов.ПохожеНа2D(gameObject);
+
     [SerializeField] Дробное _дальность = 5;
     /// <summary>
     /// Как далеко видит объект

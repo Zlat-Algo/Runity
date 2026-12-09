@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -34,16 +34,20 @@ public class Теги
     public Флажок любые => значение.Count == 0;
 
     /// <summary>
-    /// Даёт "да", если у объекта есть один из выбранных тегов или теги не выбраны
+    /// Даёт "да", если у объекта или у одного из его родителей есть один из выбранных тегов, или теги не выбраны.
+    /// Родители проверяются, потому что тег Player обычно стоит на самом игроке, а коснуться может его часть (модель, ноги)
     /// </summary>
     public Флажок Подходит(GameObject объект)
     {
         if (значение.Count == 0) return true;
         if (объект == null) return false;
 
-        foreach (string тег in значение)
+        for (Transform часть = объект.transform; часть != null; часть = часть.parent)
         {
-            if (!string.IsNullOrEmpty(тег) && объект.CompareTag(тег)) return true;
+            foreach (string тег in значение)
+            {
+                if (!string.IsNullOrEmpty(тег) && часть.CompareTag(тег)) return true;
+            }
         }
         return false;
     }

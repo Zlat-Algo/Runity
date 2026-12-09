@@ -7,7 +7,6 @@ using UnityEngine;
 /// Объект ускоряется, пока игрок держит клавишу ускорения
 /// </summary>
 [DisallowMultipleComponent]
-[RequireComponent(typeof(Передвижение))]
 [AddComponentMenu("  Runity/ Передвижение/ Управление игроком/Бег")]
 public class Бег : RunityComponent
 {
@@ -53,7 +52,8 @@ public class Бег : RunityComponent
 
     void Update()
     {
-        bool бежать = Управление.ускорениеУдерживается;
+        if (оригинал == null) { Awake(); if (оригинал == null) return; }
+        bool бежать = Управление.игрокУправляет && Управление.ускорениеУдерживается;
         if (бежать && прибавлено == 0)
         {
             прибавлено = увеличениеСкорости;
@@ -89,6 +89,9 @@ internal class БегEditor : RunityEditor<Бег>
         Текст("Этот объект может ускоряться при удержании клавиши Shift");
 
         Пробел();
+
+        if (!компонент.TryGetComponent(out Передвижение _))
+            Текст("Бег ускоряет передвижение, а его на объекте нет. Добавьте Передвижение 2D или 3D", MessageType.Warning);
 
         ПредупреждениеПроУправление();
 

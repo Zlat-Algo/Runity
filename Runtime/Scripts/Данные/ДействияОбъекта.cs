@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 /// <summary>
 /// Действия с целым объектом. В событиях они находятся в разделе «Объект»
@@ -44,7 +44,8 @@ public sealed class ДействияОбъекта
     /// </summary>
     public void ПереместитьК(GameObject цель)
     {
-        if (цель != null) объект.transform.position = цель.transform.position;
+        // Персонаж и физическое тело переносятся по-особому, иначе вернулись бы на место
+        if (цель != null) ПоискОбъектов.Телепортировать(объект, цель.transform.position);
     }
 
     /// <summary>

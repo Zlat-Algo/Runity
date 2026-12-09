@@ -1,0 +1,170 @@
+﻿#if UNITY_EDITOR
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Переводит все сцены, префабы и ассеты проекта на нынешнюю версию Runity одной кнопкой и сообщает, что нужно поправить руками
+/// </summary>
+public static class ОбновлениеПроекта
+{
+    // Вызывается ОбновлениемRunity, когда проект открыли с новой версией, где поменялось хранение настроек
+    internal static void Предложить(string версия)
+    {
+        if (Application.isBatchMode) return;
+        // В новом пустом проекте обновлять нечего
+        if (AssetDatabase.FindAssets("t:Scene t:Prefab", new[] { "Assets" }).Length == 0) return;
+        if (EditorUtility.DisplayDialog("Runity обновился",
+            $"В версии {версия} некоторые настройки компонентов хранятся по-новому. Старые сцены уже работают, но лучше один раз записать их " +
+            "в новом виде и проверить, не нужно ли что-то поправить руками.\n\nСделать это сейчас? Позже можно через меню Runity - Обновить проект",
+            "Обновить проект", "Позже"))
+        {
+            Обновить();
+        }
+        else Debug.Log("Runity: обновить проект можно в любой момент через меню Runity - Обновить проект");
+    }
+
+    /// <summary>
+    /// Стирает все сохранения игры в редакторе: числа и строки Сохранений, флажки диалогов, сохранённые игры, рекорды.
+    /// Нужно, чтобы проверить игру «с нуля»: сохранения помнятся между запусками
+    /// </summary>
+    [MenuItem("Runity/Стереть сохранения", false, 5)]
+    public static void СтеретьСохранения()
+    {
+        if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Стереть сохранения?",
+            "Будут стёрты все сохранения игры в редакторе: числа, флажки диалогов, сохранённые игры и рекорды. Это не отменить", "Стереть", "Отмена")) return;
+        PlayerPrefs.DeleteAll();
+        PlayerPrefs.Save();
+        Debug.Log("Runity: сохранения стёрты");
+    }
+
+    /// <summary>
+    /// Открывает по очереди все сцены и префабы проекта, переводит настройки компонентов Runity в нынешний вид,
+    /// сохраняет изменённое и пишет в консоль, что нужно поправить руками
+    /// </summary>
+    [MenuItem("Runity/Обновить проект", false, 4)]
+    public static void Обновить()
+    {
+        if (Application.isPlaying)
+        {
+            EditorUtility.DisplayDialog("Обновление проекта", "Сначала остановите игру", "Понятно");
+            return;
+        }
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+        string[] открытые = Enumerable.Range(0, SceneManager.sceneCount).Select(i => SceneManager.GetSceneAt(i).path).Where(п => !string.IsNullOrEmpty(п)).ToArray();
+        List<string> замечания = new List<string>();
+        int изменено = 0;
+
+        try
+        {
+            string[] префабы = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            string[] сцены = AssetDatabase.FindAssets("t:Scene", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            string[] ассеты = AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Distinct().ToArray();
+            int всего = префабы.Length + сцены.Length + ассеты.Length, сделано = 0;
+
+            foreach (string путь in ассеты)
+            {
+                EditorUtility.DisplayProgressBar("Обновление проекта", путь, (float)сделано++ / всего);
+                foreach (Object ассет in AssetDatabase.LoadAllAssetsAtPath(путь))
+                {
+                    if (ассет is IОбновлениеДанных обновляемый && обновляемый.ОбновитьДанные())
+                    {
+                        EditorUtility.SetDirty(ассет);
+                        изменено++;
+                    }
+                }
+            }
+            AssetDatabase.SaveAssets();
+
+            foreach (string путь in префабы)
+            {
+                EditorUtility.DisplayProgressBar("Обновление проекта", путь, (float)сделано++ / всего);
+                // Модели (fbx, glb) тоже считаются префабами, но менять их нельзя
+                if (!путь.EndsWith(".prefab")) continue;
+                GameObject корень = PrefabUtility.LoadPrefabContents(путь);
+                try
+                {
+                    if (ОбновитьОбъекты(new[] { корень }, путь, замечания) > 0)
+                    {
+                        PrefabUtility.SaveAsPrefabAsset(корень, путь);
+                        изменено++;
+                    }
+                }
+                finally { PrefabUtility.UnloadPrefabContents(корень); }
+            }
+
+            foreach (string путь in сцены)
+            {
+                EditorUtility.DisplayProgressBar("Обновление проекта", путь, (float)сделано++ / всего);
+                // Сцены из пакетов и только для чтения не трогаются
+                if ((File.GetAttributes(путь) & FileAttributes.ReadOnly) != 0) continue;
+                Scene сцена = EditorSceneManager.OpenScene(путь, OpenSceneMode.Single);
+                if (ОбновитьОбъекты(сцена.GetRootGameObjects(), путь, замечания) > 0)
+                {
+                    EditorSceneManager.MarkSceneDirty(сцена);
+                    EditorSceneManager.SaveScene(сцена);
+                    изменено++;
+                }
+            }
+        }
+        finally
+        {
+            EditorUtility.ClearProgressBar();
+            // Возвращаем сцены, которые были открыты до обновления
+            for (int i = 0; i < открытые.Length; i++)
+                if (File.Exists(открытые[i])) EditorSceneManager.OpenScene(открытые[i], i == 0 ? OpenSceneMode.Single : OpenSceneMode.Additive);
+        }
+
+        foreach (string замечание in замечания) Debug.LogWarning(замечание);
+        string итог = $"Обновлено файлов: {изменено}." + (замечания.Count > 0
+            ? $"\n\nНужно поправить руками: {замечания.Count}. Список - в консоли (Window - General - Console)."
+            : "\n\nРучных правок не нужно.");
+        Debug.Log("Runity: обновление проекта закончено. " + итог.Replace("\n\n", " "));
+        if (!Application.isBatchMode) EditorUtility.DisplayDialog("Обновление проекта", итог, "Хорошо");
+    }
+
+    // Даёт количество изменённых компонентов
+    internal static int ОбновитьОбъекты(IEnumerable<GameObject> корни, string где, List<string> замечания)
+    {
+        int изменено = 0;
+        foreach (GameObject корень in корни)
+        {
+            foreach (Component компонент in корень.GetComponentsInChildren<Component>(true))
+            {
+                if (компонент == null) continue;
+                if (компонент is IОбновлениеДанных обновляемый && обновляемый.ОбновитьДанные())
+                {
+                    EditorUtility.SetDirty(компонент);
+                    изменено++;
+                }
+                ПроверитьСобытия(компонент, где, замечания);
+            }
+        }
+        return изменено;
+    }
+
+    // Событие, чьё действие пропало (компонент удалили, метод переименовали), молча ничего не делает. Такие события перечисляются
+    static void ПроверитьСобытия(Component компонент, string где, List<string> замечания)
+    {
+        SerializedObject данные = new SerializedObject(компонент);
+        SerializedProperty поле = данные.GetIterator();
+        while (поле.Next(true))
+        {
+            if (поле.propertyType != SerializedPropertyType.Generic || поле.type != nameof(Событие)) continue;
+            SerializedProperty полеОбъекта = поле.FindPropertyRelative("объект");
+            SerializedProperty полеДействия = поле.FindPropertyRelative("компонент");
+            if (полеОбъекта == null || полеДействия == null) continue;
+            GameObject объект = полеОбъекта.objectReferenceValue as GameObject;
+            string действие = полеДействия.stringValue;
+            if (объект == null || string.IsNullOrEmpty(действие)) continue;
+            if (Событие.Варианты(объект).Any(в => в.название == действие)) continue;
+            замечания.Add($"{где}: у «{компонент.gameObject.name}» ({компонент.GetType().Name}) событие ведёт на действие «{действие}» объекта «{объект.name}», а такого действия больше нет. Выберите действие заново");
+        }
+    }
+}
+#endif

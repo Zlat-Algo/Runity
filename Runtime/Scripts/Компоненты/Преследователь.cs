@@ -2,13 +2,14 @@
 using UnityEditor;
 #endif
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Объект сам движется к другому объекту
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("  Runity/ Передвижение/ Самостоятельное/Преследователь")]
-public class Преследователь : RunityComponent
+public class Преследователь : RunityComponent, IОбновлениеДанных
 {
     [SerializeField] Transform _цель;
     /// <summary>
@@ -23,11 +24,28 @@ public class Преследователь : RunityComponent
     /// </summary>
     public bool режим2D { get => _режим2D; set => _режим2D = value; }
 
-    [SerializeField] float _скорость;
+    // До версии 1.9 скорость считалась за физический кадр (50 раз в секунду). Переводится в скорость за секунду
+    [SerializeField, HideInInspector, FormerlySerializedAs("_скорость")] float _скоростьЗаКадр;
+    [SerializeField] float _скоростьВСекунду = -1;
     /// <summary>
-    /// На сколько объект сдвигается за физический кадр
+    /// Сколько единиц объект проходит за секунду. Если включена относительная скорость - какую долю расстояния до цели
     /// </summary>
-    public float скорость { get => _скорость; set => _скорость = value; }
+    public float скорость { get { ((IОбновлениеДанных)this).ОбновитьДанные(); return _скоростьВСекунду; } set => _скоростьВСекунду = value; }
+
+    bool IОбновлениеДанных.ОбновитьДанные()
+    {
+        if (_скоростьВСекунду >= 0) return false;
+        float кадр = Time.fixedDeltaTime > 0 ? Time.fixedDeltaTime : 0.02f;
+        _скоростьВСекунду = _скоростьЗаКадр > 0 ? _скоростьЗаКадр / кадр : 3;
+        _скоростьЗаКадр = 0;
+        return true;
+    }
+
+    void OnValidate() => ((IОбновлениеДанных)this).ОбновитьДанные();
+
+    void Awake() => ((IОбновлениеДанных)this).ОбновитьДанные();
+
+    void Reset() => _режим2D = ПоискОбъектов.ПохожеНа2D(gameObject);
 
     [SerializeField] bool _относительнаяСкорость;
     /// <summary>
@@ -69,18 +87,32 @@ public class Преследователь : RunityComponent
         цель = null;
     }
 
+    Rigidbody тело;
+    Rigidbody2D тело2D;
+
+    void Start()
+    {
+        TryGetComponent(out тело);
+        TryGetComponent(out тело2D);
+    }
+
     void FixedUpdate()
     {
         if (цель == null)
         {
+            if (цельДостигнута || тело != null || тело2D != null) Двигаться(Vector3.zero);
             цельДостигнута = false;
             return;
         }
 
         Vector3 доЦели = цель.position - transform.position;
         if (режим2D) доЦели.z = 0;
+        // Тело с гравитацией бежит по земле, а вверх и вниз его ведёт сама гравитация
+        bool поЗемле = (тело != null && !тело.isKinematic && тело.useGravity) || (тело2D != null && тело2D.bodyType == RigidbodyType2D.Dynamic && тело2D.gravityScale != 0);
+        if (поЗемле) доЦели.y = 0;
         if (доЦели.magnitude <= зонаДостиженияЦели)
         {
+            Двигаться(Vector3.zero);
             if (!цельДостигнута)
             {
                 цельДостигнута = true;
@@ -89,11 +121,39 @@ public class Преследователь : RunityComponent
             return;
         }
         цельДостигнута = false;
-        Vector3 шаг = относительнаяСкорость ? доЦели * скорость : доЦели.normalized * скорость;
+        float время = Time.fixedDeltaTime;
+        Vector3 шаг = (относительнаяСкорость ? доЦели * скорость : доЦели.normalized * скорость) * время;
         // Шаг не длиннее, чем осталось до цели: иначе быстрый объект перелетал бы её и дрожал рядом
         float можно = доЦели.magnitude - зонаДостиженияЦели * 0.5f;
         if (шаг.magnitude > можно) шаг = доЦели.normalized * Mathf.Max(0, можно);
-        transform.position += шаг;
+        Двигаться(шаг);
+    }
+
+    // Объект с физическим телом движется через него, поэтому не проходит сквозь стены
+    void Двигаться(Vector3 шаг)
+    {
+        float время = Time.fixedDeltaTime;
+        if (тело != null)
+        {
+            if (тело.isKinematic) { if (шаг != Vector3.zero) тело.MovePosition(тело.position + шаг); }
+            else
+            {
+                Vector3 скоростьТела = шаг / время;
+                if (тело.useGravity) скоростьТела.y = тело.linearVelocity.y;
+                тело.linearVelocity = скоростьТела;
+            }
+        }
+        else if (тело2D != null)
+        {
+            if (тело2D.bodyType == RigidbodyType2D.Kinematic) { if (шаг != Vector3.zero) тело2D.MovePosition(тело2D.position + (Vector2)шаг); }
+            else if (тело2D.bodyType == RigidbodyType2D.Dynamic)
+            {
+                Vector2 скоростьТела = шаг / время;
+                if (тело2D.gravityScale != 0) скоростьТела.y = тело2D.linearVelocity.y;
+                тело2D.linearVelocity = скоростьТела;
+            }
+        }
+        else transform.position += шаг;
     }
 }
 
@@ -118,7 +178,7 @@ internal class ПреследовательEditor : RunityEditor<Преслед�
 
         Пробел();
 
-        Поле("Скорость", x => x.скорость,
+        Поле("Скорость (ед/с)", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Относительная скорость", x => x.относительнаяСкорость,

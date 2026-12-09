@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -24,6 +24,9 @@ public abstract class ДвижениеКТочке : RunityComponent
     /// "Да" для 2D-игр. Объект будет двигаться по осям X и Y, а не X и Z
     /// </summary>
     public Флажок режим2D { get => _режим2D; set => _режим2D = value; }
+
+    // Новый компонент сам выбирает 2D или 3D по объекту, на который его положили
+    void Reset() => _режим2D = ПоискОбъектов.ПохожеНа2D(gameObject);
 
     [SerializeField] Флажок _толькоПоГоризонтали = нет;
     /// <summary>
@@ -226,6 +229,9 @@ internal abstract class ДвижениеКТочкеEditor<T> : RunityEditor<T> 
         {
             Поле("Только по горизонтали", x => x.толькоПоГоризонтали,
                 (title, value) => EditorGUILayout.Toggle(title, value));
+            // С гравитацией объект ходит по земле: если двигать его и вверх, он будет летать к точкам в воздухе
+            if (!компонент.толькоПоГоризонтали && компонент.TryGetComponent(out Rigidbody2D тело) && тело.bodyType == RigidbodyType2D.Dynamic && тело.gravityScale != 0)
+                Текст("У объекта есть гравитация, поэтому для ходьбы по земле включите «Только по горизонтали» - иначе он будет взлетать к точкам в воздухе", MessageType.Warning);
 
             Поле("Отзеркаливать спрайт", x => x.отзеркаливатьСпрайт,
                 (title, value) => EditorGUILayout.Toggle(title, value));

@@ -102,7 +102,7 @@ public struct Событие
         BindingFlags.DeclaredOnly;
 
     // Типы от самого компонента до его родителей-заготовок (Передвижение, ДвижениеКТочке и т.п.)
-    static IEnumerable<Type> ТипыКомпонента(Type type)
+    internal static IEnumerable<Type> ТипыКомпонента(Type type)
     {
         yield return type;
 
@@ -129,6 +129,22 @@ public struct Событие
         public MemberInfo член;
     }
 
+    // В списке действий показывается только то, что компонент открыл для всех: служебные методы (Update, OnCollisionEnter и т.п.)
+    // и методы с параметрами, которые в событии не задать, только запутали бы. Старые события со служебными методами продолжают работать
+    internal static bool ВидноВСписке(Вариант вариант)
+    {
+        if (вариант.член.IsDefined(typeof(ObsoleteAttribute), true)) return false;
+        if (вариант.член is PropertyInfo свойство) return свойство.GetSetMethod(false) != null && ПоддерживаетсяВСобытии(свойство.PropertyType);
+        if (!(вариант.член is MethodInfo метод) || !метод.IsPublic) return false;
+        ParameterInfo[] параметры = метод.GetParameters();
+        return параметры.Length <= 5 && параметры.All(п => ПоддерживаетсяВСобытии(п.ParameterType));
+    }
+
+    static bool ПоддерживаетсяВСобытии(Type тип) =>
+        тип == typeof(string) || тип == typeof(Строка) || тип == typeof(int) || тип == typeof(Число) || тип == typeof(bool) || тип == typeof(Флажок)
+        || тип == typeof(float) || тип == typeof(Дробное) || тип == typeof(Color) || тип == typeof(Цвет) || тип == typeof(Vector2) || тип == typeof(Направление2D)
+        || тип == typeof(Vector3) || тип == typeof(Направление3D) || тип == typeof(Трансформация) || typeof(UnityEngine.Object).IsAssignableFrom(тип);
+
     static string Префикс(string имя) => ((Строка)имя).кириллица ? "" : "_/";
 
     static IEnumerable<Вариант> ВариантыТипа(string раздел, object цель, Type тип)
@@ -151,17 +167,23 @@ public struct Событие
         foreach (Вариант вариант in ВариантыТипа("Объект", new ДействияОбъекта(объект), typeof(ДействияОбъекта)))
             yield return вариант;
 
+        // Одинаковые компоненты различаются номером: «Спавнер», «Спавнер 2», «Спавнер 3»
+        Dictionary<Type, int> сколькоТакихБыло = new Dictionary<Type, int>();
         foreach (Component компонент in объект.GetComponents<Component>())
         {
             if (компонент == null) continue;
 
             Type тип = компонент.GetType();
-            foreach (Вариант вариант in ВариантыТипа(тип.Name, компонент, тип))
+            сколькоТакихБыло.TryGetValue(тип, out int номер);
+            сколькоТакихБыло[тип] = ++номер;
+            string раздел = номер == 1 ? тип.Name : $"{тип.Name} {номер}";
+
+            foreach (Вариант вариант in ВариантыТипа(раздел, компонент, тип))
                 yield return вариант;
 
             if (компонент is Behaviour || компонент is Renderer || компонент is Collider)
             {
-                foreach (Вариант вариант in ВариантыТипа(тип.Name, new ДействияКомпонента(компонент), typeof(ДействияКомпонента)))
+                foreach (Вариант вариант in ВариантыТипа(раздел, new ДействияКомпонента(компонент), typeof(ДействияКомпонента)))
                     yield return вариант;
             }
         }
@@ -487,14 +509,30 @@ internal class СобытиеDrawer : PropertyDrawer
 
         if (go != null)
         {
-            List<Событие.Вариант> варианты = Событие.Варианты(go).ToList();
-            string[] названия = варианты.Select(в => в.название).ToArray();
-            int selectedIndex = Mathf.Max(0, Array.IndexOf(названия, compProp.stringValue));
+            List<Событие.Вариант> все = Событие.Варианты(go).ToList();
+            List<Событие.Вариант> варианты = все.Where(Событие.ВидноВСписке).ToList();
+            string выбрано = compProp.stringValue;
+            int найдено = варианты.FindIndex(в => в.название == выбрано);
+            // Выбранное раньше служебное действие остаётся в списке, а пропавшее (компонент удалили, метод переименовали) не подменяется первым попавшимся
+            string первый = "— выберите действие —";
+            Событие.Вариант? особый = null;
+            if (найдено < 0 && !string.IsNullOrEmpty(выбрано))
+            {
+                int служебный = все.FindIndex(в => в.название == выбрано);
+                if (служебный >= 0) { особый = все[служебный]; первый = "(служебное) " + выбрано.Replace("/", " \u2215"); }
+                else первый = "⚠ Не найдено: " + выбрано.Replace("/", " \u2215");
+            }
+            string[] названия = new[] { первый }.Concat(варианты.Select(в => в.название)).ToArray();
+            int selectedIndex = найдено >= 0 ? найдено + 1 : 0;
 
+            Color былЦвет = GUI.color;
+            if (найдено < 0 && особый == null && !string.IsNullOrEmpty(выбрано)) GUI.color = new Color(1, 0.6f, 0.5f);
             int newIndex = EditorGUI.Popup(GetRect(1), "  Действие", selectedIndex, названия);
-            compProp.stringValue = названия[newIndex];
+            GUI.color = былЦвет;
+            if (newIndex > 0) compProp.stringValue = варианты[newIndex - 1].название;
 
-            List<(Type тип, string подпись)> значения = Значения(варианты[newIndex].член);
+            MemberInfo член = newIndex > 0 ? варианты[newIndex - 1].член : особый?.член;
+            List<(Type тип, string подпись)> значения = член != null ? Значения(член) : new List<(Type, string)>();
             for (int i = 0; i < значения.Count; i++)
             {
                 FieldType fieldType = GetFieldType(значения[i].тип);

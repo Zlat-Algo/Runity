@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -26,6 +26,9 @@ public class Вращение : ПлавноеИзменение
     /// "Да" для 2D-игр: объект крутится вокруг оси Z, как стрелка часов
     /// </summary>
     public Флажок режим2D { get => _режим2D; set => _режим2D = value; }
+
+    // Новый компонент сам выбирает 2D или 3D по объекту, на который его положили
+    void Reset() => _режим2D = ПоискОбъектов.ПохожеНа2D(gameObject);
 
     [SerializeField] float _скорость = 45;
     /// <summary>

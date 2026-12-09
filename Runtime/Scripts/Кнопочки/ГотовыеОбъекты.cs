@@ -1,0 +1,274 @@
+﻿#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Готовые игровые объекты в меню Hierarchy - Runity - Готовые объекты: собраны из компонентов Runity и сразу работают
+internal static class ГотовыеОбъекты
+{
+    static GameObject Создать(MenuCommand команда, string имя)
+    {
+        GameObject объект = new GameObject(имя);
+        GameObjectUtility.SetParentAndAlign(объект, команда.context as GameObject);
+        Undo.RegisterCreatedObjectUndo(объект, "Create " + имя);
+        Selection.activeObject = объект;
+        return объект;
+    }
+
+    static void Закончить(GameObject объект)
+    {
+        Selection.activeObject = объект;
+        СвёрнутыеКомпоненты.Свернуть(объект);
+    }
+
+    // Добавляет в событие действие: объект и выбранный метод, как если бы их выбрали в инспекторе
+    internal static void ДобавитьСобытие(Component компонент, string поле, GameObject объект, string действие)
+    {
+        SerializedObject данные = new SerializedObject(компонент);
+        SerializedProperty список = данные.FindProperty(поле).FindPropertyRelative("события");
+        список.arraySize++;
+        SerializedProperty событие = список.GetArrayElementAtIndex(список.arraySize - 1);
+        событие.FindPropertyRelative("объект").objectReferenceValue = объект;
+        событие.FindPropertyRelative("компонент").stringValue = действие;
+        данные.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static void Внешность2D(GameObject объект, Color цвет, float размер)
+    {
+        объект.AddComponent<Спрайтер>();
+        SpriteRenderer отрисовщик = объект.GetComponent<SpriteRenderer>();
+        отрисовщик.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath("1c08e50202374ce42bca6cb30aa4bbbf"));
+        отрисовщик.color = цвет;
+        объект.transform.localScale = Vector3.one * размер;
+    }
+
+    static void Внешность3D(GameObject объект, ФормаМодели форма, Color цвет, Vector3 размер)
+    {
+        объект.AddComponent<Моделлер>();
+        GameObject образец = GameObject.CreatePrimitive(форма == ФормаМодели.Цилиндр ? PrimitiveType.Cylinder : форма == ФормаМодели.Капсула ? PrimitiveType.Capsule : PrimitiveType.Cube);
+        объект.GetComponent<MeshFilter>().sharedMesh = образец.GetComponent<MeshFilter>().sharedMesh;
+        // Общий материал не перекрашивается: у объекта свой
+        Material материал = new Material(образец.GetComponent<MeshRenderer>().sharedMaterial) { color = цвет, name = объект.name };
+        объект.GetComponent<MeshRenderer>().sharedMaterial = материал;
+        Object.DestroyImmediate(образец);
+        объект.transform.localScale = размер;
+    }
+
+    // Счётчик монет с надписью в углу экрана. Если он уже есть на сцене, берётся он
+    static Счётчик СчётчикМонет()
+    {
+        foreach (Счётчик счётчик in Object.FindObjectsByType<Счётчик>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (счётчик.name == "Монеты") return счётчик;
+
+        GameObject выделено = Selection.activeGameObject;
+        Selection.activeObject = null;
+        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Текст");
+        GameObject надпись = Selection.activeGameObject;
+        Selection.activeObject = выделено;
+        if (надпись == null) return null;
+        надпись.name = "Монеты";
+        RectTransform область = (RectTransform)надпись.transform;
+        область.anchorMin = область.anchorMax = область.pivot = new Vector2(0, 1);
+        область.anchoredPosition = new Vector2(20, -20);
+        область.sizeDelta = new Vector2(300, 50);
+        if (надпись.TryGetComponent(out Text текст)) текст.fontSize = 32;
+        Счётчик новый = надпись.AddComponent<Счётчик>();
+        новый.текстДо = "Монеты: ";
+        return новый;
+    }
+
+    static void Монета(MenuCommand команда, bool режим2D)
+    {
+        GameObject монета = Создать(команда, "Монета");
+        if (режим2D)
+        {
+            Внешность2D(монета, new Color(1, 0.85f, 0.2f), 0.5f);
+            монета.AddComponent<КоллайдерКруг2D>();
+            монета.GetComponent<Collider2D>().isTrigger = true;
+        }
+        else
+        {
+            // Монета-диск стоит на ребре внутри объекта, а сам объект крутится вокруг вертикали - так видно, что она вращается
+            GameObject диск = new GameObject("Модель");
+            Undo.RegisterCreatedObjectUndo(диск, "Create Модель");
+            диск.transform.SetParent(монета.transform, false);
+            Внешность3D(диск, ФормаМодели.Цилиндр, new Color(1, 0.85f, 0.2f), new Vector3(0.6f, 0.05f, 0.6f));
+            диск.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            монета.AddComponent<КоллайдерСфера>();
+            монета.GetComponent<Collider>().isTrigger = true;
+            монета.AddComponent<Вращение>();
+        }
+        Касание касание = монета.AddComponent<Касание>();
+        касание.теги = new Теги("Player");
+        касание.толькоОдинРаз = true;
+
+        Счётчик счётчик = СчётчикМонет();
+        if (счётчик != null) ДобавитьСобытие(касание, "_приВходе", счётчик.gameObject, "Счётчик/ Прибавить ()");
+        ДобавитьСобытие(касание, "_приВходе", монета, "Объект/ Удалить ()");
+        Закончить(монета);
+    }
+
+    [MenuItem("GameObject/Runity/Готовые объекты/2D/Монета", false, -40)]
+    static void Монета2D(MenuCommand команда) => Монета(команда, true);
+
+    [MenuItem("GameObject/Runity/Готовые объекты/3D/Монета", false, -40)]
+    static void Монета3D(MenuCommand команда) => Монета(команда, false);
+
+    static void Чекпоинт(MenuCommand команда, bool режим2D)
+    {
+        GameObject точка = Создать(команда, "Чекпоинт");
+        if (режим2D)
+        {
+            точка.AddComponent<КоллайдерПрямоугольник2D>();
+            BoxCollider2D коробка = точка.GetComponent<BoxCollider2D>();
+            коробка.isTrigger = true;
+            коробка.size = new Vector2(1, 2);
+            коробка.offset = new Vector2(0, 1);
+        }
+        else
+        {
+            точка.AddComponent<КоллайдерКуб>();
+            BoxCollider коробка = точка.GetComponent<BoxCollider>();
+            коробка.isTrigger = true;
+            коробка.size = new Vector3(2, 2, 2);
+            коробка.center = new Vector3(0, 1, 0);
+        }
+        // Флажок, чтобы чекпоинт было видно в игре
+        GameObject флажок = new GameObject("Флажок");
+        Undo.RegisterCreatedObjectUndo(флажок, "Create Флажок");
+        флажок.transform.SetParent(точка.transform, false);
+        if (режим2D)
+        {
+            Внешность2D(флажок, new Color(0.3f, 0.9f, 0.4f), 1);
+            флажок.transform.localScale = new Vector3(0.2f, 2, 1);
+            флажок.transform.localPosition = new Vector3(0, 1, 0);
+        }
+        else
+        {
+            Внешность3D(флажок, ФормаМодели.Цилиндр, new Color(0.3f, 0.9f, 0.4f), new Vector3(0.1f, 1, 0.1f));
+            флажок.transform.localPosition = new Vector3(0, 1, 0);
+        }
+        точка.AddComponent<Чекпоинт>();
+        Закончить(точка);
+    }
+
+    [MenuItem("GameObject/Runity/Готовые объекты/2D/Чекпоинт", false, -40)]
+    static void Чекпоинт2D(MenuCommand команда) => Чекпоинт(команда, true);
+
+    [MenuItem("GameObject/Runity/Готовые объекты/3D/Чекпоинт", false, -40)]
+    static void Чекпоинт3D(MenuCommand команда) => Чекпоинт(команда, false);
+
+    static void Ловушка(MenuCommand команда, bool режим2D)
+    {
+        GameObject ловушка = Создать(команда, "Ловушка");
+        if (режим2D)
+        {
+            Внешность2D(ловушка, new Color(0.9f, 0.2f, 0.2f), 1);
+            ловушка.AddComponent<КоллайдерПрямоугольник2D>();
+            ловушка.GetComponent<Collider2D>().isTrigger = true;
+        }
+        else
+        {
+            Внешность3D(ловушка, ФормаМодели.Куб, new Color(0.9f, 0.2f, 0.2f), new Vector3(1, 0.2f, 1));
+            ловушка.AddComponent<КоллайдерКуб>();
+            ловушка.GetComponent<Collider>().isTrigger = true;
+        }
+        // Зона здоровья сама добавляет Касание: пока игрок стоит в ловушке, он теряет здоровье
+        ЗонаЗдоровья зона = ловушка.AddComponent<ЗонаЗдоровья>();
+        зона.изменение = -1;
+        ловушка.GetComponent<Касание>().теги = new Теги("Player");
+        Закончить(ловушка);
+    }
+
+    [MenuItem("GameObject/Runity/Готовые объекты/2D/Ловушка", false, -40)]
+    static void Ловушка2D(MenuCommand команда) => Ловушка(команда, true);
+
+    [MenuItem("GameObject/Runity/Готовые объекты/3D/Ловушка", false, -40)]
+    static void Ловушка3D(MenuCommand команда) => Ловушка(команда, false);
+
+    [MenuItem("GameObject/Runity/Готовые объекты/2D/Враг", false, -40)]
+    static void Враг2D(MenuCommand команда)
+    {
+        GameObject враг = Создать(команда, "Враг");
+        Внешность2D(враг, new Color(0.6f, 0.2f, 0.8f), 1);
+        враг.AddComponent<КоллайдерПрямоугольник2D>();
+        ФизическоеТело2D тело = враг.AddComponent<ФизическоеТело2D>();
+        тело.позволитьВращаться = false;
+        Здоровье здоровье = враг.AddComponent<Здоровье>();
+        здоровье.максимальное = 3;
+        здоровье.текущее = 3;
+        Брождение брождение = враг.AddComponent<Брождение>();
+        брождение.режим2D = true;
+        // Враг ходит по земле, а не летает к точкам в воздухе
+        брождение.толькоПоГоризонтали = true;
+
+        // Касаясь игрока, враг ранит его. Для этого у врага есть чуть больший невидимый триггер
+        GameObject урон = new GameObject("Урон");
+        Undo.RegisterCreatedObjectUndo(урон, "Create Урон");
+        урон.transform.SetParent(враг.transform, false);
+        урон.AddComponent<КоллайдерПрямоугольник2D>();
+        BoxCollider2D зона = урон.GetComponent<BoxCollider2D>();
+        зона.isTrigger = true;
+        зона.size = new Vector2(1.2f, 1.2f);
+        урон.AddComponent<ЗонаЗдоровья>().изменение = -1;
+        урон.GetComponent<Касание>().теги = new Теги("Player");
+        Закончить(враг);
+    }
+
+    [MenuItem("GameObject/Runity/Готовые объекты/3D/Враг", false, -40)]
+    static void Враг3D(MenuCommand команда)
+    {
+        GameObject враг = Создать(команда, "Враг");
+        GameObject тело = new GameObject("Модель");
+        Undo.RegisterCreatedObjectUndo(тело, "Create Модель");
+        тело.transform.SetParent(враг.transform, false);
+        тело.transform.localPosition = new Vector3(0, 1, 0);
+        Внешность3D(тело, ФормаМодели.Капсула, new Color(0.6f, 0.2f, 0.8f), Vector3.one);
+        враг.AddComponent<КоллайдерКапсула>();
+        CapsuleCollider капсула = враг.GetComponent<CapsuleCollider>();
+        капсула.center = new Vector3(0, 1, 0);
+        капсула.height = 2;
+        капсула.radius = 0.5f;
+        враг.AddComponent<ФизическоеТело>();
+        враг.GetComponent<Rigidbody>().freezeRotation = true;
+        Здоровье здоровье = враг.AddComponent<Здоровье>();
+        здоровье.максимальное = 3;
+        здоровье.текущее = 3;
+        Брождение брождение = враг.AddComponent<Брождение>();
+        брождение.режим2D = false;
+
+        GameObject урон = new GameObject("Урон");
+        Undo.RegisterCreatedObjectUndo(урон, "Create Урон");
+        урон.transform.SetParent(враг.transform, false);
+        урон.AddComponent<КоллайдерКуб>();
+        BoxCollider зона = урон.GetComponent<BoxCollider>();
+        зона.isTrigger = true;
+        зона.center = new Vector3(0, 1, 0);
+        зона.size = new Vector3(1.4f, 2.2f, 1.4f);
+        урон.AddComponent<ЗонаЗдоровья>().изменение = -1;
+        урон.GetComponent<Касание>().теги = new Теги("Player");
+        Закончить(враг);
+    }
+
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Прицел", false, 19)]
+    static void Прицел(MenuCommand команда)
+    {
+        GameObject выделено = Selection.activeGameObject;
+        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Картинка");
+        GameObject прицел = Selection.activeGameObject;
+        if (прицел == null || прицел == выделено) return;
+        прицел.name = "Прицел";
+        RectTransform область = (RectTransform)прицел.transform;
+        область.anchorMin = область.anchorMax = область.pivot = new Vector2(0.5f, 0.5f);
+        область.anchoredPosition = Vector2.zero;
+        область.sizeDelta = new Vector2(8, 8);
+        if (прицел.TryGetComponent(out Image картинка))
+        {
+            картинка.color = new Color(1, 1, 1, 0.9f);
+            // Прицел не должен перехватывать клики мыши
+            картинка.raycastTarget = false;
+        }
+        Закончить(прицел);
+    }
+}
+#endif

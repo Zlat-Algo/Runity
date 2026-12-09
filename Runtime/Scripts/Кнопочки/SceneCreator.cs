@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -32,6 +32,29 @@ public static class SceneCreator
         );
     }
 
+    // Совсем пустая сцена при запуске показывает «No cameras rendering». Поэтому в новой сцене сразу есть камера,
+    // а в 3D - ещё и солнце. 2D или 3D - как выбрано в проекте
+    static void НаполнитьСцену(UnityEngine.SceneManagement.Scene сцена)
+    {
+        bool режим2D = EditorSettings.defaultBehaviorMode == EditorBehaviorMode.Mode2D;
+
+        GameObject камера = new GameObject("Камера") { tag = "MainCamera" };
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(камера, сцена);
+        камера.transform.position = режим2D ? new Vector3(0, 0, -10) : new Vector3(0, 1, -10);
+        Камера своя = камера.AddComponent<Камера>();
+        своя.перспектива = !режим2D;
+        своя.близостьОтрисовки = режим2D ? 0.3 : 0.01;
+        камера.AddComponent<СлушательЗвука>();
+
+        if (!режим2D)
+        {
+            GameObject солнце = new GameObject("Солнце");
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(солнце, сцена);
+            солнце.transform.rotation = Quaternion.Euler(50, -30, 0);
+            солнце.AddComponent<Свет>().тип = ТипСвета.Направленный;
+        }
+    }
+
     private sealed class CreateSceneAction : AssetCreationEndAction
     {
         public override void Action(
@@ -53,6 +76,7 @@ public static class SceneCreator
 
             try
             {
+                НаполнитьСцену(scene);
                 EditorSceneManager.SaveScene(scene, temporaryPath);
 
                 AssetDatabase.MoveAsset(temporaryPath, pathName);

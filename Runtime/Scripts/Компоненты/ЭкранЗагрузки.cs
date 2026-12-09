@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Экран, который закрывает игру, пока грузится следующая сцена, и показывает, сколько загрузилось.
 /// Он хранится образцом (префабом) и появляется сам при каждом переходе через Сцены. Какой образец использовать, выбирается в компоненте Сцены или в коде через Сцены.экранЗагрузки, а если не выбран - берётся «Экран загрузки» из папки Resources
-/// и исчезает, когда сцена загрузилась. На сцену его класть не нужно. Создать образец: Assets - Create - Runity - Экран загрузки
+/// и исчезает, когда сцена загрузилась. На сцену его класть не нужно. Создать образец: правый клик в окне Project - Runity - Экран загрузки
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CanvasGroup))]
@@ -240,7 +240,7 @@ internal class ЭкранЗагрузкиEditor : RunityEditor<ЭкранЗаг�
         if (!EditorUtility.IsPersistent(компонент))
         {
             Текст($"Экрану не нужно лежать на сцене. Сохраните его образцом (префабом) в папке Resources с именем «{ЭкранЗагрузки.имяОбразца}» - " +
-                  "или создайте готовый через Assets - Create - Runity - Экран загрузки", MessageType.Warning);
+                  "или создайте готовый через правый клик в окне Project - Runity - Экран загрузки", MessageType.Warning);
         }
         else if (компонент.transform.root.name != ЭкранЗагрузки.имяОбразца || !AssetDatabase.GetAssetPath(компонент).Contains("/Resources/"))
         {
@@ -256,7 +256,7 @@ internal class ЭкранЗагрузкиEditor : RunityEditor<ЭкранЗаг�
         Пробел();
 
         Поле("Минимальное время", x => x.минимальноеВремя, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Плавность", x => x.плавность, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Появление и исчезание (сек)", x => x.плавность, (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
 

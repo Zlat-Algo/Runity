@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -11,6 +11,72 @@ public enum НаправлениеВзгляда2D { Вправо, Вверх, �
 /// </summary>
 public static class ПоискОбъектов
 {
+    /// <summary>
+    /// Мгновенно переносит объект. Персонажа (CharacterController) и физическое тело нельзя просто передвинуть:
+    /// они вернули бы себя на место или прилетели бы плавно, поэтому они переносятся по-своему
+    /// </summary>
+    public static void Телепортировать(GameObject объект, Vector3 куда, Quaternion? поворот = null)
+    {
+        if (объект == null) return;
+        Quaternion новыйПоворот = поворот ?? объект.transform.rotation;
+        CharacterController контроллер = объект.GetComponent<CharacterController>();
+        bool былВключён = контроллер != null && контроллер.enabled;
+        if (былВключён) контроллер.enabled = false;
+        объект.transform.SetPositionAndRotation(куда, новыйПоворот);
+        if (былВключён) контроллер.enabled = true;
+        if (объект.TryGetComponent(out Rigidbody тело) && !тело.isKinematic)
+        {
+            тело.position = куда;
+            тело.rotation = новыйПоворот;
+            тело.linearVelocity = Vector3.zero;
+            тело.angularVelocity = Vector3.zero;
+        }
+        if (объект.TryGetComponent(out Rigidbody2D тело2D))
+        {
+            тело2D.position = куда;
+            тело2D.linearVelocity = Vector2.zero;
+            тело2D.angularVelocity = 0;
+        }
+        Physics.SyncTransforms();
+        Physics2D.SyncTransforms();
+    }
+
+    /// <summary>
+    /// Ближайший к точке объект с тегом Player (обычно точка - камера). Если игроков несколько, берётся тот, на кого смотрят
+    /// </summary>
+    public static Transform ИгрокРядом(Vector3 точка)
+    {
+        Transform лучший = null;
+        float ближе = float.MaxValue;
+        foreach (GameObject игрок in GameObject.FindGameObjectsWithTag("Player"))
+        {
+            float расстояние = (игрок.transform.position - точка).sqrMagnitude;
+            if (расстояние < ближе) { ближе = расстояние; лучший = игрок.transform; }
+        }
+        return лучший;
+    }
+
+    /// <summary>
+    /// Угадывает, 2D ли этот объект: по его физике, отрисовке и камере. Компоненты с «Режимом 2D» так выбирают его сами при добавлении
+    /// </summary>
+    public static Флажок ПохожеНа2D(GameObject объект)
+    {
+        if (объект != null)
+        {
+            foreach (Transform часть in объект.GetComponentsInParent<Transform>(true))
+            {
+                if (часть.TryGetComponent(out Rigidbody2D _) || часть.TryGetComponent(out Collider2D _) || часть.TryGetComponent(out SpriteRenderer _)) return true;
+                if (часть.TryGetComponent(out Rigidbody _) || часть.TryGetComponent(out Collider _) || часть.TryGetComponent(out MeshRenderer _)
+                    || часть.TryGetComponent(out SkinnedMeshRenderer _) || часть.TryGetComponent(out CharacterController _)) return false;
+            }
+        }
+#if UNITY_EDITOR
+        return UnityEditor.EditorSettings.defaultBehaviorMode == UnityEditor.EditorBehaviorMode.Mode2D;
+#else
+        return Camera.main != null && Camera.main.orthographic;
+#endif
+    }
+
     /// <summary>
     /// Даёт все объекты с коллайдерами внутри круга (в 2D) или шара (в 3D)
     /// </summary>

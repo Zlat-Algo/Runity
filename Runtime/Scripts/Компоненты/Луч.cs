@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -35,6 +35,9 @@ public class Луч : RunityComponent
     /// "Да" для 2D-игр
     /// </summary>
     public Флажок режим2D { get => _режим2D; set => _режим2D = value; }
+
+    // Новый компонент сам выбирает 2D или 3D по объекту, на который его положили
+    void Reset() => _режим2D = ПоискОбъектов.ПохожеНа2D(gameObject);
 
     [SerializeField] НаправлениеЛуча _направление;
     /// <summary>

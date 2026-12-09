@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -8,7 +9,6 @@ using UnityEngine;
 /// Объект подпрыгивает по кнопке. Нужно физическое тело
 /// </summary>
 [DisallowMultipleComponent]
-[RequireComponent(typeof(ФизическоеТелоЛюбое))]
 [AddComponentMenu("  Runity/ Передвижение/ Управление игроком/Прыжок")]
 public class Прыжок : RunityComponent
 {
@@ -18,6 +18,38 @@ public class Прыжок : RunityComponent
     {
         contacts.Clear();
         земля.Clear();
+        касания.Clear();
+        опоры.Clear();
+    }
+
+    // У объекта может быть несколько коллайдеров, в том числе на дочерних объектах (модель, ноги).
+    // Для каждой поверхности помним, какие из своих коллайдеров её касаются и для каких она снизу
+    readonly Dictionary<Component, HashSet<Component>> касания = new Dictionary<Component, HashSet<Component>>();
+    readonly Dictionary<Component, HashSet<Component>> опоры = new Dictionary<Component, HashSet<Component>>();
+
+    void Коснулся(Component свой, Component поверхность, bool снизу)
+    {
+        if (!касания.TryGetValue(поверхность, out HashSet<Component> свои)) касания[поверхность] = свои = new HashSet<Component>();
+        свои.Add(свой);
+        if (!contacts.Contains(поверхность)) contacts.Add(поверхность);
+        if (!опоры.TryGetValue(поверхность, out HashSet<Component> снизуСвои)) опоры[поверхность] = снизуСвои = new HashSet<Component>();
+        if (снизу) снизуСвои.Add(свой);
+        else снизуСвои.Remove(свой);
+        ОтметитьЗемлю(поверхность, снизуСвои.Count > 0);
+    }
+
+    void Перестал(Component свой, Component поверхность)
+    {
+        if (касания.TryGetValue(поверхность, out HashSet<Component> свои)) свои.Remove(свой);
+        if (опоры.TryGetValue(поверхность, out HashSet<Component> снизуСвои)) снизуСвои.Remove(свой);
+        if (свои == null || свои.Count == 0)
+        {
+            касания.Remove(поверхность);
+            опоры.Remove(поверхность);
+            contacts.Remove(поверхность);
+            ОтметитьЗемлю(поверхность, false);
+        }
+        else ОтметитьЗемлю(поверхность, снизуСвои != null && снизуСвои.Count > 0);
     }
 
     void Awake() => оригинальныйКомпонент = GetComponent<ФизическоеТелоЛюбое>();
@@ -126,11 +158,14 @@ public class Прыжок : RunityComponent
 
     void Update()
     {
-        contacts.RemoveAll(контакт => контакт == null);
+        if (contacts.RemoveAll(контакт => контакт == null) > 0)
+        {
+            foreach (Component удалённый in касания.Keys.Where(к => к == null).ToList()) { касания.Remove(удалённый); опоры.Remove(удалённый); }
+        }
         if (земля.RemoveWhere(поверхность => поверхность == null) > 0 && земля.Count == 0) Оторвался();
 
         if (наЗемле) былНаЗемле = Time.time;
-        if (Time.timeScale > 0 && клавишаНажата) нажат = Time.time;
+        if (Управление.игрокУправляет && клавишаНажата) нажат = Time.time;
         if (Time.time - нажат > (float)буферПрыжка) return;
 
         // С земли можно прыгнуть и чуть позже схода с края - это «время койота»
@@ -154,7 +189,12 @@ public class Прыжок : RunityComponent
         прыгнулСЗемли = false;
         ВосстановитьПрыжкиВВоздухе();
         _приПриземлении.Вызвать();
-        if (клавишаУдерживается && покаДержишь) Прыгнуть();
+        if (клавишаУдерживается && покаДержишь)
+        {
+            // Это прыжок с земли: повторное нажатие сразу после него не должно давать лишний прыжок в воздухе
+            прыгнулСЗемли = true;
+            Прыгнуть();
+        }
     }
 
     void Оторвался() => _приОтрывеОтЗемли.Вызвать();
@@ -206,40 +246,24 @@ public class Прыжок : RunityComponent
 
     void Коснулся3D(Collision collision)
     {
-        if (!TryGetComponent(out Collider myCollider) || collision.thisCollider != myCollider) return;
-        if (!contacts.Contains(collision.collider)) contacts.Add(collision.collider);
         bool этоЗемля = false;
         for (int i = 0; i < collision.contactCount; i++) этоЗемля |= collision.GetContact(i).normal.y > 0.5f;
-        ОтметитьЗемлю(collision.collider, этоЗемля);
+        Коснулся(collision.thisCollider, collision.collider, этоЗемля);
     }
 
-    void OnCollisionExit(Collision collision)
-    {
-        if (TryGetComponent(out Collider myCollider) && collision.thisCollider == myCollider) Перестал(collision.collider);
-    }
-
-    void Перестал(Component поверхность)
-    {
-        contacts.Remove(поверхность);
-        ОтметитьЗемлю(поверхность, false);
-    }
+    void OnCollisionExit(Collision collision) => Перестал(collision.thisCollider, collision.collider);
 
     void OnCollisionEnter2D(Collision2D collision) => Коснулся2D(collision);
     void OnCollisionStay2D(Collision2D collision) => Коснулся2D(collision);
 
     void Коснулся2D(Collision2D collision)
     {
-        if (!TryGetComponent(out Collider2D myCollider) || collision.otherCollider != myCollider) return;
-        if (!contacts.Contains(collision.collider)) contacts.Add(collision.collider);
         bool этоЗемля = false;
         for (int i = 0; i < collision.contactCount; i++) этоЗемля |= collision.GetContact(i).normal.y > 0.5f;
-        ОтметитьЗемлю(collision.collider, этоЗемля);
+        Коснулся(collision.otherCollider, collision.collider, этоЗемля);
     }
 
-    void OnCollisionExit2D(Collision2D collision)
-    {
-        if (TryGetComponent(out Collider2D myCollider) && collision.otherCollider == myCollider) Перестал(collision.collider);
-    }
+    void OnCollisionExit2D(Collision2D collision) => Перестал(collision.otherCollider, collision.collider);
 }
 
 #if UNITY_EDITOR
@@ -255,8 +279,21 @@ internal class ПрыжокEditor : RunityEditor<Прыжок>
 
         ПредупреждениеПроУправление();
 
-        Поле("Сила прыжка", x => x.силаПрыжка,
+        // Прыжок толкает физическое тело - без него прыгать нечем
+        if (!компонент.TryGetComponent(out ФизическоеТелоЛюбое _))
+        {
+            Текст("Прыжку нужно физическое тело. Добавьте его кнопкой ниже (или используйте Персонажа - у него свой прыжок)", MessageType.Warning);
+            НачатьГоризонтальнуюГруппу();
+            Кнопка("Физическое тело 2D", () => { foreach (Object цель in targets) Undo.AddComponent<ФизическоеТело2D>(((Прыжок)цель).gameObject); });
+            Кнопка("Физическое тело 3D", () => { foreach (Object цель in targets) Undo.AddComponent<ФизическоеТело>(((Прыжок)цель).gameObject); });
+            ЗакончитьГоризонтальнуюГруппу();
+        }
+
+        Поле("Сила прыжка (м/с)", x => x.силаПрыжка,
             (title, value) => EditorGUILayout.FloatField(title, value));
+        // Сила прыжка - это скорость вверх, а высота зависит ещё и от гравитации. Подсказываем, как высоко получится
+        float тяжесть = компонент.TryGetComponent(out Rigidbody2D тело2D) ? Physics2D.gravity.magnitude * Mathf.Abs(тело2D.gravityScale) : Physics.gravity.magnitude;
+        if (тяжесть > 0.01f) Текст($"Высота прыжка примерно {(float)компонент.силаПрыжка * компонент.силаПрыжка / (2 * тяжесть):0.0#} м");
 
         Пробел();
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -27,6 +27,12 @@ public class ОтветДиалога
 
     [Подсказка("Если написать сюда слово, то при выборе ответа сработает реакция с таким же словом у Собеседника или Окна диалога")]
     public string метка = "";
+
+    [Подсказка("Ответ показывается, только если этот флажок диалогов включён. «!имя» - только если выключен. Пусто - всегда")]
+    public string условие = "";
+
+    [Подсказка("Какой флажок диалогов включить при выборе ответа, например «помогИгроку». «!имя» выключает флажок")]
+    public string запомнить = "";
 }
 
 /// <summary>
@@ -55,6 +61,9 @@ public class РепликаДиалога
 
     [Подсказка("Если написать сюда слово, то при показе реплики сработает реакция с таким же словом")]
     public string метка = "";
+
+    [Подсказка("Реплика показывается, только если этот флажок диалогов включён. «!имя» - только если выключен. Пусто - всегда. Пропущенная реплика переходит дальше, как указано в ней")]
+    public string условие = "";
 }
 
 /// <summary>
@@ -73,6 +82,63 @@ public class Диалог : ScriptableObject
     /// Даёт реплику по номеру или пусто, если такой нет
     /// </summary>
     public РепликаДиалога Реплика(Число номер) => номер >= 0 && номер < _реплики.Count ? _реплики[номер] : null;
+
+    // Флажки диалогов хранятся в сохранениях под своим префиксом, а их список - отдельно, чтобы их можно было сбросить для новой игры
+    const string префиксФлажка = "Runity.Флажок.";
+    const string ключСписка = "Runity.Флажки";
+
+    /// <summary>
+    /// Даёт "да", если условие выполнено: флажок диалогов с таким именем включён («!имя» - выключен). Пустое условие выполнено всегда
+    /// </summary>
+    public static Флажок УсловиеВыполнено(Строка условие)
+    {
+        string текст = ((string)условие ?? "").Trim();
+        if (текст.Length == 0) return true;
+        bool наоборот = текст.StartsWith("!");
+        if (наоборот) текст = текст.Substring(1).Trim();
+        return (PlayerPrefs.GetInt(префиксФлажка + текст, 0) == 1) != наоборот;
+    }
+
+    /// <summary>
+    /// Включает флажок диалогов с таким именем («!имя» - выключает). Флажки помнятся между запусками игры, пока их не сбросят
+    /// </summary>
+    public static void Запомнить(Строка что)
+    {
+        string текст = ((string)что ?? "").Trim();
+        if (текст.Length == 0) return;
+        bool выключить = текст.StartsWith("!");
+        if (выключить) текст = текст.Substring(1).Trim();
+        if (текст.Length == 0) return;
+        if (выключить) PlayerPrefs.DeleteKey(префиксФлажка + текст);
+        else
+        {
+            PlayerPrefs.SetInt(префиксФлажка + текст, 1);
+            List<string> список = ВключённыеФлажки();
+            if (!список.Contains(текст)) { список.Add(текст); PlayerPrefs.SetString(ключСписка, string.Join("\n", список)); }
+        }
+        Сохранения.ЗаписатьПозже();
+    }
+
+    /// <summary>
+    /// Выключает все флажки диалогов - например, для новой игры
+    /// </summary>
+    public static void СброситьФлажки()
+    {
+        foreach (string имя in ВключённыеФлажки()) PlayerPrefs.DeleteKey(префиксФлажка + имя);
+        PlayerPrefs.DeleteKey(ключСписка);
+        Сохранения.ЗаписатьПозже();
+    }
+
+    /// <summary>
+    /// Имена включённых флажков диалогов
+    /// </summary>
+    public static List<string> ВключённыеФлажки()
+    {
+        List<string> список = new List<string>();
+        foreach (string имя in PlayerPrefs.GetString(ключСписка, "").Split('\n'))
+            if (имя.Length > 0 && PlayerPrefs.GetInt(префиксФлажка + имя, 0) == 1 && !список.Contains(имя)) список.Add(имя);
+        return список;
+    }
 
     /// <summary>
     /// Куда ведёт переход от реплики с этим номером. -1 означает конец разговора
@@ -108,9 +174,25 @@ internal class ДиалогEditor : Editor
 
             EditorGUILayout.BeginHorizontal();
             реплика.isExpanded = EditorGUILayout.Foldout(реплика.isExpanded, $"{i}. {говорящий}: {кратко}", true);
-            if (GUILayout.Button(new GUIContent("✕", "Удалить реплику"), EditorStyles.miniButton, GUILayout.Width(24)))
+            using (new EditorGUI.DisabledScope(i == 0))
+                if (GUILayout.Button(new GUIContent("▲", "Поднять реплику выше. Ответы, которые ведут к ней, поправятся сами"), EditorStyles.miniButtonLeft, GUILayout.Width(24)))
+                {
+                    Переставить(реплики, i, i - 1);
+                    EditorGUILayout.EndHorizontal();
+                    break;
+                }
+            using (new EditorGUI.DisabledScope(i == реплики.arraySize - 1))
+                if (GUILayout.Button(new GUIContent("▼", "Опустить реплику ниже. Ответы, которые ведут к ней, поправятся сами"), EditorStyles.miniButtonMid, GUILayout.Width(24)))
+                {
+                    Переставить(реплики, i, i + 1);
+                    EditorGUILayout.EndHorizontal();
+                    break;
+                }
+            if (GUILayout.Button(new GUIContent("✕", "Удалить реплику"), EditorStyles.miniButtonRight, GUILayout.Width(24))
+                && EditorUtility.DisplayDialog("Удалить реплику?", $"Удалить реплику {i} ({говорящий}: {кратко})? Ответы, которые вели к ней, будут заканчивать разговор", "Удалить", "Отмена"))
             {
-                реплики.DeleteArrayElementAtIndex(i);
+                Удалить(реплики, i);
+                EditorGUILayout.EndHorizontal();
                 break;
             }
             EditorGUILayout.EndHorizontal();
@@ -146,6 +228,44 @@ internal class ДиалогEditor : Editor
 
         EditorGUILayout.Space();
         Справка.ОтобразитьВИнспекторе(typeof(Диалог), new[] { "реплики" });
+    }
+
+    // Все переходы «К реплике» в диалоге: у самих реплик и у их ответов
+    static System.Collections.Generic.IEnumerable<SerializedProperty> Переходы(SerializedProperty реплики)
+    {
+        for (int i = 0; i < реплики.arraySize; i++)
+        {
+            SerializedProperty реплика = реплики.GetArrayElementAtIndex(i);
+            yield return реплика;
+            SerializedProperty ответы = реплика.FindPropertyRelative("ответы");
+            for (int j = 0; j < ответы.arraySize; j++) yield return ответы.GetArrayElementAtIndex(j);
+        }
+    }
+
+    // Номера реплик сдвигаются, поэтому переходы на них исправляются: иначе ответы молча вели бы не туда
+    static void Удалить(SerializedProperty реплики, int номер)
+    {
+        foreach (SerializedProperty переход in Переходы(реплики))
+        {
+            if (переход.FindPropertyRelative("переход").enumValueIndex != (int)ПереходДиалога.КРеплике) continue;
+            SerializedProperty куда = переход.FindPropertyRelative("номерРеплики");
+            if (куда.intValue == номер) переход.FindPropertyRelative("переход").enumValueIndex = (int)ПереходДиалога.Закончить;
+            else if (куда.intValue > номер) куда.intValue--;
+        }
+        реплики.DeleteArrayElementAtIndex(номер);
+    }
+
+    static void Переставить(SerializedProperty реплики, int откуда, int куда)
+    {
+        foreach (SerializedProperty переход in Переходы(реплики))
+        {
+            if (переход.FindPropertyRelative("переход").enumValueIndex != (int)ПереходДиалога.КРеплике) continue;
+            SerializedProperty номер = переход.FindPropertyRelative("номерРеплики");
+            if (номер.intValue == откуда) номер.intValue = куда;
+            else if (номер.intValue == куда) номер.intValue = откуда;
+        }
+        // «Дальше» у соседних реплик означает «к следующей по порядку», и после перестановки это честно другая реплика
+        реплики.MoveArrayElement(откуда, куда);
     }
 }
 #endif

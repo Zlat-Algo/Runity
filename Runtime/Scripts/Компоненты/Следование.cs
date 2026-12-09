@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -152,7 +152,7 @@ internal class СледованиеEditor : RunityEditor<Следование>
                 (title, value) => EditorGUILayout.Vector3Field(title, value));
         }
 
-        Поле("Плавность", x => x.плавность,
+        Поле("Скорость догоняния (0 - сразу)", x => x.плавность,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();

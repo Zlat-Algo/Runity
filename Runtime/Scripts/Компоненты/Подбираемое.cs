@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -12,6 +12,15 @@ public class Подбираемое : RunityComponent
 {
     protected override void OnEnable() { }
     protected override void OnDisable() { }
+
+    [SerializeField] Теги _теги = new Теги();
+    /// <summary>
+    /// Кто может подобрать. Если теги не выбраны - любой, у кого есть Инвентарь
+    /// </summary>
+    public Теги теги { get => _теги; set => _теги = value ?? new Теги(); }
+
+    // Новое подбираемое подбирает только игрок
+    void Reset() => _теги = new Теги("Player");
 
     [SerializeField] Вещь _вещь;
     /// <summary>
@@ -53,7 +62,7 @@ public class Подбираемое : RunityComponent
 
     void Подобрать(GameObject кто)
     {
-        if (подобран) return;
+        if (подобран || !_теги.Подходит(кто)) return;
 
         Инвентарь инвентарь = кто.GetComponentInParent<Инвентарь>();
         if (инвентарь == null) return;
@@ -114,6 +123,8 @@ internal class ПодбираемоеEditor : RunityEditor<Подбираемо�
 
         Поле("Удалить после подбора", x => x.удалитьПослеПодбора,
             (title, value) => EditorGUILayout.Toggle(title, value));
+
+        ОтобразитьТеги("Кто подбирает", "_теги");
 
         Пробел();
 

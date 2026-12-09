@@ -21,7 +21,7 @@ public class Взаимодействие : RunityComponent
     }
 
     /// <summary>
-    /// С какого расстояния от камеры можно взаимодействовать
+    /// С какого расстояния от игрока (объекта с тегом Player) можно взаимодействовать. Если игрока нет - от камеры
     /// </summary>
     [SerializeField] float _дальностьВзаимодействия = 5;
     public float дальностьВзаимодействия{ get => _дальностьВзаимодействия; set => _дальностьВзаимодействия = value;}
@@ -35,7 +35,7 @@ public class Взаимодействие : RunityComponent
     /// <summary>
     /// Если "нет", то взаимодействовать можно только один раз
     /// </summary>
-    [SerializeField] bool _многоразовый;
+    [SerializeField] bool _многоразовый = да;
     public bool многоразовый { get => _многоразовый; set => _многоразовый = value; }
 
     /// <summary>
@@ -88,7 +88,7 @@ public class Взаимодействие : RunityComponent
         }
 
         // Пока игра стоит (пауза, разговор), нажатия не считаются
-        if (взаимодействиеДоступно && Time.timeScale > 0 && ((!ЛКМВместоЕ && Управление.использоватьНажато) || (ЛКМВместоЕ && Управление.ЛКМНажата)))
+        if (взаимодействиеДоступно && Управление.игрокУправляет && ((!ЛКМВместоЕ && Управление.использоватьНажато) || (ЛКМВместоЕ && Управление.ЛКМНажата)))
         {
             Взаимодействовать();
         }
@@ -123,6 +123,7 @@ public class Взаимодействие : RunityComponent
             подПрицелом = null;
             расстояниеДоЦели = float.MaxValue;
             Camera камера = Camera.main;
+            игрок = камера != null ? ПоискОбъектов.ИгрокРядом(камера.transform.position) : null;
             if (камера != null)
             {
                 Vector2 точка = Мышка.режим == РежимМышки.Отключенная || UnityEngine.InputSystem.Mouse.current == null ? new Vector2(Screen.width / 2f, Screen.height / 2f) : (Vector2)Мышка.позицияНаЭкране;
@@ -134,8 +135,19 @@ public class Взаимодействие : RunityComponent
         return подПрицелом;
     }
 
+    static Transform игрок;
+
+    // Расстояние меряется от игрока: камера от третьего лица стоит в нескольких метрах позади него
+    static float ОтИгрока(Vector3 точка, float запасное)
+    {
+        if (игрок == null) return запасное;
+        Bounds тело = игрок.TryGetComponent(out Collider к3) ? к3.bounds : игрок.TryGetComponent(out Collider2D к2) ? к2.bounds : new Bounds(игрок.position, Vector3.zero);
+        return Vector3.Distance(тело.ClosestPoint(точка), точка);
+    }
+
     static void НайтиВ3D(Ray луч)
     {
+        float ближеВсегоПоЛучу = float.MaxValue;
         int сколько = Physics.RaycastNonAlloc(луч, попадания, 1000, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
         // Попадания приходят не по порядку: если их больше, чем помещается, ближайшее могло потеряться - ищем с запасом
         if (сколько == попадания.Length)
@@ -146,14 +158,16 @@ public class Взаимодействие : RunityComponent
         for (int i = 0; i < сколько; i++)
         {
             RaycastHit попадание = попадания[i];
-            if (попадание.distance >= расстояниеДоЦели) continue;
+            if (попадание.distance >= ближеВсегоПоЛучу) continue;
             // Невидимые зоны-триггеры не загораживают объекты, если с ними самими нельзя взаимодействовать
             if (попадание.collider.isTrigger && попадание.collider.GetComponentInParent<Взаимодействие>() == null) continue;
             // Свой персонаж тоже не загораживает: камера стоит внутри него (первое лицо) или за ним (третье лицо).
             // Другие персонажи (жители, торговцы) не пропускаются - с ними можно говорить
             if (попадание.collider is CharacterController && (попадание.collider.transform.root.CompareTag("Player") || попадание.collider.bounds.Contains(луч.origin))) continue;
+            if (игрок != null && попадание.collider.transform.IsChildOf(игрок)) continue;
             подПрицелом = попадание.collider.transform;
-            расстояниеДоЦели = попадание.distance;
+            ближеВсегоПоЛучу = попадание.distance;
+            расстояниеДоЦели = ОтИгрока(попадание.point, попадание.distance);
         }
     }
 
@@ -163,7 +177,9 @@ public class Взаимодействие : RunityComponent
         Collider2D найденный = Physics2D.OverlapPoint(вМире);
         if (найденный == null) return;
         подПрицелом = найденный.transform;
-        расстояниеДоЦели = Vector2.Distance(камера.transform.position, найденный.transform.position);
+        Vector3 откуда = игрок != null ? игрок.position : камера.transform.position;
+        Vector2 ближняяТочка = найденный.ClosestPoint(откуда);
+        расстояниеДоЦели = игрок != null ? ОтИгрока(ближняяТочка, 0) : Vector2.Distance(откуда, найденный.transform.position);
     }
 }
 

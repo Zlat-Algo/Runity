@@ -5,8 +5,8 @@ using UnityEngine;
 // Игроки от первого и третьего лица: без модели или сразу с персонажем Runity, у которого работают анимации
 internal static class ИгрокиRunity
 {
-    const string первое = "GameObject/Runity/Передвижение/Игроки/Игрок (от первого лица)/";
-    const string третье = "GameObject/Runity/Передвижение/Игроки/Игрок (от третьего лица)/";
+    const string первое = "GameObject/Runity/Передвижение/Игроки/Игрок 3D (от первого лица)/";
+    const string третье = "GameObject/Runity/Передвижение/Игроки/Игрок 3D (от третьего лица)/";
 
     /// <summary>
     /// Создаёт игрока. Если указан персонаж, его модель стоит внутри, анимации переключаются сами,
@@ -66,15 +66,23 @@ internal static class ИгрокиRunity
         }
         else
         {
-            Vector3 куда = игрок.transform.position + Vector3.up * (модель != null ? рост * 0.6f : 0);
+            float высотаВзгляда = модель != null ? рост * 0.8f : 0.6f;
+            Vector3 куда = игрок.transform.position + Vector3.up * высотаВзгляда;
             камера.transform.position = игрок.transform.position + new Vector3(0, 2 + рост, -3.5f * рост - 1);
             камера.transform.LookAt(куда);
-            камера.AddComponent<Следование>().цель = игрок.transform;
+            // Мышь вращает камеру вокруг игрока, а игрок идёт туда, куда смотрит камера
+            КамераВокругИгрока вокруг = камера.AddComponent<КамераВокругИгрока>();
+            вокруг.цель = игрок.transform;
+            вокруг.высотаВзгляда = высотаВзгляда;
+            float расстояние = Vector3.Distance(камера.transform.position, куда);
+            вокруг.дальше = Mathf.Max(12, расстояние * 2);
+            вокруг.расстояние = расстояние;
         }
         Камера свояКамера = камера.AddComponent<Камера>();
         свояКамера.перспектива = true;
         свояКамера.близостьОтрисовки = 0.01;
-        if (Object.FindAnyObjectByType<AudioListener>() == null) камера.AddComponent<СлушательЗвука>();
+        // Камера игрока становится главной вместо прежней, иначе звук и мышь работали бы от старой неподвижной камеры
+        RunityCustomObjects.СделатьГлавнойКамерой(камера, true);
 
         Selection.activeObject = игрок;
         СвёрнутыеКомпоненты.Свернуть(игрок);

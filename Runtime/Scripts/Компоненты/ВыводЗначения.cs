@@ -76,14 +76,19 @@ public class ВыводЗначения : RunityComponent
     MemberInfo член;
 
     // Что можно выбрать в поле: все свойства с чтением и открытые поля всех компонентов объекта
-    internal static IEnumerable<(string название, object цель, MemberInfo член)> Варианты(GameObject объект)
+    // Для списка в инспекторе берутся только свойства самого компонента (как в событиях): унаследованные от Unity
+    // enabled, hideFlags, tag и т.п. только мешали бы. Уже выбранное раньше унаследованное свойство продолжает работать
+    internal static IEnumerable<(string название, object цель, MemberInfo член)> Варианты(GameObject объект, bool дляСписка = false)
     {
         foreach (Component компонент in объект.GetComponents<Component>())
         {
             if (компонент == null) continue;
             Type тип = компонент.GetType();
 
-            foreach (PropertyInfo свойство in тип.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            IEnumerable<PropertyInfo> свойства = дляСписка
+                ? Событие.ТипыКомпонента(тип).SelectMany(т => т.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                : тип.GetProperties(BindingFlags.Public | BindingFlags.Instance);
+            foreach (PropertyInfo свойство in свойства)
             {
                 if (свойство.GetGetMethod() == null || свойство.GetIndexParameters().Length > 0 || !МожноПоказать(свойство.PropertyType)) continue;
                 if (свойство.IsDefined(typeof(ObsoleteAttribute), true)) continue;
@@ -189,7 +194,11 @@ internal class ВыводЗначенияEditor : RunityEditor<ВыводЗна�
 
         if (компонент.объект != null)
         {
-            string[] варианты = ВыводЗначения.Варианты(компонент.объект).Select(в => в.название).ToArray();
+            List<string> списком = ВыводЗначения.Варианты(компонент.объект, true).Select(в => в.название).ToList();
+            string уже = компонент.поле;
+            // Выбранное раньше поле не стирается, даже если его нет в списке (унаследованное или пропавшее)
+            if (!string.IsNullOrEmpty(уже) && !списком.Contains(уже)) списком.Add(уже);
+            string[] варианты = списком.ToArray();
             int выбранный = Array.IndexOf(варианты, (string)компонент.поле);
 
             if (варианты.Length == 0)

@@ -253,7 +253,7 @@ internal class ФизическоеТело2DEditor : RunityEditor<Физиче�
         {
             Синхрополе("Масса", x => x.масса,
                 (title, value) => EditorGUILayout.FloatField(title, value));
-            Синхрополе("Гравитация", x => x.гравитация,
+            Синхрополе("Гравитация (множитель)", x => x.гравитация,
                 (title, value) => EditorGUILayout.FloatField(title, value));
 
             Пробел();

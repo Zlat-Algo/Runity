@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("  Runity/ Механики/Счётчик")]
-public class Счётчик : RunityComponent
+public class Счётчик : RunityComponent, IОбновлениеДанных
 {
     protected override void OnEnable() { }
     protected override void OnDisable() { }
@@ -24,7 +24,16 @@ public class Счётчик : RunityComponent
     /// <summary>
     /// С какого числа начинается счёт и куда он возвращается при сбросе
     /// </summary>
-    public Число начальное { get => _начальное; set => _начальное = value; }
+    public Число начальное
+    {
+        get => _начальное;
+        set
+        {
+            _начальное = value;
+            // До запуска игры показывается то число, с которого она начнётся
+            if (!Application.isPlaying) { _значение = value; ОбновитьТекст(); }
+        }
+    }
 
     [SerializeField] Флажок _ограничить = нет;
     /// <summary>
@@ -46,9 +55,25 @@ public class Счётчик : RunityComponent
 
     [SerializeField] int _цель;
     /// <summary>
-    /// Число, при достижении которого срабатывает «При достижении цели». 0 - цели нет
+    /// Число, при достижении которого срабатывает «При достижении цели», если включено «Есть цель». Может быть и 0: «врагов осталось 0»
     /// </summary>
     public Число цель { get => _цель; set => _цель = value; }
+
+    // -1 - счётчик из версии до 1.9, где цель 0 означала «цели нет»
+    [SerializeField, HideInInspector] int _естьЦель = -1;
+    /// <summary>
+    /// Если "да", при достижении Цели срабатывает «При достижении цели»
+    /// </summary>
+    public Флажок естьЦель { get => _естьЦель < 0 ? _цель != 0 : _естьЦель == 1; set => _естьЦель = value ? 1 : 0; }
+
+    bool IОбновлениеДанных.ОбновитьДанные()
+    {
+        if (_естьЦель >= 0) return false;
+        _естьЦель = _цель != 0 ? 1 : 0;
+        return true;
+    }
+
+    void OnValidate() => ((IОбновлениеДанных)this).ОбновитьДанные();
 
     [SerializeField] Graphic _текст;
     /// <summary>
@@ -130,6 +155,13 @@ public class Счётчик : RunityComponent
     /// </summary>
     public void Сбросить() => Установить(_начальное);
 
+    // Для загрузки сохранения: число ставится без событий, чтобы не сработала, например, победа
+    internal void УстановитьТихо(int число)
+    {
+        _значение = число;
+        ОбновитьТекст();
+    }
+
     /// <summary>
     /// Ставит числу новое значение
     /// </summary>
@@ -143,10 +175,11 @@ public class Счётчик : RunityComponent
         _значение = число;
         ОбновитьТекст();
         if (!string.IsNullOrEmpty(сохранятьПодИменем) && Application.isPlaying) { PlayerPrefs.SetInt(сохранятьПодИменем, число); Сохранения.ЗаписатьПозже(); }
-        if (!Application.isPlaying) return;
+        // До запуска кнопки +1 и -1 меняют число, с которого начнётся игра
+        if (!Application.isPlaying) { _начальное = число; return; }
 
         _приИзменении.Вызвать();
-        if (_цель != 0 && ((было < _цель && число >= _цель) || (было > _цель && число <= _цель))) _приДостиженииЦели.Вызвать();
+        if (естьЦель && ((было < _цель && число >= _цель) || (было > _цель && число <= _цель))) _приДостиженииЦели.Вызвать();
         if (ограничить && число == _максимум) _приМаксимуме.Вызвать();
         if (ограничить && число == _минимум) _приМинимуме.Вызвать();
     }
@@ -170,9 +203,11 @@ internal class СчётчикEditor : RunityEditor<Счётчик>
 
         Пробел();
 
-        Поле("Значение", x => x.значение, (title, value) => EditorGUILayout.IntField(title, value));
+        // До запуска значение всегда равно начальному, поэтому отдельное поле только путало бы
+        if (Application.isPlaying) Поле("Значение", x => x.значение, (title, value) => EditorGUILayout.IntField(title, value));
         Поле("Начальное", x => x.начальное, (title, value) => EditorGUILayout.IntField(title, value));
-        Поле("Цель", x => x.цель, (title, value) => EditorGUILayout.IntField(title, value));
+        Поле("Есть цель", x => x.естьЦель, (title, value) => EditorGUILayout.Toggle(title, value));
+        if (компонент.естьЦель) Поле("Цель", x => x.цель, (title, value) => EditorGUILayout.IntField(title, value));
         Поле("Ограничить", x => x.ограничить, (title, value) => EditorGUILayout.Toggle(title, value));
         if (компонент.ограничить)
         {

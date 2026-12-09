@@ -305,6 +305,12 @@ public class Управление : RunityComponent
     public static Флажок СКМОтжата => Mouse.current != null && Mouse.current.middleButton.wasReleasedThisFrame;
 
     /// <summary>
+    /// Даёт "да", если клавиши сейчас управляют игроком: игра не на паузе и не идёт разговор.
+    /// Передвижение, прыжок, атака и взаимодействие проверяют это сами
+    /// </summary>
+    public static Флажок игрокУправляет => Time.timeScale > 0 && !ОкноДиалога.разговорМешаетУправлению;
+
+    /// <summary>
     /// Даёт "да", если в этом кадре была нажата хоть какая-то клавиша клавиатуры
     /// </summary>
     public static Флажок любаяКлавишаНажата => Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame;

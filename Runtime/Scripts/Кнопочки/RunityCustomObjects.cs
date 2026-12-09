@@ -1,4 +1,6 @@
 ﻿#if UNITY_EDITOR
+using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -103,7 +105,7 @@ public class RunityCustomObjects
         }
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Игроки/Игрок (для платформера)", false, -51)]
+    [MenuItem("GameObject/Runity/Передвижение/Игроки/Игрок 2D (платформер)", false, -51)]
     private static void ИгрокДляПлатформера(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Игрок");
@@ -117,16 +119,24 @@ public class RunityCustomObjects
         передвижение2D.влево = true;
         передвижение2D.вправо = true;
         Прыжок прыжок = newObj.AddComponent<Прыжок>();
+        // Прыгать можно и на W, и на пробел: новички пробуют оба
         прыжок.наВперёд = true;
-        прыжок.наПробел = false;
+        прыжок.наПробел = true;
         прыжок.наЛКМ = false;
-        if (newObj.TryGetComponent(out ФизическоеТело2D физическоеТело2D))
-        {
-            физическоеТело2D.позволитьВращаться = false;
-        }
+        НастроитьТело2D(newObj, true);
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Игроки/Игрок (для вида сверху)", false, -51)]
+    // Интерполяция убирает дрожание, когда камера следует за физическим игроком
+    static void НастроитьТело2D(GameObject игрок, bool гравитация)
+    {
+        if (!игрок.TryGetComponent(out Rigidbody2D тело)) return;
+        тело.freezeRotation = true;
+        тело.interpolation = RigidbodyInterpolation2D.Interpolate;
+        тело.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        if (!гравитация) тело.gravityScale = 0;
+    }
+
+    [MenuItem("GameObject/Runity/Передвижение/Игроки/Игрок 2D (вид сверху)", false, -51)]
     private static void ИгрокДляВидаСверху(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Игрок");
@@ -139,33 +149,63 @@ public class RunityCustomObjects
         передвижение2D.вниз = true;
         передвижение2D.влево = true;
         передвижение2D.вправо = true;
+        // При виде сверху гравитация тянула бы игрока вниз экрана
+        НастроитьТело2D(newObj, false);
     }
 
     [MenuItem("GameObject/Runity/Камера 2D", false, 0)]
     private static void Камера2D(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Камера");
+        // Камера стоит перед спрайтами: в той же плоскости (z = 0) она бы их не видела
+        if (newObj.transform.parent == null) newObj.transform.position = new Vector3(0, 0, -10);
 
         Камера камера = newObj.AddComponent<Камера>();
         камера.перспектива = false;
-        ДобавитьСлушателя(newObj);
+        СделатьГлавнойКамерой(newObj, false);
     }
 
     [MenuItem("GameObject/Runity/Камера 3D", false, 0)]
     private static void Камера3D(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Камера");
+        if (newObj.transform.parent == null) newObj.transform.position = new Vector3(0, 1, -10);
 
         Камера камера = newObj.AddComponent<Камера>();
         камера.перспектива = true;
-        ДобавитьСлушателя(newObj);
+        СделатьГлавнойКамерой(newObj, false);
     }
 
-    // На сцене должен быть ровно один слушатель звука
-    static void ДобавитьСлушателя(GameObject камера)
+    /// <summary>
+    /// Делает камеру главной (тег MainCamera): по ней работают Наведение, Взаимодействие, мышь и Эффекты экрана.
+    /// Прежнюю главную камеру выключает, если это стандартная камера Unity или если «заменитьЛюбую».
+    /// Иначе новая камера остаётся дополнительной (например, для мини-карты)
+    /// </summary>
+    internal static void СделатьГлавнойКамерой(GameObject камера, bool заменитьЛюбую)
     {
+        List<Camera> другие = Object.FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+            .Where(к => к.gameObject != камера && !к.transform.IsChildOf(камера.transform) && к.CompareTag("MainCamera")).ToList();
+        if (другие.Count > 0 && !заменитьЛюбую && !другие.All(ЭтоСтандартнаяКамера))
+        {
+            Debug.Log($"На сцене уже есть главная камера «{другие[0].name}», поэтому «{камера.name}» - дополнительная. Чтобы сделать её главной, поставьте ей тег MainCamera", камера);
+        }
+        else
+        {
+            foreach (Camera другая in другие)
+            {
+                Undo.RecordObject(другая.gameObject, "Выключить старую камеру");
+                другая.gameObject.SetActive(false);
+                Debug.Log($"Runity выключил камеру «{другая.name}»: главная камера должна быть одна, теперь это «{камера.name}». Вернуть старую можно галочкой в инспекторе", другая.gameObject);
+            }
+            камера.tag = "MainCamera";
+        }
+        // На сцене должен быть ровно один слушатель звука, и лучше всего - на главной камере
         if (Object.FindAnyObjectByType<AudioListener>() == null) камера.AddComponent<СлушательЗвука>();
     }
+
+    // Камера, которую Unity кладёт в новую сцену: в ней нет ничего, кроме самой камеры и слушателя звука
+    static bool ЭтоСтандартнаяКамера(Camera камера) => камера.transform.childCount == 0 &&
+        камера.GetComponents<Component>().All(к => к is Transform || к is Camera || к is AudioListener || к.GetType().Name == "UniversalAdditionalCameraData");
 
     [MenuItem("GameObject/Runity/3D/Моделлер", false, -101)]
     private static void Моделлер(MenuCommand menuCommand)

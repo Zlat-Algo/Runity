@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -36,6 +36,9 @@ public class Наведение : RunityComponent
     /// "Да" для 2D-игр: объект поворачивается только в плоскости экрана
     /// </summary>
     public Флажок режим2D { get => _режим2D; set => _режим2D = value; }
+
+    // Новый компонент сам выбирает 2D или 3D по объекту, на который его положили
+    void Reset() => _режим2D = ПоискОбъектов.ПохожеНа2D(gameObject);
 
     [SerializeField] НаправлениеВзгляда2D _взгляд2D;
     /// <summary>

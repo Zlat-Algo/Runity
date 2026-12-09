@@ -1,6 +1,7 @@
 ﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -95,10 +96,12 @@ public class Сцены : RunityComponent
     internal static AsyncOperation ЗагрузитьФоном(string имя)
     {
 #if UNITY_EDITOR
-        if (!Application.CanStreamedLevelBeLoaded(имя))
+        // В редакторе сцена грузится по пути: так она загрузится, даже если список сцен поменяли уже во время игры
+        string путь = ПутьВПроекте(имя);
+        if (путь != null)
         {
-            string путь = ПутьВПроекте(имя);
-            if (путь != null) return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(путь, new LoadSceneParameters(LoadSceneMode.Single));
+            ДобавитьВСписокСборки(путь);
+            return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(путь, new LoadSceneParameters(LoadSceneMode.Single));
         }
 #endif
         return SceneManager.LoadSceneAsync(имя);
@@ -107,12 +110,34 @@ public class Сцены : RunityComponent
     internal static AsyncOperation ЗагрузитьФоном(Scene сцена)
     {
 #if UNITY_EDITOR
-        if (сцена.buildIndex < 0) return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(сцена.path, new LoadSceneParameters(LoadSceneMode.Single));
+        if (сцена.buildIndex < 0)
+        {
+            ДобавитьВСписокСборки(сцена.path);
+            return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(сцена.path, new LoadSceneParameters(LoadSceneMode.Single));
+        }
 #endif
         return SceneManager.LoadSceneAsync(сцена.buildIndex);
     }
 
 #if UNITY_EDITOR
+    // В редакторе сцена загрузится и без списка сцен, а в собранной игре - нет. Поэтому Runity сразу добавляет её в список сам
+    static void ДобавитьВСписокСборки(string путь)
+    {
+        if (string.IsNullOrEmpty(путь) || EditorBuildSettings.scenes.Any(с => с.path == путь)) return;
+        EditorBuildSettings.scenes = EditorBuildSettings.scenes.Append(new EditorBuildSettingsScene(путь, true)).ToArray();
+        SceneAsset файл = AssetDatabase.LoadAssetAtPath<SceneAsset>(путь);
+        foreach (string guid in AssetDatabase.FindAssets("t:СписокСцен"))
+        {
+            СписокСцен список = AssetDatabase.LoadAssetAtPath<СписокСцен>(AssetDatabase.GUIDToAssetPath(guid));
+            if (список == null || файл == null || список.сцены.Contains(файл)) continue;
+            список.сцены.Add(файл);
+            EditorUtility.SetDirty(список);
+            AssetDatabase.SaveAssetIfDirty(список);
+        }
+        Debug.LogWarning($"Runity добавил сцену «{System.IO.Path.GetFileNameWithoutExtension(путь)}» в список сцен сборки (Runity - Список сцен): " +
+            "без этого в собранной игре переход на неё не сработал бы");
+    }
+
     static string ПутьВПроекте(string имя)
     {
         foreach (string guid in AssetDatabase.FindAssets("t:Scene " + имя))
@@ -228,7 +253,7 @@ internal class СценыEditor : RunityEditor<Сцены>
         Поле("Экран загрузки", x => x.экранЗагрузкиСцены, (title, value) => ПолеОбъекта<ЭкранЗагрузки>(title, value, false));
         if (компонент.экранЗагрузкиСцены == null)
         {
-            Текст(ЭкранЗагрузки.образец != null ? "Используется общий экран загрузки из папки Resources" : "Экрана загрузки нет: сцены загружаются сразу. Создайте его: Assets - Create - Runity - Экран загрузки");
+            Текст(ЭкранЗагрузки.образец != null ? "Используется общий экран загрузки из папки Resources" : "Экрана загрузки нет: сцены загружаются сразу. Создайте его: правый клик в окне Project - Runity - Экран загрузки");
         }
 
         Пробел();
