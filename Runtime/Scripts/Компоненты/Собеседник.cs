@@ -123,12 +123,12 @@ public class Собеседник : RunityComponent
 
     void OnTriggerEnter(Collider другой)
     {
-        if (начинатьПриКасании && теги.Подходит(другой.gameObject)) Поговорить();
+        if (enabled && начинатьПриКасании && теги.Подходит(другой.gameObject)) Поговорить();
     }
 
     void OnTriggerEnter2D(Collider2D другой)
     {
-        if (начинатьПриКасании && теги.Подходит(другой.gameObject)) Поговорить();
+        if (enabled && начинатьПриКасании && теги.Подходит(другой.gameObject)) Поговорить();
     }
 }
 

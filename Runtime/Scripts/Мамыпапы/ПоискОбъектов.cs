@@ -145,6 +145,12 @@ public static class ПоискОбъектов
     /// <summary>
     /// Даёт "да", если между двумя объектами нет препятствий. Триггеры препятствиями не считаются
     /// </summary>
+    static Vector3 СерединаТела(Transform объект)
+    {
+        if (объект.TryGetComponent(out Collider тело) && !тело.isTrigger) return тело.bounds.center;
+        return объект.position;
+    }
+
     public static bool ПутьСвободен(Transform кто, Transform цель, bool режим2D, int слоиПрепятствий = ~0)
     {
         if (режим2D)
@@ -162,8 +168,10 @@ public static class ПоискОбъектов
             return true;
         }
 
-        Vector3 направление = цель.position - кто.position;
-        RaycastHit[] попадания = Physics.RaycastAll(кто.position, направление.normalized, направление.magnitude, слоиПрепятствий, QueryTriggerInteraction.Ignore);
+        // В 3D смотрим от середины тела к середине тела: точка объекта у персонажей стоит у ног, и луч по самому полу цеплял бы бордюры
+        Vector3 глаза = СерединаТела(кто), середина = СерединаТела(цель);
+        Vector3 направление = середина - глаза;
+        RaycastHit[] попадания = Physics.RaycastAll(глаза, направление.normalized, направление.magnitude, слоиПрепятствий, QueryTriggerInteraction.Ignore);
         System.Array.Sort(попадания, (первое, второе) => первое.distance.CompareTo(второе.distance));
 
         foreach (RaycastHit попадание in попадания)

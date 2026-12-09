@@ -357,7 +357,10 @@ public class Атакер : RunityComponent
             return;
         }
 
-        Vector3 откуда = точкаВылета != null ? точкаВылета.position : transform.position;
+        // Без точки вылета от первого лица стреляют от камеры (из глаз), а не от ног
+        Camera камера = Camera.main;
+        bool отКамеры = точкаВылета == null && !режим2D && камера != null && камера.transform.IsChildOf(transform);
+        Vector3 откуда = точкаВылета != null ? точкаВылета.position : отКамеры ? камера.transform.position + камера.transform.forward * 0.5f : transform.position;
         Vector3 направление = НаправлениеВыстрела(откуда);
 
         GameObject копия = Instantiate(снаряд, откуда, ПоворотПоНаправлению(направление));

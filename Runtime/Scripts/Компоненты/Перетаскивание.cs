@@ -23,6 +23,12 @@ public class Перетаскивание : RunityComponent
     /// </summary>
     public Дробное размерКлетки { get => _размерКлетки; set => _размерКлетки = Mathf.Max(0, value); }
 
+    [SerializeField] Transform _доска;
+    /// <summary>
+    /// От какого объекта отсчитываются клетки (например, доска головоломки). Если пусто - от центра мира
+    /// </summary>
+    public Transform доска { get => _доска; set => _доска = value; }
+
     [SerializeField] Флажок _поКлеткамНаХоду = нет;
     /// <summary>
     /// Если "да", объект прыгает по клеткам прямо во время перетаскивания. Если "нет", встаёт в клетку, когда его отпустили
@@ -84,13 +90,12 @@ public class Перетаскивание : RunityComponent
     void Отпустить()
     {
         перетаскивается = нет;
-        Слот.Освободить(gameObject);
         Слот слот = Слот.Подходящий(gameObject, transform.position);
         if (слот != null)
         {
             // Рядом слот - объект встаёт ровно в него
             Поставить(слот.transform.position);
-            слот.Положить(gameObject);
+            Слот.Переложить(gameObject, слот);
         }
         else
         {
@@ -99,6 +104,8 @@ public class Перетаскивание : RunityComponent
             if (Слот.Отказал(gameObject, transform.position)) куда = позицияДо;
             else if (_размерКлетки > 0 && все.Exists(д => д != null && д != this && (д.transform.position - куда).sqrMagnitude < 0.0001f)) куда = позицияДо;
             Поставить(куда);
+            // Вернулся на прежнее место - остаётся в прежнем слоте; унесли в другое место - слот освободился
+            if (куда != позицияДо) Слот.Переложить(gameObject, null);
         }
         _приОтпускании.Вызвать();
     }
@@ -173,10 +180,13 @@ public class Перетаскивание : RunityComponent
     {
         float клетка = _размерКлетки;
         if (клетка <= 0) return точка;
+        // Клетки отсчитываются от доски (если указана): центр доски - центр клетки
+        Vector3 начало = _доска != null ? _доска.position : Vector3.zero;
+        точка -= начало;
         точка.x = Mathf.Round(точка.x / клетка) * клетка;
         if (режим2D) точка.y = Mathf.Round(точка.y / клетка) * клетка;
         else точка.z = Mathf.Round(точка.z / клетка) * клетка;
-        return точка;
+        return точка + new Vector3(начало.x, режим2D ? начало.y : 0, режим2D ? 0 : начало.z);
     }
 
     void Поставить(Vector3 куда)
@@ -203,7 +213,10 @@ internal class ПеретаскиваниеEditor : RunityEditor<Перетас�
 
         Поле("Размер клетки", x => x.размерКлетки, (title, value) => EditorGUILayout.FloatField(title, value));
         if (компонент.размерКлетки > 0)
+        {
             Поле("По клеткам на ходу", x => x.поКлеткамНаХоду, (title, value) => EditorGUILayout.Toggle(title, value));
+            Поле("Доска", x => x.доска, (title, value) => ПолеОбъекта<Transform>(title, value, true));
+        }
 
         Пробел();
 

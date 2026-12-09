@@ -36,7 +36,8 @@ public class Сохраняемый : RunityComponent
     void Awake()
     {
         // Копия, созданная во время игры (Спавнер, Instantiate), получает тот же номер. Сохраняется только оригинал
-        if (string.IsNullOrEmpty(_номер) || все.Exists(с => с != null && с._номер == _номер)) _номер = "";
+        // Сравнение только на своей сцене: при перезагрузке сцены старые объекты ещё живы, пока просыпаются новые
+        if (string.IsNullOrEmpty(_номер) || все.Exists(с => с != null && с._номер == _номер && с.gameObject.scene == gameObject.scene)) _номер = "";
         else все.Add(this);
     }
 

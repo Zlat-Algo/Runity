@@ -64,6 +64,30 @@ public class Машина : RunityComponent
 
     static PhysicsMaterial безТрения;
 
+    /// <summary>
+    /// Даёт "да", если колёса стоят на дороге
+    /// </summary>
+    public Флажок наЗемле => НаЗемле();
+
+    bool НаЗемле()
+    {
+        Collider кузов = GetComponentInChildren<Collider>();
+        if (кузов == null) return true;
+        Bounds границы = кузов.bounds;
+        // Луч вниз от середины машины чуть дальше её днища
+        foreach (RaycastHit попадание in Physics.RaycastAll(границы.center, -transform.up, границы.extents.y + 0.3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (!попадание.transform.IsChildOf(transform)) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Ставит перевернувшуюся машину обратно на колёса чуть выше того места, где она лежит
+    /// </summary>
+    public void ПоставитьНаКолёса()
+    {
+        ПоискОбъектов.Телепортировать(gameObject, transform.position + Vector3.up * 1.5f, Quaternion.Euler(0, transform.eulerAngles.y, 0));
+    }
+
     void Awake()
     {
         оригинальныйКомпонент = GetComponent<ФизическоеТело>();
@@ -95,6 +119,9 @@ public class Машина : RunityComponent
             рульСейчас = !можно ? 0 : (Управление.вправоУдерживается ? 1 : 0) - (Управление.влевоУдерживается ? 1 : 0);
             тормоз = можно && Управление.пробелУдерживается;
         }
+
+        // В воздухе колёса не касаются дороги: газ и руль не действуют, машина летит сама
+        if (!НаЗемле()) return;
 
         float время = Time.fixedDeltaTime;
         Vector3 вперёд = transform.forward;

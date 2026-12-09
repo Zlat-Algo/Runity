@@ -232,10 +232,11 @@ public class Снаряд : RunityComponent
         return нормаль.sqrMagnitude > 0.0001f ? нормаль.normalized : -(Vector3)направление;
     }
 
-    void OnTriggerEnter2D(Collider2D collider) => Столкнулся(collider.gameObject, collider.isTrigger, НормальК(collider.ClosestPoint(transform.position)));
-    void OnCollisionEnter2D(Collision2D collision) => Столкнулся(collision.gameObject, false, collision.GetContact(0).normal);
-    void OnTriggerEnter(Collider other) => Столкнулся(other.gameObject, other.isTrigger, НормальК(other.ClosestPoint(transform.position)));
-    void OnCollisionEnter(Collision collision) => Столкнулся(collision.gameObject, false, collision.GetContact(0).normal);
+    // Unity присылает касания и выключенным компонентам: выключенный снаряд ни во что не врезается
+    void OnTriggerEnter2D(Collider2D collider) { if (enabled) Столкнулся(collider.gameObject, collider.isTrigger, НормальК(collider.ClosestPoint(transform.position))); }
+    void OnCollisionEnter2D(Collision2D collision) { if (enabled) Столкнулся(collision.gameObject, false, collision.GetContact(0).normal); }
+    void OnTriggerEnter(Collider other) { if (enabled) Столкнулся(other.gameObject, other.isTrigger, НормальК(other.ClosestPoint(transform.position))); }
+    void OnCollisionEnter(Collision collision) { if (enabled) Столкнулся(collision.gameObject, false, collision.GetContact(0).normal); }
 }
 
 #if UNITY_EDITOR

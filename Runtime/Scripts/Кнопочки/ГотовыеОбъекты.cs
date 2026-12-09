@@ -9,7 +9,8 @@ internal static class ГотовыеОбъекты
     static GameObject Создать(MenuCommand команда, string имя)
     {
         GameObject объект = new GameObject(имя);
-        GameObjectUtility.SetParentAndAlign(объект, команда.context as GameObject);
+        // Готовый объект кладётся в корень сцены, рядом с тем, по которому щёлкнули: внутри растянутой земли он растянулся бы вместе с ней
+        if (команда.context is GameObject рядом) объект.transform.position = рядом.transform.position + Vector3.up;
         Undo.RegisterCreatedObjectUndo(объект, "Create " + имя);
         Selection.activeObject = объект;
         return объект;
@@ -351,6 +352,30 @@ internal static class ГотовыеОбъекты
 
     [MenuItem("GameObject/Runity/Готовые объекты/3D/Лестница", false, -40)]
     static void Лестница3D(MenuCommand команда) => Лестница(команда, false);
+
+    static void Земля(MenuCommand команда, bool режим2D)
+    {
+        GameObject земля = Создать(команда, "Земля");
+        земля.transform.position -= Vector3.up;
+        if (режим2D)
+        {
+            Внешность2D(земля, new Color(0.35f, 0.7f, 0.3f), 1);
+            земля.transform.localScale = new Vector3(20, 1, 1);
+            земля.AddComponent<КоллайдерПрямоугольник2D>();
+        }
+        else
+        {
+            Внешность3D(земля, ФормаМодели.Куб, new Color(0.35f, 0.7f, 0.3f), new Vector3(40, 1, 40));
+            земля.AddComponent<КоллайдерКуб>();
+        }
+        Закончить(земля);
+    }
+
+    [MenuItem("GameObject/Runity/Готовые объекты/2D/Земля", false, -41)]
+    static void Земля2D(MenuCommand команда) => Земля(команда, true);
+
+    [MenuItem("GameObject/Runity/Готовые объекты/3D/Земля", false, -41)]
+    static void Земля3D(MenuCommand команда) => Земля(команда, false);
 
     [MenuItem("GameObject/Runity/Интерфейс/Элементы/Прицел", false, 19)]
     static void Прицел(MenuCommand команда)
