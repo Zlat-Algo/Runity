@@ -7,13 +7,22 @@ using UnityEngine.UI;
 
 public class RunityCustomObjects
 {
+    // Одно правило для всех пунктов меню: новый объект кладётся в корень сцены там же, где выделенный, а не внутрь него
+    // (внутри растянутой земли он растянулся бы вместе с ней). Элементы интерфейса - исключение: им нужен холст-родитель
+    internal static void ПоложитьРядом(GameObject объект, GameObject рядом)
+    {
+        if (рядом == null) return;
+        if (рядом.transform is RectTransform) { GameObjectUtility.SetParentAndAlign(объект, рядом); return; }
+        объект.transform.position = рядом.transform.position;
+    }
+
     static GameObject CreateObject(MenuCommand menuCommand, string name)
     {
         // 1. Создаем новый игровой объект
         GameObject newObj = new GameObject(name);
 
         // 2. Настраиваем родительский объект и выравнивание (важно для клика в Hierarchy)
-        GameObjectUtility.SetParentAndAlign(newObj, menuCommand.context as GameObject);
+        ПоложитьРядом(newObj, menuCommand.context as GameObject);
 
         // 3. Регистрируем создание для возможности отмены (Ctrl+Z)
         Undo.RegisterCreatedObjectUndo(newObj, "Create " + newObj.name);
@@ -281,7 +290,7 @@ public class RunityCustomObjects
     {
         GameObject newObj = GameObject.CreatePrimitive(тип);
         newObj.name = имя;
-        GameObjectUtility.SetParentAndAlign(newObj, menuCommand.context as GameObject);
+        ПоложитьРядом(newObj, menuCommand.context as GameObject);
         Undo.RegisterCreatedObjectUndo(newObj, "Create " + имя);
         Selection.activeObject = newObj;
         СвёрнутыеКомпоненты.Свернуть(newObj);

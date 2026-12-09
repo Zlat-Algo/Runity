@@ -46,7 +46,7 @@ public class Подбираемое : RunityComponent
     /// </summary>
     public Флажок удалитьПослеПодбора { get => _удалитьПослеПодбора; set => _удалитьПослеПодбора = value; }
 
-    [SerializeField] События _приПодборе;
+    [SerializeField, КтоКоснулся("Тот, кто подобрал")] События _приПодборе;
     /// <summary>
     /// Срабатывает, когда предмет подобрали
     /// </summary>
@@ -75,7 +75,7 @@ public class Подбираемое : RunityComponent
             return;
         }
 
-        _приПодборе.Вызвать();
+        _приПодборе.Вызвать(кто);
 
         if (осталось > 0)
         {
@@ -92,10 +92,11 @@ public class Подбираемое : RunityComponent
         }
     }
 
-    void OnTriggerEnter2D(Collider2D collider) => Подобрать(collider.gameObject);
-    void OnCollisionEnter2D(Collision2D collision) => Подобрать(collision.gameObject);
-    void OnTriggerEnter(Collider other) => Подобрать(other.gameObject);
-    void OnCollisionEnter(Collision collision) => Подобрать(collision.gameObject);
+    // Unity присылает касания и выключенным компонентам: выключенный предмет не подбирается
+    void OnTriggerEnter2D(Collider2D collider) { if (enabled) Подобрать(ПоискОбъектов.Владелец(collider)); }
+    void OnCollisionEnter2D(Collision2D collision) { if (enabled) Подобрать(ПоискОбъектов.Владелец(collision.collider)); }
+    void OnTriggerEnter(Collider other) { if (enabled) Подобрать(ПоискОбъектов.Владелец(other)); }
+    void OnCollisionEnter(Collision collision) { if (enabled) Подобрать(ПоискОбъектов.Владелец(collision.collider)); }
 }
 
 #if UNITY_EDITOR

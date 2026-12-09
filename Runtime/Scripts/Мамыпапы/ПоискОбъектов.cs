@@ -12,6 +12,18 @@ public enum НаправлениеВзгляда2D { Вправо, Вверх, �
 public static class ПоискОбъектов
 {
     /// <summary>
+    /// Чей это коллайдер: объект с физическим телом, к которому он прикреплён (коллайдер может лежать на дочерней модели), иначе сам объект коллайдера.
+    /// Так все компоненты одинаково понимают, кого коснулись
+    /// </summary>
+    public static GameObject Владелец(Component коллайдер)
+    {
+        if (коллайдер == null) return null;
+        if (коллайдер is Collider к3 && к3.attachedRigidbody != null) return к3.attachedRigidbody.gameObject;
+        if (коллайдер is Collider2D к2 && к2.attachedRigidbody != null) return к2.attachedRigidbody.gameObject;
+        return коллайдер.gameObject;
+    }
+
+    /// <summary>
     /// Мгновенно переносит объект. Персонажа (CharacterController) и физическое тело нельзя просто передвинуть:
     /// они вернули бы себя на место или прилетели бы плавно, поэтому они переносятся по-своему
     /// </summary>

@@ -54,6 +54,8 @@ public class ЗонаЗдоровья : RunityComponent
 
     void Update()
     {
+        // Касание на паузе (например, спрятанная ловушка) не действует
+        if (касание.отдыхает) return;
         внутри.Clear();
         foreach (GameObject объект in касание.объектыВнутри)
         {

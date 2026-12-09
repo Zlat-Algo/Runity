@@ -34,6 +34,33 @@ internal static class ГотовыеОбъекты
         данные.ApplyModifiedPropertiesWithoutUndo();
     }
 
+    internal static void ДобавитьСобытиеПоИмени(Component компонент, string поле, string имя, string действие)
+    {
+        SerializedObject данные = new SerializedObject(компонент);
+        SerializedProperty список = данные.FindProperty(поле).FindPropertyRelative("события");
+        список.arraySize++;
+        SerializedProperty событие = список.GetArrayElementAtIndex(список.arraySize - 1);
+        событие.FindPropertyRelative("поИмени").boolValue = true;
+        событие.FindPropertyRelative("имяОбъекта").stringValue = имя;
+        событие.FindPropertyRelative("объект").objectReferenceValue = null;
+        событие.FindPropertyRelative("компонент").stringValue = действие;
+        данные.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Действие с тем, кого коснулись (его ещё нет на сцене): например, вылечить вошедшего
+    internal static void ДобавитьСобытиеДругому(Component компонент, string поле, string действие, int число)
+    {
+        SerializedObject данные = new SerializedObject(компонент);
+        SerializedProperty список = данные.FindProperty(поле).FindPropertyRelative("события");
+        список.arraySize++;
+        SerializedProperty событие = список.GetArrayElementAtIndex(список.arraySize - 1);
+        событие.FindPropertyRelative("сДругим").boolValue = true;
+        событие.FindPropertyRelative("объект").objectReferenceValue = null;
+        событие.FindPropertyRelative("компонент").stringValue = действие;
+        событие.FindPropertyRelative("_int").intValue = число;
+        данные.ApplyModifiedPropertiesWithoutUndo();
+    }
+
     static void Внешность2D(GameObject объект, Color цвет, float размер)
     {
         объект.AddComponent<Спрайтер>();
@@ -110,7 +137,8 @@ internal static class ГотовыеОбъекты
         касание.толькоОдинРаз = true;
 
         Счётчик счётчик = СчётчикМонет();
-        if (счётчик != null) ДобавитьСобытие(касание, "_приВходе", счётчик.gameObject, "Счётчик/ Прибавить ()");
+        // Счётчик ищется по имени во время игры: так монету можно сделать префабом и спавнить
+        if (счётчик != null) ДобавитьСобытиеПоИмени(касание, "_приВходе", счётчик.name, "Счётчик/ Прибавить ()");
         ДобавитьСобытие(касание, "_приВходе", монета, "Объект/ Удалить ()");
         Закончить(монета);
     }
@@ -376,6 +404,73 @@ internal static class ГотовыеОбъекты
 
     [MenuItem("GameObject/Runity/Готовые объекты/3D/Земля", false, -41)]
     static void Земля3D(MenuCommand команда) => Земля(команда, false);
+
+    // Аптечка: лечит того, кто в неё вошёл, прячется и через несколько секунд появляется снова
+    static void Аптечка(MenuCommand команда, bool режим2D)
+    {
+        GameObject аптечка = Создать(команда, "Аптечка");
+        if (режим2D)
+        {
+            Внешность2D(аптечка, new Color(0.3f, 0.9f, 0.4f), 0.6f);
+            аптечка.AddComponent<КоллайдерПрямоугольник2D>();
+            аптечка.GetComponent<Collider2D>().isTrigger = true;
+        }
+        else
+        {
+            GameObject модель = new GameObject("Модель");
+            Undo.RegisterCreatedObjectUndo(модель, "Create Модель");
+            модель.transform.SetParent(аптечка.transform, false);
+            Внешность3D(модель, ФормаМодели.Куб, new Color(0.3f, 0.9f, 0.4f), new Vector3(0.6f, 0.4f, 0.6f));
+            аптечка.AddComponent<КоллайдерКуб>();
+            аптечка.GetComponent<Collider>().isTrigger = true;
+            аптечка.AddComponent<Вращение>();
+        }
+        // Аптечка лечит, только если здоровье неполное, и сама прячется на время паузы
+        аптечка.AddComponent<Аптечка>();
+        Закончить(аптечка);
+    }
+
+    [MenuItem("GameObject/Runity/Готовые объекты/2D/Аптечка", false, -40)]
+    static void Аптечка2D(MenuCommand команда) => Аптечка(команда, true);
+
+    [MenuItem("GameObject/Runity/Готовые объекты/3D/Аптечка", false, -40)]
+    static void Аптечка3D(MenuCommand команда) => Аптечка(команда, false);
+
+    // Вода: полупрозрачный объём, в котором физические тела всплывают и качаются на волнах
+    [MenuItem("GameObject/Runity/Готовые объекты/3D/Вода", false, -40)]
+    static void Вода3D(MenuCommand команда)
+    {
+        GameObject вода = Создать(команда, "Вода");
+        Внешность3D(вода, ФормаМодели.Куб, new Color(0.2f, 0.5f, 0.9f, 0.5f), new Vector3(20, 4, 20));
+        Material материал = вода.GetComponent<MeshRenderer>().sharedMaterial;
+        // Прозрачность в URP: тип поверхности «прозрачная»
+        материал.SetFloat("_Surface", 1);
+        материал.SetFloat("_Blend", 0);
+        материал.SetOverrideTag("RenderType", "Transparent");
+        материал.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        материал.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        материал.SetFloat("_ZWrite", 0);
+        материал.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        материал.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        вода.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        вода.AddComponent<КоллайдерКуб>();
+        вода.GetComponent<Collider>().isTrigger = true;
+        вода.AddComponent<Вода>();
+        Закончить(вода);
+    }
+
+    // Вода 2D: в ней физические тела всплывают (эффектор плавучести Unity)
+    [MenuItem("GameObject/Runity/Готовые объекты/2D/Вода", false, -40)]
+    static void Вода2DОбъект(MenuCommand команда)
+    {
+        GameObject вода = Создать(команда, "Вода");
+        Внешность2D(вода, new Color(0.2f, 0.5f, 0.9f, 0.5f), 1);
+        вода.transform.localScale = new Vector3(10, 4, 1);
+        вода.AddComponent<КоллайдерПрямоугольник2D>();
+        вода.GetComponent<Collider2D>().isTrigger = true;
+        вода.AddComponent<Вода2D>();
+        Закончить(вода);
+    }
 
     [MenuItem("GameObject/Runity/Интерфейс/Элементы/Прицел", false, 19)]
     static void Прицел(MenuCommand команда)

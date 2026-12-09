@@ -34,6 +34,31 @@ public abstract class ДвижениеКТочке : RunityComponent
     /// </summary>
     public Флажок толькоПоГоризонтали { get => _толькоПоГоризонтали; set => _толькоПоГоризонтали = value; }
 
+    [SerializeField] Флажок _неПадатьСКрая = да;
+    /// <summary>
+    /// Если "да", объект, который ходит по земле (2D, только по горизонтали), разворачивается у обрыва и у стены, а не падает и не упирается
+    /// </summary>
+    public Флажок неПадатьСКрая { get => _неПадатьСКрая; set => _неПадатьСКрая = value; }
+
+    // Впереди обрыв или стена? Проверяется, только если объект стоит на земле: в полёте разворачиваться бессмысленно
+    bool ВпередиПреграда(float куда)
+    {
+        Collider2D своё = GetComponent<Collider2D>();
+        if (своё == null || куда == 0) return false;
+        Bounds границы = своё.bounds;
+        bool ЕстьОпора(Vector2 откуда, Vector2 направление, float дальность)
+        {
+            foreach (RaycastHit2D попадание in Physics2D.RaycastAll(откуда, направление, дальность))
+                if (!попадание.collider.isTrigger && !попадание.transform.IsChildOf(transform)) return true;
+            return false;
+        }
+        if (!ЕстьОпора(new Vector2(границы.center.x, границы.min.y + 0.05f), Vector2.down, 0.3f)) return false;
+        float край = куда > 0 ? границы.max.x + 0.1f : границы.min.x - 0.1f;
+        bool обрыв = !ЕстьОпора(new Vector2(край, границы.min.y + 0.05f), Vector2.down, 1);
+        bool стена = ЕстьОпора(new Vector2(границы.center.x, границы.center.y), new Vector2(Mathf.Sign(куда), 0), границы.extents.x + 0.1f);
+        return обрыв || стена;
+    }
+
     [SerializeField] Флажок _отзеркаливатьСпрайт = да;
     /// <summary>
     /// Если "да", то Спрайтер будет отзеркаливаться при движении влево
@@ -173,6 +198,13 @@ public abstract class ДвижениеКТочке : RunityComponent
             return;
         }
 
+        // Дальше идти нельзя (обрыв или стена) - считаем, что дошли: Брождение выберет другую точку, Патрулирование пойдёт к следующей
+        if (режим2D && толькоПоГоризонтали && _неПадатьСКрая && тело2D != null && ВпередиПреграда(доТочки.x))
+        {
+            Дошёл();
+            return;
+        }
+
         Vector3 движение = доТочки.normalized * скорость;
 
         if (тело2D != null)
@@ -229,6 +261,9 @@ internal abstract class ДвижениеКТочкеEditor<T> : RunityEditor<T> 
         {
             Поле("Только по горизонтали", x => x.толькоПоГоризонтали,
                 (title, value) => EditorGUILayout.Toggle(title, value));
+            if (компонент.толькоПоГоризонтали)
+                Поле("Не падать с края", x => x.неПадатьСКрая,
+                    (title, value) => EditorGUILayout.Toggle(title, value));
             // С гравитацией объект ходит по земле: если двигать его и вверх, он будет летать к точкам в воздухе
             if (!компонент.толькоПоГоризонтали && компонент.TryGetComponent(out Rigidbody2D тело) && тело.bodyType == RigidbodyType2D.Dynamic && тело.gravityScale != 0)
                 Текст("У объекта есть гравитация, поэтому для ходьбы по земле включите «Только по горизонтали» - иначе он будет взлетать к точкам в воздухе", MessageType.Warning);

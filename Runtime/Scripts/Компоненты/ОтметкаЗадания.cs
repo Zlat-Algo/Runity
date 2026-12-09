@@ -72,12 +72,12 @@ public class ОтметкаЗадания : RunityComponent
 
     void OnTriggerEnter(Collider другой)
     {
-        if (приКасании && теги.Подходит(другой.gameObject)) Отметить();
+        if (enabled && приКасании && теги.Подходит(другой.gameObject)) Отметить();
     }
 
     void OnTriggerEnter2D(Collider2D другой)
     {
-        if (приКасании && теги.Подходит(другой.gameObject)) Отметить();
+        if (enabled && приКасании && теги.Подходит(другой.gameObject)) Отметить();
     }
 
     void OnApplicationQuit() => выходИзИгры = true;

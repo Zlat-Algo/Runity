@@ -15,7 +15,7 @@ internal static class ИгрокиRunity
     internal static GameObject Создать(bool отПервогоЛица, ВидПерсонажа? вид, GameObject родитель = null)
     {
         GameObject игрок = new GameObject("Игрок") { tag = "Player" };
-        GameObjectUtility.SetParentAndAlign(игрок, родитель);
+        RunityCustomObjects.ПоложитьРядом(игрок, родитель);
         Undo.RegisterCreatedObjectUndo(игрок, "Игрок");
 
         Персонаж персонаж = игрок.AddComponent<Персонаж>();

@@ -68,7 +68,7 @@ public class Снаряд : RunityComponent
     /// </summary>
     public Число отскоковДоУничтожения { get => _отскоковДоУничтожения; set => _отскоковДоУничтожения = value; }
 
-    [SerializeField] События _приПопадании;
+    [SerializeField, КтоКоснулся("В кого попали")] События _приПопадании;
     /// <summary>
     /// Срабатывает, когда снаряд попал в цель со Здоровьем
     /// </summary>
@@ -93,7 +93,7 @@ public class Снаряд : RunityComponent
     public События приУничтожении => _приУничтожении;
 
     /// <summary>
-    /// Куда летит снаряд. Если его не задали, то снаряд летит вдоль своей красной оси
+    /// Куда летит снаряд. Если его не задали, то в 2D снаряд летит вдоль своей красной оси, а в 3D - вдоль синей (вперёд)
     /// </summary>
     public Направление3D направление
     {
@@ -134,7 +134,8 @@ public class Снаряд : RunityComponent
     {
         // Снаряд, поставленный на сцену вручную, летит туда, куда смотрит: в 2D - вправо, в 3D - вперёд
         if (!направлениеЗадано) направление = (Направление3D)(тело2D == null && (тело3D != null || GetComponent<Collider>() != null) ? transform.forward : transform.right);
-        Удалить(gameObject, времяЖизни);
+        // Время жизни 0 - снаряд живёт, пока во что-нибудь не попадёт
+        if (времяЖизни > 0) Удалить(gameObject, времяЖизни);
     }
 
     /// <summary>
@@ -173,7 +174,7 @@ public class Снаряд : RunityComponent
         if (здоровье != null && _тегиЦелей.Подходит(объект))
         {
             здоровье.ПолучитьУрон(урон);
-            _приПопадании.Вызвать();
+            _приПопадании.Вызвать(объект);
             if (!пролетаетСквозьЦели) Уничтожить();
             return;
         }
@@ -233,10 +234,10 @@ public class Снаряд : RunityComponent
     }
 
     // Unity присылает касания и выключенным компонентам: выключенный снаряд ни во что не врезается
-    void OnTriggerEnter2D(Collider2D collider) { if (enabled) Столкнулся(collider.gameObject, collider.isTrigger, НормальК(collider.ClosestPoint(transform.position))); }
-    void OnCollisionEnter2D(Collision2D collision) { if (enabled) Столкнулся(collision.gameObject, false, collision.GetContact(0).normal); }
-    void OnTriggerEnter(Collider other) { if (enabled) Столкнулся(other.gameObject, other.isTrigger, НормальК(other.ClosestPoint(transform.position))); }
-    void OnCollisionEnter(Collision collision) { if (enabled) Столкнулся(collision.gameObject, false, collision.GetContact(0).normal); }
+    void OnTriggerEnter2D(Collider2D collider) { if (enabled) Столкнулся(ПоискОбъектов.Владелец(collider), collider.isTrigger, НормальК(collider.ClosestPoint(transform.position))); }
+    void OnCollisionEnter2D(Collision2D collision) { if (enabled) Столкнулся(ПоискОбъектов.Владелец(collision.collider), false, collision.GetContact(0).normal); }
+    void OnTriggerEnter(Collider other) { if (enabled) Столкнулся(ПоискОбъектов.Владелец(other), other.isTrigger, НормальК(other.ClosestPoint(transform.position))); }
+    void OnCollisionEnter(Collision collision) { if (enabled) Столкнулся(ПоискОбъектов.Владелец(collision.collider), false, collision.GetContact(0).normal); }
 }
 
 #if UNITY_EDITOR
@@ -256,7 +257,7 @@ internal class СнарядEditor : RunityEditor<Снаряд>
         Поле("Урон", x => x.урон,
             (title, value) => EditorGUILayout.IntField(title, value));
 
-        Поле("Время жизни", x => x.времяЖизни,
+        Поле("Время жизни (0 - вечно)", x => x.времяЖизни,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();

@@ -45,6 +45,9 @@ internal class КоллайдерКапсулаEditor : RunityEditor<Колла�
 
         Синхрополе("Материал", x => x.материал,
             (title, value) => ПолеФизическогоМатериала(title, value));
+        // Упругость и трение можно задать прямо здесь, без физического материала
+        Поле("Упругость", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Трение", x => x.трение, (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
 

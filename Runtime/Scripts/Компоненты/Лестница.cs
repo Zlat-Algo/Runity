@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -79,6 +79,9 @@ public class Лестница : RunityComponent
     void FixedUpdate()
     {
         лезут.RemoveAll(кто => кто == null);
+        // Клавиша W на лестнице лезет, а не прыгает - и ещё немного после того, как игрок с неё сошёл
+        foreach (GameObject кто in лезут)
+            if (кто.TryGetComponent(out Прыжок прыжок)) прыжок.лестницаДо = Time.time + 0.3f;
         foreach (KeyValuePair<Rigidbody2D, float> пара in гравитация2D)
             if (пара.Key != null) пара.Key.linearVelocityY = СкоростьПоКлавишам();
     }

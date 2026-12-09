@@ -14,16 +14,35 @@ public struct События
 {
     public List<Событие> события;
 
-    public void Вызвать()
+    public void Вызвать() => Вызвать(null);
+
+    /// <summary>
+    /// Вызывает все действия. «Другой» - тот, кого коснулись (кто вошёл, в кого попали): действия, выбранные для него, выполняются на нём
+    /// </summary>
+    public void Вызвать(GameObject другой)
     {
-        //Консоль.Напечатать(события.Count);
         if (события == null) return;
-        foreach(Событие событие in события)
-        {
-            событие.Вызвать();
-            //Консоль.Напечатать(2);
-        }
+        foreach (Событие событие in события) событие.Вызвать(другой);
     }
+}
+
+/// <summary>
+/// Помечает События, которые знают, с кем это случилось: кто вошёл, в кого попали, кто подобрал.
+/// В таких событиях можно выбрать действие не только с заранее указанным объектом, но и с этим «другим» -
+/// даже если его ещё нет на сцене (например, он появится из Спавнера)
+/// </summary>
+[AttributeUsage(AttributeTargets.Field)]
+public class КтоКоснулсяAttribute : Attribute
+{
+    /// <summary>
+    /// Как «другой» называется в инспекторе: «Тот, кто вошёл», «В кого попали» и т.п.
+    /// </summary>
+    public readonly string подпись;
+
+    /// <summary>
+    /// Помечает События, которые знают, с кем это случилось
+    /// </summary>
+    public КтоКоснулсяAttribute(string подпись = "Тот, кого коснулись") => this.подпись = подпись;
 }
 
 
@@ -32,6 +51,11 @@ public struct Событие
 {
     public GameObject объект;
     public string компонент;
+    // Если "да", действие выполняется не с объектом, а с тем, кого коснулись (кто вошёл, в кого попали)
+    public bool сДругим;
+    // Если "да", объект ищется по имени во время игры: так префаб может действовать на объект сцены (например, на счётчик монет)
+    public bool поИмени;
+    public string имяОбъекта;
     //public string данные;
 
     public string _string;
@@ -145,6 +169,33 @@ public struct Событие
         || тип == typeof(float) || тип == typeof(Дробное) || тип == typeof(Color) || тип == typeof(Цвет) || тип == typeof(Vector2) || тип == typeof(Направление2D)
         || тип == typeof(Vector3) || тип == typeof(Направление3D) || тип == typeof(Трансформация) || typeof(UnityEngine.Object).IsAssignableFrom(тип);
 
+#if UNITY_EDITOR
+    static List<Вариант> поТипам;
+
+    // Для «другого» объекта, которого ещё нет: действия всех компонентов Runity и своих скриптов, которые могут на нём оказаться
+    internal static List<Вариант> ВариантыПоТипам()
+    {
+        if (поТипам != null) return поТипам;
+        поТипам = new List<Вариант>();
+        поТипам.AddRange(ВариантыТипа("Объект", null, typeof(ДействияОбъекта)));
+        foreach (Type тип in UnityEditor.TypeCache.GetTypesDerivedFrom<MonoBehaviour>()
+            .Where(т => т.IsPublic && !т.IsAbstract && !т.IsGenericType && МожетБытьНаОбъекте(т)).OrderBy(т => т.Name))
+        {
+            поТипам.AddRange(ВариантыТипа(тип.Name, null, тип));
+            поТипам.AddRange(ВариантыТипа(тип.Name, null, typeof(ДействияКомпонента)));
+        }
+        return поТипам;
+    }
+
+    // Компоненты Runity и свои скрипты пользователя, но не внутренности Unity и пакетов
+    static bool МожетБытьНаОбъекте(Type тип)
+    {
+        string сборка = тип.Assembly.GetName().Name;
+        if (сборка.StartsWith("com.zlatalgo.runity")) return true;
+        return тип.Namespace == null && !сборка.StartsWith("Unity") && !сборка.StartsWith("Runity.");
+    }
+#endif
+
     static string Префикс(string имя) => ((Строка)имя).кириллица ? "" : "_/";
 
     static IEnumerable<Вариант> ВариантыТипа(string раздел, object цель, Type тип)
@@ -198,14 +249,72 @@ public struct Событие
     static void ПодготовитьКэш()
     {
         найденные.Clear();
+        безДействия.Clear();
+        поИменам.Clear();
         UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= ПриВыгрузкеСцены;
         UnityEngine.SceneManagement.SceneManager.sceneUnloaded += ПриВыгрузкеСцены;
     }
 
     // Объекты выгруженной сцены больше не понадобятся
-    static void ПриВыгрузкеСцены(UnityEngine.SceneManagement.Scene сцена) => найденные.Clear();
+    static void ПриВыгрузкеСцены(UnityEngine.SceneManagement.Scene сцена) { найденные.Clear(); безДействия.Clear(); поИменам.Clear(); }
 
-    public void Вызвать()
+    public void Вызвать() => Вызвать(null);
+
+    /// <summary>
+    /// Выполняет действие. Если оно выбрано для «другого» (того, кого коснулись), выполняется на нём или на его родителе,
+    /// у которого есть нужный компонент. Если такого компонента нет (например, монеты коснулся не игрок), ничего не происходит
+    /// </summary>
+    public void Вызвать(GameObject другой)
+    {
+        if (поИмени && !сДругим)
+        {
+            GameObject найденный = НайтиПоИмени(имяОбъекта);
+            if (найденный != null) ВызватьНа(найденный);
+            else Debug.LogWarning($"Событие ищет объект «{имяОбъекта}», а его нет на сцене (или он выключен)");
+            return;
+        }
+        if (!сДругим)
+        {
+            ВызватьНа(объект);
+            return;
+        }
+        if (другой == null || string.IsNullOrEmpty(компонент)) return;
+        for (Transform часть = другой.transform; часть != null; часть = часть.parent)
+        {
+            if (!ЕстьДействие(часть.gameObject)) continue;
+            ВызватьНа(часть.gameObject);
+            return;
+        }
+    }
+
+    // Где нужного действия не нашлось, ищем снова не раньше чем через секунду: события вроде «Пока продолжается столкновение»
+    // срабатывают каждый кадр, а перебор всех компонентов дорогой
+    static readonly Dictionary<(GameObject, string), float> безДействия = new Dictionary<(GameObject, string), float>();
+
+    static readonly Dictionary<string, GameObject> поИменам = new Dictionary<string, GameObject>();
+
+    static GameObject НайтиПоИмени(string имя)
+    {
+        if (string.IsNullOrEmpty(имя)) return null;
+        if (поИменам.TryGetValue(имя, out GameObject найденный) && найденный != null && найденный.name == имя) return найденный;
+        найденный = GameObject.Find(имя);
+        поИменам[имя] = найденный;
+        return найденный;
+    }
+
+    bool ЕстьДействие(GameObject где)
+    {
+        var ключ = (где, компонент);
+        if (найденные.TryGetValue(ключ, out var найденное) && найденное.живой != null) return true;
+        if (безДействия.TryGetValue(ключ, out float когда) && Time.unscaledTime - когда < 1) return false;
+        foreach (Вариант вариант in Варианты(где))
+            if (вариант.название == компонент) { безДействия.Remove(ключ); return true; }
+        if (безДействия.Count > 1000) безДействия.Clear();
+        безДействия[ключ] = Time.unscaledTime;
+        return false;
+    }
+
+    void ВызватьНа(GameObject объект)
     {
         if (объект == null || string.IsNullOrEmpty(компонент))
             return;
@@ -234,10 +343,10 @@ public struct Событие
             найденные[ключ] = найденное;
         }
 
-        Выполнить(найденное.цель, найденное.член);
+        Выполнить(найденное.цель, найденное.член, объект);
     }
 
-    void Выполнить(object цель, MemberInfo член)
+    void Выполнить(object цель, MemberInfo член, GameObject объект)
     {
         {
             try
@@ -503,6 +612,15 @@ internal class СобытиеDrawer : PropertyDrawer
         ("Vector2", "Направление2D"), ("Color", "Цвет"), ("GameObject", "Объект"), ("Transform", "Трансформация"), ("Sprite", "Спрайт"),
     };
 
+    // Раздел «Unity» - только для действий самих компонентов Unity. Свои методы с английскими именами остаются в разделе своего компонента
+    static string ПоРусскиДля(string название, MemberInfo член)
+    {
+        string готовое = ПоРусски(название);
+        if (!название.StartsWith("_/") || член?.DeclaringType == null) return готовое;
+        string сборка = член.DeclaringType.Assembly.GetName().Name;
+        return сборка.StartsWith("Unity") ? готовое : готовое.Substring("Unity/".Length);
+    }
+
     static string ПоРусски(string название)
     {
         foreach ((string было, string стало) in русскиеТипы)
@@ -519,25 +637,82 @@ internal class СобытиеDrawer : PropertyDrawer
         return null;
     }
 
+    // Подпись «другого» (того, кого коснулись), если это событие его знает. Иначе null
+    static readonly Dictionary<(Type, string), string> подписиДругого = new Dictionary<(Type, string), string>();
+
+    static string ПодписьДругого(SerializedProperty property)
+    {
+        UnityEngine.Object цель = property.serializedObject.targetObject;
+        if (цель == null) return null;
+        string поле = property.propertyPath.Split('.')[0];
+        var ключ = (цель.GetType(), поле);
+        if (подписиДругого.TryGetValue(ключ, out string подпись)) return подпись;
+        подпись = null;
+        for (Type тип = цель.GetType(); тип != null && подпись == null; тип = тип.BaseType)
+        {
+            FieldInfo найденное = тип.GetField(поле, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            if (найденное != null) подпись = найденное.GetCustomAttribute<КтоКоснулсяAttribute>()?.подпись;
+        }
+        подписиДругого[ключ] = подпись;
+        return подпись;
+    }
+
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
     {
         EditorGUI.BeginProperty(position, label, property);
 
         SerializedProperty objProp = property.FindPropertyRelative("объект");
         SerializedProperty compProp = property.FindPropertyRelative("компонент");
+        SerializedProperty сДругимProp = property.FindPropertyRelative("сДругим");
+        SerializedProperty поИмениProp = property.FindPropertyRelative("поИмени");
+        SerializedProperty имяProp = property.FindPropertyRelative("имяОбъекта");
 
         float singleLineHeight = EditorGUIUtility.singleLineHeight;
         float spacing = 2f;
+        int строка = 0;
 
         Rect GetRect(int i) => new Rect(position.x, position.y + i * (singleLineHeight + spacing), position.width, singleLineHeight);
 
-        EditorGUI.PropertyField(GetRect(0), objProp, new GUIContent("  Объект"));
-
-        GameObject go = ВыбранныйОбъект(property);
-
-        if (go != null)
+        // Событие, которое знает «другого» (кто вошёл, в кого попали), может делать что-то и с ним
+        // «Объекту по имени» - для префабов: объект сцены нельзя указать в префабе, а найти по имени во время игры можно
+        string подписьДругого = ПодписьДругого(property);
+        string[] кому = подписьДругого != null
+            ? new[] { "Указанному объекту", "Объекту по имени", подписьДругого }
+            : new[] { "Указанному объекту", "Объекту по имени" };
+        int было = подписьДругого != null && сДругимProp.boolValue ? 2 : поИмениProp.boolValue ? 1 : 0;
+        int стало = EditorGUI.Popup(GetRect(строка++), "  Кому", было, кому);
+        if (стало != было)
         {
-            List<Событие.Вариант> все = Варианты(go);
+            сДругимProp.boolValue = стало == 2;
+            поИмениProp.boolValue = стало == 1;
+            compProp.stringValue = "";
+        }
+        bool сДругим = подписьДругого != null && сДругимProp.boolValue;
+        bool поИмени = !сДругим && поИмениProp.boolValue;
+
+        List<Событие.Вариант> все = null;
+        if (сДругим)
+        {
+            // Самого объекта ещё нет (он станет известен во время игры), поэтому в списке - действия всех компонентов, которые могут на нём оказаться
+            EditorGUI.LabelField(GetRect(строка++), "  Объект", подписьДругого + " - станет известен в игре");
+            все = Событие.ВариантыПоТипам();
+        }
+        else if (поИмени)
+        {
+            имяProp.stringValue = EditorGUI.TextField(GetRect(строка++), new GUIContent("  Имя объекта", "Объект с таким именем найдётся во время игры"), имяProp.stringValue);
+            // Если такой объект уже есть на открытой сцене, в списке - его действия, иначе - действия всех компонентов
+            GameObject найденный = string.IsNullOrEmpty(имяProp.stringValue) ? null : GameObject.Find(имяProp.stringValue);
+            все = найденный != null ? Варианты(найденный) : Событие.ВариантыПоТипам();
+        }
+        else
+        {
+            EditorGUI.PropertyField(GetRect(строка++), objProp, new GUIContent("  Объект"));
+            GameObject go = ВыбранныйОбъект(property);
+            if (go != null) все = Варианты(go);
+        }
+
+        if (все != null)
+        {
             List<Событие.Вариант> варианты = все.Where(Событие.ВидноВСписке).ToList();
             string выбрано = compProp.stringValue;
             int найдено = варианты.FindIndex(в => в.название == выбрано);
@@ -550,12 +725,12 @@ internal class СобытиеDrawer : PropertyDrawer
                 if (служебный >= 0) { особый = все[служебный]; первый = "(служебное) " + выбрано.Replace("/", " \u2215"); }
                 else первый = "⚠ Не найдено: " + выбрано.Replace("/", " \u2215");
             }
-            string[] названия = new[] { первый }.Concat(варианты.Select(в => ПоРусски(в.название))).ToArray();
+            string[] названия = new[] { первый }.Concat(варианты.Select(в => ПоРусскиДля(в.название, в.член))).ToArray();
             int selectedIndex = найдено >= 0 ? найдено + 1 : 0;
 
             Color былЦвет = GUI.color;
             if (найдено < 0 && особый == null && !string.IsNullOrEmpty(выбрано)) GUI.color = new Color(1, 0.6f, 0.5f);
-            int newIndex = EditorGUI.Popup(GetRect(1), "  Действие", selectedIndex, названия);
+            int newIndex = EditorGUI.Popup(GetRect(строка++), "  Действие", selectedIndex, названия);
             GUI.color = былЦвет;
             if (newIndex > 0) compProp.stringValue = варианты[newIndex - 1].название;
 
@@ -566,20 +741,21 @@ internal class СобытиеDrawer : PropertyDrawer
                 FieldType fieldType = GetFieldType(значения[i].тип);
                 if (fieldType == FieldType.unknow)
                 {
-                    EditorGUI.LabelField(GetRect(2 + i), new GUIContent($"  {значения[i].подпись} (неизвестный тип)"));
+                    EditorGUI.LabelField(GetRect(строка + i), new GUIContent($"  {значения[i].подпись} (неизвестный тип)"));
                     continue;
                 }
 
                 SerializedProperty infoProp = property.FindPropertyRelative(fieldType.ToString() + (i > 0 ? i.ToString() : ""));
-                НарисоватьЗначение(GetRect(2 + i), infoProp, fieldType, значения[i].тип, "  " + значения[i].подпись);
+                НарисоватьЗначение(GetRect(строка + i), infoProp, fieldType, значения[i].тип, "  " + значения[i].подпись);
             }
         }
         else
         {
+            // Действие не стирается: объект могли случайно очистить, и выбранное действие вернётся вместе с ним
+            string было2 = compProp.stringValue;
             EditorGUI.BeginDisabledGroup(true);
-            EditorGUI.Popup(GetRect(1), "  Действие", 0, new string[] { "Сначала выберите объект" });
+            EditorGUI.Popup(GetRect(строка), "  Действие", 0, new string[] { string.IsNullOrEmpty(было2) ? "Сначала выберите объект" : "⚠ Объект не указан: " + было2.Replace("/", " \u2215") });
             EditorGUI.EndDisabledGroup();
-            compProp.stringValue = null;
         }
 
         EditorGUI.EndProperty();
@@ -588,12 +764,27 @@ internal class СобытиеDrawer : PropertyDrawer
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
     {
         int argumentCount = 0;
-        GameObject go = ВыбранныйОбъект(property);
+        string подписьДругого = ПодписьДругого(property);
+        bool сДругим = подписьДругого != null && property.FindPropertyRelative("сДругим").boolValue;
         string выбранный = property.FindPropertyRelative("компонент").stringValue;
-
-        if (go != null && !string.IsNullOrEmpty(выбранный))
+        bool поИмени = !сДругим && property.FindPropertyRelative("поИмени").boolValue;
+        List<Событие.Вариант> все = null;
+        if (сДругим) все = Событие.ВариантыПоТипам();
+        else if (поИмени)
         {
-            foreach (Событие.Вариант вариант in Варианты(go))
+            string имя = property.FindPropertyRelative("имяОбъекта").stringValue;
+            GameObject найденный = string.IsNullOrEmpty(имя) ? null : GameObject.Find(имя);
+            все = найденный != null ? Варианты(найденный) : Событие.ВариантыПоТипам();
+        }
+        else
+        {
+            GameObject go = ВыбранныйОбъект(property);
+            if (go != null) все = Варианты(go);
+        }
+
+        if (все != null && !string.IsNullOrEmpty(выбранный))
+        {
+            foreach (Событие.Вариант вариант in все)
             {
                 if (вариант.название != выбранный) continue;
                 argumentCount = Значения(вариант.член).Count;
@@ -601,7 +792,7 @@ internal class СобытиеDrawer : PropertyDrawer
             }
         }
 
-        return (EditorGUIUtility.singleLineHeight + 2f) * (2 + argumentCount);
+        return (EditorGUIUtility.singleLineHeight + 2f) * (3 + argumentCount);
     }
 }
 #endif

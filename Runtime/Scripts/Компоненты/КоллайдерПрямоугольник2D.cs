@@ -17,6 +17,24 @@ public class КоллайдерПрямоугольник2D : Коллайдер
         base.Awake();
         ((BoxCollider2D)оригинал).autoTiling = true;
     }
+
+    /// <summary>
+    /// Ширина и высота прямоугольника
+    /// </summary>
+    public Направление2D размер
+    {
+        get => ((BoxCollider2D)оригинал).size;
+        set => ((BoxCollider2D)оригинал).size = value;
+    }
+
+    /// <summary>
+    /// Насколько центр прямоугольника сдвинут от центра объекта
+    /// </summary>
+    public Направление2D смещение
+    {
+        get => ((BoxCollider2D)оригинал).offset;
+        set => ((BoxCollider2D)оригинал).offset = value;
+    }
     /*void OnValidate() => Awake();
     public BoxCollider2D оригинал => (BoxCollider2D)оригинальныйКомпонент;
 
@@ -47,8 +65,14 @@ internal class КоллайдерПрямоугольник2DEditor : RunityEdit
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
+        Поле("Размер", x => x.размер, (title, value) => EditorGUILayout.Vector2Field(title, value));
+        Поле("Смещение", x => x.смещение, (title, value) => EditorGUILayout.Vector2Field(title, value));
+
         Синхрополе("Материал", x => x.материал,
             (title, value) => ПолеФизическогоМатериала2D(title, value));
+        // Упругость и трение можно задать прямо здесь, без физического материала
+        Поле("Упругость", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Трение", x => x.трение, (title, value) => EditorGUILayout.FloatField(title, value));
     }
 
 }
