@@ -32,6 +32,8 @@ public class Вода : RunityComponent
         RenderPipelineManager.endCameraRendering -= ЗакончитьПодводныйЭффект;
         вВоде.Clear();
         мокрыеТела.Clear();
+        foreach (Rigidbody тело in сглаживаемыеТела) ВернутьИнтерполяцию(тело);
+        сглаживаемыеТела.Clear();
         if (фильтр != null && фильтр.sharedMesh == сетка) фильтр.sharedMesh = исходнаяСетка;
         if (сетка != null) Destroy(сетка);
         сетка = null;
@@ -87,6 +89,7 @@ public class Вода : RunityComponent
     readonly Dictionary<Rigidbody, int> вВоде = new Dictionary<Rigidbody, int>();
     readonly List<Rigidbody> удалить = new List<Rigidbody>();
     readonly HashSet<Rigidbody> кандидаты = new HashSet<Rigidbody>();
+    readonly HashSet<Rigidbody> сглаживаемыеТела = new HashSet<Rigidbody>();
     readonly HashSet<Rigidbody> мокрыеТела = new HashSet<Rigidbody>();
     readonly List<Rigidbody> вошли = new List<Rigidbody>();
     Collider[] найденныеКоллайдеры = new Collider[32];
@@ -167,7 +170,13 @@ public class Вода : RunityComponent
 
     void FixedUpdate()
     {
-        if (объём == null || !объём.enabled || !объём.isTrigger) return;
+        if (объём == null || !объём.enabled || !объём.isTrigger)
+        {
+            foreach (Rigidbody тело in сглаживаемыеТела) ВернутьИнтерполяцию(тело);
+            сглаживаемыеТела.Clear();
+            мокрыеТела.Clear();
+            return;
+        }
         кандидаты.Clear();
         удалить.Clear();
         foreach (Rigidbody тело in вВоде.Keys)
@@ -180,6 +189,15 @@ public class Вода : RunityComponent
         // Плоский триггер не достаёт до гребня. Проверяем также пространство над ним.
         if (ИскатьКоробкой && Размах > 0) НайтиНаГребнях((BoxCollider)объём);
 
+        удалить.Clear();
+        foreach (Rigidbody тело in сглаживаемыеТела)
+            if (!кандидаты.Contains(тело)) удалить.Add(тело);
+        foreach (Rigidbody тело in удалить)
+        {
+            ВернутьИнтерполяцию(тело);
+            сглаживаемыеТела.Remove(тело);
+        }
+
         вошли.Clear();
         удалить.Clear();
         foreach (Rigidbody тело in мокрыеТела)
@@ -191,6 +209,8 @@ public class Вода : RunityComponent
         {
             if (Толкать(тело, гладь, время))
             {
+                if (тело.interpolation == RigidbodyInterpolation.None && сглаживаемыеТела.Add(тело))
+                    тело.interpolation = RigidbodyInterpolation.Interpolate;
                 if (мокрыеТела.Add(тело)) вошли.Add(тело);
             }
             else мокрыеТела.Remove(тело);
@@ -201,6 +221,12 @@ public class Вода : RunityComponent
             if (!isActiveAndEnabled) break;
             if (тело != null) _приПогружении.Вызвать(тело.gameObject);
         }
+    }
+
+    static void ВернутьИнтерполяцию(Rigidbody тело)
+    {
+        if (тело != null && тело.interpolation == RigidbodyInterpolation.Interpolate)
+            тело.interpolation = RigidbodyInterpolation.None;
     }
 
     void НайтиНаГребнях(BoxCollider коробка)
@@ -241,39 +267,42 @@ public class Вода : RunityComponent
         Vector3 низ = new Vector3(границы.center.x, границы.min.y, границы.center.z);
         Vector3 вправо = Vector3.right * (границы.extents.x * 0.7f);
         Vector3 вперёд = Vector3.forward * (границы.extents.z * 0.7f);
-        Vector3 вверх = Vector3.up * границы.size.y;
+        float высота = границы.size.y;
         float размерТела = границы.size.x * границы.size.y * границы.size.z;
         if (количество == 1 && первый is BoxCollider коробка)
         {
             Transform место = коробка.transform;
             // Позу физического тела берём из Rigidbody, даже если его Transform интерполируется для кадра.
             Quaternion поправка = тело.rotation * Quaternion.Inverse(тело.transform.rotation);
-            Vector3 вМире = место.TransformPoint(коробка.center - Vector3.up * (коробка.size.y / 2));
+            Vector3 вМире = место.TransformPoint(коробка.center);
             низ = тело.position + поправка * (вМире - тело.transform.position);
             вправо = поправка * место.TransformVector(Vector3.right * (коробка.size.x * 0.35f));
             вперёд = поправка * место.TransformVector(Vector3.forward * (коробка.size.z * 0.35f));
-            вверх = поправка * место.TransformVector(Vector3.up * коробка.size.y);
+            Vector3 вверх = поправка * место.TransformVector(Vector3.up * коробка.size.y);
+            низ -= Vector3.up * (Mathf.Abs(вверх.y) / 2);
+            высота = Mathf.Abs(вверх.y) + (Mathf.Abs(вправо.y) + Mathf.Abs(вперёд.y)) / 0.35f;
             размерТела = Mathf.Abs(Vector3.Dot(Vector3.Cross(вправо, вперёд), вверх)) / (0.35f * 0.35f);
         }
 
         float погружениеВсего = 0;
+        float сопротивлениеТочек = Mathf.Min(Mathf.Max(0, _сопротивление) * 2, 0.5f / Time.fixedDeltaTime);
         for (int i = 0; i < 4; i++)
         {
             Vector3 точка = низ + ((i & 1) == 0 ? вправо : -вправо) + ((i & 2) == 0 ? вперёд : -вперёд);
-            if (вверх.y < 0) точка += вверх;
             float глубина = гладь + СмещениеВолны(точка, время) - точка.y;
             if (глубина <= 0 || !ВнутриГраниц(точка)) continue;
-            float доля = Mathf.Clamp01(глубина / Mathf.Max(0.01f, Mathf.Abs(вверх.y)));
+            float доля = Mathf.Clamp01(глубина / Mathf.Max(0.01f, высота));
             погружениеВсего += доля / 4;
             Vector3 выталкивание = -Physics.gravity * ((float)_плотность * размерТела * доля / 4);
             Vector3 скоростьВоды = СкоростьВолны(точка, время, глубина);
-            Vector3 снос = скоростьВоды * (тело.mass * доля / 4);
+            // Вода плавно подводит скорость каждой погружённой точки к скорости потока.
+            // Это гасит раскачку, включая вращение, когда днище наклонено.
+            Vector3 снос = (скоростьВоды - тело.GetPointVelocity(точка)) * (тело.mass * доля * сопротивлениеТочек / 4);
             тело.AddForceAtPosition(выталкивание + снос, точка, ForceMode.Force);
         }
 
         if (погружениеВсего <= 0) return false;
         float торможение = Mathf.Clamp01((float)_сопротивление * погружениеВсего * Time.fixedDeltaTime);
-        тело.linearVelocity *= 1 - торможение;
         тело.angularVelocity *= 1 - торможение;
         return true;
     }
