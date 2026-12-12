@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Плавно качает объект туда-обратно: парящие монеты, пульсирующие кнопки, раскачивающиеся фонари
 /// </summary>
-[AddComponentMenu("  Runity/ Работа с объектами/ Движение/Покачивание")]
+[AddComponentMenu("  Runity/ Передвижение/ Движение объектов/Покачивание")]
 public class Покачивание : RunityComponent
 {
     protected override void OnEnable() { }

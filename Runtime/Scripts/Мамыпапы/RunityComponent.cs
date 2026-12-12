@@ -219,6 +219,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     // Эти компоненты Unity слишком сложные для простого списка настроек - для них показывается их собственный инспектор
     static readonly System.Collections.Generic.HashSet<string> сложные = new System.Collections.Generic.HashSet<string> { "ParticleSystem", "Animator", "PlayerInput", "NetworkManager", "UnityTransport", "NetworkObject", "VideoPlayer", "TilemapRenderer" };
 
+    protected virtual void ОтрисоватьДополнительно() { }
+
     void ОтрисоватьПрочее()
     {
         serializedObject.Update();
@@ -252,6 +254,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             serializedObject.ApplyModifiedProperties();
         }
 
+        ОтрисоватьДополнительно();
         System.Collections.Generic.HashSet<string> занятые = ЗанятыеНастройки();
         foreach (Type тип in оригиналы)
         {
@@ -277,6 +280,9 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             for (bool есть = настройка.NextVisible(true); есть; есть = настройка.NextVisible(false))
             {
                 if (настройка.name == "m_Script" || настройка.name == "m_ObjectHideFlags") continue;
+                if (настройка.propertyPath == "m_Material" &&
+                    (target is Коллайдер3D && typeof(Collider).IsAssignableFrom(тип) ||
+                     target is Коллайдер2D && typeof(Collider2D).IsAssignableFrom(тип))) continue;
                 НастройкаUnity(настройка, тип.Name, занятые);
             }
             данные.ApplyModifiedProperties();
@@ -862,7 +868,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         return propertyInfo;
     }
 
-    protected TValue Синхрополе<TValue>(string title, Expression<Func<T, TValue>> property, Func<GUIContent, TValue, TValue> drawer)
+    protected TValue Синхрополе<TValue>(string title, Expression<Func<T, TValue>> property, Func<GUIContent, TValue, TValue> drawer, bool записатьОбёртку = false)
     {
         PropertyInfo propertyInfo = GetPropertyInfo(property);
 
@@ -888,7 +894,12 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             ChangeOriginals(
                 $"Change {title}",
                 component => component.оригинальныйКомпонент,
-                component => Set(component, value)
+                component =>
+                {
+                    if (записатьОбёртку) Undo.RecordObject(component, $"Change {title}");
+                    Set(component, value);
+                    if (записатьОбёртку) PrefabUtility.RecordPrefabInstancePropertyModifications(component);
+                }
             );
         }
 

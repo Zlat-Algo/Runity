@@ -57,7 +57,12 @@ public class КамераВокругИгрока : RunityComponent
     /// </summary>
     public Флажок спрятатьКурсор { get => _спрятатьКурсор; set => _спрятатьКурсор = value; }
 
-    float поворот, наклон = 15;
+    [SerializeField] Флажок _держатьсяПозадиЦели;
+    /// <summary>Камера поворачивается вместе с целью, сохраняя угол обзора относительно неё</summary>
+    public Флажок держатьсяПозадиЦели { get => _держатьсяПозадиЦели; set => _держатьсяПозадиЦели = value; }
+
+    float поворот, наклон = 15, уголЦели;
+    Transform предыдущаяЦель;
 
     static bool НадИнтерфейсом() => UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
 
@@ -68,6 +73,8 @@ public class КамераВокругИгрока : RunityComponent
         Vector3 углы = transform.eulerAngles;
         поворот = углы.y;
         наклон = Mathf.Clamp(Mathf.DeltaAngle(0, углы.x), -40, 75);
+        предыдущаяЦель = _цель;
+        if (_цель != null) уголЦели = _цель.eulerAngles.y;
         if (_спрятатьКурсор) Мышка.режим = РежимМышки.Отключенная;
     }
 
@@ -90,6 +97,11 @@ public class КамераВокругИгрока : RunityComponent
             if (Мышка.прокрутка != 0) расстояние = (float)_расстояние - Mathf.Sign(Мышка.прокрутка) * 0.5f;
         }
 
+        float новыйУгол = _цель.eulerAngles.y;
+        if (_держатьсяПозадиЦели && предыдущаяЦель == _цель)
+            поворот = Mathf.Repeat(поворот + Mathf.DeltaAngle(уголЦели, новыйУгол), 360);
+        уголЦели = новыйУгол;
+        предыдущаяЦель = _цель;
         Quaternion вращение = Quaternion.Euler(наклон, поворот, 0);
         Vector3 центр = _цель.position + Vector3.up * высотаВзгляда;
         float можно = _расстояние;

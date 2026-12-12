@@ -12,7 +12,7 @@ public enum ЦельНаведения { Объект, Мышка, Замече�
 /// Поворачивает объект к цели или к курсору: башня, глаз, оружие в руке
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Работа с объектами/ Движение/Наведение")]
+[AddComponentMenu("  Runity/ Передвижение/ Движение объектов/Наведение")]
 public class Наведение : RunityComponent
 {
     protected override void OnEnable() { }

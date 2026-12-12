@@ -54,7 +54,7 @@ public class КоллайдерПрямоугольник2D : Коллайдер
 #if UNITY_EDITOR
 [CanEditMultipleObjects]
 [CustomEditor(typeof(КоллайдерПрямоугольник2D))]
-internal class КоллайдерПрямоугольник2DEditor : RunityEditor<КоллайдерПрямоугольник2D>
+internal class КоллайдерПрямоугольник2DEditor : ИнспекторКоллайдера2D<КоллайдерПрямоугольник2D>
 {
     protected override void Отрисовать()
     {
@@ -68,10 +68,8 @@ internal class КоллайдерПрямоугольник2DEditor : RunityEdit
         Поле("Размер", x => x.размер, (title, value) => EditorGUILayout.Vector2Field(title, value));
         Поле("Смещение", x => x.смещение, (title, value) => EditorGUILayout.Vector2Field(title, value));
 
-        Синхрополе("Материал", x => x.материал,
-            (title, value) => ПолеФизическогоМатериала2D(title, value));
-        // Упругость и трение можно задать прямо здесь, без физического материала
-        Поле("Упругость", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
+        // Отскок и трение можно задать прямо здесь, без физического материала
+        Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Трение", x => x.трение, (title, value) => EditorGUILayout.FloatField(title, value));
     }
 

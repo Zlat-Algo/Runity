@@ -8,7 +8,7 @@ using UnityEngine;
 /// пятнашек и расстановки фигур. В 2D объект двигается по экрану, в 3D - по полу на своей высоте. Нужен коллайдер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/Перетаскивание")]
+[AddComponentMenu("  Runity/ Передвижение/ Движение объектов/Перетаскивание")]
 public class Перетаскивание : RunityComponent
 {
     protected override void OnEnable() { }

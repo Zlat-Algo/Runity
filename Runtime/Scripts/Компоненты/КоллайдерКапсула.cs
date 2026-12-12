@@ -32,7 +32,7 @@ public class КоллайдерКапсула : Коллайдер3D
 #if UNITY_EDITOR
 [CanEditMultipleObjects]
 [CustomEditor(typeof(КоллайдерКапсула))]
-internal class КоллайдерКапсулаEditor : RunityEditor<КоллайдерКапсула>
+internal class КоллайдерКапсулаEditor : ИнспекторКоллайдера3D<КоллайдерКапсула>
 {
     protected override void Отрисовать()
     {
@@ -43,10 +43,8 @@ internal class КоллайдерКапсулаEditor : RunityEditor<Колла�
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        Синхрополе("Материал", x => x.материал,
-            (title, value) => ПолеФизическогоМатериала(title, value));
-        // Упругость и трение можно задать прямо здесь, без физического материала
-        Поле("Упругость", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
+        // Отскок и трение можно задать прямо здесь, без физического материала
+        Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Трение", x => x.трение, (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();

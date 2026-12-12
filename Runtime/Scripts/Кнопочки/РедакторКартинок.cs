@@ -83,6 +83,8 @@ public class РедакторКартинок : EditorWindow
         if (картинка != null) окно.Загрузить(картинка);
     }
 
+    void OnEnable() => wantsMouseMove = true;
+
     void OnDisable()
     {
         if (холст != null) DestroyImmediate(холст);
@@ -142,8 +144,17 @@ public class РедакторКартинок : EditorWindow
 
     #region Окно
 
+    bool холстВРазметке, размерВРазметке;
+    ИнструментКартинки инструментВРазметке;
+
     void OnGUI()
     {
+        if (Event.current.type == EventType.Layout)
+        {
+            холстВРазметке = пиксели != null;
+            размерВРазметке = показатьРазмер && холстВРазметке;
+            инструментВРазметке = инструмент;
+        }
         Клавиши();
         ВерхняяПанель();
         if (пиксели == null)
@@ -184,10 +195,10 @@ public class РедакторКартинок : EditorWindow
         if (GUILayout.Button(new GUIContent("Выделение ▾", "Выделить всё, снять, обратить, удалить, обрезать"), EditorStyles.toolbarDropDown)) МенюВыделения();
         GUI.enabled = true;
         GUILayout.FlexibleSpace();
-        if (пиксели != null && GUILayout.Button(new GUIContent("По размеру окна", "Показать картинку целиком"), EditorStyles.toolbarButton)) ВписатьВОкно();
+        if (GUILayout.Button(new GUIContent("По размеру окна", "Показать картинку целиком"), EditorStyles.toolbarButton) && пиксели != null) ВписатьВОкно();
         EditorGUILayout.EndHorizontal();
 
-        if (показатьРазмер && пиксели != null)
+        if (размерВРазметке)
         {
             EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
             размерШирина = EditorGUILayout.IntField("Новая ширина", размерШирина);
@@ -241,18 +252,18 @@ public class РедакторКартинок : EditorWindow
         основной = EditorGUILayout.ColorField(new GUIContent("Цвет", "Основной цвет (левая кнопка мыши)"), основной, GUILayout.Width(130));
         второй = EditorGUILayout.ColorField(new GUIContent("Второй", "Второй цвет (правая кнопка мыши)"), второй, GUILayout.Width(130));
         if (GUILayout.Button(new GUIContent("⇄", "Поменять цвета местами (X)"), EditorStyles.miniButton, GUILayout.Width(24))) (основной, второй) = (второй, основной);
-        bool кистевой = инструмент == ИнструментКартинки.Кисть || инструмент == ИнструментКартинки.Ластик || инструмент == ИнструментКартинки.Карандаш
-            || инструмент == ИнструментКартинки.Линия || инструмент == ИнструментКартинки.Прямоугольник || инструмент == ИнструментКартинки.Овал;
+        bool кистевой = инструментВРазметке == ИнструментКартинки.Кисть || инструментВРазметке == ИнструментКартинки.Ластик || инструментВРазметке == ИнструментКартинки.Карандаш
+            || инструментВРазметке == ИнструментКартинки.Линия || инструментВРазметке == ИнструментКартинки.Прямоугольник || инструментВРазметке == ИнструментКартинки.Овал;
         if (кистевой)
         {
             размер = EditorGUILayout.Slider(new GUIContent("Размер", "Толщина в пикселях. [ и ] - меньше и больше"), размер, 1, 300, GUILayout.Width(230));
-            if (инструмент != ИнструментКартинки.Карандаш)
+            if (инструментВРазметке != ИнструментКартинки.Карандаш)
                 жёсткость = EditorGUILayout.Slider(new GUIContent("Жёсткость", "0 - мягкий край, 1 - чёткий"), жёсткость, 0, 1, GUILayout.Width(200));
             непрозрачность = EditorGUILayout.Slider(new GUIContent("Сила", "Непрозрачность мазка"), непрозрачность, 0.01f, 1, GUILayout.Width(200));
-            if (инструмент == ИнструментКартинки.Прямоугольник || инструмент == ИнструментКартинки.Овал)
+            if (инструментВРазметке == ИнструментКартинки.Прямоугольник || инструментВРазметке == ИнструментКартинки.Овал)
                 залитыеФигуры = EditorGUILayout.ToggleLeft(new GUIContent("Залить", "Фигура залита цветом, а не только контур"), залитыеФигуры, GUILayout.Width(60));
         }
-        else if (инструмент == ИнструментКартинки.Заливка)
+        else if (инструментВРазметке == ИнструментКартинки.Заливка)
         {
             допуск = EditorGUILayout.Slider(new GUIContent("Допуск", "Насколько цвет может отличаться, чтобы тоже залиться"), допуск, 0, 1, GUILayout.Width(220));
             непрозрачность = EditorGUILayout.Slider(new GUIContent("Сила", "Непрозрачность заливки"), непрозрачность, 0.01f, 1, GUILayout.Width(200));
@@ -265,15 +276,16 @@ public class РедакторКартинок : EditorWindow
 
     void СтрокаСостояния()
     {
-        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-        GUILayout.Label($"{ш} × {в}", EditorStyles.miniLabel, GUILayout.Width(90));
-        GUILayout.Label($"Масштаб {масштаб * 100:0}%", EditorStyles.miniLabel, GUILayout.Width(110));
-        if (мышьНадХолстом) GUILayout.Label($"x {(int)мышьВКартинке.x}, y {(int)мышьВКартинке.y}", EditorStyles.miniLabel, GUILayout.Width(110));
-        if (выделение != null) GUILayout.Label("Есть выделение - рисуется только внутри", EditorStyles.miniLabel);
-        if (инструмент == ИнструментКартинки.Перо && точкиКонтура.Count > 0) GUILayout.Label("Перо: двойной щелчок или Enter - замкнуть, Esc - отменить", EditorStyles.miniLabel);
-        GUILayout.FlexibleSpace();
-        if (изменено) GUILayout.Label("не сохранено", EditorStyles.miniBoldLabel);
-        EditorGUILayout.EndHorizontal();
+        Rect строка = GUILayoutUtility.GetRect(0, EditorGUIUtility.singleLineHeight, EditorStyles.toolbar, GUILayout.ExpandWidth(true));
+        if (Event.current.type != EventType.Repaint) return;
+
+        GUI.Box(строка, GUIContent.none, EditorStyles.toolbar);
+        string координаты = мышьНадХолстом ? $"   x {(int)мышьВКартинке.x}, y {(int)мышьВКартинке.y}" : "";
+        string подсказка = инструмент == ИнструментКартинки.Перо && точкиКонтура.Count > 0
+            ? "   Перо: двойной щелчок или Enter — замкнуть, Esc — отменить"
+            : выделение != null ? "   Есть выделение — рисование только внутри" : "";
+        string сохранение = изменено ? "   · не сохранено" : "";
+        GUI.Label(строка, $" {ш} × {в}   Масштаб {масштаб * 100:0}%{координаты}{сохранение}{подсказка}", EditorStyles.miniLabel);
     }
 
     void МенюКартинки()
@@ -350,7 +362,7 @@ public class РедакторКартинок : EditorWindow
                 e.Use();
                 break;
             case EventType.MouseMove:
-                if (мышьНадХолстом) Repaint();
+                Repaint();
                 break;
             case EventType.Repaint:
                 if (нужноОбновитьХолст) { холст.SetPixels32(пиксели); холст.Apply(false); нужноОбновитьХолст = false; }

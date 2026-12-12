@@ -39,6 +39,12 @@ public class Машина : RunityComponent
     /// </summary>
     public Дробное сцепление { get => _сцепление; set => _сцепление = value; }
 
+    [SerializeField, Range(0, 2)] float _управлениеВВоздухе;
+    /// <summary>
+    /// Сила газа, тормоза и руля в воздухе. 0 — управление выключено, 1 — как на земле, 2 — вдвое сильнее
+    /// </summary>
+    public Дробное управлениеВВоздухе { get => _управлениеВВоздухе; set => _управлениеВВоздухе = Mathf.Clamp(value, 0, 2); }
+
     [SerializeField] Флажок _управляетИгрок = да;
     /// <summary>
     /// Если "да", машиной управляют клавиши. Если "нет", её ведут из событий и кода (Газ, Руль)
@@ -120,11 +126,16 @@ public class Машина : RunityComponent
             тормоз = можно && Управление.пробелУдерживается;
         }
 
-        // В воздухе колёса не касаются дороги: газ и руль не действуют, машина летит сама
-        if (!НаЗемле()) return;
+        bool земля = НаЗемле();
+        float множитель = земля ? 1 : Mathf.Clamp(_управлениеВВоздухе, 0, 2);
+        if (множитель <= 0) return;
 
-        float время = Time.fixedDeltaTime;
-        Vector3 вперёд = transform.forward;
+        float время = Time.fixedDeltaTime * множитель;
+        Vector3 вверхОсь = земля ? transform.up : Vector3.up;
+        Vector3 вперёд = Vector3.ProjectOnPlane(transform.forward, вверхОсь).normalized;
+        if (вперёд.sqrMagnitude < 0.001f)
+            вперёд = Vector3.Cross(transform.right, вверхОсь).normalized;
+        Vector3 праваяОсь = Vector3.Cross(вверхОсь, вперёд);
         float вдоль = Vector3.Dot(тело.linearVelocity, вперёд);
         float предел = газСейчас < 0 ? (float)максимальнаяСкорость * 0.4f : (float)максимальнаяСкорость;
 
@@ -134,14 +145,14 @@ public class Машина : RunityComponent
         else вдоль = Mathf.MoveTowards(вдоль, 0, (float)разгон * 0.3f * время);
 
         // Колёса гасят скольжение вбок: чем больше сцепление, тем меньше заносит
-        Vector3 вбок = Vector3.Project(тело.linearVelocity, transform.right);
+        Vector3 вбок = Vector3.Project(тело.linearVelocity, праваяОсь);
         вбок = Vector3.Lerp(вбок, Vector3.zero, 1 - Mathf.Exp(-(float)сцепление * время));
-        Vector3 вверх = Vector3.Project(тело.linearVelocity, transform.up);
+        Vector3 вверх = Vector3.Project(тело.linearVelocity, вверхОсь);
         тело.linearVelocity = вперёд * вдоль + вбок + вверх;
 
         // Поворачивает только едущая машина, а задним ходом руль работает наоборот, как у настоящей
         float доля = Mathf.Clamp(вдоль / Mathf.Max(1, (float)максимальнаяСкорость * 0.3f), -1, 1);
-        тело.MoveRotation(тело.rotation * Quaternion.Euler(0, рульСейчас * (float)поворот * доля * время, 0));
+        тело.MoveRotation(Quaternion.AngleAxis(рульСейчас * (float)поворот * доля * время, вверхОсь) * тело.rotation);
     }
 }
 
@@ -162,6 +173,7 @@ internal class МашинаEditor : RunityEditor<Машина>
         ПредупреждениеПроУправление();
 
         Поле("Максимальная скорость", x => x.максимальнаяСкорость, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Управление в воздухе", x => x.управлениеВВоздухе, (title, value) => EditorGUILayout.Slider(title, value, 0, 2));
         Поле("Разгон", x => x.разгон, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Поворот", x => x.поворот, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Сцепление с дорогой", x => x.сцепление, (title, value) => EditorGUILayout.FloatField(title, value));

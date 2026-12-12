@@ -8,7 +8,7 @@ using UnityEngine;
 /// Плавно двигает, поворачивает и меняет размер объекта за указанное время: двери, лифты, всплывающие окна
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Работа с объектами/ Движение/Плавное Движение")]
+[AddComponentMenu("  Runity/ Передвижение/ Движение объектов/Плавное Движение")]
 public class ПлавноеДвижение : RunityComponent
 {
     protected override void OnEnable() { }

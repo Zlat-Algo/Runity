@@ -162,7 +162,7 @@ public class RunityCustomObjects
         НастроитьТело2D(newObj, false);
     }
 
-    [MenuItem("GameObject/Runity/Камера 2D", false, 0)]
+    [MenuItem("GameObject/Runity/2D/Камера 2D", false, 0)]
     private static void Камера2D(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Камера");
@@ -174,7 +174,7 @@ public class RunityCustomObjects
         СделатьГлавнойКамерой(newObj, false);
     }
 
-    [MenuItem("GameObject/Runity/Камера 3D", false, 0)]
+    [MenuItem("GameObject/Runity/3D/Камера 3D", false, 0)]
     private static void Камера3D(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Камера");
@@ -182,6 +182,7 @@ public class RunityCustomObjects
 
         Камера камера = newObj.AddComponent<Камера>();
         камера.перспектива = true;
+        камера.постобработка = true;
         СделатьГлавнойКамерой(newObj, false);
     }
 
@@ -388,7 +389,7 @@ public class RunityCustomObjects
         CreateObject(menuCommand, "Видео").AddComponent<Видео>();
     }
 
-    [MenuItem("GameObject/Runity/Звук/Источник звука", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Источник звука", false, 0)]
     private static void СоздатьИсточникЗвука(MenuCommand menuCommand)
     {
         CreateObject(menuCommand, "Источник звука").AddComponent<ИсточникЗвука>();

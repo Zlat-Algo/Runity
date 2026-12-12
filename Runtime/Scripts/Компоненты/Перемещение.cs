@@ -7,7 +7,7 @@ using UnityEngine;
 /// Плавно перемещает объект и может повторять движение: туда-сюда, по кругу или дальше и дальше
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Работа с объектами/ Движение/Перемещение")]
+[AddComponentMenu("  Runity/ Передвижение/ Движение объектов/Перемещение")]
 public class Перемещение : ПлавноеИзменение
 {
     [SerializeField] Направление3D _смещение = new Vector3(0, 2, 0);

@@ -10,7 +10,7 @@ using UnityEngine;
 /// когда во всех слотах правильные объекты, срабатывает «Когда все слоты правильно»
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/Слот")]
+[AddComponentMenu("  Runity/ Передвижение/ Движение объектов/Слот")]
 public class Слот : RunityComponent
 {
     protected override void OnEnable() => все.Add(this);

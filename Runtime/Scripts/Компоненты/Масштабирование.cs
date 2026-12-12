@@ -7,7 +7,7 @@ using UnityEngine;
 /// Плавно меняет размер объекта и может повторять это: пульсировать, расти или сжиматься
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Работа с объектами/ Движение/Масштабирование")]
+[AddComponentMenu("  Runity/ Передвижение/ Движение объектов/Масштабирование")]
 public class Масштабирование : ПлавноеИзменение
 {
     [SerializeField] Направление3D _воСколькоРаз = new Vector3(1.2f, 1.2f, 1.2f);

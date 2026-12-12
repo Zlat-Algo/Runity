@@ -77,7 +77,7 @@ public class Коллайдер2D : RunityComponent
 
 /*[CanEditMultipleObjects]
 [CustomEditor(typeof(Коллайдер2D))]
-public class Коллайдер2DEditor : RunityEditor<Коллайдер2D>
+public class Коллайдер2DEditor : ИнспекторКоллайдера2D<Коллайдер2D>
 {
     protected override void Отрисовать()
     {
@@ -88,8 +88,16 @@ public class Коллайдер2DEditor : RunityEditor<Коллайдер2D>
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        Синхрополе("Материал", x => x.материал,
-            (title, value) => ПолеФизическогоМатериала2D(title, value));
     }
 
 }*/
+
+#if UNITY_EDITOR
+internal abstract class ИнспекторКоллайдера2D<T> : RunityEditor<T> where T : Коллайдер2D
+{
+    protected override void ОтрисоватьДополнительно()
+    {
+        Синхрополе("Материал", x => x.материал, (title, value) => ПолеФизическогоМатериала2D(title, value), записатьОбёртку: true);
+    }
+}
+#endif
