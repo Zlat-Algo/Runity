@@ -21,24 +21,57 @@ public class Управление : RunityComponent
     void Awake()
     {
         оригинальныйКомпонент = GetComponent<PlayerInput>();
-        main = this;
     }
     void OnValidate()
     {
-        // Префаб в окне Project - не настоящее управление на сцене
-        if (gameObject.scene.IsValid()) Awake();
-        else оригинальныйКомпонент = GetComponent<PlayerInput>();
+        // Проверка в редакторе не меняет управление работающей игры.
+        оригинальныйКомпонент = GetComponent<PlayerInput>();
     }
 
-    // Пока управления не было (загрузка сцены), клавишу могли нажать или отпустить, а сообщения об этом не дошли.
-    // Поэтому новое управление сверяется с тем, что зажато на самом деле
-    void Start()
+    protected override void OnEnable()
     {
-        if (оригинал == null || оригинал.actions == null) return;
-        bool Зажато(string действие) => оригинал.actions.FindAction(действие) is InputAction найденное && найденное.IsPressed();
-        _вперёд = Зажато("Вперёд"); _влево = Зажато("Влево"); _назад = Зажато("Назад"); _вправо = Зажато("Вправо");
-        _пробел = Зажато("Пробел"); _выход = Зажато("Выход"); _ЛКМ = Зажато("ЛКМ"); _ПКМ = Зажато("ПКМ");
-        _использовать = Зажато("Использовать"); _ускорение = Зажато("Ускорение");
+        if (!Application.isPlaying) return;
+        if (оригинальныйКомпонент == null) Awake();
+        if (main == null || !main.isActiveAndEnabled) Назначить(this);
+        else if (main != this)
+        {
+            if (оригинал != null) оригинал.enabled = false;
+            Debug.LogWarning("Runity: на сцене несколько компонентов Управление. Работает первый включённый; остальные ждут.", this);
+        }
+    }
+
+    protected override void OnDisable()
+    {
+        if (main == this)
+        {
+            main = null;
+            ОчиститьКнопки();
+        }
+        if (Application.isPlaying && оригинал != null) оригинал.enabled = false;
+    }
+
+    static void Назначить(Управление управление)
+    {
+        main = управление;
+        ОчиститьКнопки();
+        if (управление.оригинальныйКомпонент == null) управление.Awake();
+        if (управление.оригинал != null) управление.оригинал.enabled = true;
+    }
+
+    static void ОчиститьКнопки()
+    {
+        _вперёд = _влево = _назад = _вправо = _пробел = _выход = _ЛКМ = _ПКМ = _использовать = _ускорение = false;
+        _вперёдНажато = _вперёдУдерживается = _вперёдОтжато = false;
+        _влевоНажато = _влевоУдерживается = _влевоОтжато = false;
+        _назадНажато = _назадУдерживается = _назадОтжато = false;
+        _вправоНажато = _вправоУдерживается = _вправоОтжато = false;
+        _пробелНажат = _пробелУдерживается = _пробелОтжат = false;
+        _выходНажат = _выходУдерживается = _выходОтжат = false;
+        _ЛКМНажата = _ЛКМУдерживается = _ЛКМОтжата = false;
+        _ПКМНажата = _ПКМУдерживается = _ПКМОтжата = false;
+        _использоватьНажато = _использоватьУдерживается = _использоватьОтжато = false;
+        _ускорениеНажато = _ускорениеУдерживается = _ускорениеОтжато = false;
+        _движениеНажато = _движениеУдерживается = _движениеОтжато = false;
     }
 
     // Без перезагрузки кода между запусками игры прошлое управление иначе осталось бы в памяти
@@ -46,7 +79,7 @@ public class Управление : RunityComponent
     static void Сбросить()
     {
         main = null;
-        _вперёд = _влево = _назад = _вправо = _пробел = _выход = _ЛКМ = _ПКМ = _использовать = _ускорение = false;
+        ОчиститьКнопки();
     }
     /// <summary>
     /// Оригинальный компонент Unity
@@ -81,9 +114,17 @@ public class Управление : RunityComponent
     /// </summary>
     public static void Подготовить()
     {
-        if (main != null || !Application.isPlaying) return;
-        main = FindAnyObjectByType<Управление>();
-        if (main != null) return;
+        if (!Application.isPlaying || (main != null && main.isActiveAndEnabled)) return;
+        main = null;
+        Управление[] существующие = FindObjectsByType<Управление>(FindObjectsInactive.Include);
+        foreach (Управление управление in существующие)
+        {
+            if (!управление.isActiveAndEnabled) continue;
+            Назначить(управление);
+            return;
+        }
+        // Выключенное вручную управление не заменяем новым.
+        if (существующие.Length > 0) return;
 
         // Набор клавиш нужно указать до включения, иначе PlayerInput не начнёт слушать клавиатуру
         GameObject объект = new GameObject("Управление (создано автоматически)");
@@ -91,12 +132,17 @@ public class Управление : RunityComponent
         PlayerInput ввод = объект.AddComponent<PlayerInput>();
         ввод.actions = СтандартныйНабор();
         ввод.defaultActionMap = "Стандартная";
-        main = объект.AddComponent<Управление>();
+        объект.AddComponent<Управление>();
         объект.SetActive(true);
     }
 
 
-    static Флажок _вперёд; void OnВперёд(InputValue данные) => _вперёд = данные.isPressed;
+    void Принять(InputValue данные, ref Флажок кнопка)
+    {
+        if (main == this && isActiveAndEnabled) кнопка = данные.isPressed;
+    }
+
+    static Флажок _вперёд; void OnВперёд(InputValue данные) => Принять(данные, ref _вперёд);
     /// <summary>
     /// Даёт "да" только в тот кадр, когда нажали вперёд
     /// </summary>
@@ -110,7 +156,7 @@ public class Управление : RunityComponent
     /// </summary>
     static Флажок _вперёдОтжато; public static Флажок вперёдОтжато { get { Подготовить(); return _вперёдОтжато; } }
 
-    static Флажок _влево; void OnВлево(InputValue данные) => _влево = данные.isPressed;
+    static Флажок _влево; void OnВлево(InputValue данные) => Принять(данные, ref _влево);
     /// <summary>
     /// Даёт "да" только в тот кадр, когда нажали влево
     /// </summary>
@@ -124,7 +170,7 @@ public class Управление : RunityComponent
     /// </summary>
     static Флажок _влевоОтжато; public static Флажок влевоОтжато { get { Подготовить(); return _влевоОтжато; } }
 
-    static Флажок _назад; void OnНазад(InputValue данные) => _назад = данные.isPressed;
+    static Флажок _назад; void OnНазад(InputValue данные) => Принять(данные, ref _назад);
     /// <summary>
     /// Даёт "да" только в тот кадр, когда нажали назад
     /// </summary>
@@ -138,7 +184,7 @@ public class Управление : RunityComponent
     /// </summary>
     static Флажок _назадОтжато; public static Флажок назадОтжато { get { Подготовить(); return _назадОтжато; } }
 
-    static Флажок _вправо; void OnВправо(InputValue данные) => _вправо = данные.isPressed;
+    static Флажок _вправо; void OnВправо(InputValue данные) => Принять(данные, ref _вправо);
     /// <summary>
     /// Даёт "да" только в тот кадр, когда нажали вправо
     /// </summary>
@@ -152,7 +198,7 @@ public class Управление : RunityComponent
     /// </summary>
     static Флажок _вправоОтжато; public static Флажок вправоОтжато { get { Подготовить(); return _вправоОтжато; } }
 
-    static Флажок _пробел; void OnПробел(InputValue данные) => _пробел = данные.isPressed;
+    static Флажок _пробел; void OnПробел(InputValue данные) => Принять(данные, ref _пробел);
     /// <summary>
     /// Даёт "да" только в тот кадр, когда нажали пробел
     /// </summary>
@@ -166,7 +212,7 @@ public class Управление : RunityComponent
     /// </summary>
     static Флажок _пробелОтжат; public static Флажок пробелОтжат { get { Подготовить(); return _пробелОтжат; } }
 
-    static Флажок _выход; void OnВыход(InputValue данные) => _выход = данные.isPressed;
+    static Флажок _выход; void OnВыход(InputValue данные) => Принять(данные, ref _выход);
     /// <summary>
     /// Даёт "да" только в тот кадр, когда нажали выход
     /// </summary>
@@ -180,7 +226,7 @@ public class Управление : RunityComponent
     /// </summary>
     static Флажок _выходОтжат; public static Флажок выходОтжат { get { Подготовить(); return _выходОтжат; } }
 
-    static Флажок _ЛКМ; void OnЛКМ(InputValue данные) => _ЛКМ = данные.isPressed;
+    static Флажок _ЛКМ; void OnЛКМ(InputValue данные) => Принять(данные, ref _ЛКМ);
     /// <summary>
     /// Даёт "да" только в тот кадр, когда нажали левую кнопку мыши
     /// </summary>
@@ -194,7 +240,7 @@ public class Управление : RunityComponent
     /// </summary>
     static Флажок _ЛКМОтжата; public static Флажок ЛКМОтжата { get { Подготовить(); return _ЛКМОтжата; } }
 
-    static Флажок _ПКМ; void OnПКМ(InputValue данные) => _ПКМ = данные.isPressed;
+    static Флажок _ПКМ; void OnПКМ(InputValue данные) => Принять(данные, ref _ПКМ);
     /// <summary>
     /// Даёт "да" только в тот кадр, когда нажали правую кнопку мыши
     /// </summary>
@@ -208,7 +254,7 @@ public class Управление : RunityComponent
     /// </summary>
     static Флажок _ПКМОтжата; public static Флажок ПКМОтжата { get { Подготовить(); return _ПКМОтжата; } }
 
-    static Флажок _использовать; void OnИспользовать(InputValue данные) => _использовать = данные.isPressed;
+    static Флажок _использовать; void OnИспользовать(InputValue данные) => Принять(данные, ref _использовать);
     /// <summary>
     /// Даёт "да" только в тот кадр, когда нажали использовать
     /// </summary>
@@ -222,7 +268,7 @@ public class Управление : RunityComponent
     /// </summary>
     static Флажок _использоватьОтжато; public static Флажок использоватьОтжато { get { Подготовить(); return _использоватьОтжато; } }
 
-    static Флажок _ускорение; void OnУскорение(InputValue данные) => _ускорение = данные.isPressed;
+    static Флажок _ускорение; void OnУскорение(InputValue данные) => Принять(данные, ref _ускорение);
     /// <summary>
     /// Даёт "да" только в тот кадр, когда нажали ускорение
     /// </summary>
@@ -330,8 +376,36 @@ public class Управление : RunityComponent
     static Флажок _движениеОтжато; public static Флажок движениеОтжато { get { Подготовить(); return _движениеОтжато; } }
 
 
+    InputActionAsset прочитанныйНабор;
+    InputActionMap прочитаннаяКарта;
+    InputAction[] кнопки;
+
+    void ПрочитатьКнопки()
+    {
+        InputActionAsset набор = оригинал != null ? оригинал.actions : null;
+        InputActionMap карта = оригинал != null ? оригинал.currentActionMap : null;
+        if (прочитанныйНабор != набор || прочитаннаяКарта != карта || кнопки == null)
+        {
+            прочитанныйНабор = набор;
+            прочитаннаяКарта = карта;
+            string[] имена = { "Вперёд", "Влево", "Назад", "Вправо", "Пробел", "Выход", "ЛКМ", "ПКМ", "Использовать", "Ускорение" };
+            кнопки = new InputAction[имена.Length];
+            if (набор != null)
+                for (int i = 0; i < имена.Length; i++)
+                    кнопки[i] = карта != null ? карта.FindAction(имена[i]) : набор.FindAction(имена[i]);
+        }
+        bool Зажато(int i) => кнопки[i] != null && кнопки[i].enabled && кнопки[i].IsPressed();
+        _вперёд = Зажато(0); _влево = Зажато(1); _назад = Зажато(2); _вправо = Зажато(3);
+        _пробел = Зажато(4); _выход = Зажато(5); _ЛКМ = Зажато(6); _ПКМ = Зажато(7);
+        _использовать = Зажато(8); _ускорение = Зажато(9);
+    }
+
     void Update()
     {
+        if (main == null || !main.isActiveAndEnabled) Подготовить();
+        if (main != this) return;
+        // Сверяемся с действиями и при смене карты, устройства или поставщика ввода.
+        ПрочитатьКнопки();
         void ОбновитьПеременные(ref Флажок основа, ref Флажок удерживается, ref Флажок нажато, ref Флажок отжато)
         {
             if (удерживается != основа)

@@ -152,12 +152,39 @@ public class Сцены : RunityComponent
     internal static AsyncOperation ЗагрузитьФоном(Scene сцена)
     {
 #if UNITY_EDITOR
-        if (сцена.buildIndex < 0)
+        if (НомерВСпискеСборки(сцена) < 0)
         {
+            if (string.IsNullOrEmpty(сцена.path))
+            {
+                Консоль.НапечататьОшибку("Нельзя перезапустить сцену без сохранённого файла.");
+                return null;
+            }
             return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(сцена.path, new LoadSceneParameters(LoadSceneMode.Single));
         }
 #endif
+        if (сцена.buildIndex < 0 || сцена.buildIndex >= SceneManager.sceneCountInBuildSettings)
+        {
+            Консоль.НапечататьОшибку("Текущей сцены нет в списке сборки. Добавьте её через Runity → Список сцен.");
+            return null;
+        }
         return SceneManager.LoadSceneAsync(сцена.buildIndex);
+    }
+
+    // В редакторе Unity может дать открытой сцене временный номер даже вне списка сборки.
+    static int НомерВСпискеСборки(Scene сцена)
+    {
+#if UNITY_EDITOR
+        int номер = 0;
+        foreach (EditorBuildSettingsScene запись in EditorBuildSettings.scenes)
+        {
+            if (!запись.enabled) continue;
+            if (!string.IsNullOrEmpty(сцена.path) && запись.path == сцена.path) return номер;
+            номер++;
+        }
+        return -1;
+#else
+        return сцена.buildIndex;
+#endif
     }
 
 #if UNITY_EDITOR
@@ -181,9 +208,15 @@ public class Сцены : RunityComponent
     /// </summary>
     public static Флажок ЗапуститьСледующую()
     {
-        if (номерАктивнойСцены + 1 < количествоСцен)
+        int номер = НомерВСпискеСборки(SceneManager.GetActiveScene());
+        if (номер < 0 || номер >= количествоСцен)
         {
-            return ЗагрузитьСцену((int)номерАктивнойСцены + 1);
+            Консоль.НапечататьОшибку("Текущей сцены нет в списке сборки. Следующая сцена не выбрана. Добавьте текущую через Runity → Список сцен.");
+            return false;
+        }
+        if (номер + 1 < количествоСцен)
+        {
+            return ЗагрузитьСцену(номер + 1);
         }
         else
         {
@@ -196,9 +229,15 @@ public class Сцены : RunityComponent
     /// </summary>
     public static Флажок ЗапуститьПредыдущую()
     {
-        if (номерАктивнойСцены > 0)
+        int номер = НомерВСпискеСборки(SceneManager.GetActiveScene());
+        if (номер < 0 || номер >= количествоСцен)
         {
-            return ЗагрузитьСцену((int)номерАктивнойСцены - 1);
+            Консоль.НапечататьОшибку("Текущей сцены нет в списке сборки. Предыдущая сцена не выбрана. Добавьте текущую через Runity → Список сцен.");
+            return false;
+        }
+        if (номер > 0)
+        {
+            return ЗагрузитьСцену(номер - 1);
         }
         else
         {
@@ -211,7 +250,7 @@ public class Сцены : RunityComponent
     /// </summary>
     public static Число номерАктивнойСцены
     {
-        get => SceneManager.GetActiveScene().buildIndex;
+        get => НомерВСпискеСборки(SceneManager.GetActiveScene());
         set => Запустить(value);
     }
     /// <summary>
@@ -221,7 +260,20 @@ public class Сцены : RunityComponent
     /// <summary>
     /// Сколько сцен зарегистрировано в игре
     /// </summary>
-    public static Число количествоСцен => SceneManager.sceneCountInBuildSettings;
+    public static Число количествоСцен
+    {
+        get
+        {
+#if UNITY_EDITOR
+            int число = 0;
+            foreach (EditorBuildSettingsScene запись in EditorBuildSettings.scenes)
+                if (запись.enabled) число++;
+            return число;
+#else
+            return SceneManager.sceneCountInBuildSettings;
+#endif
+        }
+    }
     /// <summary>
     /// Даёт "да", если сцена с таким именем зарегистрирована
     /// </summary>

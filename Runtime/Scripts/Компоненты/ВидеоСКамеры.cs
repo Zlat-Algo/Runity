@@ -3,6 +3,7 @@ using UnityEditor;
 #endif
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections.Generic;
 
 /// <summary>
 /// Показывает в интерфейсе картинку с другой игровой камеры: мини-карта, камера наблюдения, вид сзади
@@ -14,11 +15,16 @@ public class ВидеоСКамеры : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<RawImage>();
 
+#if UNITY_EDITOR
     void OnValidate()
     {
-        Awake();
-        Обновить();
+        // OnValidate может прийти во время загрузки. Меняем текстуры в основном потоке.
+        EditorApplication.delayCall += () =>
+        {
+            if (this != null && Application.isPlaying && isActiveAndEnabled) Включить();
+        };
     }
+#endif
 
     /// <summary>
     /// Оригинальный компонент Unity
@@ -27,14 +33,15 @@ public class ВидеоСКамеры : RunityComponent
 
     protected override void OnEnable()
     {
-        base.OnEnable();
+        if (оригинальныйКомпонент == null) Awake();
         Включить();
     }
     protected override void OnDisable()
     {
-        base.OnDisable();
         Выключить();
     }
+
+    void OnDestroy() => Выключить();
 
     [SerializeField] Camera _камера;
     /// <summary>
@@ -48,8 +55,28 @@ public class ВидеоСКамеры : RunityComponent
     /// </summary>
     public Направление2D разрешение { get => _разрешение; set { _разрешение = value; Обновить(); } }
 
-    RenderTexture текстура;
-    Camera подключённая;
+    // У камеры одна цель вывода. Все экраны этой камеры показывают одну текстуру.
+    sealed class Поток
+    {
+        public Camera камера;
+        public RenderTexture текстура;
+        public RenderTexture прежняяЦель;
+        public readonly List<ВидеоСКамеры> экраны = new List<ВидеоСКамеры>();
+    }
+
+    static readonly Dictionary<Camera, Поток> потоки = new Dictionary<Camera, Поток>();
+    Поток подключение;
+    Texture прежняяКартинка;
+    int запрошеннаяШирина, запрошеннаяВысота;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void СброситьПотоки()
+    {
+        foreach (Поток поток in new List<Поток>(потоки.Values))
+            foreach (ВидеоСКамеры экран in new List<ВидеоСКамеры>(поток.экраны))
+                if (экран != null) экран.Выключить();
+        потоки.Clear();
+    }
 
     // Во время игры любое изменение настроек сразу видно, выключать и включать компонент не нужно
     void Обновить()
@@ -62,13 +89,41 @@ public class ВидеоСКамеры : RunityComponent
     /// </summary>
     public void Включить()
     {
+        if (оригинальныйКомпонент == null) Awake();
+        int ширина = Mathf.Max(1, (int)разрешение.x);
+        int высота = Mathf.Max(1, (int)разрешение.y);
+        if (подключение != null && подключение.камера == камера && камера != null &&
+            подключение.текстура == камера.targetTexture && оригинал.texture == подключение.текстура &&
+            запрошеннаяШирина == ширина && запрошеннаяВысота == высота) return;
+
         Выключить();
         if (камера == null) return;
 
-        текстура = new RenderTexture(Mathf.Max(1, (int)разрешение.x), Mathf.Max(1, (int)разрешение.y), 16);
-        камера.targetTexture = текстура;
-        подключённая = камера;
-        оригинал.texture = текстура;
+        if (!потоки.TryGetValue(камера, out Поток поток))
+        {
+            поток = new Поток
+            {
+                камера = камера,
+                прежняяЦель = камера.targetTexture,
+                текстура = new RenderTexture(ширина, высота, 16) { name = "Runity: видео с камеры" }
+            };
+            потоки.Add(камера, поток);
+            камера.targetTexture = поток.текстура;
+        }
+        else if (камера.targetTexture != поток.текстура)
+        {
+            Debug.LogWarning("Runity: цель камеры изменена другим компонентом. Видео не подключено.", this);
+            return;
+        }
+        else if (поток.текстура.width != ширина || поток.текстура.height != высота)
+            Debug.LogWarning("Runity: экраны одной камеры используют разрешение первого подключённого экрана.", this);
+
+        подключение = поток;
+        запрошеннаяШирина = ширина;
+        запрошеннаяВысота = высота;
+        прежняяКартинка = оригинал.texture;
+        поток.экраны.Add(this);
+        оригинал.texture = поток.текстура;
     }
 
     /// <summary>
@@ -76,18 +131,22 @@ public class ВидеоСКамеры : RunityComponent
     /// </summary>
     public void Выключить()
     {
-        if (подключённая != null)
-        {
-            if (подключённая.targetTexture == текстура) подключённая.targetTexture = null;
-            подключённая = null;
-        }
+        Поток поток = подключение;
+        if (поток == null) return;
+        подключение = null;
+        if (оригинал != null && оригинал.texture == поток.текстура) оригинал.texture = прежняяКартинка;
+        прежняяКартинка = null;
+        поток.экраны.Remove(this);
+        if (поток.экраны.Count > 0) return;
 
-        if (текстура != null)
+        потоки.Remove(поток.камера);
+        if (поток.камера != null && поток.камера.targetTexture == поток.текстура)
+            поток.камера.targetTexture = поток.прежняяЦель;
+        if (поток.текстура != null)
         {
-            if (оригинал != null && оригинал.texture == текстура) оригинал.texture = null;
-            текстура.Release();
-            Destroy(текстура);
-            текстура = null;
+            поток.текстура.Release();
+            if (Application.isPlaying) Destroy(поток.текстура);
+            else DestroyImmediate(поток.текстура);
         }
     }
 }

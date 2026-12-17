@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 public enum РежимМышки { Отключенная, Ограниченная, ОграниченнаяНевидимая, Свободная}
 
@@ -8,6 +9,31 @@ public enum РежимМышки { Отключенная, Ограниченн�
 /// </summary>
 public static class Мышка
 {
+    static readonly HashSet<Object> свободныеОкна = new HashSet<Object>();
+    static РежимМышки режимДоОкон;
+    internal static bool курсорОсвобождён => свободныеОкна.Count > 0;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void СброситьОкна()
+    {
+        bool былиОкна = свободныеОкна.Count > 0;
+        свободныеОкна.Clear();
+        if (былиОкна) ПрименитьРежим(режимДоОкон);
+    }
+
+    internal static void ОсвободитьДля(Object владелец)
+    {
+        if (владелец == null || !свободныеОкна.Add(владелец)) return;
+        if (свободныеОкна.Count == 1) режимДоОкон = режим;
+        ПрименитьРежим(РежимМышки.Свободная);
+    }
+
+    internal static void ВернутьПосле(Object владелец)
+    {
+        if (ReferenceEquals(владелец, null) || !свободныеОкна.Remove(владелец)) return;
+        if (свободныеОкна.Count == 0) режим = режимДоОкон;
+    }
+
     /// <summary>
     /// Видно ли курсор и может ли он выходить за окно игры
     /// </summary>
@@ -22,25 +48,36 @@ public static class Мышка
         };
         set
         {
-            switch (value)
+            // Камера может смениться во время паузы. Запоминаем её режим до закрытия окон.
+            if (свободныеОкна.Count > 0)
             {
-                case РежимМышки.Отключенная:
-                    Cursor.lockState = CursorLockMode.Locked;
-                    Cursor.visible = false;
-                    break;
-                case РежимМышки.Свободная:
-                    Cursor.lockState = CursorLockMode.None;
-                    Cursor.visible = true;
-                    break;
-                case РежимМышки.Ограниченная:
-                    Cursor.lockState = CursorLockMode.Confined;
-                    Cursor.visible = true;
-                    break;
-                case РежимМышки.ОграниченнаяНевидимая:
-                    Cursor.lockState = CursorLockMode.Confined;
-                    Cursor.visible = false;
-                    break;
+                режимДоОкон = value;
+                ПрименитьРежим(РежимМышки.Свободная);
             }
+            else ПрименитьРежим(value);
+        }
+    }
+
+    static void ПрименитьРежим(РежимМышки режим)
+    {
+        switch (режим)
+        {
+            case РежимМышки.Отключенная:
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                break;
+            case РежимМышки.Свободная:
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                break;
+            case РежимМышки.Ограниченная:
+                Cursor.lockState = CursorLockMode.Confined;
+                Cursor.visible = true;
+                break;
+            case РежимМышки.ОграниченнаяНевидимая:
+                Cursor.lockState = CursorLockMode.Confined;
+                Cursor.visible = false;
+                break;
         }
     }
 
