@@ -75,4 +75,3 @@ static class Test {
   Check(!РаспаковкаАрхивов.Распаковать(rejected) && File.ReadAllText(Path.Combine(prior,"early.txt"))=="existing" && Directory.GetFiles(prior).Length==1, "limit failure preserves existing files");
  }
 }
-
