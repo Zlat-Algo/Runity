@@ -24,6 +24,7 @@ public class СоветникОптимизации : EditorWindow
         public string кнопка;
         public Action исправить;
         public Object объект;
+        public bool отдельно;
     }
 
     List<Совет> советы = new List<Совет>();
@@ -50,7 +51,7 @@ public class СоветникОптимизации : EditorWindow
             return;
         }
 
-        List<Совет> массовые = советы.Where(с => с.исправить != null).ToList();
+        List<Совет> массовые = советы.Where(с => с.исправить != null && !с.отдельно).ToList();
         if (массовые.Count > 1 && GUILayout.Button($"Исправить всё, что можно ({массовые.Count})"))
         {
             if (EditorUtility.DisplayDialog("Советник по оптимизации", $"Применить {массовые.Count} исправлений? Их можно будет поменять обратно в настройках", "Применить", "Отмена"))
@@ -76,7 +77,9 @@ public class СоветникОптимизации : EditorWindow
                 }
                 else EditorGUILayout.LabelField(совет.заголовок, EditorStyles.wordWrappedLabel);
                 EditorGUILayout.HelpBox(совет.пояснение, совет.важность);
-                if (совет.исправить != null && GUILayout.Button(совет.кнопка ?? "Исправить"))
+                if (совет.исправить != null && GUILayout.Button(совет.кнопка ?? "Исправить") &&
+                    (!совет.отдельно || EditorUtility.DisplayDialog("Отключить чтение моделей?",
+                        совет.пояснение, "Отключить", "Отмена")))
                 {
                     совет.исправить();
                     AssetDatabase.SaveAssets();
@@ -256,9 +259,13 @@ public class СоветникОптимизации : EditorWindow
             if (AssetImporter.GetAtPath(путь) is ModelImporter импорт && импорт.isReadable) читаемые.Add(импорт);
         }
         if (читаемые.Count > 0)
+        {
             Добавить(раздел, $"Модели с включённым Read/Write: {читаемые.Count}",
-                "Такая модель хранится в памяти дважды. Чтение нужно, только если модель меняется кодом во время игры",
+                "Код игры может читать геометрию этих моделей. После отключения проверьте сборку и работу такого кода. Модели:\n" +
+                string.Join("\n", читаемые.Select(и => и.assetPath)),
                 MessageType.Info, () => Применить(читаемые, и => и.isReadable = false), "Отключить чтение", AssetDatabase.LoadMainAssetAtPath(читаемые[0].assetPath));
+            советы[советы.Count - 1].отдельно = true;
+        }
     }
 
     void ПроверитьСцены()

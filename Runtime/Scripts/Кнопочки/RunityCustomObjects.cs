@@ -193,7 +193,7 @@ public class RunityCustomObjects
     /// </summary>
     internal static void СделатьГлавнойКамерой(GameObject камера, bool заменитьЛюбую)
     {
-        List<Camera> другие = Object.FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+        List<Camera> другие = Object.FindObjectsByType<Camera>(FindObjectsInactive.Exclude)
             .Where(к => к.gameObject != камера && !к.transform.IsChildOf(камера.transform) && к.CompareTag("MainCamera")).ToList();
         if (другие.Count > 0 && !заменитьЛюбую && !другие.All(ЭтоСтандартнаяКамера))
         {

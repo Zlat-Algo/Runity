@@ -48,10 +48,16 @@ static class УстановщикЗависимостей
         return true;
     }
 
-    static void Проверить()
+    [MenuItem("Runity/Проверить зависимости Unity", false, 53)]
+    static void ПроверитьВручную() => Проверить(true);
+
+    static void Проверить() => Проверить(false);
+
+    static void Проверить(bool вручную)
     {
-        if (!включено || Application.isBatchMode || список != null || установка != null) return;
-        список = Client.List(true, false);
+        if ((!включено && !вручную) || Application.isBatchMode || список != null || установка != null) return;
+        // Зависимости Runity могут быть косвенными пакетами проекта.
+        список = Client.List(true, true);
         EditorApplication.update += ДождатьсяСписка;
     }
 
@@ -61,10 +67,19 @@ static class УстановщикЗависимостей
         EditorApplication.update -= ДождатьсяСписка;
         ListRequest готовый = список;
         список = null;
-        if (готовый.Status != StatusCode.Success) return;
+        if (готовый.Status != StatusCode.Success)
+        {
+            Debug.LogWarning("Runity: не удалось получить список пакетов Unity. " + готовый.Error?.message +
+                ". Повторите проверку через Runity → Проверить зависимости Unity.");
+            return;
+        }
 
         HashSet<string> есть = new HashSet<string>(готовый.Result.Select(пакет => пакет.name));
-        string[] нужно = Зависимости().Where(пара => !есть.Contains(пара.Key)).Select(пара => $"{пара.Key}@{пара.Value}").ToArray();
+        Dictionary<string, string> требования = Зависимости();
+        foreach (var пакет in готовый.Result)
+            if (требования.TryGetValue(пакет.name, out string версия) && пакет.version != версия)
+                Debug.LogWarning($"Runity: {пакет.name} установлен в версии {пакет.version}, в Runity указана {версия}. Проверьте совместимость в Package Manager.");
+        string[] нужно = требования.Where(пара => !есть.Contains(пара.Key)).Select(пара => $"{пара.Key}@{пара.Value}").ToArray();
         if (нужно.Length == 0) return;
 
         Debug.Log("Runity ставит пакеты Unity, без которых он не работает: " + string.Join(", ", нужно) + ". Отключить это можно в меню " + пунктМеню);

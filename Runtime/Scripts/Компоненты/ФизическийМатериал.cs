@@ -183,7 +183,7 @@ public static class УсилениеОтскока
     /// </summary>
     public static void ВключитьКасания(PhysicsMaterial материал)
     {
-        foreach (Collider коллайдер in Object.FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Collider коллайдер in Object.FindObjectsByType<Collider>(FindObjectsInactive.Include))
         {
             PhysicsMaterial свой = коллайдер.sharedMaterial;
             if (свой == null || (материал != null && свой != материал) || Упругость(свой) <= 1 || коллайдер.providesContacts) continue;
@@ -232,11 +232,11 @@ public static class УсилениеОтскока
         for (int i = 0; i < заголовки.Length; i++)
         {
             ContactPairHeader заголовок = заголовки[i];
-            for (int j = 0; j < заголовок.PairCount; j++)
+            for (int j = 0; j < заголовок.pairCount; j++)
             {
                 ref readonly ContactPair пара = ref заголовок.GetContactPair(j);
-                if (!пара.IsCollisionEnter || пара.ContactCount == 0) continue;
-                Collider а = пара.Collider, б = пара.OtherCollider;
+                if (!пара.isCollisionEnter || пара.contactCount == 0) continue;
+                Collider а = пара.collider, б = пара.otherCollider;
                 if (а == null || б == null) continue;
                 float упругость = Вместе(а, б);
                 if (упругость <= 1) continue;
@@ -245,7 +245,7 @@ public static class УсилениеОтскока
                 bool подвижноА = тa != null && !тa.isKinematic, подвижноБ = тб != null && !тб.isKinematic;
                 if (!подвижноА && !подвижноБ) continue;
 
-                Vector3 нормаль = пара.GetContactPoint(0).Normal;
+                Vector3 нормаль = пара.GetContactPoint(0).normal;
                 Vector3 относительная = (тa != null ? тa.linearVelocity : Vector3.zero) - (тб != null ? тб.linearVelocity : Vector3.zero);
                 float поНормали = Vector3.Dot(относительная, нормаль);
                 // После обычного отскока тела уже расходятся со скоростью падения: добавляем остальное в ту же сторону

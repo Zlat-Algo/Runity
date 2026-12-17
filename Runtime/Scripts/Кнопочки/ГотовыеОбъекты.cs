@@ -91,7 +91,7 @@ internal static class ГотовыеОбъекты
     // Счётчик монет с надписью в углу экрана. Если он уже есть на сцене, берётся он
     static Счётчик СчётчикМонет()
     {
-        foreach (Счётчик счётчик in Object.FindObjectsByType<Счётчик>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Счётчик счётчик in Object.FindObjectsByType<Счётчик>(FindObjectsInactive.Include))
             if (счётчик.name == "Монеты") return счётчик;
 
         GameObject выделено = Selection.activeGameObject;

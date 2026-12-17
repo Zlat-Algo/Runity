@@ -84,12 +84,17 @@ public static class АнимацияВКлип
 
             string путь = AssetDatabase.GetAssetPath(картинка);
             Sprite спрайт = AssetDatabase.LoadAssetAtPath<Sprite>(путь);
-            if (спрайт == null && AssetImporter.GetAtPath(путь) is TextureImporter импортёр)
+            if (string.IsNullOrEmpty(путь)) continue;
+            // Отдельный ассет сохраняет исходные настройки импорта и ссылки на картинку.
+            if (спрайт == null || спрайт.texture != картинка ||
+                спрайт.rect != new Rect(0, 0, картинка.width, картинка.height) ||
+                спрайт.pivot != new Vector2(картинка.width * 0.5f, картинка.height * 0.5f) ||
+                !Mathf.Approximately(спрайт.pixelsPerUnit, анимация.пикселейНаЕдиницу))
             {
-                импортёр.textureType = TextureImporterType.Sprite;
-                импортёр.spriteImportMode = SpriteImportMode.Single;
-                импортёр.SaveAndReimport();
-                спрайт = AssetDatabase.LoadAssetAtPath<Sprite>(путь);
+                спрайт = Sprite.Create(картинка, new Rect(0, 0, картинка.width, картинка.height),
+                    new Vector2(0.5f, 0.5f), анимация.пикселейНаЕдиницу);
+                string файл = AssetDatabase.GenerateUniqueAssetPath(Path.ChangeExtension(путь, null) + " (спрайт).asset");
+                AssetDatabase.CreateAsset(спрайт, файл);
             }
             if (спрайт != null) кадры.Add(спрайт);
         }

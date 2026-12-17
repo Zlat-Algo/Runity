@@ -30,7 +30,10 @@ public class Сеть : RunityComponent
     }
 
     protected override void OnEnable() { }
-    protected override void OnDisable() { }
+    protected override void OnDisable()
+    {
+        if (идётПоиск) ПрекратитьПоиск();
+    }
 
     /// <summary>
     /// Оригинальный компонент Unity
@@ -132,6 +135,12 @@ public class Сеть : RunityComponent
     /// </summary>
     public static Сеть главная { get; private set; }
 
+    // UDP-поиск использует один сокет. Только его владелец читает объявления и закрывает сокет.
+    static Сеть владелецПоиска;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void СброситьПоиск() => владелецПоиска = null;
+
     /// <summary>
     /// Даёт "да", если этот игрок создал игру и все к нему подключаются
     /// </summary>
@@ -185,6 +194,19 @@ public class Сеть : RunityComponent
     int игроковПоСлухам;
     bool подписано;
 
+    bool ПроверитьПорт()
+    {
+        if (ПравилаСети.ДопустимПорт((int)порт)) return true;
+        Консоль.НапечататьОшибку("Порт игры должен быть от 1 до 65535", this);
+        return false;
+    }
+
+    void УдалитьПросроченныеИгры()
+    {
+        double сейчас = Time.realtimeSinceStartupAsDouble;
+        найденныеИгры.RemoveAll(игра => игра == null || ПравилаСети.Просрочено(сейчас, игра.последнееОбъявление));
+    }
+
     void Настроить()
     {
         if (оригинал == null) return;
@@ -226,7 +248,7 @@ public class Сеть : RunityComponent
     void OnDestroy()
     {
         if (главная == this) главная = null;
-        if (идётПоиск) ПоискИгр.ПерестатьСлушать();
+        if (владелецПоиска == this) ПрекратитьПоиск();
         if (оригинал != null && подписано)
         {
             оригинал.ConnectionApprovalCallback -= Одобрить;
@@ -273,6 +295,8 @@ public class Сеть : RunityComponent
     public void СоздатьИгру()
     {
         if (оригинал.IsListening) return;
+        if (!ПроверитьПорт()) return;
+        if (идётПоиск) ПрекратитьПоиск();
         Настроить();
         транспорт.SetConnectionData("127.0.0.1", (ushort)(int)порт, "0.0.0.0");
         if (оригинал.StartHost())
@@ -298,6 +322,7 @@ public class Сеть : RunityComponent
     public void ПодключитьсяК(Строка адресХозяина)
     {
         if (оригинал.IsListening) return;
+        if (!ПроверитьПорт()) return;
         if (!IPAddress.TryParse(адресХозяина, out _))
         {
             Консоль.НапечататьОшибку($"«{(string)адресХозяина}» не похоже на адрес. Адрес выглядит так: 192.168.1.5 или 26.12.34.56", this);
@@ -305,6 +330,7 @@ public class Сеть : RunityComponent
         }
 
         адрес = адресХозяина;
+        if (идётПоиск) ПрекратитьПоиск();
         Настроить();
         транспорт.SetConnectionData(адресХозяина, (ushort)(int)порт);
         if (!оригинал.StartClient()) Консоль.НапечататьОшибку("Не получилось начать подключение", this);
@@ -326,9 +352,14 @@ public class Сеть : RunityComponent
     /// </summary>
     public void НайтиИгры()
     {
+        if (владелецПоиска != null && владелецПоиска != this)
+        {
+            Консоль.НапечататьПредупреждение("Поиск игр уже запущен другим компонентом «Сеть»", this);
+            return;
+        }
         найденныеИгры.Clear();
-        идётПоиск = да;
-        ПоискИгр.НачатьСлушать();
+        идётПоиск = ПоискИгр.НачатьСлушать();
+        if (идётПоиск) владелецПоиска = this;
     }
 
     /// <summary>
@@ -337,6 +368,8 @@ public class Сеть : RunityComponent
     public void ПрекратитьПоиск()
     {
         идётПоиск = нет;
+        if (владелецПоиска != this) return;
+        владелецПоиска = null;
         ПоискИгр.ПерестатьСлушать();
     }
 
@@ -347,6 +380,13 @@ public class Сеть : RunityComponent
     {
         if (номер < 0 || номер >= найденныеИгры.Count) return;
         НайденнаяИгра игра = найденныеИгры[номер];
+        // Очистка списка может сдвинуть номера. Проверяем выбранную игру до очистки.
+        if (игра == null || ПравилаСети.Просрочено(Time.realtimeSinceStartupAsDouble, игра.последнееОбъявление))
+        {
+            УдалитьПросроченныеИгры();
+            return;
+        }
+        УдалитьПросроченныеИгры();
         порт = игра.порт;
         ПрекратитьПоиск();
         ПодключитьсяК(игра.адрес);
@@ -381,7 +421,7 @@ public class Сеть : RunityComponent
 
     void Update()
     {
-        if (оригинал != null && оригинал.IsHost && видноВПоиске)
+        if (оригинал != null && оригинал.IsHost && видноВПоиске && ПравилаСети.ДопустимПорт((int)порт))
         {
             доОбъявления -= Time.unscaledDeltaTime;
             if (доОбъявления <= 0)
@@ -391,18 +431,22 @@ public class Сеть : RunityComponent
             }
         }
 
-        while (ПоискИгр.ВзятьПришедшую(out НайденнаяИгра игра))
+        while (владелецПоиска == this && ПоискИгр.ВзятьПришедшую(out НайденнаяИгра игра))
         {
             if (!идётПоиск) continue;
+            игра.последнееОбъявление = Time.realtimeSinceStartupAsDouble;
             НайденнаяИгра была = найденныеИгры.Find(и => и.адрес == игра.адрес && и.порт == игра.порт);
             if (была != null)
             {
                 была.игроков = игра.игроков;
+                была.название = игра.название;
+                была.последнееОбъявление = игра.последнееОбъявление;
                 continue;
             }
             найденныеИгры.Add(игра);
             _приНахожденииИгры.Вызвать();
         }
+        if (идётПоиск) УдалитьПросроченныеИгры();
     }
 }
 

@@ -65,6 +65,10 @@ public class RunityComponent : Компонент
 }
 
 #if UNITY_EDITOR
+/// <summary>Разрешает редактору проверять сеттеры типа на временном объекте. Применяйте только к сеттерам без внешних эффектов.</summary>
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
+public sealed class РазрешитьПроверкуСвязейAttribute : Attribute { }
+
 // Узнаёт, какие настройки компонентов Unity меняет каждое свойство компонента Runity. Для этого один раз на каждый тип
 // создаётся невидимый объект, свойства по очереди меняются, и смотрится, что изменилось у компонентов Unity
 internal static class СвязиСUnity
@@ -80,6 +84,51 @@ internal static class СвязиСUnity
         if (кэш.TryGetValue(тип, out var готовые)) return готовые;
         var связи = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>();
         кэш[тип] = связи;
+        // Для штатных типов используем известные пути Unity без вызова сеттеров.
+        if (тип == typeof(Спрайтер))
+        {
+            void Связать(string поле, params string[] пути) =>
+                связи[поле] = new System.Collections.Generic.HashSet<string>(пути.Select(п => "SpriteRenderer|" + п));
+            Связать(nameof(Спрайтер.спрайт), "m_Sprite");
+            Связать(nameof(Спрайтер.цвет), "m_Color");
+            Связать(nameof(Спрайтер.отзеркалитьГоризонтально), "m_FlipX");
+            Связать(nameof(Спрайтер.отзеркалитьВертикально), "m_FlipY");
+            Связать(nameof(Спрайтер.режим), "m_DrawMode");
+            Связать(nameof(Спрайтер.размер), "m_Size");
+            Связать(nameof(Спрайтер.целыеКусочкиПлитки), "m_TileMode");
+            return связи;
+        }
+        if (тип == typeof(Камера))
+        {
+            void Связать(string поле, params string[] пути) =>
+                связи[поле] = new System.Collections.Generic.HashSet<string>(пути.Select(п => "Camera|" + п));
+            Связать(nameof(Камера.перспектива), "m_Orthographic");
+            Связать(nameof(Камера.размер), "m_OrthographicSize");
+            Связать(nameof(Камера.близостьОтрисовки), "m_NearClipPlane");
+            Связать(nameof(Камера.дальностьОтрисовки), "m_FarClipPlane");
+            Связать(nameof(Камера.уголОбзора), "m_FieldOfView");
+            Связать(nameof(Камера.слои), "m_CullingMask", "m_CullingMask.m_Bits");
+            Связать(nameof(Камера.порядок), "m_Depth");
+            Связать(nameof(Камера.областьЭкрана), "m_NormalizedViewPortRect");
+            Связать(nameof(Камера.залитьФонЦветом), "m_ClearFlags");
+            Связать(nameof(Камера.фоновыйЦвет), "m_BackGroundColor");
+            return связи;
+        }
+        if (тип == typeof(Свет))
+        {
+            void Связать(string поле, params string[] пути) =>
+                связи[поле] = new System.Collections.Generic.HashSet<string>(пути.Select(п => "Light|" + п));
+            Связать(nameof(Свет.тип), "m_Type");
+            Связать(nameof(Свет.цвет), "m_Color");
+            Связать(nameof(Свет.яркость), "m_Intensity");
+            Связать(nameof(Свет.дальность), "m_Range");
+            Связать(nameof(Свет.уголКонуса), "m_SpotAngle");
+            Связать("уголПрожектора", "m_SpotAngle");
+            Связать(nameof(Свет.тени), "m_Shadows.m_Type");
+            return связи;
+        }
+        // Произвольный сеттер может менять общие объекты или файлы. Без явного разрешения его не вызываем.
+        if (!Attribute.IsDefined(тип, typeof(РазрешитьПроверкуСвязейAttribute), false)) return связи;
         // Компонент может запомнить себя в статическом поле (например, главная камера) - потом вернём как было
         var статические = new System.Collections.Generic.List<(FieldInfo поле, object значение)>();
         for (Type т = тип; т != null && т != typeof(MonoBehaviour); т = т.BaseType)

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System;
 using System.IO;
 using System.Linq;
@@ -8,17 +9,28 @@ using UnityEngine;
 using UnityEngine.Video;
 
 // Скопируйте этот файл в Assets/Editor пустого проверочного проекта с Runity.
-static class Stage005Unity
+public static class Stage005Unity
 {
     [MenuItem("Runity/Проверки/Этап 005 (пустой проект)")]
-    static void Проверить()
+    public static void Run()
     {
         if (EditorApplication.isPlaying || EditorBuildSettings.scenes.Length != 0 ||
             AssetDatabase.FindAssets("t:СписокСцен", new[] { "Assets" }).Length != 0)
             throw new InvalidOperationException("Запустите проверки в пустом проекте без списка сцен сборки.");
 
-        string образецMp4 = Selection.activeObject is VideoClip
-            ? AssetDatabase.GetAssetPath(Selection.activeObject) : null;
+        VideoClip образец = Selection.activeObject as VideoClip;
+        if (образец == null)
+            образец = AssetDatabase.LoadAssetAtPath<VideoClip>("Packages/com.zlatalgo.runity/Примеры/Демо-игра/Видео/Кристаллы.mp4");
+        string образецMp4 = образец != null ? AssetDatabase.GetAssetPath(образец) : null;
+        if (образецMp4 != null && образецMp4.StartsWith("Packages/"))
+        {
+            var пакет = UnityEditor.PackageManager.PackageInfo.FindForAssetPath(образецMp4);
+            if (пакет != null)
+            {
+                string корень = string.Join("/", образецMp4.Split('/').Take(2));
+                образецMp4 = Path.Combine(пакет.resolvedPath, образецMp4.Substring(корень.Length + 1));
+            }
+        }
         string имя = "__RunityStage005_" + Guid.NewGuid().ToString("N");
         string папка = "Assets/" + имя;
         AssetDatabase.CreateFolder("Assets", имя);
@@ -163,3 +175,4 @@ static class Stage005Unity
         if (!условие) throw new Exception(причина);
     }
 }
+#endif

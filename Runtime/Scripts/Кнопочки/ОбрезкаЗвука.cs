@@ -68,7 +68,13 @@ public class ОбрезкаЗвука : EditorWindow
         начало = 0;
         конец = длина;
         // Волну Unity уже посчитал при импорте (её же показывает инспектор звука) - берём её, распаковывать звук не нужно
-        пики = ПикиЗвука(какой);
+        try { пики = ПикиЗвука(какой); }
+        catch (InvalidOperationException ошибка)
+        {
+            пики = null;
+            ShowNotification(new GUIContent(ошибка.Message));
+            Debug.LogWarning(ошибка.Message, какой);
+        }
         ширинаВолны = 0;
     }
 
@@ -120,39 +126,17 @@ public class ОбрезкаЗвука : EditorWindow
     }
 
     /// <summary>
-    /// Читает звук как числа от -1 до 1. Если сжатый звук прочитать нельзя, ненадолго переключает его импорт, а потом возвращает как было
+    /// Читает звук как числа от -1 до 1. При недоступном PCM сообщает об ошибке без изменения импорта.
     /// </summary>
     public static float[] ПрочитатьОтсчёты(AudioClip звук, out int каналов, out int частота)
     {
         каналов = звук.channels;
         частота = звук.frequency;
         float[] отсчёты = new float[звук.samples * звук.channels];
-        string путь = AssetDatabase.GetAssetPath(звук);
-        AudioImporter импорт = AssetImporter.GetAtPath(путь) as AudioImporter;
-        if (импорт == null || импорт.defaultSampleSettings.loadType == AudioClipLoadType.DecompressOnLoad)
-        {
-            звук.LoadAudioData();
-            звук.GetData(отсчёты, 0);
-            return отсчёты;
-        }
-        AudioImporterSampleSettings было = импорт.defaultSampleSettings;
-        AudioImporterSampleSettings на = было;
-        на.loadType = AudioClipLoadType.DecompressOnLoad;
-        импорт.defaultSampleSettings = на;
-        импорт.SaveAndReimport();
-        try
-        {
-            звук = AssetDatabase.LoadAssetAtPath<AudioClip>(путь);
-            звук.LoadAudioData();
-            отсчёты = new float[звук.samples * звук.channels];
-            звук.GetData(отсчёты, 0);
-            return отсчёты;
-        }
-        finally
-        {
-            импорт.defaultSampleSettings = было;
-            импорт.SaveAndReimport();
-        }
+        звук.LoadAudioData();
+        if (!звук.GetData(отсчёты, 0))
+            throw new InvalidOperationException("Не удалось прочитать PCM. Выберите Decompress On Load в настройках импорта звука для текущей платформы.");
+        return отсчёты;
     }
 
     void OnGUI()
@@ -191,6 +175,11 @@ public class ОбрезкаЗвука : EditorWindow
                 {
                     EditorUtility.DisplayProgressBar("Обрезка звука", "Читаю звук " + звук.name, 0.3f);
                     данные = ПрочитатьОтсчёты(звук, out каналов, out частота);
+                }
+                catch (InvalidOperationException ошибка)
+                {
+                    EditorUtility.DisplayDialog("Обрезка звука", ошибка.Message, "Понятно");
+                    return;
                 }
                 finally { EditorUtility.ClearProgressBar(); }
             }
@@ -337,7 +326,9 @@ public class ОбрезкаЗвука : EditorWindow
 
         string исходный = AssetDatabase.GetAssetPath(звук);
         string путь = AssetDatabase.GenerateUniqueAssetPath(Path.Combine(Path.GetDirectoryName(исходный), Path.GetFileNameWithoutExtension(исходный) + " (обрезано).wav").Replace('\\', '/'));
-        File.WriteAllBytes(путь, ЗаписатьWav(часть, каналов, частота));
+        byte[] файл = ЗаписатьWav(часть, каналов, частота);
+        using (var поток = new FileStream(путь, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            поток.Write(файл, 0, файл.Length);
         AssetDatabase.ImportAsset(путь);
         return путь;
     }

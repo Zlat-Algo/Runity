@@ -54,9 +54,16 @@ public static class ОбновлениеПроекта
             EditorUtility.DisplayDialog("Обновление проекта", "Сначала остановите игру", "Понятно");
             return;
         }
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
-        string[] открытые = Enumerable.Range(0, SceneManager.sceneCount).Select(i => SceneManager.GetSceneAt(i).path).Where(п => !string.IsNullOrEmpty(п)).ToArray();
+        if (Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt)
+            .Any(с => string.IsNullOrEmpty(с.path) || с.isDirty))
+        {
+            if (!EditorUtility.DisplayDialog("Обновление проекта", "Для обновления нужно сохранить все открытые сцены.",
+                "Сохранить и обновить", "Отмена")) return;
+            if (!EditorSceneManager.SaveOpenScenes()) return;
+            if (Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt)
+                .Any(с => string.IsNullOrEmpty(с.path) || с.isDirty)) return;
+        }
+        SceneSetup[] открытые = EditorSceneManager.GetSceneManagerSetup();
         List<string> замечания = new List<string>();
         int изменено = 0;
 
@@ -116,8 +123,7 @@ public static class ОбновлениеПроекта
         {
             EditorUtility.ClearProgressBar();
             // Возвращаем сцены, которые были открыты до обновления
-            for (int i = 0; i < открытые.Length; i++)
-                if (File.Exists(открытые[i])) EditorSceneManager.OpenScene(открытые[i], i == 0 ? OpenSceneMode.Single : OpenSceneMode.Additive);
+            if (открытые.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(открытые);
         }
 
         foreach (string замечание in замечания) Debug.LogWarning(замечание);

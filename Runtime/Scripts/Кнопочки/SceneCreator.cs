@@ -73,27 +73,28 @@ public static class SceneCreator
                 NewSceneSetup.EmptyScene,
                 NewSceneMode.Additive
             );
+            bool сохранена = false;
 
             try
             {
                 НаполнитьСцену(scene);
-                EditorSceneManager.SaveScene(scene, temporaryPath);
-
-                AssetDatabase.MoveAsset(temporaryPath, pathName);
-
-                AssetDatabase.ImportAsset(
-                    pathName,
-                    ImportAssetOptions.ForceSynchronousImport
-                );
-
-                Object sceneAsset =
-                    AssetDatabase.LoadAssetAtPath<SceneAsset>(pathName);
-
-                ProjectWindowUtil.ShowCreatedAsset(sceneAsset);
+                if (AssetDatabase.LoadMainAssetAtPath(pathName) != null || File.Exists(pathName))
+                    throw new IOException("Сцена уже существует: " + pathName);
+                if (!EditorSceneManager.SaveScene(scene, temporaryPath))
+                    throw new IOException("Не удалось сохранить сцену: " + temporaryPath);
+                сохранена = true;
+                string ошибка = AssetDatabase.MoveAsset(temporaryPath, pathName);
+                if (!string.IsNullOrEmpty(ошибка)) throw new IOException(ошибка);
+                AssetDatabase.ImportAsset(pathName, ImportAssetOptions.ForceSynchronousImport);
+                SceneAsset сцена = AssetDatabase.LoadAssetAtPath<SceneAsset>(pathName);
+                if (сцена != null) ProjectWindowUtil.ShowCreatedAsset(сцена);
             }
+            catch (System.Exception ошибка) { Debug.LogError("Runity: создание сцены не завершено. " + ошибка.Message); }
             finally
             {
                 EditorSceneManager.CloseScene(scene, true);
+                if (сохранена && AssetDatabase.LoadMainAssetAtPath(temporaryPath) != null)
+                    AssetDatabase.DeleteAsset(temporaryPath);
             }
         }
 

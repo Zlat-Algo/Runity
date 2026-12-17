@@ -32,6 +32,8 @@ public class НайденнаяИгра
     /// </summary>
     public int игроков;
 
+    [NonSerialized] internal double последнееОбъявление;
+
     public override string ToString() => $"{название} ({адрес}, игроков: {игроков})";
 }
 
@@ -43,11 +45,12 @@ internal static class ПоискИгр
     const string метка = "RUNITY1";
 
     static UdpClient слушатель;
+    static readonly object замок = new object();
     static readonly ConcurrentQueue<НайденнаяИгра> пришедшие = new ConcurrentQueue<НайденнаяИгра>();
 
     internal static void Объявить(string название, ushort порт, int игроков)
     {
-        byte[] сообщение = Encoding.UTF8.GetBytes($"{метка}|{порт}|{игроков}|{название.Replace("|", "/")}");
+        byte[] сообщение = Encoding.UTF8.GetBytes($"{метка}|{порт}|{игроков}|{(название ?? "").Replace("|", "/")}");
         using (UdpClient отправитель = new UdpClient())
         {
             отправитель.EnableBroadcast = true;
@@ -93,27 +96,37 @@ internal static class ПоискИгр
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Сбросить() => ПерестатьСлушать();
 
-    internal static void НачатьСлушать()
+    internal static bool НачатьСлушать()
     {
-        if (слушатель != null) return;
-        try
+        lock (замок)
         {
-            слушатель = new UdpClient();
-            слушатель.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-            слушатель.Client.Bind(new IPEndPoint(IPAddress.Any, портПоиска));
-            слушатель.BeginReceive(Пришло, слушатель);
-        }
-        catch (SocketException ошибка)
-        {
-            UnityEngine.Debug.LogWarning("Не получилось начать поиск игр: " + ошибка.Message);
-            слушатель = null;
+            if (слушатель != null) return true;
+            try
+            {
+                слушатель = new UdpClient();
+                слушатель.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+                слушатель.Client.Bind(new IPEndPoint(IPAddress.Any, портПоиска));
+                слушатель.BeginReceive(Пришло, слушатель);
+                return true;
+            }
+            catch (SocketException ошибка)
+            {
+                UnityEngine.Debug.LogWarning("Не получилось начать поиск игр: " + ошибка.Message);
+                слушатель?.Close();
+                слушатель = null;
+                return false;
+            }
         }
     }
 
     internal static void ПерестатьСлушать()
     {
-        слушатель?.Close();
-        слушатель = null;
+        lock (замок)
+        {
+            слушатель?.Close();
+            слушатель = null;
+            while (пришедшие.TryDequeue(out _)) { }
+        }
     }
 
     static void Пришло(IAsyncResult результат)
@@ -124,14 +137,19 @@ internal static class ПоискИгр
         try { данные = клиент.EndReceive(результат, ref откуда); }
         catch (Exception) { return; }
 
-        string[] части = Encoding.UTF8.GetString(данные).Split(new[] { '|' }, 4);
-        if (части.Length == 4 && части[0] == метка && ushort.TryParse(части[1], out ushort порт) && int.TryParse(части[2], out int игроков))
+        string[] части = данные.Length <= 1024
+            ? Encoding.UTF8.GetString(данные).Split(new[] { '|' }, 4)
+            : Array.Empty<string>();
+        lock (замок)
         {
-            пришедшие.Enqueue(new НайденнаяИгра { адрес = откуда.Address.ToString(), порт = порт, игроков = игроков, название = части[3] });
+            if (клиент != слушатель) return;
+            if (пришедшие.Count < 1024 && части.Length == 4 && части[0] == метка &&
+                ushort.TryParse(части[1], out ushort порт) && порт != 0 &&
+                int.TryParse(части[2], out int игроков) && игроков >= 0)
+                пришедшие.Enqueue(new НайденнаяИгра { адрес = откуда.Address.ToString(), порт = порт, игроков = игроков, название = части[3] });
+            try { клиент.BeginReceive(Пришло, клиент); }
+            catch (Exception) { }
         }
-
-        try { клиент.BeginReceive(Пришло, клиент); }
-        catch (Exception) { }
     }
 
     internal static bool ВзятьПришедшую(out НайденнаяИгра игра) => пришедшие.TryDequeue(out игра);

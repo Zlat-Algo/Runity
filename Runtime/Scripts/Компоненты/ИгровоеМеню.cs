@@ -105,7 +105,7 @@ public class ИгровоеМеню : RunityComponent
     static bool КурсорНуженИгре()
     {
         if (FindAnyObjectByType<ОбзорМышкой>() != null) return true;
-        foreach (КамераВокругИгрока камера in FindObjectsByType<КамераВокругИгрока>(FindObjectsSortMode.None))
+        foreach (КамераВокругИгрока камера in FindObjectsByType<КамераВокругИгрока>())
             if (камера.спрятатьКурсор) return true;
         return false;
     }
