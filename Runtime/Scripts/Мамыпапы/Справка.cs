@@ -152,9 +152,12 @@ internal static class Справка
         Dictionary<string, string> описания = new Dictionary<string, string>();
         string файл = НайтиФайл(тип);
 
-        if (файл != null)
+        // Путь Packages/... виртуальный для пакетов, установленных через UPM.
+        // Читаем импортированный скрипт через Unity, в том числе при установке из Git.
+        MonoScript скрипт = файл == null ? null : AssetDatabase.LoadAssetAtPath<MonoScript>(файл);
+        if (скрипт != null)
         {
-            РазобратьФайл(File.ReadAllLines(файл), тип.Name, описания);
+            РазобратьФайл(скрипт.text.Split(new[] { '\r', '\n' }), тип.Name, описания);
         }
 
         кэшОписаний[тип] = описания;

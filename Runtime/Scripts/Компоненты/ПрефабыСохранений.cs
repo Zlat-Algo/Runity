@@ -13,6 +13,9 @@ public class ПрефабыСохранений : MonoBehaviour
     [SerializeField, Tooltip("Перетащите сюда префабы с компонентом Сохраняемый на корне.")]
     List<Сохраняемый> _префабы = new List<Сохраняемый>();
 
+    internal static bool ЕстьВложенные(Сохраняемый префаб)
+        => префаб != null && префаб.GetComponentsInChildren<Сохраняемый>(true).Length > 1;
+
     internal static Dictionary<string, Сохраняемый> Найти(Scene сцена)
     {
         var результат = new Dictionary<string, Сохраняемый>();
@@ -58,6 +61,11 @@ public class ПрефабыСохранений : MonoBehaviour
                     Debug.LogWarning("Runity: в каталог нужно добавить компонент с корня префаба из окна Project.", каталог);
                     continue;
                 }
+                if (ЕстьВложенные(префаб))
+                {
+                    Debug.LogWarning("Runity: в префабе несколько Сохраняемых. Оставьте один на корне, чтобы избежать копий при загрузке.", каталог);
+                    continue;
+                }
                 string guid = AssetDatabase.AssetPathToGUID(путь);
                 if (string.IsNullOrEmpty(guid)) continue;
                 bool изменено = префаб.ПодготовитьПрефаб(guid);
@@ -75,7 +83,7 @@ internal class ПрефабыСохраненийEditor : Editor
 {
     public override void OnInspectorGUI()
     {
-        EditorGUILayout.HelpBox("Добавьте префабы объектов, которые появляются во время игры. Компонент Сохраняемый должен быть на корне префаба.", MessageType.Info);
+        EditorGUILayout.HelpBox("Добавьте префабы объектов, которые появляются во время игры. В каждом префабе оставьте один Сохраняемый на корне.", MessageType.Info);
         DrawDefaultInspector();
     }
 }

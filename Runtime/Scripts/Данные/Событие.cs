@@ -449,6 +449,18 @@ internal class СобытияDrawer : PropertyDrawer
 
         GUIContent заголовок = new GUIContent(label.text, label.tooltip);
         list.drawHeaderCallback = rect => EditorGUI.LabelField(rect, заголовок);
+        list.onAddCallback = список =>
+        {
+            int индекс = items.arraySize;
+            items.arraySize++;
+            SerializedProperty новый = items.GetArrayElementAtIndex(индекс);
+            СобытиеDrawer.ОчиститьДействие(новый);
+            новый.FindPropertyRelative("объект").objectReferenceValue = null;
+            новый.FindPropertyRelative("сДругим").boolValue = false;
+            новый.FindPropertyRelative("поИмени").boolValue = false;
+            новый.FindPropertyRelative("имяОбъекта").stringValue = "";
+            список.index = индекс;
+        };
 
         list.elementHeightCallback = index =>
         {

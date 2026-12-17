@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Scripting;
 
 /// <summary>
 /// Действия с целым объектом. В событиях они находятся в разделе «Объект»
@@ -12,36 +13,43 @@ public sealed class ДействияОбъекта
     /// <summary>
     /// Включает объект
     /// </summary>
+    [Preserve]
     public void Включить() => объект.SetActive(true);
 
     /// <summary>
     /// Выключает объект. Выключенный объект не виден и ничего не делает
     /// </summary>
+    [Preserve]
     public void Выключить() => объект.SetActive(false);
 
     /// <summary>
     /// Выключает включённый объект и включает выключенный
     /// </summary>
+    [Preserve]
     public void Переключить() => объект.SetActive(!объект.activeSelf);
 
     /// <summary>
     /// Удаляет объект
     /// </summary>
+    [Preserve]
     public void Удалить() => Object.Destroy(объект);
 
     /// <summary>
     /// Удаляет объект через указанное количество секунд
     /// </summary>
+    [Preserve]
     public void УдалитьЧерез(Дробное секунд) => Object.Destroy(объект, секунд);
 
     /// <summary>
     /// Создаёт копию объекта на том же месте
     /// </summary>
+    [Preserve]
     public void СоздатьКопию() => Object.Instantiate(объект, объект.transform.position, объект.transform.rotation, объект.transform.parent);
 
     /// <summary>
     /// Переносит объект туда, где стоит другой объект
     /// </summary>
+    [Preserve]
     public void ПереместитьК(GameObject цель)
     {
         // Персонаж и физическое тело переносятся по-особому, иначе вернулись бы на место
@@ -51,6 +59,7 @@ public sealed class ДействияОбъекта
     /// <summary>
     /// Кладёт объект внутрь другого объекта. Он будет двигаться вместе с ним
     /// </summary>
+    [Preserve]
     public void ПоложитьВнутрь(GameObject родитель)
     {
         объект.transform.SetParent(родитель != null ? родитель.transform : null, true);
@@ -59,11 +68,13 @@ public sealed class ДействияОбъекта
     /// <summary>
     /// Достаёт объект из родителя, после чего он ни от кого не зависит
     /// </summary>
+    [Preserve]
     public void ДостатьИзРодителя() => объект.transform.SetParent(null, true);
 
     /// <summary>
     /// Если "да", то объект включён
     /// </summary>
+    [Preserve]
     public Флажок включён
     {
         get => объект.activeSelf;
@@ -73,6 +84,7 @@ public sealed class ДействияОбъекта
     /// <summary>
     /// Название объекта
     /// </summary>
+    [Preserve]
     public Строка имя
     {
         get => объект.name;
@@ -82,6 +94,7 @@ public sealed class ДействияОбъекта
     /// <summary>
     /// Тег объекта. Тег должен быть заранее создан в настройках тегов
     /// </summary>
+    [Preserve]
     public Строка тег
     {
         get => объект.tag;
@@ -91,6 +104,7 @@ public sealed class ДействияОбъекта
     /// <summary>
     /// Название слоя объекта. Слой должен быть заранее создан в настройках слоёв
     /// </summary>
+    [Preserve]
     public Строка слой
     {
         get => LayerMask.LayerToName(объект.layer);
@@ -105,6 +119,7 @@ public sealed class ДействияОбъекта
     /// <summary>
     /// Где находится объект
     /// </summary>
+    [Preserve]
     public Направление3D позиция
     {
         get => объект.transform.position;
@@ -114,6 +129,7 @@ public sealed class ДействияОбъекта
     /// <summary>
     /// Поворот объекта в градусах
     /// </summary>
+    [Preserve]
     public Направление3D поворот
     {
         get => объект.transform.eulerAngles;
@@ -123,6 +139,7 @@ public sealed class ДействияОбъекта
     /// <summary>
     /// Размер объекта. 1 - обычный размер
     /// </summary>
+    [Preserve]
     public Направление3D размер
     {
         get => объект.transform.localScale;
@@ -145,26 +162,31 @@ public sealed class ДействияКомпонента
     /// <summary>
     /// Включает компонент
     /// </summary>
+    [Preserve]
     public void ВключитьКомпонент() => компонентВключён = true;
 
     /// <summary>
     /// Выключает компонент. Сам объект остаётся включённым
     /// </summary>
+    [Preserve]
     public void ВыключитьКомпонент() => компонентВключён = false;
 
     /// <summary>
     /// Выключает включённый компонент и включает выключенный
     /// </summary>
+    [Preserve]
     public void ПереключитьКомпонент() => компонентВключён = !компонентВключён;
 
     /// <summary>
     /// Удаляет компонент с объекта
     /// </summary>
+    [Preserve]
     public void УдалитьКомпонент() => Object.Destroy(компонент);
 
     /// <summary>
     /// Если "да", то компонент включён
     /// </summary>
+    [Preserve]
     public Флажок компонентВключён
     {
         get => компонент switch

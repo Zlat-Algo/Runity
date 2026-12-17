@@ -81,5 +81,5 @@ public static class Время
     /// <summary>
     /// Сколько секунд прошло с начала игры, если не учитывать скорость игры
     /// </summary>
-    public static float времяИгрыБезУчётаСкорости => Time.fixedUnscaledTime;
+    public static float времяИгрыБезУчётаСкорости => Time.unscaledTime;
 }

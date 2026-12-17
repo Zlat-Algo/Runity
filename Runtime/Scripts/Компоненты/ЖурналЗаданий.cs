@@ -107,6 +107,7 @@ public class ЖурналЗаданий : RunityComponent
     void Awake()
     {
         if (главный == null) главный = this;
+        Сохраняемый.ПрименитьОтложенныйЖурнал(this);
     }
 
     void Start()
@@ -199,6 +200,7 @@ public class ЖурналЗаданий : RunityComponent
         взятые.Clear();
         прогресс.Clear();
         последнее = null;
+        bool записаныКлючи = false;
         var номера = new HashSet<string>();
         foreach (var запись in снимок.задания)
         {
@@ -214,7 +216,13 @@ public class ЖурналЗаданий : RunityComponent
             }
             взятые.Add(задание);
             прогресс[задание] = счёт;
+            if (сохранять && Application.isPlaying)
+            {
+                for (int i = 0; i < счёт.Length; i++) PlayerPrefs.SetInt(Ключ(задание, задание.цели[i]), счёт[i]);
+                записаныКлючи = true;
+            }
         }
+        if (записаныКлючи) Сохранения.ЗаписатьПозже();
         ОбновитьТекст();
     }
 
@@ -275,9 +283,9 @@ public class ЖурналЗаданий : RunityComponent
 
         foreach (Задание задание in взятые.ToList())
         {
+            // Событие предыдущего задания могло удалить это задание из журнала.
+            if (!прогресс.TryGetValue(задание, out int[] счёт)) continue;
             if (Выполнено(задание)) continue;
-
-            int[] счёт = прогресс[задание];
             bool продвинулось = false;
             for (int i = 0; i < задание.цели.Count; i++)
             {
