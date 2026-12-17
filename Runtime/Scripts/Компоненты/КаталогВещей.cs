@@ -43,14 +43,34 @@ internal sealed class КаталогВещей : ScriptableObject
     }
 
     internal static Вещь ПоИмени(string имя)
+        => ПоИмени(имя, out _);
+
+    // Название может совпадать у разных ассетов. В таком случае выбор по имени невозможен.
+    internal static Вещь ПоИмени(string имя, out bool неоднозначно)
     {
+        неоднозначно = false;
+        if (string.IsNullOrEmpty(имя)) return null;
+        Вещь найденная = null;
+        bool Найти(Вещь вещь)
+        {
+            if (вещь == null || !вещь.учитывается || вещь.name != имя) return false;
+            if (найденная != null && найденная != вещь) return true;
+            найденная = вещь;
+            return false;
+        }
+
 #if UNITY_EDITOR
-        return Вещь.ВсеВещиПроекта().FirstOrDefault(вещь => вещь.name == имя);
+        foreach (Вещь вещь in Вещь.ВсеВещиПроекта())
+            if (Найти(вещь)) { неоднозначно = true; return null; }
 #else
         КаталогВещей источник = Получить();
-        return источник == null ? null : Array.Find(источник._вещи,
-            запись => запись.вещь != null && запись.вещь.учитывается && запись.вещь.name == имя).вещь;
+        if (источник != null)
+            foreach (Запись запись in источник._вещи)
+                if (Найти(запись.вещь)) { неоднозначно = true; return null; }
 #endif
+        foreach (Вещь вещь in Resources.FindObjectsOfTypeAll<Вещь>())
+            if (Найти(вещь)) { неоднозначно = true; return null; }
+        return найденная;
     }
 
     internal static string Номер(Вещь вещь)

@@ -18,40 +18,47 @@ public class Трансформация : IEquatable<Трансформация>
     }
 
     public static implicit operator Transform(Трансформация трансформация)
-        => трансформация.значение;
+        => Получить(трансформация);
 
     public static implicit operator Трансформация(Transform трансформация)
         => new Трансформация(трансформация);
 
+    static Transform Получить(Трансформация трансформация)
+        => ReferenceEquals(трансформация, null) || трансформация.значение == null ? null : трансформация.значение;
+
     public static Флажок operator ==(Трансформация первое, Трансформация второе)
-        => первое.значение == второе.значение;
+        => Получить(первое) == Получить(второе);
 
     public static Флажок operator !=(Трансформация первое, Трансформация второе)
-        => первое.значение != второе.значение;
+        => Получить(первое) != Получить(второе);
 
     public bool Equals(Трансформация другое)
-        => значение == другое.значение;
+        => Получить(this) == Получить(другое);
 
     public override bool Equals(object obj)
-        => obj is Трансформация другое && Equals(другое);
+        => obj is null ? Получить(this) == null : obj is Трансформация другое && Equals(другое);
 
     public override int GetHashCode()
-        => значение.GetHashCode();
+        => Получить(this) is Transform трансформация ? трансформация.GetHashCode() : 0;
 
     public override string ToString()
-        => значение.ToString();
+        => Получить(this) is Transform трансформация ? трансформация.ToString() : "Нет трансформации";
 
     /// <summary>
     /// Объект, которому принадлежит эта трансформация
     /// </summary>
-    public Объект объект => значение.gameObject;
+    public Объект объект => Получить(this) is Transform трансформация ? new Объект(трансформация.gameObject) : null;
     /// <summary>
     /// Трансформация родительского объекта
     /// </summary>
     public Трансформация родитель
     {
-        get => значение.parent;
-        set => значение.parent = value;
+        get
+        {
+            Transform родитель = Получить(this) is Transform трансформация ? трансформация.parent : null;
+            return родитель != null ? new Трансформация(родитель) : null;
+        }
+        set { if (Получить(this) is Transform трансформация) трансформация.parent = Получить(value); }
     }
 
     /// <summary>
@@ -59,8 +66,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Направление3D позиция
     {
-        get => значение.position;
-        set => значение.position = value;
+        get => значение != null ? значение.position : Vector3.zero;
+        set { if (значение != null) значение.position = value; }
     }
 
     /// <summary>
@@ -68,8 +75,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Дробное позицияX
     {
-        get => значение.position.x;
-        set => значение.position = new Vector3(value, значение.position.y, значение.position.z);
+        get => значение != null ? значение.position.x : 0;
+        set { if (значение != null) значение.position = new Vector3(value, значение.position.y, значение.position.z); }
     }
 
     /// <summary>
@@ -77,8 +84,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Дробное позицияY
     {
-        get => значение.position.y;
-        set => значение.position = new Vector3(значение.position.x, value, значение.position.z);
+        get => значение != null ? значение.position.y : 0;
+        set { if (значение != null) значение.position = new Vector3(значение.position.x, value, значение.position.z); }
     }
 
     /// <summary>
@@ -86,8 +93,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Дробное позицияZ
     {
-        get => значение.position.z;
-        set => значение.position = new Vector3(значение.position.x, значение.position.y, value);
+        get => значение != null ? значение.position.z : 0;
+        set { if (значение != null) значение.position = new Vector3(значение.position.x, значение.position.y, value); }
     }
 
     /// <summary>
@@ -95,8 +102,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Направление3D поворот
     {
-        get => значение.eulerAngles;
-        set => значение.eulerAngles = value;
+        get => значение != null ? значение.eulerAngles : Vector3.zero;
+        set { if (значение != null) значение.eulerAngles = value; }
     }
 
     /// <summary>
@@ -104,8 +111,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Дробное поворотX
     {
-        get => значение.eulerAngles.x;
-        set => значение.eulerAngles = new Vector3(value, значение.eulerAngles.y, значение.eulerAngles.z);
+        get => значение != null ? значение.eulerAngles.x : 0;
+        set { if (значение != null) значение.eulerAngles = new Vector3(value, значение.eulerAngles.y, значение.eulerAngles.z); }
     }
 
     /// <summary>
@@ -113,8 +120,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Дробное поворотY
     {
-        get => значение.eulerAngles.y;
-        set => значение.eulerAngles = new Vector3(значение.eulerAngles.x, value, значение.eulerAngles.z);
+        get => значение != null ? значение.eulerAngles.y : 0;
+        set { if (значение != null) значение.eulerAngles = new Vector3(значение.eulerAngles.x, value, значение.eulerAngles.z); }
     }
 
     /// <summary>
@@ -122,8 +129,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Дробное поворотZ
     {
-        get => значение.eulerAngles.z;
-        set => значение.eulerAngles = new Vector3(значение.eulerAngles.x, значение.eulerAngles.y, value);
+        get => значение != null ? значение.eulerAngles.z : 0;
+        set { if (значение != null) значение.eulerAngles = new Vector3(значение.eulerAngles.x, значение.eulerAngles.y, value); }
     }
 
     /// <summary>
@@ -131,8 +138,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Направление3D размер
     {
-        get => значение.localScale;
-        set => значение.localScale = value;
+        get => значение != null ? значение.localScale : Vector3.zero;
+        set { if (значение != null) значение.localScale = value; }
     }
 
     /// <summary>
@@ -140,8 +147,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Дробное размерX
     {
-        get => значение.localScale.x;
-        set => значение.localScale = new Vector3(value, значение.localScale.y, значение.localScale.z);
+        get => значение != null ? значение.localScale.x : 0;
+        set { if (значение != null) значение.localScale = new Vector3(value, значение.localScale.y, значение.localScale.z); }
     }
 
     /// <summary>
@@ -149,8 +156,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Дробное размерY
     {
-        get => значение.localScale.y;
-        set => значение.localScale = new Vector3(значение.localScale.x, value, значение.localScale.z);
+        get => значение != null ? значение.localScale.y : 0;
+        set { if (значение != null) значение.localScale = new Vector3(значение.localScale.x, value, значение.localScale.z); }
     }
 
     /// <summary>
@@ -158,8 +165,8 @@ public class Трансформация : IEquatable<Трансформация>
     /// </summary>
     public Дробное размерZ
     {
-        get => значение.localScale.z;
-        set => значение.localScale = new Vector3(значение.localScale.x, значение.localScale.y, value);
+        get => значение != null ? значение.localScale.z : 0;
+        set { if (значение != null) значение.localScale = new Vector3(значение.localScale.x, значение.localScale.y, value); }
     }
 }
 

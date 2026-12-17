@@ -51,9 +51,9 @@ public class Вещь : ScriptableObject
     /// </summary>
     public static Вещь Найти(Строка название)
     {
-        if (string.IsNullOrEmpty(название)) return null;
-        return Resources.FindObjectsOfTypeAll<Вещь>().FirstOrDefault(вещь => вещь.name == название && вещь.учитывается)
-            ?? КаталогВещей.ПоИмени(название);
+        Вещь вещь = КаталогВещей.ПоИмени(название, out bool неоднозначно);
+        if (неоднозначно) Debug.LogWarning($"Несколько вещей называются «{(string)название}». Укажите файл Вещи.");
+        return вещь;
     }
 
 #if UNITY_EDITOR
@@ -67,7 +67,8 @@ public class Вещь : ScriptableObject
         if (всеВещи == null)
         {
             всеВещи = AssetDatabase.FindAssets("t:Вещь")
-                .Select(guid => AssetDatabase.LoadAssetAtPath<Вещь>(AssetDatabase.GUIDToAssetPath(guid)))
+                .SelectMany(guid => AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid)).OfType<Вещь>())
+                .Distinct()
                 .Where(вещь => вещь != null)
                 .OrderBy(вещь => вещь.name)
                 .ToList();
