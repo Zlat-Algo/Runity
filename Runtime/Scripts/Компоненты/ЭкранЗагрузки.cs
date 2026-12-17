@@ -18,7 +18,15 @@ using UnityEngine.UI;
 public class ЭкранЗагрузки : RunityComponent
 {
     protected override void OnEnable() { }
-    protected override void OnDisable() { }
+    protected override void OnDisable()
+    {
+        if (!идётЗагрузка) return;
+
+        StopAllCoroutines();
+        if (операция != null) операция.allowSceneActivation = true;
+        СброситьЭкран();
+        if (созданИзОбразца) Destroy(transform.root.gameObject);
+    }
 
     [SerializeField] Картинка _полоска;
     /// <summary>
@@ -70,7 +78,14 @@ public class ЭкранЗагрузки : RunityComponent
     /// <summary>
     /// Образец экрана из папки Resources. Пусто, если образца нет: тогда сцены загружаются без экрана
     /// </summary>
-    public static ЭкранЗагрузки образец => Resources.Load<ЭкранЗагрузки>(имяОбразца);
+    public static ЭкранЗагрузки образец
+    {
+        get
+        {
+            GameObject префаб = Resources.Load<GameObject>(имяОбразца);
+            return префаб != null ? префаб.GetComponentInChildren<ЭкранЗагрузки>(true) : null;
+        }
+    }
 
     /// <summary>
     /// Экран, который показывается прямо сейчас. Пусто, если ничего не грузится
@@ -88,6 +103,8 @@ public class ЭкранЗагрузки : RunityComponent
     public Дробное прогресс { get; private set; }
 
     CanvasGroup группа;
+    AsyncOperation операция;
+    bool созданИзОбразца;
 
     void Awake()
     {
@@ -103,7 +120,6 @@ public class ЭкранЗагрузки : RunityComponent
     // Создаёт экран из образца на время загрузки. Даёт "нет", если образца нет
     internal static bool Начать(Func<AsyncOperation> начать)
     {
-        if (текущий != null) return true;
         ЭкранЗагрузки шаблон = Сцены.экранЗагрузки;
         if (шаблон == null) return false;
 
@@ -117,6 +133,7 @@ public class ЭкранЗагрузки : RunityComponent
             Debug.LogWarning("Экран загрузки в образце выключен, поэтому сцена загрузится без него", шаблон);
             return false;
         }
+        экран.созданИзОбразца = true;
         экран.StartCoroutine(экран.Загрузка(начать));
         return true;
     }
@@ -133,7 +150,13 @@ public class ЭкранЗагрузки : RunityComponent
     /// </summary>
     public void Загрузить(Число номерСцены)
     {
-        if (идётЗагрузка) return;
+        if (!isActiveAndEnabled || !Сцены.МожноНачатьПереход) return;
+        if (номерСцены < 0 || номерСцены >= Сцены.количествоСцен)
+        {
+            Debug.LogWarning($"Сцены под номером {номерСцены} нет в списке сборки", this);
+            return;
+        }
+
         StartCoroutine(Загрузка(() => SceneManager.LoadSceneAsync((int)номерСцены)));
     }
 
@@ -142,7 +165,13 @@ public class ЭкранЗагрузки : RunityComponent
     /// </summary>
     public void Загрузить(Строка имяСцены)
     {
-        if (идётЗагрузка) return;
+        if (!isActiveAndEnabled || !Сцены.МожноНачатьПереход) return;
+        if (!Сцены.ПроверитьНаличиеСцены(имяСцены))
+        {
+            Debug.LogWarning($"Сцены «{имяСцены}» нет среди зарегистрированных", this);
+            return;
+        }
+
         string имя = имяСцены;
         StartCoroutine(Загрузка(() => Сцены.ЗагрузитьФоном(имя)));
     }
@@ -152,7 +181,7 @@ public class ЭкранЗагрузки : RunityComponent
     /// </summary>
     public void Перезагрузить()
     {
-        if (идётЗагрузка) return;
+        if (!isActiveAndEnabled || !Сцены.МожноНачатьПереход) return;
         Scene сцена = SceneManager.GetActiveScene();
         StartCoroutine(Загрузка(() => Сцены.ЗагрузитьФоном(сцена)));
     }
@@ -162,41 +191,71 @@ public class ЭкранЗагрузки : RunityComponent
         текущий = this;
         идётЗагрузка = да;
         прогресс = 0;
-        ОбновитьПрогресс();
-        _приНачалеЗагрузки.Вызвать();
-
-        // Во время загрузки старая сцена выгружается, а экран должен дожить до конца
-        DontDestroyOnLoad(transform.root.gameObject);
+        if (!СообщитьОНачале())
+        {
+            Завершить(false);
+            yield break;
+        }
+        if (!идётЗагрузка) yield break;
 
         yield return Плавно(0, 1);
 
         float начало = Time.unscaledTime;
-        AsyncOperation загрузка = начать();
-        if (загрузка != null)
+        операция = Сцены.БезопасноНачать(начать);
+        if (операция == null)
         {
-            загрузка.allowSceneActivation = false;
-
-            // Unity доводит загрузку до 0.9 и ждёт разрешения включить сцену
-            while (загрузка.progress < 0.9f || Time.unscaledTime - начало < минимальноеВремя)
-            {
-                прогресс = Mathf.Min(загрузка.progress / 0.9f, минимальноеВремя > 0 ? (Time.unscaledTime - начало) / минимальноеВремя : 1);
-                ОбновитьПрогресс();
-                yield return null;
-            }
-
-            прогресс = 1;
-            ОбновитьПрогресс();
-            загрузка.allowSceneActivation = true;
-            while (!загрузка.isDone) yield return null;
+            Завершить(false);
+            yield break;
         }
 
-        yield return Плавно(1, 0);
-        идётЗагрузка = нет;
-        _приОкончанииЗагрузки.Вызвать();
+        // Экран должен пережить выгрузку старой сцены.
+        DontDestroyOnLoad(transform.root.gameObject);
+        операция.allowSceneActivation = false;
 
-        // Экран нужен только на время загрузки
-        текущий = null;
-        Destroy(transform.root.gameObject);
+        while (операция.progress < 0.9f || Time.unscaledTime - начало < минимальноеВремя)
+        {
+            прогресс = Mathf.Min(операция.progress / 0.9f, минимальноеВремя > 0 ? (Time.unscaledTime - начало) / минимальноеВремя : 1);
+            ОбновитьПрогресс();
+            yield return null;
+        }
+
+        прогресс = 1;
+        ОбновитьПрогресс();
+        операция.allowSceneActivation = true;
+        while (!операция.isDone) yield return null;
+
+        yield return Плавно(1, 0);
+        Завершить(true);
+    }
+
+    bool СообщитьОНачале()
+    {
+        try
+        {
+            ОбновитьПрогресс();
+            _приНачалеЗагрузки.Вызвать();
+            return true;
+        }
+        catch (Exception ошибка)
+        {
+            Debug.LogException(ошибка, this);
+            return false;
+        }
+    }
+
+    void СброситьЭкран()
+    {
+        Показать(0);
+        идётЗагрузка = нет;
+        операция = null;
+        if (текущий == this) текущий = null;
+    }
+
+    void Завершить(bool успешно)
+    {
+        СброситьЭкран();
+        if (успешно || созданИзОбразца) Destroy(transform.root.gameObject);
+        if (успешно) _приОкончанииЗагрузки.Вызвать();
     }
 
     IEnumerator Плавно(float от, float до)

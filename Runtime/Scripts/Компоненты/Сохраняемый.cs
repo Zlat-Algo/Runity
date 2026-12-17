@@ -28,20 +28,54 @@ public class Сохраняемый : RunityComponent
     /// </summary>
     public Флажок сохранятьМесто { get => _сохранятьМесто; set => _сохранятьМесто = value; }
 
-    static readonly List<Сохраняемый> все = new List<Сохраняемый>();
+    static readonly Dictionary<Scene, Dictionary<string, Сохраняемый>> исходныеОбъекты =
+        new Dictionary<Scene, Dictionary<string, Сохраняемый>>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Сбросить() => все.Clear();
-
-    void Awake()
+    static void Сбросить()
     {
-        // Копия, созданная во время игры (Спавнер, Instantiate), получает тот же номер. Сохраняется только оригинал
-        // Сравнение только на своей сцене: при перезагрузке сцены старые объекты ещё живы, пока просыпаются новые
-        if (string.IsNullOrEmpty(_номер) || все.Exists(с => с != null && с._номер == _номер && с.gameObject.scene == gameObject.scene)) _номер = "";
-        else все.Add(this);
+        исходныеОбъекты.Clear();
+        SceneManager.sceneLoaded -= ЗапомнитьОбъектыСцены;
+        SceneManager.sceneLoaded += ЗапомнитьОбъектыСцены;
+        SceneManager.sceneUnloaded -= ЗабытьОбъектыСцены;
+        SceneManager.sceneUnloaded += ЗабытьОбъектыСцены;
     }
 
-    void OnDestroy() => все.Remove(this);
+    // При входе в Play Mode без перезагрузки сцены sceneLoaded может не прийти.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void ЗапомнитьНачальныеСцены()
+    {
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        {
+            Scene сцена = SceneManager.GetSceneAt(i);
+            if (сцена.isLoaded && !исходныеОбъекты.ContainsKey(сцена))
+                ЗапомнитьОбъектыСцены(сцена, LoadSceneMode.Single);
+        }
+    }
+
+    static void ЗапомнитьОбъектыСцены(Scene сцена, LoadSceneMode режим)
+    {
+        var объекты = new Dictionary<string, Сохраняемый>();
+        foreach (GameObject корень in сцена.GetRootGameObjects())
+            foreach (Сохраняемый объект in корень.GetComponentsInChildren<Сохраняемый>(true))
+                if (!string.IsNullOrEmpty(объект._номер))
+                    объекты.TryAdd(объект._номер, объект);
+
+        исходныеОбъекты[сцена] = объекты;
+    }
+
+    static void ЗабытьОбъектыСцены(Scene сцена) => исходныеОбъекты.Remove(сцена);
+
+    static Dictionary<string, Сохраняемый> ОбъектыСцены(Scene сцена)
+    {
+        if (!исходныеОбъекты.TryGetValue(сцена, out var объекты))
+        {
+            ЗапомнитьОбъектыСцены(сцена, LoadSceneMode.Single);
+            объекты = исходныеОбъекты[сцена];
+        }
+
+        return объекты;
+    }
 
 #if UNITY_EDITOR
     void OnValidate()
@@ -49,7 +83,7 @@ public class Сохраняемый : RunityComponent
         // У префаба в окне Project номера нет: каждая его копия на сцене получит свой
         if (!gameObject.scene.IsValid() || EditorUtility.IsPersistent(this)) { _номер = ""; return; }
         if (Application.isPlaying) return;
-        bool занят = !string.IsNullOrEmpty(_номер) && FindObjectsByType<Сохраняемый>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+        bool занят = !string.IsNullOrEmpty(_номер) && FindObjectsByType<Сохраняемый>(FindObjectsInactive.Include)
             .Any(с => с != this && с._номер == _номер && с.gameObject.scene == gameObject.scene);
         if (string.IsNullOrEmpty(_номер) || занят)
         {
@@ -71,6 +105,7 @@ public class Сохраняемый : RunityComponent
         public List<int> счётчики = new List<int>();
         public bool сИнвентарём;
         public List<string> вещи = new List<string>();
+        public List<string> номераВещей = new List<string>();
         public List<int> количества = new List<int>();
     }
 
@@ -78,25 +113,31 @@ public class Сохраняемый : RunityComponent
     class СнимокИгры
     {
         public string сцена;
+        public string путьСцены;
+        public List<string> удалённыеОбъекты = new List<string>();
         public List<Снимок> объекты = new List<Снимок>();
         public List<string> флажки = new List<string>();
         public string чекпоинт = "";
     }
 
-    static string Ключ(Строка слот) => "Runity.Игра." + (string)слот;
-
-    // Выключенные объекты тоже сохраняются, поэтому ищутся все, а не только проснувшиеся
-    static IEnumerable<Сохраняемый> НаСцене() => FindObjectsByType<Сохраняемый>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-        .Where(с => !string.IsNullOrEmpty(с._номер));
+    static string Ключ(Строка слот) => Сохранения.ПрефиксСлота + (string)слот;
 
     /// <summary>
     /// Запоминает все Сохраняемые объекты текущей сцены в ячейку сохранения с таким названием
     /// </summary>
     public static void СохранитьИгру(Строка слот)
     {
-        СнимокИгры игра = new СнимокИгры { сцена = SceneManager.GetActiveScene().name };
-        foreach (Сохраняемый объект in НаСцене())
+        Scene сцена = SceneManager.GetActiveScene();
+        СнимокИгры игра = new СнимокИгры { сцена = сцена.name, путьСцены = сцена.path };
+        foreach (var записьОбъекта in ОбъектыСцены(сцена))
         {
+            Сохраняемый объект = записьОбъекта.Value;
+            if (объект == null || объект.gameObject.scene != сцена)
+            {
+                игра.удалённыеОбъекты.Add(записьОбъекта.Key);
+                continue;
+            }
+
             Снимок снимок = new Снимок { номер = объект._номер, включён = объект.gameObject.activeSelf, сМестом = объект._сохранятьМесто };
             объект.transform.GetPositionAndRotation(out снимок.позиция, out снимок.поворот);
             if (объект.TryGetComponent(out Здоровье здоровье)) снимок.здоровье = здоровье.текущее;
@@ -104,17 +145,18 @@ public class Сохраняемый : RunityComponent
             if (объект.TryGetComponent(out Инвентарь инвентарь))
             {
                 снимок.сИнвентарём = true;
-                for (int i = 0; инвентарь.Ячейка(i) != null; i++)
+                foreach (ЗаписьИнвентаря запись in инвентарь.предметы)
                 {
-                    ЗаписьИнвентаря запись = инвентарь.Ячейка(i);
                     снимок.вещи.Add(запись.пуста ? "" : запись.имя);
+                    снимок.номераВещей.Add(запись.пуста ? "" : КаталогВещей.Номер(запись.вещь));
                     снимок.количества.Add(запись.пуста ? 0 : запись.количество);
                 }
             }
             игра.объекты.Add(снимок);
         }
         игра.флажки = Диалог.ВключённыеФлажки();
-        if (Чекпоинт.последний != null) игра.чекпоинт = Путь(Чекпоинт.последний.transform);
+        if (Чекпоинт.последний != null && Чекпоинт.последний.gameObject.scene == сцена)
+            игра.чекпоинт = Путь(Чекпоинт.последний.transform);
         PlayerPrefs.SetString(Ключ(слот), JsonUtility.ToJson(игра));
         Сохранения.ЗаписатьНаДиск();
     }
@@ -133,8 +175,6 @@ public class Сохраняемый : RunityComponent
         Сохранения.ЗаписатьНаДиск();
     }
 
-    static СнимокИгры ждётСцены;
-
     /// <summary>
     /// Возвращает игру из ячейки сохранения. Сцена загружается заново (так возвращаются и объекты, удалённые после сохранения),
     /// а сохранённое ставится, когда все объекты сцены уже проснулись, и без событий: загрузка не засчитывается как победа или урон
@@ -146,22 +186,33 @@ public class Сохраняемый : RunityComponent
             Консоль.НапечататьПредупреждение($"Сохранения игры «{(string)слот}» нет");
             return;
         }
-        СнимокИгры игра = JsonUtility.FromJson<СнимокИгры>(PlayerPrefs.GetString(Ключ(слот)));
-        if (игра == null) return;
-        ждётСцены = игра;
-        SceneManager.sceneLoaded -= ПослеЗагрузкиСцены;
-        SceneManager.sceneLoaded += ПослеЗагрузкиСцены;
-        Сцены.Запустить(игра.сцена);
-    }
+        СнимокИгры игра;
+        try
+        {
+            игра = JsonUtility.FromJson<СнимокИгры>(PlayerPrefs.GetString(Ключ(слот)));
+        }
+        catch (ArgumentException)
+        {
+            игра = null;
+        }
 
-    static void ПослеЗагрузкиСцены(Scene сцена, LoadSceneMode режим)
-    {
-        if (ждётСцены == null || сцена.name != ждётСцены.сцена) return;
-        SceneManager.sceneLoaded -= ПослеЗагрузкиСцены;
-        СнимокИгры игра = ждётСцены;
-        ждётСцены = null;
-        // Счётчики и Здоровье в Start ставят начальные значения, поэтому сохранённое ставится кадром позже
-        new GameObject("Runity: загрузка игры").AddComponent<ЗагрузкаИгры>().игра = игра;
+        if (игра == null || string.IsNullOrWhiteSpace(игра.сцена) || игра.объекты == null)
+        {
+            Консоль.НапечататьПредупреждение($"Сохранение игры «{(string)слот}» повреждено");
+            return;
+        }
+
+        string цель = !string.IsNullOrEmpty(игра.путьСцены) && Сцены.ПроверитьНаличиеСцены(игра.путьСцены)
+            ? игра.путьСцены
+            : игра.сцена;
+        Сцены.ПопробоватьЗапустить(цель, сцена =>
+        {
+            if (сцена.path != цель && сцена.name != цель) return;
+            // Счётчики и Здоровье выставляют начальные значения в Start.
+            GameObject помощник = new GameObject("Runity: загрузка игры");
+            SceneManager.MoveGameObjectToScene(помощник, сцена);
+            помощник.AddComponent<ЗагрузкаИгры>().игра = игра;
+        });
     }
 
     [AddComponentMenu("")]
@@ -172,46 +223,48 @@ public class Сохраняемый : RunityComponent
         System.Collections.IEnumerator Start()
         {
             yield return null;
-            if (игра != null) Применить(игра);
+            if (игра != null) Применить(игра, gameObject.scene);
             Destroy(gameObject);
         }
     }
 
     static string Путь(Transform часть) => часть.parent == null ? часть.name : Путь(часть.parent) + "/" + часть.name;
 
-    static void Применить(СнимокИгры игра)
+    static void Применить(СнимокИгры игра, Scene сцена)
     {
-        Dictionary<string, Снимок> поНомеру = new Dictionary<string, Снимок>();
-        foreach (Снимок снимокОбъекта in игра.объекты) поНомеру[снимокОбъекта.номер] = снимокОбъекта;
-        foreach (Сохраняемый объект in НаСцене().ToList())
+        var объекты = ОбъектыСцены(сцена);
+        if (игра.удалённыеОбъекты != null)
+            foreach (string номер in игра.удалённыеОбъекты)
+                if (!string.IsNullOrEmpty(номер) && объекты.TryGetValue(номер, out Сохраняемый удалённый) && удалённый != null)
+                    Destroy(удалённый.gameObject);
+
+        foreach (Снимок снимок in игра.объекты)
         {
-            // Объекта не было в сохранении - значит, к тому моменту его уже удалили
-            if (!поНомеру.TryGetValue(объект._номер, out Снимок снимок))
-            {
-                Destroy(объект.gameObject);
+            if (снимок == null || string.IsNullOrEmpty(снимок.номер) ||
+                !объекты.TryGetValue(снимок.номер, out Сохраняемый объект) || объект == null)
                 continue;
-            }
+
             if (снимок.сМестом) ПоискОбъектов.Телепортировать(объект.gameObject, снимок.позиция, снимок.поворот);
             if (снимок.здоровье >= 0 && объект.TryGetComponent(out Здоровье здоровье)) здоровье.УстановитьТихо(снимок.здоровье);
             Счётчик[] счётчики = объект.GetComponents<Счётчик>();
-            for (int i = 0; i < счётчики.Length && i < снимок.счётчики.Count; i++) счётчики[i].УстановитьТихо(снимок.счётчики[i]);
+            for (int i = 0; i < счётчики.Length && i < (снимок.счётчики?.Count ?? 0); i++)
+                счётчики[i].УстановитьТихо(снимок.счётчики[i]);
+
             if (снимок.сИнвентарём && объект.TryGetComponent(out Инвентарь инвентарь))
-            {
-                инвентарь.Очистить();
-                for (int i = 0; i < снимок.вещи.Count; i++)
-                    if (!string.IsNullOrEmpty(снимок.вещи[i])) инвентарь.Добавить(снимок.вещи[i], снимок.количества[i]);
-            }
+                инвентарь.ВосстановитьЯчейки(снимок.вещи, снимок.количества, снимок.номераВещей);
+
             объект.gameObject.SetActive(снимок.включён);
         }
 
         // Флажки диалогов - как в момент сохранения
         Диалог.СброситьФлажки();
-        foreach (string флажок in игра.флажки) Диалог.Запомнить(флажок);
+        if (игра.флажки != null)
+            foreach (string флажок in игра.флажки) Диалог.Запомнить(флажок);
 
         // Последний чекпоинт
         if (!string.IsNullOrEmpty(игра.чекпоинт))
-            foreach (Чекпоинт чекпоинт in FindObjectsByType<Чекпоинт>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (Путь(чекпоинт.transform) == игра.чекпоинт) { чекпоинт.СделатьПоследним(); break; }
+            foreach (Чекпоинт чекпоинт in FindObjectsByType<Чекпоинт>(FindObjectsInactive.Include))
+                if (чекпоинт.gameObject.scene == сцена && Путь(чекпоинт.transform) == игра.чекпоинт) { чекпоинт.СделатьПоследним(); break; }
     }
 }
 

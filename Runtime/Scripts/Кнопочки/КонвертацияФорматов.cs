@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Video;
 
 /// <summary>
 /// Переводит в форматы, которые понимает Unity, то, что он сам не читает:
@@ -104,12 +105,19 @@ public class КонвертацияФорматов : AssetPostprocessor
             if (!анимация)
             {
                 string png = Path.ChangeExtension(путь, ".png");
+                // Даже осиротевший .meta может содержать GUID, принадлежащий другому ассету.
+                if (File.Exists(png) || Directory.Exists(png) || File.Exists(png + ".meta") || Directory.Exists(png + ".meta"))
+                    throw new IOException($"{png} или его .meta уже существует; исходный WebP сохранён. Переименуйте файл и повторите перевод");
                 string файл = Path.Combine(временная, "кадр.png");
                 Раскодировать(new List<(string, string)> { (Path.GetFullPath(путь), файл) });
-                File.Copy(файл, png, true);
-                AssetDatabase.DeleteAsset(путь);
+                if (File.Exists(png + ".meta") || Directory.Exists(png + ".meta"))
+                    throw new IOException($"Для {png} появился .meta; исходный WebP сохранён. Повторите перевод после проверки конфликта");
+                File.Copy(файл, png, false);
                 AssetDatabase.ImportAsset(png);
-                Debug.Log($"Runity перевёл {путь} в {png}");
+                if (AssetDatabase.LoadAssetAtPath<Texture2D>(png) == null)
+                    throw new IOException($"Unity не импортировал {png}; исходный WebP сохранён");
+                // На WebP могут ссылаться модели по пути или другие ассеты по GUID.
+                Debug.Log($"Runity перевёл {путь} в {png}; исходный WebP сохранён для существующих ссылок");
                 return png;
             }
 
@@ -184,8 +192,10 @@ public class КонвертацияФорматов : AssetPostprocessor
         КадроваяАнимация анимация = ScriptableObject.CreateInstance<КадроваяАнимация>();
         AssetDatabase.CreateAsset(анимация, путьАнимации);
         ИмпортГифки.ЗаполнитьКадрами(анимация, результат);
-        AssetDatabase.DeleteAsset(путь);
-        Debug.Log($"Runity перевёл анимированный {путь} в Кадровую анимацию {путьАнимации}");
+        AssetDatabase.SaveAssets();
+        if (AssetDatabase.LoadAssetAtPath<КадроваяАнимация>(путьАнимации) == null)
+            throw new IOException($"Unity не импортировал {путьАнимации}; исходный WebP сохранён");
+        Debug.Log($"Runity перевёл анимированный {путь} в Кадровую анимацию {путьАнимации}; исходный WebP сохранён для существующих ссылок");
         return путьАнимации;
     }
 
@@ -328,8 +338,71 @@ public class КонвертацияФорматов : AssetPostprocessor
         // Видео со сжатием VP8 Unity читает сам
         if (СжатиеВидео(путь) == "VP8") return null;
 
-        string mp4 = AssetDatabase.GenerateUniqueAssetPath(Path.ChangeExtension(путь, ".mp4"));
-        string откуда = Path.GetFullPath(путь), куда = Path.GetFullPath(mp4);
+        string mp4 = Path.ChangeExtension(путь, ".mp4");
+        ПроверитьМестоДляВидео(mp4);
+
+        string временная = Path.Combine(Path.GetTempPath(), "Runity webm " + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(временная);
+        try
+        {
+            string файл = Path.Combine(временная, "видео.mp4");
+            ПерекодироватьВидео(путь, Path.GetFullPath(путь), файл);
+
+            ОпубликоватьВидео(файл, mp4);
+            Debug.Log($"Runity перевёл {путь} в {mp4}. Исходный WebM и его .meta сохранены");
+            return mp4;
+        }
+        finally
+        {
+            try { Directory.Delete(временная, true); }
+            catch (IOException ошибка) { Debug.LogWarning($"Не удалось убрать временный файл видео: {ошибка.Message}"); }
+            catch (UnauthorizedAccessException ошибка) { Debug.LogWarning($"Не удалось убрать временный файл видео: {ошибка.Message}"); }
+        }
+    }
+
+    internal static void ОпубликоватьВидео(string временныйФайл, string mp4)
+    {
+        ПроверитьМестоДляВидео(mp4);
+        bool создан = false;
+        try
+        {
+            using (var источник = File.OpenRead(временныйФайл))
+            using (var результат = new FileStream(mp4, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                создан = true;
+                источник.CopyTo(результат);
+            }
+
+            AssetDatabase.ImportAsset(mp4, ImportAssetOptions.ForceSynchronousImport);
+            if (AssetDatabase.LoadAssetAtPath<VideoClip>(mp4) == null)
+                throw new IOException("результат не распознан как VideoClip");
+        }
+        catch (Exception ошибка) when (создан)
+        {
+            // На этом пути находится только результат текущей операции.
+            try
+            {
+                if (!AssetDatabase.DeleteAsset(mp4) && File.Exists(mp4) && !File.Exists(mp4 + ".meta"))
+                    File.Delete(mp4);
+            }
+            catch (Exception сбойОчистки)
+            {
+                Debug.LogWarning($"Не удалось убрать результат {mp4}: {сбойОчистки.Message}");
+            }
+            string остаток = File.Exists(mp4) || File.Exists(mp4 + ".meta") ? $" Проверьте оставшийся результат {mp4} перед повтором." : "";
+            throw new IOException($"Не удалось создать или импортировать {mp4}. Исходный WebM сохранён.{остаток} Причина: {ошибка.Message}", ошибка);
+        }
+    }
+
+    static void ПроверитьМестоДляВидео(string mp4)
+    {
+        if (File.Exists(mp4) || Directory.Exists(mp4) ||
+            File.Exists(mp4 + ".meta") || Directory.Exists(mp4 + ".meta"))
+            throw new IOException($"{mp4} или его .meta уже существует. Исходный WebM сохранён. Для нового перевода освободите целевой путь или переименуйте WebM");
+    }
+
+    static void ПерекодироватьВидео(string путь, string откуда, string куда)
+    {
         EditorUtility.DisplayProgressBar("Runity", $"Перевод видео {Path.GetFileName(путь)} в mp4. Это может занять время...", 0.5f);
 
         // Сначала ffmpeg, если он есть, а в Windows - ещё и встроенный перекодировщик видео
@@ -357,11 +430,6 @@ public class КонвертацияФорматов : AssetPostprocessor
             }
             throw new Exception("видео не перевелось. " + ошибка);
         }
-
-        AssetDatabase.DeleteAsset(путь);
-        AssetDatabase.ImportAsset(mp4);
-        Debug.Log($"Runity перевёл {путь} в {mp4}: Unity не умеет показывать webm со сжатием VP9 и AV1");
-        return mp4;
     }
 
     static bool Готово(string путь) => File.Exists(путь) && new FileInfo(путь).Length > 0;

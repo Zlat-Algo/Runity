@@ -1,101 +1,237 @@
 using System.Collections.Generic;
 #if UNITY_EDITOR
-using System.IO;
+using System;
+using System.Linq;
 using UnityEditor;
 using UnityEditorInternal;
+using Object = UnityEngine.Object;
 #endif
 using UnityEngine;
 
 /// <summary>
-/// Список сцен игры. Порядок здесь определяет их номера в компоненте Сцены.
-/// Изменения сразу попадают в настройки сборки проекта
+/// Список сцен активного профиля сборки Unity
 /// </summary>
 public class СписокСцен : ScriptableObject
 {
-    // Тип SceneAsset есть только в редакторе, поэтому здесь хранится общий тип Object
+    // Старые ассеты содержат ссылки на сцены без флага включения.
     [SerializeField] List<Object> _сцены = new List<Object>();
 
     /// <summary>
-    /// Файлы сцен по порядку. Первая сцена запускается при старте игры
+    /// Файлы сцен по порядку. В редакторе изменения списка записываются через Применить
     /// </summary>
-    public List<Object> сцены => _сцены;
+    public List<Object> сцены
+    {
+        get
+        {
+#if UNITY_EDITOR
+            if (основа == null) ВзятьИзНастроекСборки();
+            return копия;
+#else
+            return _сцены;
+#endif
+        }
+    }
 
 #if UNITY_EDITOR
     const string путьПоУмолчанию = "Assets/Список сцен.asset";
+    [SerializeField, HideInInspector] bool _перенесён;
+    [SerializeField, HideInInspector] List<string> _профилиПереноса = new List<string>();
+    EditorBuildSettingsScene[] основа;
+    UnityEditor.Build.Profile.BuildProfile профиль;
+    string ключПрофиля;
+    readonly List<Object> копия = new List<Object>();
 
     /// <summary>
-    /// Находит список сцен проекта или создаёт его и показывает в инспекторе
+    /// Открывает список сцен активного профиля сборки
     /// </summary>
     [MenuItem("Runity/Список сцен", false, 0)]
     public static void ОткрытьВРедакторе()
     {
-        СписокСцен список = Найти();
-
+        Подготовить();
+        СписокСцен список = AssetDatabase.LoadAssetAtPath<СписокСцен>(путьПоУмолчанию) ?? СтарыеСписки().FirstOrDefault();
         if (список == null)
         {
             список = CreateInstance<СписокСцен>();
-            список.ВзятьИзНастроекСборки();
-            AssetDatabase.CreateAsset(список, путьПоУмолчанию);
-            AssetDatabase.SaveAssets();
+            список._перенесён = true;
+            AssetDatabase.CreateAsset(список, AssetDatabase.GenerateUniqueAssetPath(путьПоУмолчанию));
+            AssetDatabase.SaveAssetIfDirty(список);
         }
 
         Selection.activeObject = список;
         EditorGUIUtility.PingObject(список);
     }
 
-    static СписокСцен Найти()
+    static IEnumerable<СписокСцен> СтарыеСписки() =>
+        AssetDatabase.FindAssets("t:СписокСцен", new[] { "Assets" })
+            .Select(guid => AssetDatabase.LoadAssetAtPath<СписокСцен>(AssetDatabase.GUIDToAssetPath(guid)))
+            .Where(список => список != null);
+
+    // Профили без собственного списка используют общие сцены.
+    internal static string КлючПрофиля()
     {
-        foreach (string guid in AssetDatabase.FindAssets("t:СписокСцен"))
-        {
-            СписокСцен список = AssetDatabase.LoadAssetAtPath<СписокСцен>(AssetDatabase.GUIDToAssetPath(guid));
-            if (список != null) return список;
-        }
+        var профиль = UnityEditor.Build.Profile.BuildProfile.GetActiveBuildProfile();
+        if (профиль == null || !профиль.overrideGlobalScenes) return "";
+        string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(профиль));
+        if (!string.IsNullOrEmpty(guid)) return guid;
+        Debug.LogWarning("Runity: не удалось определить GUID активного профиля сборки. Сначала сохраните профиль.");
         return null;
     }
 
-    /// <summary>
-    /// Записывает этот список в настройки сборки проекта
-    /// </summary>
-    public void Применить()
+    internal static void Подготовить(СписокСцен выбранный = null)
     {
-        List<EditorBuildSettingsScene> результат = new List<EditorBuildSettingsScene>();
-
-        foreach (Object сцена in _сцены)
+        var списки = СтарыеСписки().ToList();
+        if (выбранный != null && !списки.Contains(выбранный) && AssetDatabase.GetAssetPath(выбранный).StartsWith("Assets/", StringComparison.Ordinal))
+            списки.Add(выбранный);
+        string ключ = КлючПрофиля();
+        if (ключ == null) return;
+        var старые = списки.Where(список => ключ.Length == 0 ? !список._перенесён :
+            !список._профилиПереноса.Contains(ключ)).ToList();
+        var результат = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+        var ужеВПрофиле = результат.Select(запись => КлючСцены(запись.path)).ToList();
+        var пути = new HashSet<string>(ужеВПрофиле, StringComparer.Ordinal);
+        foreach (var список in старые)
         {
-            if (сцена != null)
+            var общие = список._сцены.OfType<SceneAsset>().Select(сцена => КлючСцены(AssetDatabase.GetAssetPath(сцена)))
+                .Where(ужеВПрофиле.Contains).Distinct().ToList();
+            if (!общие.SequenceEqual(ужеВПрофиле.Where(общие.Contains).Distinct()))
+                Debug.LogWarning("Runity: порядок сцен в старом ассете отличается от активного профиля сборки. Сохранён порядок профиля.", список);
+
+            foreach (Object сцена in список._сцены)
             {
-                результат.Add(new EditorBuildSettingsScene(AssetDatabase.GetAssetPath(сцена), true));
+                if (!(сцена is SceneAsset))
+                {
+                    if (!ReferenceEquals(сцена, null))
+                        Debug.LogWarning("Runity: в старом списке есть недоступная или неверная ссылка на сцену. Исходная запись оставлена в ассете.", список);
+                    continue;
+                }
+
+                string путь = AssetDatabase.GetAssetPath(сцена);
+                if (пути.Add(КлючСцены(путь)))
+                {
+                    результат.Add(new EditorBuildSettingsScene(путь, false));
+                    Debug.LogWarning($"Runity: сцена «{путь}» была только в старом списке, без состояния для сборки. Она добавлена отключённой. При необходимости включите её в списке сцен.", список);
+                }
             }
         }
 
-        EditorBuildSettings.scenes = результат.ToArray();
+        Записать(результат);
+        foreach (var список in старые)
+        {
+            if (ключ.Length == 0) список._перенесён = true;
+            else список._профилиПереноса.Add(ключ);
+            EditorUtility.SetDirty(список);
+            AssetDatabase.SaveAssetIfDirty(список);
+        }
+    }
+
+    internal static string КлючСцены(string путь)
+    {
+        if (string.IsNullOrEmpty(путь)) return "";
+        string guid = AssetDatabase.AssetPathToGUID(путь);
+        return string.IsNullOrEmpty(guid) ? путь : guid;
+    }
+
+    internal static bool Совпадают(IList<EditorBuildSettingsScene> первый, IList<EditorBuildSettingsScene> второй) =>
+        первый.Count == второй.Count && первый.Zip(второй, (а, б) => а.path == б.path && а.enabled == б.enabled).All(равны => равны);
+
+    internal static void Записать(IEnumerable<EditorBuildSettingsScene> записи)
+    {
+        var результат = new List<EditorBuildSettingsScene>();
+        var индексы = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var запись in записи)
+        {
+            if (string.IsNullOrEmpty(запись.path))
+            {
+                результат.Add(запись);
+                continue;
+            }
+
+            string ключ = КлючСцены(запись.path);
+            if (индексы.TryGetValue(ключ, out int индекс))
+            {
+                if (результат[индекс].enabled != запись.enabled)
+                {
+                    результат[индекс] = new EditorBuildSettingsScene(результат[индекс].path, false);
+                    Debug.LogWarning($"Runity: у дубликатов «{запись.path}» разные состояния. Сцена оставлена отключённой.");
+                }
+                continue;
+            }
+
+            индексы.Add(ключ, результат.Count);
+            результат.Add(запись);
+        }
+
+        if (!Совпадают(результат, EditorBuildSettings.scenes))
+            EditorBuildSettings.scenes = результат.ToArray();
+    }
+
+    internal static void ДобавитьВСборку(string путь)
+    {
+        if (string.IsNullOrEmpty(путь)) return;
+        Подготовить();
+        var список = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+        string ключ = КлючСцены(путь);
+        if (список.Any(запись => !string.IsNullOrEmpty(запись.path) && КлючСцены(запись.path) == ключ)) return;
+        список.Add(new EditorBuildSettingsScene(путь, true));
+        Записать(список);
     }
 
     /// <summary>
-    /// Заполняет этот список сценами из настроек сборки проекта
+    /// Записывает явно изменённую копию списка. Состояние существующих сцен сохраняется
+    /// </summary>
+    public void Применить()
+    {
+        if (основа == null) ВзятьИзНастроекСборки();
+        if (профиль != UnityEditor.Build.Profile.BuildProfile.GetActiveBuildProfile() ||
+            ключПрофиля != КлючПрофиля() ||
+            !Совпадают(основа, EditorBuildSettings.scenes))
+        {
+            Debug.LogWarning("Runity: настройки сборки изменились после чтения списка. Изменения копии не записаны. Обновите список и повторите правку.", this);
+            return;
+        }
+
+        var результат = new List<EditorBuildSettingsScene>();
+        foreach (SceneAsset сцена in копия.OfType<SceneAsset>())
+        {
+            string путь = AssetDatabase.GetAssetPath(сцена);
+            string ключ = КлючСцены(путь);
+            var прежняя = основа.FirstOrDefault(запись => КлючСцены(запись.path) == ключ);
+            результат.Add(прежняя ?? new EditorBuildSettingsScene(путь, true));
+        }
+        // Старый API возвращает ссылки на ассеты и не может представить отсутствующие сцены.
+        for (int i = 0; i < основа.Length; i++)
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(основа[i].path) == null)
+                результат.Insert(Math.Min(i, результат.Count), основа[i]);
+        Записать(результат);
+        ВзятьИзНастроекСборки();
+    }
+
+    /// <summary>
+    /// Обновляет копию списка из настроек сборки активного профиля
     /// </summary>
     public void ВзятьИзНастроекСборки()
     {
-        _сцены.Clear();
-
-        foreach (EditorBuildSettingsScene сцена in EditorBuildSettings.scenes)
-        {
-            SceneAsset файл = AssetDatabase.LoadAssetAtPath<SceneAsset>(сцена.path);
-            if (файл != null) _сцены.Add(файл);
-        }
+        Подготовить(this);
+        основа = EditorBuildSettings.scenes;
+        профиль = UnityEditor.Build.Profile.BuildProfile.GetActiveBuildProfile();
+        ключПрофиля = КлючПрофиля();
+        копия.Clear();
+        копия.AddRange(основа.Select(запись => AssetDatabase.LoadAssetAtPath<SceneAsset>(запись.path)).Where(сцена => сцена != null));
     }
 
     /// <summary>
-    /// Добавляет в конец списка все сцены из папки Assets, которых в нём ещё нет
+    /// Добавляет в копию списка сцены из Assets. Запишите изменения через Применить
     /// </summary>
     public void ДобавитьВсеСценыПроекта()
     {
-        foreach (string guid in AssetDatabase.FindAssets("t:SceneAsset", new[] { "Assets" }))
-        {
-            SceneAsset файл = AssetDatabase.LoadAssetAtPath<SceneAsset>(AssetDatabase.GUIDToAssetPath(guid));
-            if (файл != null && !_сцены.Contains(файл)) _сцены.Add(файл);
-        }
+        foreach (SceneAsset сцена in СценыИзAssets())
+            if (!сцены.Contains(сцена)) сцены.Add(сцена);
     }
+
+    internal static IEnumerable<SceneAsset> СценыИзAssets() =>
+        AssetDatabase.FindAssets("t:SceneAsset", new[] { "Assets" })
+            .Select(guid => AssetDatabase.LoadAssetAtPath<SceneAsset>(AssetDatabase.GUIDToAssetPath(guid)))
+            .Where(сцена => сцена != null);
 #endif
 }
 
@@ -103,52 +239,76 @@ public class СписокСцен : ScriptableObject
 [CustomEditor(typeof(СписокСцен))]
 internal class СписокСценEditor : Editor
 {
+    readonly List<EditorBuildSettingsScene> записи = new List<EditorBuildSettingsScene>();
     ReorderableList список;
-
-    СписокСцен сценыПроекта => (СписокСцен)target;
+    string ключПрофиля;
 
     void OnEnable()
     {
-        список = new ReorderableList(serializedObject, serializedObject.FindProperty("_сцены"), true, true, true, true);
-
-        список.drawHeaderCallback = rect => EditorGUI.LabelField(rect, "Сцены игры");
-
-        список.drawElementCallback = (rect, index, active, focused) =>
+        СписокСцен.Подготовить((СписокСцен)target);
+        ключПрофиля = СписокСцен.КлючПрофиля();
+        список = new ReorderableList(записи, typeof(EditorBuildSettingsScene), true, true, false, true);
+        список.drawHeaderCallback = rect => EditorGUI.LabelField(rect, "Сцены активного профиля сборки");
+        список.drawElementCallback = ОтрисоватьСтроку;
+        список.onReorderCallback = _ => СписокСцен.Записать(записи);
+        список.onRemoveCallback = текущий =>
         {
-            SerializedProperty элемент = список.serializedProperty.GetArrayElementAtIndex(index);
-            rect.y += 2f;
-            rect.height = EditorGUIUtility.singleLineHeight;
-            EditorGUI.ObjectField(rect, элемент, typeof(SceneAsset), new GUIContent($"Номер {index}"));
+            if (текущий.index < 0 || текущий.index >= записи.Count) return;
+            записи.RemoveAt(текущий.index);
+            текущий.index = Mathf.Min(текущий.index, записи.Count - 1);
+            СписокСцен.Записать(записи);
         };
+    }
+
+    void ОтрисоватьСтроку(Rect rect, int index, bool active, bool focused)
+    {
+        var запись = записи[index];
+        rect.height = EditorGUIUtility.singleLineHeight;
+        var флажок = new Rect(rect.x, rect.y, 18, rect.height);
+        bool включена = EditorGUI.Toggle(флажок, запись.enabled);
+        rect.xMin += 20;
+        int номер = записи.Take(index).Count(сцена => сцена.enabled);
+        string путь = запись.path;
+        EditorGUI.LabelField(rect, new GUIContent((включена ? $"{номер}. " : "") + путь, путь));
+        if (включена != запись.enabled)
+        {
+            записи[index] = new EditorBuildSettingsScene(запись.path, включена);
+            СписокСцен.Записать(записи);
+        }
     }
 
     public override void OnInspectorGUI()
     {
-        EditorGUILayout.HelpBox("Перетащите сюда сцены из окна Project. Номер слева можно использовать в компоненте Сцены. Сцена с номером 0 запустится первой. Изменения применяются сразу", MessageType.None);
-        EditorGUILayout.Space();
+        string текущийКлюч = СписокСцен.КлючПрофиля();
+        if (ключПрофиля != текущийКлюч)
+        {
+            СписокСцен.Подготовить((СписокСцен)target);
+            ключПрофиля = текущийКлюч;
+        }
+        var актуальные = EditorBuildSettings.scenes;
+        if (!СписокСцен.Совпадают(записи, актуальные))
+        {
+            записи.Clear();
+            записи.AddRange(актуальные);
+            список.index = -1;
+        }
 
-        serializedObject.Update();
-        EditorGUI.BeginChangeCheck();
+        EditorGUILayout.HelpBox("Номера слева считаются среди включённых сцен. Первая включённая сцена запускается при старте игры. Изменения применяются к активному профилю сборки.", MessageType.None);
         список.DoLayoutList();
-        bool изменён = EditorGUI.EndChangeCheck();
-        serializedObject.ApplyModifiedProperties();
 
-        if (изменён)
+        var новая = (SceneAsset)EditorGUILayout.ObjectField("Добавить сцену", null, typeof(SceneAsset), false);
+        if (новая != null) СписокСцен.ДобавитьВСборку(AssetDatabase.GetAssetPath(новая));
+
+        if (GUILayout.Button("Добавить все сцены проекта"))
         {
-            сценыПроекта.Применить();
+            var пути = new HashSet<string>(записи.Select(запись => СписокСцен.КлючСцены(запись.path)), StringComparer.Ordinal);
+            foreach (var сцена in СписокСцен.СценыИзAssets())
+            {
+                string путь = AssetDatabase.GetAssetPath(сцена);
+                if (пути.Add(СписокСцен.КлючСцены(путь))) записи.Add(new EditorBuildSettingsScene(путь, true));
+            }
+            СписокСцен.Записать(записи);
         }
-
-        if (GUILayout.Button(new GUIContent("Добавить все сцены проекта", Справка.Описание(typeof(СписокСцен), "ДобавитьВсеСценыПроекта"))))
-        {
-            Undo.RecordObject(сценыПроекта, "Добавить все сцены проекта");
-            сценыПроекта.ДобавитьВсеСценыПроекта();
-            EditorUtility.SetDirty(сценыПроекта);
-            сценыПроекта.Применить();
-        }
-
-
-        EditorGUILayout.Space();
-        Справка.ОтобразитьВИнспекторе(typeof(СписокСцен), new[] { "сцены", "ДобавитьВсеСценыПроекта", "Применить" });
     }
 }
 #endif

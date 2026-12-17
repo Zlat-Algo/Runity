@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR && !RUNITY_GLTFAST
+﻿#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -15,9 +15,15 @@ using UnityEngine.Rendering;
 /// (из физических расширений glTF и по именам вроде UCX_ или -col).
 /// Если в проект установлен официальный пакет glTFast, модели читает он
 /// </summary>
+#if !RUNITY_GLTFAST
 [ScriptedImporter(4, new[] { "gltf", "glb" })]
 public class ИмпортGLTF : ScriptedImporter
+#else
+// Общие функции именования нужны и тогда, когда импортирует glTFast.
+public class ИмпортGLTF
+#endif
 {
+#if !RUNITY_GLTFAST
     [Подсказка("Во сколько раз изменить размер модели. В glTF размеры в метрах, как и в Unity")]
     public float масштаб = 1;
 
@@ -151,6 +157,7 @@ public class ИмпортGLTF : ScriptedImporter
         ctx.SetMainObject(корень_);
     }
 
+#endif
     // Sketchfab и многие программы называют файл просто scene.gltf - тогда модель называется по папке или по названию из файла
     static readonly string[] безликиеИмена = { "scene", "model", "untitled", "mesh", "object", "export", "asset" };
 
@@ -176,6 +183,7 @@ public class ИмпортGLTF : ScriptedImporter
         return имя.Trim();
     }
 
+#if !RUNITY_GLTFAST
     List<object> Список(string ключ) => json.TryGetValue(ключ, out object значение) ? (List<object>)значение : new List<object>();
 
     byte[] ПрочитатьАдрес(string адрес)
@@ -1119,6 +1127,7 @@ public class ИмпортGLTF : ScriptedImporter
     }
 
     #endregion
+#endif
 }
 
 // Маленький разборщик JSON: JsonUtility Unity не умеет читать произвольные объекты

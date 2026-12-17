@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><UseAppHost>false</UseAppHost><TargetFramework>net10.0</TargetFramework><DefineConstants>UNITY_EDITOR;RUNITY_ZIP_TESTS</DefineConstants><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="../Runtime/Scripts/ZipExtractionLimits.cs" /><Compile Include="../Runtime/Scripts/Кнопочки/РаспаковкаАрхивов.cs" /><Compile Include="ZipRegression.cs" /></ItemGroup>
+</Project>
+

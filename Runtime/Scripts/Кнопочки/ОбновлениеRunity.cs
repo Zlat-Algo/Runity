@@ -17,13 +17,14 @@ using UnityEngine;
 public static class ОбновлениеRunity
 {
     const string файлВерсии = "ProjectSettings/RunityВерсия.txt";
+    const string файлХода = "ProjectSettings/RunityОбновление.txt";
 
     // Шаги обновления: с какой версии шаг нужен, что он делает и сам шаг. Новые шаги добавляются в конец
     static readonly (string версия, string описание, Action шаг)[] шаги =
     {
         ("1.3.0", "модели glTF и .blend переимпортированы: у них новые настройки (матовая поверхность, скелет, анимации)", ПереимпортироватьМодели),
         ("1.3.0", "у сетевых образцов восстановлены Сетевой мост и синхронизация положения (раньше они терялись при сохранении образца)", ПочинитьСетевыеОбразцы),
-        ("1.9.0", "предложено записать настройки сцен и префабов в новом виде (меню Runity - Обновить проект)", () => EditorApplication.delayCall += () => ОбновлениеПроекта.Предложить("1.9.0")),
+        ("1.9.0", "предложено записать настройки сцен и префабов в новом виде (меню Runity - Обновить проект)", () => ОбновлениеПроекта.Предложить("1.9.0")),
     };
 
     static ОбновлениеRunity()
@@ -45,6 +46,7 @@ public static class ОбновлениеRunity
         }
     }
 
+    [MenuItem("Runity/Повторить обновление версии", false, 52)]
     static void Проверить()
     {
         string новая = текущаяВерсия;
@@ -58,23 +60,36 @@ public static class ОбновлениеRunity
         string старая = File.ReadAllText(файлВерсии).Trim();
         if (Сравнить(старая, новая) >= 0) return;
 
+        // Журнал относится только к этой паре версий. Записываем индекс после каждого шага,
+        // чтобы после ошибки не повторять уже завершённые действия той же версии.
+        string заголовок = старая + " -> " + новая;
+        string[] журнал = File.Exists(файлХода) ? File.ReadAllLines(файлХода) : Array.Empty<string>();
+        HashSet<int> завершены = журнал.Length > 0 && журнал[0] == заголовок
+            ? new HashSet<int>(журнал.Skip(1).Select(строка => int.TryParse(строка, out int i) ? i : -1))
+            : new HashSet<int>();
         List<string> сделано = new List<string>();
-        foreach ((string версия, string описание, Action шаг) in шаги.Where(ш => Сравнить(ш.версия, старая) > 0 && Сравнить(ш.версия, новая) <= 0))
+        for (int i = 0; i < шаги.Length; i++)
         {
+            (string версия, string описание, Action шаг) = шаги[i];
+            if (Сравнить(версия, старая) <= 0 || Сравнить(версия, новая) > 0 || завершены.Contains(i)) continue;
             try
             {
                 шаг();
+                завершены.Add(i);
+                File.WriteAllLines(файлХода, new[] { заголовок }.Concat(завершены.OrderBy(n => n).Select(n => n.ToString())));
                 сделано.Add(описание);
             }
             catch (Exception ошибка)
             {
-                Debug.LogWarning($"Runity: шаг обновления «{описание}» не выполнен: {ошибка.Message}");
+                Debug.LogWarning($"Runity: шаг обновления «{описание}» не выполнен: {ошибка.Message}. Версия не изменена; повторите через меню Runity - Повторить обновление версии или при следующем запуске редактора.");
+                return;
             }
         }
 
-        File.WriteAllText(файлВерсии, новая);
-        Debug.Log($"Runity обновлён с версии {старая} до {новая}." + (сделано.Count > 0 ? " Проект подогнан сам:\n- " + string.Join("\n- ", сделано) : ""));
         ПроверитьПотерянныеСкрипты();
+        File.WriteAllText(файлВерсии, новая);
+        if (File.Exists(файлХода)) File.Delete(файлХода);
+        Debug.Log($"Runity обновлён с версии {старая} до {новая}." + (сделано.Count > 0 ? " Проект подогнан сам:\n- " + string.Join("\n- ", сделано) : ""));
     }
 
     /// <summary>
@@ -105,7 +120,10 @@ public static class ОбновлениеRunity
         if (сетевойОбъект == null) return;
         Type мост = Type.GetType("СетевойМост, com.zlatalgo.runity.network");
         Type синхронизация = Type.GetType("ВладельческаяСинхронизация, com.zlatalgo.runity.network");
+        if (мост == null || синхронизация == null)
+            throw new InvalidOperationException("Не найдены компоненты сетевого обновления Runity");
 
+        bool нужнаРучнаяПроверка = false;
         foreach (string путь in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath))
         {
             GameObject образец = AssetDatabase.LoadAssetAtPath<GameObject>(путь);
@@ -114,18 +132,36 @@ public static class ОбновлениеRunity
             GameObject содержимое = PrefabUtility.LoadPrefabContents(путь);
             try
             {
-                foreach (Component объект in содержимое.GetComponentsInChildren(сетевойОбъект, true))
+                Component[] объекты = содержимое.GetComponentsInChildren(сетевойОбъект, true);
+                if (содержимое.GetComponentsInChildren<Transform>(true).Any(часть => GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(часть.gameObject) > 0))
+                {
+                    Debug.LogWarning($"Runity: в {путь} есть неизвестные отсутствующие скрипты. Автоматически определить их принадлежность и обновить префаб нельзя; данные сохранены, проверьте префаб вручную.");
+                    нужнаРучнаяПроверка = true;
+                    continue;
+                }
+                bool изменён = false;
+                foreach (Component объект in объекты)
                 {
                     GameObject носитель = объект.gameObject;
-                    GameObjectUtility.RemoveMonoBehavioursWithMissingScript(носитель);
-                    if (мост != null && носитель.GetComponent(мост) == null) носитель.AddComponent(мост);
+                    if (носитель.GetComponent(мост) == null)
+                    {
+                        if (носитель.AddComponent(мост) == null) throw new InvalidOperationException($"Не удалось добавить сетевой мост в {путь}");
+                        изменён = true;
+                    }
                     bool синхронизировать = new SerializedObject(объект).FindProperty("_синхронизироватьПоложение")?.FindPropertyRelative("значение")?.boolValue ?? true;
-                    if (синхронизация != null && синхронизировать && носитель.GetComponent(синхронизация) == null) носитель.AddComponent(синхронизация);
+                    if (синхронизировать && носитель.GetComponent(синхронизация) == null)
+                    {
+                        if (носитель.AddComponent(синхронизация) == null) throw new InvalidOperationException($"Не удалось добавить синхронизацию в {путь}");
+                        изменён = true;
+                    }
                 }
-                PrefabUtility.SaveAsPrefabAsset(содержимое, путь);
+                if (изменён && PrefabUtility.SaveAsPrefabAsset(содержимое, путь) == null)
+                    throw new IOException($"Не удалось сохранить префаб {путь}");
             }
             finally { PrefabUtility.UnloadPrefabContents(содержимое); }
         }
+        if (нужнаРучнаяПроверка)
+            throw new InvalidOperationException("Сетевые префабы с неизвестными отсутствующими скриптами требуют ручной проверки");
     }
 
     // Если после обновления на открытых сценах есть объекты с потерянными скриптами - сообщаем, где они

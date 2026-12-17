@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -81,12 +81,14 @@ public class РаспаковкаАрхивов : AssetPostprocessor
         string папка = AssetDatabase.GenerateUniqueAssetPath(Path.Combine(Path.GetDirectoryName(архив), ИмпортGLTF.ЧистоеИмя(имя)).Replace('\\', '/'));
         string временная = Path.Combine(Path.GetTempPath(), "Runity_" + Guid.NewGuid().ToString("N"));
 
+        string подготовленная = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(папка)), ".Runity_" + Guid.NewGuid().ToString("N"));
         try
         {
             Directory.CreateDirectory(временная);
+            var бюджетZip = new ZipExtractionBudget();
 
             string расширение = Path.GetExtension(архив).ToLowerInvariant();
-            bool распаковано = расширение == ".zip" ? РаспаковатьZip(архив, временная)
+            bool распаковано = расширение == ".zip" ? РаспаковатьZip(архив, временная, бюджетZip)
                 : расширение == ".unitypackage" ? ПакетUnity.Распаковать(архив, временная) >= 0
                 : РаспаковатьПрограммой(архив, временная);
 
@@ -102,9 +104,9 @@ public class РаспаковкаАрхивов : AssetPostprocessor
                 return false;
             }
 
-            // Архивы внутри архива (так Sketchfab кладёт исходник fbx) распаковываются сразу, а одинаковые картинки не дублируются
-            РаспаковатьВложенные(временная);
-            УбратьДублиКартинок(временная);
+            // Архивы внутри архива (так Sketchfab кладёт исходник fbx) распаковываются сразу.
+            // Картинки сохраняем на исходных путях: на каждый из них может ссылаться модель.
+            РаспаковатьВложенные(временная, бюджетZip);
 
             // Скрипты из пакета или архива сразу начинают работать в Unity (в том числе в редакторе), поэтому спрашиваем,
             // как это делает обычный импорт пакетов Unity. Картинки, модели и звуки так не опасны
@@ -124,7 +126,9 @@ public class РаспаковкаАрхивов : AssetPostprocessor
             if (файлы.Length == 0 && папки.Length == 1) корень = папки[0];
 
             ПереименоватьБезликиеМодели(корень, ИмпортGLTF.ЧистоеИмя(Path.GetFileName(папка)));
-            ПеренестиСодержимое(корень, папка);
+            // Подготавливаем на том же диске и публикуем только целый каталог. Move не заменяет существующий.
+            ПеренестиСодержимое(корень, подготовленная);
+            Directory.Move(подготовленная, папка);
             // У пакета Unity свои префабы - его модели не распаковываем
             if (расширение == ".unitypackage")
                 foreach (string файл in Directory.GetFiles(папка, "*", SearchOption.AllDirectories))
@@ -142,41 +146,13 @@ public class РаспаковкаАрхивов : AssetPostprocessor
         finally
         {
             try { if (Directory.Exists(временная)) Directory.Delete(временная, true); } catch { }
+            try { if (Directory.Exists(подготовленная)) Directory.Delete(подготовленная, true); } catch { }
         }
     }
 
-    static bool РаспаковатьZip(string архив, string куда)
+    static bool РаспаковатьZip(string архив, string куда, ZipExtractionBudget бюджет)
     {
-        // Проводник Windows записывает русские имена в кодировке 866, а не в UTF-8
-        Encoding кодировка;
-        try { кодировка = Encoding.GetEncoding(866); }
-        catch { кодировка = Encoding.UTF8; }
-
-        string полныйКуда = Path.GetFullPath(куда) + Path.DirectorySeparatorChar;
-
-        using (FileStream поток = File.OpenRead(архив))
-        using (ZipArchive zip = new ZipArchive(поток, ZipArchiveMode.Read, false, кодировка))
-        {
-            foreach (ZipArchiveEntry запись in zip.Entries)
-            {
-                string путь = Path.GetFullPath(Path.Combine(куда, запись.FullName));
-                // Защита от архивов, которые пытаются записать файлы за пределы папки
-                if (!путь.StartsWith(полныйКуда, StringComparison.OrdinalIgnoreCase)) continue;
-
-                if (string.IsNullOrEmpty(запись.Name))
-                {
-                    Directory.CreateDirectory(путь);
-                    continue;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(путь));
-                using (Stream из = запись.Open())
-                using (FileStream в = File.Create(путь))
-                {
-                    из.CopyTo(в);
-                }
-            }
-        }
+        SafeZipExtraction.Extract(архив, куда, бюджет);
         return true;
     }
 
@@ -213,10 +189,7 @@ public class РаспаковкаАрхивов : AssetPostprocessor
         }
     }
 
-    static readonly string[] моделиРасширения = { ".fbx", ".gltf", ".glb", ".obj", ".blend", ".dae", ".3ds", ".stl", ".ply" };
-    static readonly string[] картинкиРасширения = { ".png", ".jpg", ".jpeg", ".tga", ".bmp", ".tif", ".tiff", ".psd", ".exr", ".hdr" };
-
-    static void РаспаковатьВложенные(string папка)
+    static void РаспаковатьВложенные(string папка, ZipExtractionBudget бюджет)
     {
         for (int глубина = 0; глубина < 3; глубина++)
         {
@@ -225,10 +198,18 @@ public class РаспаковкаАрхивов : AssetPostprocessor
             foreach (string вложенный in вложенные)
             {
                 string куда = Path.Combine(Path.GetDirectoryName(вложенный), Path.GetFileNameWithoutExtension(вложенный));
-                Directory.CreateDirectory(куда);
+                string временнаяВложенного = Path.Combine(Path.GetTempPath(), "Runity_" + Guid.NewGuid().ToString("N"));
                 try
                 {
-                    РаспаковатьZip(вложенный, куда);
+                    Directory.CreateDirectory(временнаяВложенного);
+                    try { РаспаковатьZip(вложенный, временнаяВложенного, бюджет); }
+                    catch (Exception ошибка)
+                    {
+                        Debug.LogWarning($"Не получилось распаковать вложенный архив {Path.GetFileName(вложенный)}: {ошибка.Message}");
+                        continue;
+                    }
+                    // Ошибка переноса прерывает весь импорт: частичный результат не публикуется.
+                    ПеренестиСодержимое(временнаяВложенного, куда);
                     File.Delete(вложенный);
                     // Одна папка внутри папки с тем же именем - лишняя
                     string[] файлы = Directory.GetFiles(куда), папки = Directory.GetDirectories(куда);
@@ -240,30 +221,12 @@ public class РаспаковкаАрхивов : AssetPostprocessor
                         Directory.Delete(внутри, true);
                     }
                 }
-                catch (Exception ошибка)
+                finally
                 {
-                    Debug.LogWarning($"Не получилось распаковать вложенный архив {Path.GetFileName(вложенный)}: {ошибка.Message}");
+                    try { if (Directory.Exists(временнаяВложенного)) Directory.Delete(временнаяВложенного, true); } catch { }
                 }
             }
         }
-    }
-
-    // Одна и та же картинка часто лежит и рядом с моделью, и в папке textures. Оставляем ту, что рядом с моделью: её модель точно найдёт
-    static void УбратьДублиКартинок(string папка)
-    {
-        var группы = Directory.GetFiles(папка, "*", SearchOption.AllDirectories)
-            .Where(ф => картинкиРасширения.Contains(Path.GetExtension(ф).ToLowerInvariant()))
-            .GroupBy(ф => Path.GetFileName(ф).ToLowerInvariant())
-            .Where(г => г.Count() > 1);
-        foreach (var группа in группы)
-        {
-            string рядомСМоделью = группа.FirstOrDefault(ф => Directory.GetFiles(Path.GetDirectoryName(ф)).Any(с => моделиРасширения.Contains(Path.GetExtension(с).ToLowerInvariant())));
-            if (рядомСМоделью == null) continue;
-            foreach (string лишняя in группа.Where(ф => ф != рядомСМоделью)) File.Delete(лишняя);
-        }
-        // Опустевшие папки убираем
-        foreach (string п in Directory.GetDirectories(папка, "*", SearchOption.AllDirectories).OrderByDescending(п => п.Length))
-            if (Directory.Exists(п) && !Directory.EnumerateFileSystemEntries(п).Any()) Directory.Delete(п);
     }
 
     // scene.gltf из Sketchfab получает имя архива, чтобы модель в проекте называлась понятно

@@ -47,11 +47,13 @@ public class Вещь : ScriptableObject
     public bool учитывается { get => _учитывается; set => _учитывается = value; }
 
     /// <summary>
-    /// Находит загруженную вещь по названию. Если такой нет, будет пусто
+    /// Находит вещь по названию. Если такой нет, будет пусто
     /// </summary>
     public static Вещь Найти(Строка название)
     {
-        return Resources.FindObjectsOfTypeAll<Вещь>().FirstOrDefault(вещь => вещь.name == название && вещь.учитывается);
+        if (string.IsNullOrEmpty(название)) return null;
+        return Resources.FindObjectsOfTypeAll<Вещь>().FirstOrDefault(вещь => вещь.name == название && вещь.учитывается)
+            ?? КаталогВещей.ПоИмени(название);
     }
 
 #if UNITY_EDITOR

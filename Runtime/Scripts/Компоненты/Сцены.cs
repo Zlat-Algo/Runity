@@ -1,7 +1,7 @@
 ﻿#if UNITY_EDITOR
 using UnityEditor;
 #endif
-using System.Linq;
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -24,8 +24,37 @@ public class Сцены : RunityComponent
 
     static ЭкранЗагрузки выбранныйЭкран;
 
+    static AsyncOperation переход;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Сбросить() => выбранныйЭкран = null;
+    static void Сбросить()
+    {
+        выбранныйЭкран = null;
+        переход = null;
+    }
+
+    internal static bool МожноНачатьПереход =>
+        ЭкранЗагрузки.текущий == null && (переход == null || переход.isDone);
+
+    internal static AsyncOperation БезопасноНачать(Func<AsyncOperation> начать)
+    {
+        try
+        {
+            переход = начать();
+            return переход;
+        }
+        catch (Exception ошибка)
+        {
+            Debug.LogException(ошибка);
+            return null;
+        }
+    }
+
+    static bool НачатьПереход(Func<AsyncOperation> начать)
+    {
+        if (!МожноНачатьПереход) return false;
+        return ЭкранЗагрузки.Начать(начать) || БезопасноНачать(начать) != null;
+    }
 
     /// <summary>
     /// Какой экран загрузки показывается при переходах между сценами. Его можно менять прямо во время игры.
@@ -59,37 +88,42 @@ public class Сцены : RunityComponent
     /// <summary>
     /// Запускает указанную сцену. В редакторе её можно запустить, даже если её нет в списке сцен
     /// </summary>
-    public static void Запустить(Строка имяСцены) //=> SceneManager.LoadScene((string)имяСцены);
+    public static void Запустить(Строка имяСцены) => ПопробоватьЗапустить(имяСцены);
+
+    internal static bool ПопробоватьЗапустить(string имя, Action<Scene> послеЗагрузки = null)
     {
-        if (ПроверитьНаличиеСцены(имяСцены))
+        if (!ПроверитьНаличиеСцены(имя))
         {
-            ЗагрузитьСцену(имяСцены);
+            Консоль.НапечататьОшибку($"Сцены {имя} нет среди зарегистрированных. Вы можете зарегистрировать новые сцены через меню Runity - Список сцен");
+            return false;
         }
-        else
+
+        return НачатьПереход(() =>
         {
-            Консоль.НапечататьОшибку($"Сцены {имяСцены} нет среди зарегистрированных. Всего зарегистрировано {количествоСцен} сцен. Вы можете зарегистрировать новые сцены через меню Runity - Список сцен");
-        }
-    }
-    // Если в Resources есть образец Экрана загрузки, переход идёт через него, иначе - сразу
-    static void ЗагрузитьСцену(Число номер)
-    {
-        int n = номер;
-        if (!ЭкранЗагрузки.Начать(() => SceneManager.LoadSceneAsync(n))) SceneManager.LoadScene(n);
+            AsyncOperation операция = ЗагрузитьФоном(имя);
+            if (операция != null && послеЗагрузки != null)
+                операция.completed += _ => послеЗагрузки(SceneManager.GetActiveScene());
+            return операция;
+        });
     }
 
-    static void ЗагрузитьСцену(Строка имя)
-    {
-        string n = имя;
-        if (!ЭкранЗагрузки.Начать(() => ЗагрузитьФоном(n))) ЗагрузитьФоном(n);
-    }
+    static bool ЗагрузитьСцену(Число номер) =>
+        НачатьПереход(() => SceneManager.LoadSceneAsync((int)номер));
 
     /// <summary>
     /// Запускает текущую сцену заново
     /// </summary>
-    public static void Перезапустить()
+    public static void Перезапустить() => ПопробоватьПерезапустить();
+
+    internal static bool ПопробоватьПерезапустить(Action послеНачала = null)
     {
         Scene сцена = SceneManager.GetActiveScene();
-        if (!ЭкранЗагрузки.Начать(() => ЗагрузитьФоном(сцена))) ЗагрузитьФоном(сцена);
+        return НачатьПереход(() =>
+        {
+            AsyncOperation операция = ЗагрузитьФоном(сцена);
+            if (операция != null) послеНачала?.Invoke();
+            return операция;
+        });
     }
 
     // Загружает сцену по имени. В редакторе находит её в проекте, даже если её нет в списке сцен
@@ -100,7 +134,6 @@ public class Сцены : RunityComponent
         string путь = ПутьВПроекте(имя);
         if (путь != null)
         {
-            ДобавитьВСписокСборки(путь);
             return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(путь, new LoadSceneParameters(LoadSceneMode.Single));
         }
 #endif
@@ -112,7 +145,6 @@ public class Сцены : RunityComponent
 #if UNITY_EDITOR
         if (сцена.buildIndex < 0)
         {
-            ДобавитьВСписокСборки(сцена.path);
             return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(сцена.path, new LoadSceneParameters(LoadSceneMode.Single));
         }
 #endif
@@ -120,26 +152,12 @@ public class Сцены : RunityComponent
     }
 
 #if UNITY_EDITOR
-    // В редакторе сцена загрузится и без списка сцен, а в собранной игре - нет. Поэтому Runity сразу добавляет её в список сам
-    static void ДобавитьВСписокСборки(string путь)
-    {
-        if (string.IsNullOrEmpty(путь) || EditorBuildSettings.scenes.Any(с => с.path == путь)) return;
-        EditorBuildSettings.scenes = EditorBuildSettings.scenes.Append(new EditorBuildSettingsScene(путь, true)).ToArray();
-        SceneAsset файл = AssetDatabase.LoadAssetAtPath<SceneAsset>(путь);
-        foreach (string guid in AssetDatabase.FindAssets("t:СписокСцен"))
-        {
-            СписокСцен список = AssetDatabase.LoadAssetAtPath<СписокСцен>(AssetDatabase.GUIDToAssetPath(guid));
-            if (список == null || файл == null || список.сцены.Contains(файл)) continue;
-            список.сцены.Add(файл);
-            EditorUtility.SetDirty(список);
-            AssetDatabase.SaveAssetIfDirty(список);
-        }
-        Debug.LogWarning($"Runity добавил сцену «{System.IO.Path.GetFileNameWithoutExtension(путь)}» в список сцен сборки (Runity - Список сцен): " +
-            "без этого в собранной игре переход на неё не сработал бы");
-    }
-
     static string ПутьВПроекте(string имя)
     {
+        if (string.IsNullOrWhiteSpace(имя)) return null;
+        if (имя.Contains("/"))
+            return AssetDatabase.LoadAssetAtPath<SceneAsset>(имя) != null ? имя : null;
+
         foreach (string guid in AssetDatabase.FindAssets("t:Scene " + имя))
         {
             string путь = AssetDatabase.GUIDToAssetPath(guid);
@@ -156,8 +174,7 @@ public class Сцены : RunityComponent
     {
         if (номерАктивнойСцены + 1 < количествоСцен)
         {
-            ЗагрузитьСцену((int)номерАктивнойСцены + 1);
-            return true;
+            return ЗагрузитьСцену((int)номерАктивнойСцены + 1);
         }
         else
         {
@@ -172,8 +189,7 @@ public class Сцены : RunityComponent
     {
         if (номерАктивнойСцены > 0)
         {
-            ЗагрузитьСцену((int)номерАктивнойСцены - 1);
-            return true;
+            return ЗагрузитьСцену((int)номерАктивнойСцены - 1);
         }
         else
         {
@@ -202,6 +218,7 @@ public class Сцены : RunityComponent
     /// </summary>
     public static Флажок ПроверитьНаличиеСцены(Строка имяСцены)
     {
+        if (string.IsNullOrWhiteSpace(имяСцены)) return false;
 #if UNITY_EDITOR
         // В редакторе можно запускать любые сцены проекта
         if (ПутьВПроекте(имяСцены) != null) return true;
@@ -235,16 +252,14 @@ internal class СценыEditor : RunityEditor<Сцены>
         Отметить(nameof(Сцены.номерАктивнойСцены), nameof(Сцены.имяАктивнойСцены), nameof(Сцены.количествоСцен));
         if (номер < 0)
         {
-            Текст("Этой сцены нет в списке сцен, поэтому у неё нет номера. В редакторе она всё равно запускается по имени, а в собранную игру не попадёт", MessageType.Warning);
-            if (GUILayout.Button("Добавить в список сцен"))
+            string путь = SceneManager.GetActiveScene().path;
+            if (Array.Exists(EditorBuildSettings.scenes, сцена => сцена.path == путь && !сцена.enabled))
+                Текст("Сцена отключена в списке сборки. Включите её через Runity → Список сцен, если она нужна в игре.", MessageType.Warning);
+            else
             {
-                string путь = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;
-                if (!string.IsNullOrEmpty(путь))
-                {
-                    System.Collections.Generic.List<EditorBuildSettingsScene> список = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-                    список.Add(new EditorBuildSettingsScene(путь, true));
-                    EditorBuildSettings.scenes = список.ToArray();
-                }
+                Текст("Этой сцены нет в списке сцен. В редакторе она запускается по имени, а в собранную игру не попадёт.", MessageType.Warning);
+                if (!string.IsNullOrEmpty(путь) && GUILayout.Button("Добавить в список сцен"))
+                    СписокСцен.ДобавитьВСборку(путь);
             }
         }
 

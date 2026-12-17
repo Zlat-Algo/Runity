@@ -93,6 +93,22 @@ public static class Сохранения
         PlayerPrefs.Save();
     }
 
+    internal const string ПрефиксСлота = "Runity.Игра.";
+
+    internal static void СброситьПрогрессНовойИгры(Строка слот, System.Collections.Generic.IEnumerable<string> ключиПрогресса)
+    {
+        if (!string.IsNullOrWhiteSpace(слот))
+            PlayerPrefs.DeleteKey(ПрефиксСлота + (string)слот);
+
+        if (ключиПрогресса != null)
+            foreach (string ключ in ключиПрогресса)
+                if (!string.IsNullOrWhiteSpace(ключ) && !ключ.StartsWith(ПрефиксСлота, System.StringComparison.Ordinal))
+                    PlayerPrefs.DeleteKey(ключ);
+
+        Диалог.СброситьФлажки();
+        ЗаписатьНаДиск();
+    }
+
     static bool нужноЗаписать;
     static float следующаяЗапись;
 
