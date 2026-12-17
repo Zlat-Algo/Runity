@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -7,12 +7,36 @@ using UnityEngine.UI;
 /// <summary>
 /// Считает что угодно: очки, монеты, жизни, патроны, убитых врагов. Пишет число в текст, умеет пределы, цель и сохранение между запусками
 /// </summary>
-[DisallowMultipleComponent]
 [AddComponentMenu("  Runity/ Механики/Счётчик")]
 public class Счётчик : RunityComponent, IОбновлениеДанных
 {
     protected override void OnEnable() { }
     protected override void OnDisable() { }
+
+    [SerializeField, HideInInspector] string _идентификатор;
+    internal string идентификатор => _идентификатор;
+
+#if UNITY_EDITOR
+    void ПроверитьНомер()
+    {
+        if (Application.isPlaying) return;
+        bool занят = string.IsNullOrEmpty(_идентификатор);
+        if (!занят)
+            foreach (Счётчик другой in GetComponents<Счётчик>())
+            {
+                if (другой == this) break;
+                if (другой._идентификатор == _идентификатор) { занят = true; break; }
+            }
+        if (!занят) return;
+        _идентификатор = System.Guid.NewGuid().ToString("N");
+        EditorUtility.SetDirty(this);
+        if (gameObject.scene.IsValid() && !EditorUtility.IsPersistent(this))
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+            if (PrefabUtility.IsPartOfPrefabInstance(this)) PrefabUtility.RecordPrefabInstancePropertyModifications(this);
+        }
+    }
+#endif
 
     [SerializeField] int _значение;
     /// <summary>
@@ -73,7 +97,13 @@ public class Счётчик : RunityComponent, IОбновлениеДанных
         return true;
     }
 
-    void OnValidate() => ((IОбновлениеДанных)this).ОбновитьДанные();
+    void OnValidate()
+    {
+        ((IОбновлениеДанных)this).ОбновитьДанные();
+#if UNITY_EDITOR
+        ПроверитьНомер();
+#endif
+    }
 
     [SerializeField] Graphic _текст;
     /// <summary>
@@ -129,9 +159,20 @@ public class Счётчик : RunityComponent, IОбновлениеДанных
     {
         if (текст == null) _текст = ЗаписьТекста.НайтиРядом(this);
         if (!восстановленИзСохранения)
-            _значение = !string.IsNullOrEmpty(сохранятьПодИменем) && Сохранения.Есть(сохранятьПодИменем)
-                ? (int)Сохранения.ЗагрузитьЧисло(сохранятьПодИменем, _начальное)
-                : _начальное;
+        {
+            _значение = _начальное;
+            if (!string.IsNullOrEmpty(сохранятьПодИменем))
+            {
+                string ключ = Сохранения.КлючПрогресса("Счётчик." + (string)сохранятьПодИменем);
+                if (PlayerPrefs.HasKey(ключ)) _значение = PlayerPrefs.GetInt(ключ, _начальное);
+                else if (Сохранения.МожноЧитатьСтарыйПрогресс && PlayerPrefs.HasKey(сохранятьПодИменем))
+                {
+                    _значение = PlayerPrefs.GetInt(сохранятьПодИменем, _начальное);
+                    PlayerPrefs.SetInt(ключ, _значение);
+                    Сохранения.ЗаписатьПозже();
+                }
+            }
+        }
         ОбновитьТекст();
     }
 
@@ -180,7 +221,11 @@ public class Счётчик : RunityComponent, IОбновлениеДанных
         int было = _значение;
         _значение = число;
         ОбновитьТекст();
-        if (!string.IsNullOrEmpty(сохранятьПодИменем) && Application.isPlaying) { PlayerPrefs.SetInt(сохранятьПодИменем, число); Сохранения.ЗаписатьПозже(); }
+        if (!string.IsNullOrEmpty(сохранятьПодИменем) && Application.isPlaying)
+        {
+            PlayerPrefs.SetInt(Сохранения.КлючПрогресса("Счётчик." + (string)сохранятьПодИменем), число);
+            Сохранения.ЗаписатьПозже();
+        }
         // До запуска кнопки +1 и -1 меняют число, с которого начнётся игра
         if (!Application.isPlaying) { _начальное = число; return; }
 

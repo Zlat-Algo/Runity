@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 #if UNITY_EDITOR
@@ -77,6 +78,32 @@ public class ЖурналЗаданий : RunityComponent
     readonly List<Задание> взятые = new List<Задание>();
     readonly Dictionary<Задание, int[]> прогресс = new Dictionary<Задание, int[]>();
 
+    [SerializeField] List<Задание> _доступныеЗадания = new List<Задание>();
+    readonly HashSet<Задание> известные = new HashSet<Задание>();
+    readonly HashSet<string> отказанные = new HashSet<string>();
+    СнимокЖурнала загруженныйСнимок;
+    bool восстановленИзСлота;
+
+    [Serializable]
+    internal class СнимокЖурнала
+    {
+        public List<СнимокЗадания> задания = new List<СнимокЗадания>();
+    }
+
+    [Serializable]
+    internal class СнимокЗадания
+    {
+        public string номер;
+        public List<СнимокЦели> цели = new List<СнимокЦели>();
+    }
+
+    [Serializable]
+    internal class СнимокЦели
+    {
+        public string номер;
+        public int значение;
+    }
+
     void Awake()
     {
         if (главный == null) главный = this;
@@ -84,7 +111,8 @@ public class ЖурналЗаданий : RunityComponent
 
     void Start()
     {
-        foreach (Задание задание in _сразуВзятые) Взять(задание);
+        if (!восстановленИзСлота)
+            foreach (Задание задание in _сразуВзятые) Взять(задание);
         ОбновитьТекст();
     }
 
@@ -93,7 +121,102 @@ public class ЖурналЗаданий : RunityComponent
         if (главный == this) главный = null;
     }
 
-    string Ключ(Задание задание, int цель) => $"Runity.Задание.{задание.name}.{цель}";
+    static string Ключ(Задание задание, ЦельЗадания цель)
+        => Сохранения.КлючПрогресса($"Задание.{задание.идентификатор}.{цель.идентификатор}");
+
+    static bool ЕстьНомера(Задание задание)
+    {
+        if (задание == null || string.IsNullOrEmpty(задание.идентификатор)) return false;
+        var номера = new HashSet<string>();
+        foreach (ЦельЗадания цель in задание.цели)
+            if (цель == null || string.IsNullOrEmpty(цель.идентификатор) || !номера.Add(цель.идентификатор)) return false;
+        return true;
+    }
+
+    static string ОтметкаПереноса(Задание задание) => "Runity.ПереносЗадания." + задание.идентификатор;
+
+    static void ПеренестиСтарое(Задание задание)
+    {
+        string отметка = ОтметкаПереноса(задание);
+        if (PlayerPrefs.HasKey(отметка)) return;
+        if (Сохранения.МожноЧитатьСтарыйПрогресс && задание.можноПеренестиСтарое)
+        {
+            for (int i = 0; i < задание.старыйПорядокЦелей.Count; i++)
+            {
+                string номер = задание.старыйПорядокЦелей[i];
+                string старыйКлюч = $"Runity.Задание.{задание.староеИмя}.{i}";
+                if (string.IsNullOrEmpty(номер) || !PlayerPrefs.HasKey(старыйКлюч)) continue;
+                foreach (ЦельЗадания цель in задание.цели)
+                    if (цель != null && цель.идентификатор == номер)
+                    {
+                        string ключ = Ключ(задание, цель);
+                        if (!PlayerPrefs.HasKey(ключ)) PlayerPrefs.SetInt(ключ, PlayerPrefs.GetInt(старыйКлюч));
+                        break;
+                    }
+            }
+        }
+        else if (!задание.можноПеренестиСтарое && !string.IsNullOrEmpty(задание.староеИмя))
+            Консоль.НапечататьПредупреждение($"Старый прогресс задания «{задание.староеИмя}» неоднозначен и оставлен без изменений");
+        PlayerPrefs.SetInt(отметка, 1);
+        Сохранения.ЗаписатьПозже();
+    }
+
+    internal СнимокЖурнала СнятьСнимок()
+    {
+        var снимок = new СнимокЖурнала();
+        foreach (Задание задание in взятые)
+        {
+            if (!ЕстьНомера(задание)) continue;
+            var запись = new СнимокЗадания { номер = задание.идентификатор };
+            for (int i = 0; i < задание.цели.Count; i++)
+                запись.цели.Add(new СнимокЦели { номер = задание.цели[i].идентификатор, значение = прогресс[задание][i] });
+            // Сохраняем неизвестные цели, чтобы они не исчезли при повторной записи.
+            if (загруженныйСнимок?.задания != null)
+                foreach (var старая in загруженныйСнимок.задания)
+                    if (старая != null && старая.номер == запись.номер && старая.цели != null)
+                        foreach (var цель in старая.цели)
+                            if (цель != null && !запись.цели.Exists(к => к.номер == цель.номер)) запись.цели.Add(цель);
+            снимок.задания.Add(запись);
+        }
+        if (загруженныйСнимок?.задания != null)
+            foreach (var запись in загруженныйСнимок.задания)
+                if (запись != null && !снимок.задания.Exists(к => к.номер == запись.номер) && !отказанные.Contains(запись.номер))
+                    снимок.задания.Add(запись);
+        return снимок;
+    }
+
+    internal void ВосстановитьСнимок(СнимокЖурнала снимок)
+    {
+        if (снимок == null || снимок.задания == null) return;
+        восстановленИзСлота = true;
+        отказанные.Clear();
+        загруженныйСнимок = снимок;
+        foreach (Задание задание in _сразуВзятые.Concat(_доступныеЗадания).Concat(взятые))
+            if (задание != null) известные.Add(задание);
+        foreach (ОтметкаЗадания отметка in FindObjectsByType<ОтметкаЗадания>(FindObjectsInactive.Include))
+            if (отметка.gameObject.scene == gameObject.scene && отметка.выдатьЗадание != null) известные.Add(отметка.выдатьЗадание);
+
+        взятые.Clear();
+        прогресс.Clear();
+        последнее = null;
+        var номера = new HashSet<string>();
+        foreach (var запись in снимок.задания)
+        {
+            if (запись == null || string.IsNullOrEmpty(запись.номер) || !номера.Add(запись.номер)) continue;
+            var подходящие = известные.Where(з => з != null && з.идентификатор == запись.номер).ToList();
+            if (подходящие.Count != 1 || !ЕстьНомера(подходящие[0])) continue;
+            Задание задание = подходящие[0];
+            int[] счёт = new int[задание.цели.Count];
+            for (int i = 0; i < счёт.Length; i++)
+            {
+                var совпадения = запись.цели?.Where(ц => ц != null && ц.номер == задание.цели[i].идентификатор).ToList();
+                if (совпадения != null && совпадения.Count == 1) счёт[i] = Mathf.Clamp(совпадения[0].значение, 0, Mathf.Max(0, задание.цели[i].сколько));
+            }
+            взятые.Add(задание);
+            прогресс[задание] = счёт;
+        }
+        ОбновитьТекст();
+    }
 
     /// <summary>
     /// Даёт задание игроку. Если оно уже взято, ничего не происходит
@@ -102,10 +225,16 @@ public class ЖурналЗаданий : RunityComponent
     {
         if (задание == null || взятые.Contains(задание)) return;
 
+        известные.Add(задание);
+        отказанные.Remove(задание.идентификатор);
+        if (сохранять && !ЕстьНомера(задание))
+            Консоль.НапечататьПредупреждение("У задания или его целей нет постоянных номеров. Подготовьте идентификаторы заданий в меню Runity.", this);
         int[] счёт = new int[задание.цели.Count];
-        if (сохранять)
+        if (сохранять && ЕстьНомера(задание))
         {
-            for (int i = 0; i < счёт.Length; i++) счёт[i] = PlayerPrefs.GetInt(Ключ(задание, i), 0);
+            ПеренестиСтарое(задание);
+            for (int i = 0; i < счёт.Length; i++)
+                счёт[i] = Mathf.Clamp(PlayerPrefs.GetInt(Ключ(задание, задание.цели[i]), 0), 0, Mathf.Max(0, задание.цели[i].сколько));
         }
 
         взятые.Add(задание);
@@ -122,7 +251,13 @@ public class ЖурналЗаданий : RunityComponent
     {
         if (!взятые.Remove(задание)) return;
         прогресс.Remove(задание);
-        if (сохранять) { for (int i = 0; i < задание.цели.Count; i++) PlayerPrefs.DeleteKey(Ключ(задание, i)); Сохранения.ЗаписатьПозже(); }
+        отказанные.Add(задание.идентификатор);
+        if (сохранять && ЕстьНомера(задание))
+        {
+            foreach (ЦельЗадания цель in задание.цели) PlayerPrefs.DeleteKey(Ключ(задание, цель));
+            PlayerPrefs.SetInt(ОтметкаПереноса(задание), 1);
+            Сохранения.ЗаписатьПозже();
+        }
         ОбновитьТекст();
     }
 
@@ -136,7 +271,7 @@ public class ЖурналЗаданий : RunityComponent
     /// </summary>
     public void Отметить(Строка метка, Число сколько)
     {
-        if (string.IsNullOrEmpty(метка)) return;
+        if (string.IsNullOrEmpty(метка) || (int)сколько <= 0) return;
 
         foreach (Задание задание in взятые.ToList())
         {
@@ -147,11 +282,11 @@ public class ЖурналЗаданий : RunityComponent
             for (int i = 0; i < задание.цели.Count; i++)
             {
                 ЦельЗадания цель = задание.цели[i];
+                if (цель == null) continue;
                 if (счёт[i] >= цель.сколько) continue;
                 if (цель.метка == метка)
                 {
                     счёт[i] = Mathf.Min(цель.сколько, счёт[i] + сколько);
-                    if (сохранять) { PlayerPrefs.SetInt(Ключ(задание, i), счёт[i]); Сохранения.ЗаписатьПозже(); }
                     продвинулось = true;
                 }
                 // По порядку нельзя засчитывать цели дальше первой невыполненной
@@ -159,6 +294,12 @@ public class ЖурналЗаданий : RunityComponent
             }
 
             if (!продвинулось) continue;
+            if (сохранять && ЕстьНомера(задание))
+            {
+                for (int i = 0; i < счёт.Length; i++)
+                    PlayerPrefs.SetInt(Ключ(задание, задание.цели[i]), счёт[i]);
+                Сохранения.ЗаписатьПозже();
+            }
 
             последнее = задание;
             _приПрогрессе.Вызвать();
@@ -179,7 +320,8 @@ public class ЖурналЗаданий : RunityComponent
     {
         if (!Взято(задание)) return нет;
         int[] счёт = прогресс[задание];
-        for (int i = 0; i < задание.цели.Count; i++) if (счёт[i] < задание.цели[i].сколько) return нет;
+        for (int i = 0; i < задание.цели.Count; i++)
+            if (задание.цели[i] == null || счёт[i] < задание.цели[i].сколько) return нет;
         return да;
     }
 
@@ -210,6 +352,7 @@ public class ЖурналЗаданий : RunityComponent
             for (int i = 0; i < задание.цели.Count; i++)
             {
                 ЦельЗадания цель = задание.цели[i];
+                if (цель == null) continue;
                 string отметка = счёт[i] >= цель.сколько ? "✓" : "•";
                 string число = цель.сколько > 1 ? $" {счёт[i]}/{цель.сколько}" : "";
                 строки.AppendLine($"  {отметка} {цель.описание}{число}");
@@ -247,6 +390,9 @@ internal class ЖурналЗаданийEditor : RunityEditor<ЖурналЗа�
         Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
         Поле("Показывать выполненные", x => x.показыватьВыполненные, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Сохранять", x => x.сохранять, (title, value) => EditorGUILayout.Toggle(title, value));
+        Отметить("доступныеЗадания");
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("_доступныеЗадания"),
+            new GUIContent("Задания из кода", "Добавьте задания, которые выдаются только из кода и нигде не указаны на сцене."), true);
 
         Пробел();
 

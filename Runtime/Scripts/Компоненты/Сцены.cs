@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using System;
@@ -12,8 +12,16 @@ using UnityEngine.SceneManagement;
 [AddComponentMenu("  Runity/Сцены")]
 public class Сцены : RunityComponent
 {
-    protected override void OnEnable() { }
-    protected override void OnDisable() { }
+    protected override void OnEnable() => Сохраняемый.играЗагружена += ПриЗагрузкеИгры;
+    protected override void OnDisable() => Сохраняемый.играЗагружена -= ПриЗагрузкеИгры;
+
+    [SerializeField] События _приЗагрузкеИгры;
+    /// <summary>Срабатывает после восстановления сохранения и первого кадра сцены.</summary>
+    public События приЗагрузкеИгры => _приЗагрузкеИгры;
+    void ПриЗагрузкеИгры()
+    {
+        if (gameObject.scene == SceneManager.GetActiveScene()) _приЗагрузкеИгры.Вызвать();
+    }
 
     [SerializeField] ЭкранЗагрузки _экранЗагрузки;
     /// <summary>
@@ -90,7 +98,7 @@ public class Сцены : RunityComponent
     /// </summary>
     public static void Запустить(Строка имяСцены) => ПопробоватьЗапустить(имяСцены);
 
-    internal static bool ПопробоватьЗапустить(string имя, Action<Scene> послеЗагрузки = null)
+    internal static bool ПопробоватьЗапустить(string имя, Action<Scene> послеЗагрузки = null, Action передЗагрузкой = null)
     {
         if (!ПроверитьНаличиеСцены(имя))
         {
@@ -101,6 +109,7 @@ public class Сцены : RunityComponent
         return НачатьПереход(() =>
         {
             AsyncOperation операция = ЗагрузитьФоном(имя);
+            if (операция != null) передЗагрузкой?.Invoke();
             if (операция != null && послеЗагрузки != null)
                 операция.completed += _ => послеЗагрузки(SceneManager.GetActiveScene());
             return операция;

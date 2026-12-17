@@ -35,6 +35,21 @@ static class Stage005Progress
             PlayerPrefs.GetString("графика") == "высокая" && PlayerPrefs.GetInt("рекорд") == 100 &&
             PlayerPrefs.GetString("сторонний.ключ") == "сторонние данные", "Настройки, рекорд и сторонний ключ сохраняются");
         Check(PlayerPrefs.Saves == 3 && PlayerPrefs.FullResets == 0, "Адресный сброс записывается без DeleteAll");
+        string прогресс = Сохранения.КлючПрогресса("Монеты\nна уровне");
+        string другой = Сохранения.КлючПрогресса("Задания");
+        PlayerPrefs.SetInt(прогресс, 17);
+        PlayerPrefs.SetInt(другой, 3);
+        Check(Сохранения.КлючПрогресса("Монеты\nна уровне") == прогресс,
+            "Ключи прогресса стабильны до сброса");
+        // Даже повреждённый список не должен удалить чужой ключ.
+        string список = PlayerPrefs.GetString("Runity.Прогресс.Ключи");
+        PlayerPrefs.SetString("Runity.Прогресс.Ключи", список + "\n" +
+            Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("громкость")) + "\n%%%");
+        Сохранения.СброситьПрогрессНовойИгры(default, null);
+        Check(!PlayerPrefs.HasKey(прогресс) && !PlayerPrefs.HasKey(другой), "Новый прогресс сбрасывается автоматически");
+        Check(!Сохранения.МожноЧитатьСтарыйПрогресс && PlayerPrefs.GetFloat("громкость") == 0.4f &&
+            PlayerPrefs.GetString("сторонний.ключ") == "сторонние данные", "Старые ключи и настройки защищены");
+        Check(PlayerPrefs.GetString("Runity.Игра.Вторая") == "другой старый JSON", "Сброс прогресса не удаляет слоты");
         Сохранения.УдалитьВсё();
         Check(PlayerPrefs.FullResets == 1 && !PlayerPrefs.HasKey("сторонний.ключ"), "Явный полный сброс остаётся доступен");
     }

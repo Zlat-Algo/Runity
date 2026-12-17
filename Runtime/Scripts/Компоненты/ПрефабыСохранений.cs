@@ -1,0 +1,82 @@
+using System.Collections.Generic;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>Префабы, из которых можно восстановить созданные во время игры объекты.</summary>
+[DisallowMultipleComponent]
+[AddComponentMenu("  Runity/ Механики/Префабы сохранений")]
+public class ПрефабыСохранений : MonoBehaviour
+{
+    [SerializeField, Tooltip("Перетащите сюда префабы с компонентом Сохраняемый на корне.")]
+    List<Сохраняемый> _префабы = new List<Сохраняемый>();
+
+    internal static Dictionary<string, Сохраняемый> Найти(Scene сцена)
+    {
+        var результат = new Dictionary<string, Сохраняемый>();
+        foreach (GameObject корень in сцена.GetRootGameObjects())
+            foreach (ПрефабыСохранений каталог in корень.GetComponentsInChildren<ПрефабыСохранений>(true))
+                foreach (Сохраняемый префаб in каталог._префабы)
+                {
+                    if (префаб == null || string.IsNullOrEmpty(префаб.ключПрефаба)) continue;
+                    string ключ = префаб.ключПрефаба;
+                    if (результат.TryGetValue(ключ, out var другой) && другой != префаб)
+                    {
+                        результат[ключ] = null;
+                        Debug.LogWarning("Runity: неоднозначный префаб сохранения.", каталог);
+                    }
+                    else результат[ключ] = префаб;
+                }
+        return результат;
+    }
+
+#if UNITY_EDITOR
+    static bool запланировано;
+
+    void OnValidate()
+    {
+        if (Application.isPlaying || запланировано) return;
+        запланировано = true;
+        EditorApplication.delayCall += ПодготовитьПрефабы;
+    }
+
+    [MenuItem("Runity/Подготовить префабы сохранений")]
+    static void ПодготовитьПрефабы()
+    {
+        запланировано = false;
+        foreach (ПрефабыСохранений каталог in FindObjectsByType<ПрефабыСохранений>(FindObjectsInactive.Include))
+        {
+            foreach (Сохраняемый префаб in каталог._префабы)
+            {
+                if (префаб == null) continue;
+                string путь = AssetDatabase.GetAssetPath(префаб);
+                if (string.IsNullOrEmpty(путь) || !PrefabUtility.IsPartOfPrefabAsset(префаб)
+                    || префаб.transform.parent != null)
+                {
+                    Debug.LogWarning("Runity: в каталог нужно добавить компонент с корня префаба из окна Project.", каталог);
+                    continue;
+                }
+                string guid = AssetDatabase.AssetPathToGUID(путь);
+                if (string.IsNullOrEmpty(guid)) continue;
+                bool изменено = префаб.ПодготовитьПрефаб(guid);
+                if (изменено || EditorUtility.IsDirty(префаб))
+                    PrefabUtility.SavePrefabAsset(префаб.gameObject);
+            }
+        }
+    }
+#endif
+}
+
+#if UNITY_EDITOR
+[CustomEditor(typeof(ПрефабыСохранений))]
+internal class ПрефабыСохраненийEditor : Editor
+{
+    public override void OnInspectorGUI()
+    {
+        EditorGUILayout.HelpBox("Добавьте префабы объектов, которые появляются во время игры. Компонент Сохраняемый должен быть на корне префаба.", MessageType.Info);
+        DrawDefaultInspector();
+    }
+}
+#endif

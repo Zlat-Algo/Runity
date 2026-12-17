@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>
 /// Запоминает значения между запусками игры. Каждое значение хранится под своим названием
@@ -93,10 +93,61 @@ public static class Сохранения
         PlayerPrefs.Save();
     }
 
+    const string ПрефиксПрогресса = "Runity.Прогресс.Данные.";
+    const string СписокПрогресса = "Runity.Прогресс.Ключи";
+    const string ЗапретСтарогоПрогресса = "Runity.Прогресс.НеЧитатьСтарое";
+
+    /// <summary>
+    /// Ключ игрового прогресса. Значения по этому ключу сбрасываются при новой игре.
+    /// Для настроек используйте обычные методы сохранения с собственным именем.
+    /// </summary>
+    public static string КлючПрогресса(Строка название)
+    {
+        if (string.IsNullOrWhiteSpace(название)) throw new System.ArgumentException("Укажите имя прогресса");
+        string ключ = ПрефиксПрогресса + (string)название;
+        var ключи = ПрочитатьКлючиПрогресса();
+        if (ключи.Add(ключ))
+        {
+            var строки = new System.Collections.Generic.List<string>();
+            foreach (string к in ключи)
+                строки.Add(System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(к)));
+            PlayerPrefs.SetString(СписокПрогресса, string.Join("\n", строки));
+            ЗаписатьПозже();
+        }
+        return ключ;
+    }
+
+    static System.Collections.Generic.HashSet<string> ПрочитатьКлючиПрогресса()
+    {
+        var ключи = new System.Collections.Generic.HashSet<string>(System.StringComparer.Ordinal);
+        foreach (string строка in PlayerPrefs.GetString(СписокПрогресса, "").Split('\n'))
+        {
+            if (строка.Length == 0) continue;
+            try
+            {
+                string ключ = System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(строка));
+                if (ключ.StartsWith(ПрефиксПрогресса, System.StringComparison.Ordinal)) ключи.Add(ключ);
+            }
+            catch (System.FormatException) { }
+        }
+        return ключи;
+    }
+
+    internal static bool МожноЧитатьСтарыйПрогресс => PlayerPrefs.GetInt(ЗапретСтарогоПрогресса, 0) == 0;
+
+    static void СброситьЗаписанныйПрогресс()
+    {
+        foreach (string ключ in ПрочитатьКлючиПрогресса()) PlayerPrefs.DeleteKey(ключ);
+        PlayerPrefs.DeleteKey(СписокПрогресса);
+        // Старые ключи могут принадлежать настройкам или другим компонентам. Оставляем их на месте.
+        PlayerPrefs.SetInt(ЗапретСтарогоПрогресса, 1);
+    }
+
     internal const string ПрефиксСлота = "Runity.Игра.";
 
     internal static void СброситьПрогрессНовойИгры(Строка слот, System.Collections.Generic.IEnumerable<string> ключиПрогресса)
     {
+        СброситьЗаписанныйПрогресс();
         if (!string.IsNullOrWhiteSpace(слот))
             PlayerPrefs.DeleteKey(ПрефиксСлота + (string)слот);
 
