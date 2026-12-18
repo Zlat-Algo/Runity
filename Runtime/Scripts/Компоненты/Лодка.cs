@@ -1,16 +1,40 @@
 using UnityEngine;
+using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
 
-/// <summary>Простая лодка с тягой и рулём. Плавучесть создаёт компонент Вода.</summary>
+/// <summary>Лодка движется по воде с помощью двигателя и руля. Добавьте на сцену воду и настройте физическое тело корпуса.</summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
 [AddComponentMenu("  Runity/Транспорт/Лодка")]
 public class Лодка : RunityComponent
 {
+    static readonly HashSet<Лодка> активные = new();
+    internal static IReadOnlyCollection<Лодка> Активные => активные;
+
+    [SerializeField] bool _вырезатьВоду = true;
+    /// <summary>Убирает поверхность воды внутри стандартного корпуса. Для другой формы выключите этот вырез.</summary>
+    public Флажок вырезатьВоду { get => _вырезатьВоду; set => _вырезатьВоду = value; }
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        if (Application.isPlaying) активные.Add(this);
+    }
+
+    protected override void OnDisable()
+    {
+        активные.Remove(this);
+        base.OnDisable();
+    }
+
+#if UNITY_EDITOR
+    void OnValidate() => Вода.ПометитьПредпросмотр();
+#endif
+
     [SerializeField] bool _управляетИгрок = true;
-    /// <summary>W/S задают тягу, A/D поворачивают руль.</summary>
+    /// <summary>Управлять тягой и рулём с клавиатуры. При выключении используйте газ и руль из кода.</summary>
     public Флажок управляетИгрок { get => _управляетИгрок; set => _управляетИгрок = value; }
     [SerializeField, Min(0)] float _тяга = 4000;
     /// <summary>Сила двигателя в ньютонах.</summary>
@@ -60,29 +84,57 @@ public class Лодка : RunityComponent
         var коллайдер = лодка.AddComponent<КоллайдерКуб>();
         коллайдер.размер = new Vector3(2, 0.95f, 4.8f);
         коллайдер.центр = new Vector3(0, -0.02f, 0);
-        лодка.AddComponent<Лодка>();
-        Rigidbody тело = лодка.GetComponent<Rigidbody>();
-        тело.mass = 2500;
+        var управление = лодка.AddComponent<Лодка>();
+        var физика = лодка.GetComponent<ФизическоеТело>();
+        физика.масса = 2500;
+        физика.гравитация = true;
+        физика.автоЦентрТяжести = false;
+        физика.центрТяжести = new Vector3(0, -0.25f, 0);
+        Rigidbody тело = физика.оригинал;
         тело.interpolation = RigidbodyInterpolation.Interpolate;
-        тело.centerOfMass = new Vector3(0, -0.25f, 0);
+        Undo.RecordObject(управление, "Настроить лодку");
         var корпус = new GameObject("Корпус");
         Undo.RegisterCreatedObjectUndo(корпус, "Создать корпус");
         корпус.transform.SetParent(лодка.transform, false);
         string путь = AssetDatabase.GUIDToAssetPath("6cc5bf0b56bb4ddaa6c2f5c50857f5fd");
         GameObject модель = AssetDatabase.LoadAssetAtPath<GameObject>(путь);
         MeshFilter источник = модель != null ? модель.GetComponentInChildren<MeshFilter>() : null;
-        var фильтр = корпус.AddComponent<MeshFilter>();
-        var отрисовщик = корпус.AddComponent<MeshRenderer>();
-        if (источник != null) фильтр.sharedMesh = источник.sharedMesh;
+        var модельКорпуса = корпус.AddComponent<Моделлер>();
+        if (источник != null) модельКорпуса.модель = источник.sharedMesh;
         else
         {
             var образец = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            фильтр.sharedMesh = образец.GetComponent<MeshFilter>().sharedMesh;
+            модельКорпуса.модель = образец.GetComponent<MeshFilter>().sharedMesh;
             корпус.transform.localScale = new Vector3(2, 0.9f, 4.8f);
             Object.DestroyImmediate(образец);
+            управление.вырезатьВоду = false;
         }
-        отрисовщик.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Material.mat");
+        модельКорпуса.материал = Resources.Load<Material>("Runity/Корпус лодки");
         Selection.activeGameObject = лодка;
     }
 #endif
 }
+
+#if UNITY_EDITOR
+[CustomEditor(typeof(Лодка)), CanEditMultipleObjects]
+internal class ЛодкаEditor : RunityEditor<Лодка>
+{
+    protected override void Отрисовать()
+    {
+        Текст("Лодку удерживает на плаву вода. Для работы двигателя корпус должен находиться рядом с поверхностью.");
+        Синхрополе("Управление игроком", x => x.управляетИгрок,
+            (title, value) => EditorGUILayout.Toggle(title, value), записатьОбёртку: true);
+        if (компонент.управляетИгрок) Текст("W/S — тяга вперёд и назад, A/D — поворот.");
+        Синхрополе("Вырезать воду в корпусе", x => x.вырезатьВоду,
+            (title, value) => EditorGUILayout.Toggle(title, value), записатьОбёртку: true);
+        Текст("Вырез соответствует форме стандартной лодки. Для другой модели выключите его.");
+        Пробел();
+        Синхрополе("Тяга (Н)", x => x.тяга,
+            (title, value) => EditorGUILayout.FloatField(title, value), записатьОбёртку: true);
+        Синхрополе("Эффективность руля", x => x.эффективностьРуля,
+            (title, value) => EditorGUILayout.FloatField(title, value), записатьОбёртку: true);
+        Синхрополе("Запас до воды (м)", x => x.запасДоВоды,
+            (title, value) => EditorGUILayout.FloatField(title, value), записатьОбёртку: true);
+    }
+}
+#endif
