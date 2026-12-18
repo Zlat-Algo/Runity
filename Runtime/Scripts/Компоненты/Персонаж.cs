@@ -223,7 +223,7 @@ public class Персонаж : Передвижение
         if (шаг <= 0) return;
         Bounds границы = оригинал.bounds;
         Vector3 грудь = new Vector3(границы.center.x, границы.min.y + границы.size.y * 0.35f, границы.center.z);
-        Вода сейчасВода = Вода.Найти(грудь);
+        Вода сейчасВода = Вода.Найти(грудь, gameObject.scene.GetPhysicsScene());
         if (сейчасВода != вода)
         {
             вода = сейчасВода;

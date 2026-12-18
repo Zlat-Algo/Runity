@@ -97,10 +97,13 @@ public class Сохраняемый : RunityComponent
 #endif
 
     static readonly Dictionary<Scene, Dictionary<string, Сохраняемый>> исходные = new Dictionary<Scene, Dictionary<string, Сохраняемый>>();
+    static readonly HashSet<Scene> неоднозначныеСцены = new HashSet<Scene>();
     static readonly Dictionary<Scene, List<Снимок>> неизвестные = new Dictionary<Scene, List<Снимок>>();
     static readonly Dictionary<Scene, List<string>> неизвестныеУдалённые = new Dictionary<Scene, List<string>>();
     static readonly Dictionary<Scene, ЖурналЗаданий.СнимокЖурнала> неизвестныеЖурналы = new Dictionary<Scene, ЖурналЗаданий.СнимокЖурнала>();
     static СнимокИгры ожидающаяИгра;
+    static СнимокИгры активнаяЗагрузка;
+    static ЗагрузкаИгры ожидающийПомощник;
 
     /// <summary>Загрузка началась, состояние ещё может меняться.</summary>
     public static bool идётЗагрузка { get; private set; }
@@ -112,10 +115,13 @@ public class Сохраняемый : RunityComponent
     static void Сбросить()
     {
         исходные.Clear();
+        неоднозначныеСцены.Clear();
         неизвестные.Clear();
         неизвестныеУдалённые.Clear();
         неизвестныеЖурналы.Clear();
         ожидающаяИгра = null;
+        активнаяЗагрузка = null;
+        ожидающийПомощник = null;
         идётЗагрузка = false;
         играЗагружена = null;
         SceneManager.sceneLoaded -= ЗапомнитьОбъектыСцены;
@@ -158,19 +164,54 @@ public class Сохраняемый : RunityComponent
             else объекты.Add(номер, объект);
         }
         исходные[сцена] = объекты;
-        if (ожидающаяИгра == null) return;
-        if (сцена.path != ожидающаяИгра.путьСцены && сцена.name != ожидающаяИгра.сцена) return;
+        if (неоднозначные.Count > 0) неоднозначныеСцены.Add(сцена);
+        else неоднозначныеСцены.Remove(сцена);
+        // Переход Runity загружает сцену в режиме Single. Параллельная additive-копия
+        // той же сцены не должна забирать ожидающее сохранение.
+        if (ожидающаяИгра == null || режим != LoadSceneMode.Single) return;
+        if (!string.IsNullOrEmpty(ожидающаяИгра.путьСцены)
+            ? сцена.path != ожидающаяИгра.путьСцены
+            : сцена.name != ожидающаяИгра.сцена) return;
         СнимокИгры игра = ожидающаяИгра;
         ожидающаяИгра = null;
-        Применить(игра, сцена);
-        GameObject помощник = new GameObject("Runity: завершение загрузки");
-        SceneManager.MoveGameObjectToScene(помощник, сцена);
-        помощник.AddComponent<ЗагрузкаИгры>();
+        if (неоднозначныеСцены.Contains(сцена))
+        {
+            ЗавершитьЗагрузку(игра, false);
+            Debug.LogWarning("Runity: восстановление отменено из-за повторяющихся номеров объектов. Откройте и сохраните сцену в редакторе.");
+            return;
+        }
+        try
+        {
+            Применить(игра, сцена);
+            GameObject помощник = new GameObject("Runity: завершение загрузки");
+            SceneManager.MoveGameObjectToScene(помощник, сцена);
+            ожидающийПомощник = помощник.AddComponent<ЗагрузкаИгры>();
+            ожидающийПомощник.запрос = игра;
+        }
+        catch (Exception ошибка)
+        {
+            ЗавершитьЗагрузку(игра, false);
+            Debug.LogException(ошибка);
+        }
+    }
+
+    static void ЗавершитьЗагрузку(object запрос, bool успешно)
+    {
+        if (активнаяЗагрузка == null || !ReferenceEquals(активнаяЗагрузка, запрос)) return;
+        активнаяЗагрузка = null;
+        ожидающаяИгра = null;
+        if (ожидающийПомощник != null && ReferenceEquals(ожидающийПомощник.запрос, запрос)) ожидающийПомощник = null;
+        идётЗагрузка = false;
+        if (!успешно || играЗагружена == null) return;
+        foreach (Action обработчик in играЗагружена.GetInvocationList())
+            try { обработчик(); }
+            catch (Exception ошибка) { Debug.LogException(ошибка); }
     }
 
     static void ЗабытьСцену(Scene сцена)
     {
         исходные.Remove(сцена);
+        неоднозначныеСцены.Remove(сцена);
         неизвестные.Remove(сцена);
         неизвестныеУдалённые.Remove(сцена);
         неизвестныеЖурналы.Remove(сцена);
@@ -215,6 +256,15 @@ public class Сохраняемый : RunityComponent
         public ЖурналЗаданий.СнимокЖурнала журнал;
     }
 
+    const int ТекущаяВерсияСнимка = 1;
+
+    static СнимокИгры ПрочитатьСнимок(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        try { return JsonUtility.FromJson<СнимокИгры>(json); }
+        catch (ArgumentException) { return null; }
+    }
+
     static string Ключ(Строка слот) => Сохранения.ПрефиксСлота + (string)слот;
     static string Путь(Transform часть) => часть.parent == null ? часть.name : Путь(часть.parent) + "/" + часть.name;
 
@@ -249,8 +299,21 @@ public class Сохраняемый : RunityComponent
             Debug.LogWarning("Runity: дождитесь окончания загрузки перед сохранением.");
             return;
         }
+        // Более новая версия может содержать поля, которые эта версия Runity потеряет при записи.
+        string ключ = Ключ(слот);
+        if (PlayerPrefs.HasKey(ключ) && ПрочитатьСнимок(PlayerPrefs.GetString(ключ)) is СнимокИгры старый &&
+            старый.версия > ТекущаяВерсияСнимка)
+        {
+            Debug.LogWarning($"Runity: слот «{(string)слот}» создан более новой версией Runity. Выберите другой слот или удалите его явно.");
+            return;
+        }
         Scene сцена = SceneManager.GetActiveScene();
         if (!исходные.TryGetValue(сцена, out var начальные)) return;
+        if (неоднозначныеСцены.Contains(сцена))
+        {
+            Debug.LogWarning("Runity: сохранение отменено из-за повторяющихся номеров объектов. Откройте и сохраните сцену в редакторе.");
+            return;
+        }
         var исходныеОбъекты = new HashSet<Сохраняемый>(начальные.Values);
         var префабы = ПрефабыСохранений.Найти(сцена);
         foreach (Сохраняемый объект in ОбъектыСцены(сцена))
@@ -260,10 +323,21 @@ public class Сохраняемый : RunityComponent
                 Debug.LogWarning("Runity: сохранение отменено. В динамическом префабе несколько Сохраняемых. Оставьте один на корне.", объект);
                 return;
             }
-        var игра = new СнимокИгры { версия = 1, сцена = сцена.name, путьСцены = сцена.path };
+        var игра = new СнимокИгры { версия = ТекущаяВерсияСнимка, сцена = сцена.name, путьСцены = сцена.path };
+        // Неоднозначные или отсутствующие объекты нельзя заменять догадкой при повторной записи.
+        неизвестные.TryGetValue(сцена, out var остаток);
+        var защищённыеНомера = new HashSet<string>();
+        if (остаток != null)
+            foreach (var снимок in остаток)
+                if (снимок != null && !string.IsNullOrEmpty(снимок.номер)) защищённыеНомера.Add(снимок.номер);
         var поОбъекту = new Dictionary<Сохраняемый, string>();
         foreach (var запись in начальные)
         {
+            if (защищённыеНомера.Contains(запись.Key))
+            {
+                if (запись.Value != null) поОбъекту[запись.Value] = запись.Key;
+                continue;
+            }
             if (запись.Value == null || запись.Value.удаляется || запись.Value.gameObject.scene != сцена)
                 игра.удалённыеОбъекты.Add(запись.Key);
             else поОбъекту[запись.Value] = запись.Key;
@@ -272,6 +346,7 @@ public class Сохраняемый : RunityComponent
         {
             bool исходный = поОбъекту.TryGetValue(объект, out string номер);
             if (!исходный) номер = объект.НомерВИгре;
+            if (защищённыеНомера.Contains(номер)) continue;
             var снимок = new Снимок { номер = номер, динамический = !исходный, префаб = исходный ? "" : объект.ключПрефаба,
                 включён = объект.gameObject.activeSelf, сМестом = объект._сохранятьМесто };
             if (!исходный && string.IsNullOrEmpty(снимок.префаб))
@@ -304,9 +379,7 @@ public class Сохраняемый : RunityComponent
             }
             игра.объекты.Add(снимок);
         }
-        if (неизвестные.TryGetValue(сцена, out var остаток))
-            foreach (var снимок in остаток)
-                if (!игра.объекты.Any(с => с.номер == снимок.номер)) игра.объекты.Add(снимок);
+        if (остаток != null) игра.объекты.AddRange(остаток);
         if (неизвестныеУдалённые.TryGetValue(сцена, out var удалённые))
             foreach (string номер in удалённые) if (!игра.удалённыеОбъекты.Contains(номер)) игра.удалённыеОбъекты.Add(номер);
         игра.флажки = Диалог.ВключённыеФлажки();
@@ -319,7 +392,7 @@ public class Сохраняемый : RunityComponent
             игра.журнал = журналСцены.СнятьСнимок();
         }
         else if (неизвестныеЖурналы.TryGetValue(сцена, out var журнал)) игра.журнал = журнал;
-        PlayerPrefs.SetString(Ключ(слот), JsonUtility.ToJson(игра));
+        PlayerPrefs.SetString(ключ, JsonUtility.ToJson(игра));
         Сохранения.ЗаписатьНаДиск();
     }
 
@@ -336,34 +409,72 @@ public class Сохраняемый : RunityComponent
     /// <summary>Перезапускает сцену и восстанавливает состояние выбранного слота.</summary>
     public static void ЗагрузитьИгру(Строка слот)
     {
+        if (идётЗагрузка)
+        {
+            Debug.LogWarning("Runity: дождитесь окончания текущей загрузки.");
+            return;
+        }
         if (!PlayerPrefs.HasKey(Ключ(слот)))
         {
             Консоль.НапечататьПредупреждение($"Сохранения игры «{(string)слот}» нет");
             return;
         }
-        СнимокИгры игра;
-        try { игра = JsonUtility.FromJson<СнимокИгры>(PlayerPrefs.GetString(Ключ(слот))); }
-        catch (ArgumentException) { игра = null; }
-        if (игра == null || string.IsNullOrWhiteSpace(игра.сцена) || игра.объекты == null)
+        СнимокИгры игра = ПрочитатьСнимок(PlayerPrefs.GetString(Ключ(слот)));
+        if (игра != null && игра.версия > ТекущаяВерсияСнимка)
+        {
+            Консоль.НапечататьПредупреждение($"Сохранение игры «{(string)слот}» создано более новой версией Runity");
+            return;
+        }
+        if (игра == null || игра.версия < 0 || string.IsNullOrWhiteSpace(игра.сцена) || игра.объекты == null)
         {
             Консоль.НапечататьПредупреждение($"Сохранение игры «{(string)слот}» повреждено");
             return;
         }
         // Если сохранён путь, не подменяем исчезнувшую сцену другой с таким же именем.
         string цель = !string.IsNullOrEmpty(игра.путьСцены) ? игра.путьСцены : игра.сцена;
-        Сцены.ПопробоватьЗапустить(цель, передЗагрузкой: () => { ожидающаяИгра = игра; идётЗагрузка = true; });
+        void Отменить()
+        {
+            ЗавершитьЗагрузку(игра, false);
+        }
+        // Резервируем слот до появления экрана загрузки, который может показываться несколько кадров.
+        ожидающаяИгра = игра;
+        активнаяЗагрузка = игра;
+        идётЗагрузка = true;
+        bool принято = false;
+        try { принято = Сцены.ПопробоватьЗапустить(цель, приОтказе: Отменить); }
+        finally { if (!принято) Отменить(); }
+    }
+
+    // Экран ждёт первого кадра восстановленной сцены перед своими событиями.
+    internal static bool ГотовоЗавершитьЗагрузку => ожидающийПомощник == null || ожидающийПомощник.готов;
+
+    internal static void ЗавершитьГотовуюЗагрузку()
+    {
+        if (ожидающийПомощник != null && ожидающийПомощник.готов) ожидающийПомощник.Завершить();
     }
 
     [AddComponentMenu("")]
     class ЗагрузкаИгры : MonoBehaviour
     {
+        [NonSerialized] public object запрос;
+        [NonSerialized] public bool готов;
+
         IEnumerator Start()
         {
             yield return null;
-            идётЗагрузка = false;
-            Destroy(gameObject);
-            играЗагружена?.Invoke();
+            готов = true;
+            // Обработчик загрузки может сразу запустить следующую сцену.
+            while (ЭкранЗагрузки.текущий != null) yield return null;
+            Завершить();
         }
+
+        public void Завершить()
+        {
+            Destroy(gameObject);
+            ЗавершитьЗагрузку(запрос, true);
+        }
+
+        void OnDestroy() => ЗавершитьЗагрузку(запрос, false);
     }
 
     static void Применить(СнимокИгры игра, Scene сцена)

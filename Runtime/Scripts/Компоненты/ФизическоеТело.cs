@@ -61,9 +61,45 @@ public class ФизическоеТело : ФизическоеТелоЛюбо
     [SerializeField] bool _использоватьПлотность;
     [SerializeField, Min(0.0001f)] float _плотность = 1;
     readonly List<Collider> коллайдерыПлотности = new();
-    int последняяФорма;
+    List<СостояниеФормы> формы = new(), текущиеФормы = new();
     bool формаИзвестна;
     double последнийОбъём;
+    int версияОбъёмов;
+
+    struct СостояниеФормы
+    {
+        public Collider часть;
+        public Vector3 масштаб, размер;
+        public float радиус, высота;
+        public int направление, вершин;
+        public Mesh сетка;
+        public Bounds границы;
+
+        public static СостояниеФормы Из(Collider часть)
+        {
+            var форма = new СостояниеФормы { часть = часть, масштаб = часть.transform.lossyScale };
+            if (часть is BoxCollider коробка) форма.размер = коробка.size;
+            else if (часть is SphereCollider сфера) форма.радиус = сфера.radius;
+            else if (часть is CapsuleCollider капсула)
+            {
+                форма.радиус = капсула.radius;
+                форма.высота = капсула.height;
+                форма.направление = капсула.direction;
+            }
+            else if (часть is MeshCollider меш && меш.sharedMesh != null)
+            {
+                форма.сетка = меш.sharedMesh;
+                форма.границы = меш.sharedMesh.bounds;
+                форма.вершин = меш.sharedMesh.vertexCount;
+            }
+            return форма;
+        }
+
+        public bool Совпадает(СостояниеФормы другая) => часть == другая.часть &&
+            ОбъёмыКоллайдеров.МасштабОдинаков(масштаб, другая.масштаб) && размер.Equals(другая.размер) &&
+            радиус == другая.радиус && высота == другая.высота && направление == другая.направление &&
+            сетка == другая.сетка && границы.Equals(другая.границы) && вершин == другая.вершин;
+    }
 
     /// <summary>Вычислять массу по плотности и объёму коллайдеров тела.</summary>
     public Флажок использоватьПлотность
@@ -95,9 +131,18 @@ public class ФизическоеТело : ФизическоеТелоЛюбо
     public bool ПересчитатьМассуПоПлотности()
     {
         if (оригинальныйКомпонент == null) оригинальныйКомпонент = GetComponent<Rigidbody>();
+        GetComponentsInChildren(false, коллайдерыПлотности);
+        foreach (Collider часть in коллайдерыПлотности)
+            if (часть is MeshCollider меш && меш.attachedRigidbody == оригинал) ОбновитьОбъёмСетки(меш.sharedMesh);
         _использоватьПлотность = true;
         формаИзвестна = false;
         return ПроверитьПлотность();
+    }
+
+    /// <summary>Сообщить Runity об изменении вершин сетки с прежними границами и числом вершин.</summary>
+    public static void ОбновитьОбъёмСетки(Mesh сетка)
+    {
+        if (сетка != null) ОбъёмыКоллайдеров.Сбросить(сетка);
     }
 
     // Проверяем геометрию только в режиме плотности. Коллайдеры другого Rigidbody не входят в тело.
@@ -123,35 +168,24 @@ public class ФизическоеТело : ФизическоеТелоЛюбо
     {
         if (оригинальныйКомпонент == null) return 0;
         GetComponentsInChildren(false, коллайдерыПлотности);
-        unchecked
+        текущиеФормы.Clear();
+        foreach (Collider часть in коллайдерыПлотности)
         {
-            int хэш = 17;
-            bool естьОбъём = false;
-            foreach (Collider часть in коллайдерыПлотности)
-            {
-                if (!часть.enabled || часть.isTrigger || часть.attachedRigidbody != оригинал) continue;
-                if (!ОбъёмыКоллайдеров.Поддерживается(часть)) continue;
-                естьОбъём = true;
-                хэш = хэш * 31 + часть.GetHashCode();
-                хэш = хэш * 31 + часть.transform.lossyScale.GetHashCode();
-                if (часть is BoxCollider коробка) хэш = хэш * 31 + коробка.size.GetHashCode();
-                else if (часть is SphereCollider сфера) хэш = хэш * 31 + сфера.radius.GetHashCode();
-                else if (часть is CapsuleCollider капсула)
-                    хэш = ((хэш * 31 + капсула.radius.GetHashCode()) * 31 + капсула.height.GetHashCode()) * 31 + капсула.direction;
-                else if (часть is MeshCollider модель)
-                    хэш = (хэш * 31 + модель.sharedMesh.GetHashCode()) * 31 + модель.sharedMesh.bounds.size.GetHashCode();
-            }
-            if (!естьОбъём) { формаИзвестна = false; return 0; }
-            if (формаИзвестна && хэш == последняяФорма) return последнийОбъём;
-            double объём = 0;
-            foreach (Collider часть in коллайдерыПлотности)
-                if (часть.enabled && !часть.isTrigger && часть.attachedRigidbody == оригинал)
-                    объём += ОбъёмыКоллайдеров.Объём(часть);
-            последняяФорма = хэш;
-            последнийОбъём = объём;
-            формаИзвестна = объём > 0;
-            return объём;
+            if (!часть.enabled || часть.isTrigger || часть.attachedRigidbody != оригинал ||
+                !ОбъёмыКоллайдеров.Поддерживается(часть)) continue;
+            текущиеФормы.Add(СостояниеФормы.Из(часть));
         }
+        if (текущиеФормы.Count == 0) { формаИзвестна = false; return 0; }
+        bool совпадает = формаИзвестна && версияОбъёмов == ОбъёмыКоллайдеров.Версия && формы.Count == текущиеФормы.Count;
+        for (int i = 0; совпадает && i < формы.Count; i++) совпадает = формы[i].Совпадает(текущиеФормы[i]);
+        if (совпадает) return последнийОбъём;
+        double объём = 0;
+        foreach (СостояниеФормы форма in текущиеФормы) объём += ОбъёмыКоллайдеров.Объём(форма.часть);
+        (формы, текущиеФормы) = (текущиеФормы, формы);
+        последнийОбъём = объём;
+        версияОбъёмов = ОбъёмыКоллайдеров.Версия;
+        формаИзвестна = объём > 0;
+        return объём;
     }
 
     void FixedUpdate() => ПроверитьПлотность();

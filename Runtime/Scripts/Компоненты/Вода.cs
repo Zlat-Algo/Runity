@@ -36,7 +36,7 @@ public class Вода : RunityComponent
         воды.Remove(this);
         RenderPipelineManager.beginCameraRendering -= НастроитьПодводныйЭффект;
         RenderPipelineManager.endCameraRendering -= ЗакончитьПодводныйЭффект;
-        вВоде.Clear();
+        кандидаты.Clear();
         мокрыеТела.Clear();
         if (фильтр != null && фильтр.sharedMesh == сетка) фильтр.sharedMesh = исходнаяСетка;
         if (сетка != null) Destroy(сетка);
@@ -56,7 +56,7 @@ public class Вода : RunityComponent
     }
 
     [SerializeField] bool _рисоватьВолны = true;
-    /// <summary>Деформирует поверхность стандартной кубической модели воды.</summary>
+    /// <summary>Включает волны поверхности и их влияние на плавающие тела. Течение остаётся активным.</summary>
     public Флажок рисоватьВолны { get => _рисоватьВолны; set => _рисоватьВолны = value; }
 
     [SerializeField] bool _подводныйЦвет = true;
@@ -115,14 +115,20 @@ public class Вода : RunityComponent
     /// </summary>
     public События приПогружении => _приПогружении;
 
-    // У тела может быть несколько коллайдеров: оно в воде, пока в ней хоть один
-    readonly Dictionary<Rigidbody, int> вВоде = new Dictionary<Rigidbody, int>();
     readonly List<Rigidbody> удалить = new List<Rigidbody>();
     readonly HashSet<Rigidbody> кандидаты = new HashSet<Rigidbody>();
     readonly HashSet<Rigidbody> мокрыеТела = new HashSet<Rigidbody>();
     readonly List<Rigidbody> вошли = new List<Rigidbody>();
     Collider[] найденныеКоллайдеры = new Collider[32];
     Collider объём;
+    Collider Объём
+    {
+        get
+        {
+            if (объём == null) TryGetComponent(out объём);
+            return объём;
+        }
+    }
     Renderer отрисовщикВоды;
     MaterialPropertyBlock свойстваВоды;
     Material последнийМатериал;
@@ -138,7 +144,7 @@ public class Вода : RunityComponent
     {
         get
         {
-            if (объём is BoxCollider коробка)
+            if (Объём is BoxCollider коробка)
             {
                 Transform место = коробка.transform;
                 Vector3 a = место.TransformVector(Vector3.right * (коробка.size.x * 0.5f));
@@ -148,12 +154,12 @@ public class Вода : RunityComponent
                     Mathf.Abs(a.y) + Mathf.Abs(b.y) + Mathf.Abs(c.y), Mathf.Abs(a.z) + Mathf.Abs(b.z) + Mathf.Abs(c.z));
                 return new Bounds(место.TransformPoint(коробка.center), размер * 2);
             }
-            return объём != null ? объём.bounds : new Bounds(transform.position, Vector3.zero);
+            return Объём != null ? объём.bounds : new Bounds(transform.position, Vector3.zero);
         }
     }
 
-    float Гладь => объём != null ? ГраницыВоды.max.y : transform.position.y;
-    float Размах => Mathf.Max(0, _высотаВолн) * 0.5f;
+    float Гладь => Объём != null ? ГраницыВоды.max.y : transform.position.y;
+    float Размах => _рисоватьВолны ? Mathf.Max(0, _высотаВолн) * 0.5f : 0;
     // Rigidbody с Interpolate рисуется на предыдущем физическом интервале.
     float ВремяПоверхности
     {
@@ -165,7 +171,7 @@ public class Вода : RunityComponent
             return Time.inFixedTimeStep ? Time.fixedTime : Mathf.Max(0, Time.time - Time.fixedDeltaTime);
         }
     }
-    bool ИскатьКоробкой => объём is BoxCollider && Vector3.Dot(transform.up, Vector3.up) > 0.999f;
+    bool ИскатьКоробкой => Объём is BoxCollider && Vector3.Dot(transform.up, Vector3.up) > 0.999f;
 
     void Awake() => объём = GetComponent<Collider>();
     void OnValidate()
@@ -176,12 +182,13 @@ public class Вода : RunityComponent
 #endif
     }
 
-    internal static Вода Найти(Vector3 точка)
+    internal static Вода Найти(Vector3 точка, PhysicsScene сцена)
     {
         Вода результат = null;
         float высшая = float.NegativeInfinity;
         foreach (Вода вода in воды)
         {
+            if (вода == null || !вода.gameObject.scene.GetPhysicsScene().Equals(сцена)) continue;
             if (!вода.ПодПоверхностью(точка, out float поверхность) || поверхность <= высшая) continue;
             результат = вода;
             высшая = поверхность;
@@ -189,23 +196,31 @@ public class Вода : RunityComponent
         return результат;
     }
 
-    internal static Вода НайтиРядом(Vector3 точка, float запас)
+    internal static Вода НайтиРядом(Vector3 точка, float запас, PhysicsScene сцена)
     {
+        Вода результат = null;
+        float высшая = float.NegativeInfinity;
+        запас = Mathf.Max(0, запас);
         foreach (Вода вода in воды)
         {
-            if (вода == null || вода.объём == null || !вода.объём.enabled) continue;
+            if (вода == null || !вода.gameObject.scene.GetPhysicsScene().Equals(сцена) ||
+                вода.Объём == null || !вода.объём.enabled) continue;
             Bounds границы = вода.ГраницыВоды;
-            границы.Expand(2 * Mathf.Max(0, запас));
-            if (границы.Contains(точка) && вода.ВнутриГраниц(точка) &&
-                точка.y <= (float)вода.ВысотаПоверхности(точка) + запас) return вода;
+            if (точка.y < границы.min.y) continue;
+            границы.Expand(2 * запас);
+            if (!границы.Contains(точка) || !вода.ВнутриГраниц(точка)) continue;
+            float поверхность = вода.ВысотаПоверхности(точка);
+            if (точка.y > поверхность + запас || поверхность <= высшая) continue;
+            результат = вода;
+            высшая = поверхность;
         }
-        return null;
+        return результат;
     }
 
     bool ПодПоверхностью(Vector3 точка, out float поверхность)
     {
         поверхность = ВысотаПоверхности(точка);
-        if (объём == null || !объём.enabled || точка.y >= поверхность || точка.y < ГраницыВоды.min.y) return false;
+        if (Объём == null || !объём.enabled || точка.y >= поверхность || точка.y < ГраницыВоды.min.y) return false;
         // На гребне вода может быть немного выше плоской границы триггера.
         точка.y = Mathf.Min(точка.y, ГраницыВоды.max.y - 0.001f);
         return (объём.ClosestPoint(точка) - точка).sqrMagnitude < 0.000001f;
@@ -231,7 +246,7 @@ public class Вода : RunityComponent
     };
 
     // Одинаковые составляющие используются для высоты и движения плавающих тел.
-    float ГлубинаВодоёма => объём != null ? Mathf.Max(0.05f, ГраницыВоды.size.y) : 10f;
+    float ГлубинаВодоёма => Объём != null ? Mathf.Max(0.05f, ГраницыВоды.size.y) : 10f;
 
     struct Составляющая
     {
@@ -291,41 +306,14 @@ public class Вода : RunityComponent
         return высота;
     }
 
-    void OnTriggerEnter(Collider другой)
-    {
-        Rigidbody тело = другой.attachedRigidbody;
-        if (тело == null || тело.isKinematic) return;
-        вВоде.TryGetValue(тело, out int было);
-        вВоде[тело] = было + 1;
-
-    }
-
-    void OnTriggerExit(Collider другой)
-    {
-        Rigidbody тело = другой.attachedRigidbody;
-        if (тело == null || !вВоде.TryGetValue(тело, out int было)) return;
-        if (было <= 1) вВоде.Remove(тело);
-        else вВоде[тело] = было - 1;
-    }
-
     void FixedUpdate()
     {
-        if (объём == null || !объём.enabled || !объём.isTrigger)
+        if (Объём == null || !объём.enabled || !объём.isTrigger)
         {
             мокрыеТела.Clear();
             return;
         }
-        кандидаты.Clear();
-        удалить.Clear();
-        foreach (Rigidbody тело in вВоде.Keys)
-        {
-            if (тело == null || !тело.gameObject.activeInHierarchy) удалить.Add(тело);
-            else if (!тело.isKinematic) кандидаты.Add(тело);
-        }
-        foreach (Rigidbody тело in удалить) вВоде.Remove(тело);
-
-        // Плоский триггер не достаёт до гребня. Проверяем также пространство над ним.
-        if (ИскатьКоробкой && Размах > 0) НайтиНаГребнях((BoxCollider)объём);
+        СобратьКандидатов();
 
         вошли.Clear();
         удалить.Clear();
@@ -351,13 +339,39 @@ public class Вода : RunityComponent
         }
     }
 
-    void НайтиНаГребнях(BoxCollider коробка)
+    // Триггерные события могут потеряться при включении воды или коллайдера,
+    // смене формы и удалении частей составного тела. Запрос восстанавливает
+    // фактический состав каждый физический шаг и включает гребни волн.
+    void СобратьКандидатов()
     {
-        Vector3 размер = Vector3.Scale(коробка.size, transform.lossyScale);
-        Vector3 центр = transform.TransformPoint(коробка.center) + transform.up * (Mathf.Abs(размер.y) / 2 + Размах / 2);
-        Vector3 половина = new Vector3(Mathf.Abs(размер.x) / 2, Размах / 2, Mathf.Abs(размер.z) / 2);
+        кандидаты.Clear();
+        Vector3 центр, половина;
+        Quaternion поворот;
+        if (объём is BoxCollider коробка)
+        {
+            Transform место = коробка.transform;
+            Vector3 масштаб = место.lossyScale;
+            центр = место.TransformPoint(коробка.center);
+            половина = Vector3.Scale(коробка.size,
+                new Vector3(Mathf.Abs(масштаб.x), Mathf.Abs(масштаб.y), Mathf.Abs(масштаб.z))) * 0.5f;
+            поворот = место.rotation;
+            if (ИскатьКоробкой && Размах > 0)
+            {
+                центр += Vector3.up * (Размах * 0.5f);
+                половина.y += Размах * 0.5f;
+            }
+        }
+        else
+        {
+            Bounds границы = ГраницыВоды;
+            центр = границы.center;
+            половина = границы.extents;
+            поворот = Quaternion.identity;
+        }
         int количество;
-        while ((количество = Physics.OverlapBoxNonAlloc(центр, половина, найденныеКоллайдеры, transform.rotation,
+        PhysicsScene сцена = gameObject.scene.GetPhysicsScene();
+        if (!сцена.IsValid()) return;
+        while ((количество = сцена.OverlapBox(центр, половина, найденныеКоллайдеры, поворот,
             Physics.AllLayers, QueryTriggerInteraction.Ignore)) == найденныеКоллайдеры.Length)
             System.Array.Resize(ref найденныеКоллайдеры, количество * 2);
 
@@ -365,8 +379,9 @@ public class Вода : RunityComponent
         {
             Collider часть = найденныеКоллайдеры[i];
             Rigidbody тело = часть.attachedRigidbody;
-            if (тело != null && !тело.isKinematic && !Physics.GetIgnoreLayerCollision(gameObject.layer, часть.gameObject.layer) &&
-                !Physics.GetIgnoreCollision(коробка, часть))
+            if (тело != null && тело != объём.attachedRigidbody && !тело.isKinematic &&
+                !Physics.GetIgnoreLayerCollision(объём.gameObject.layer, часть.gameObject.layer) &&
+                !Physics.GetIgnoreCollision(объём, часть))
                 кандидаты.Add(тело);
         }
         System.Array.Clear(найденныеКоллайдеры, 0, количество);
@@ -379,11 +394,14 @@ public class Вода : RunityComponent
     {
         public float объём;
         public Vector3 центр, x, y, z;
+        public bool водаДействует;
+        public MeshCollider сетка;
+        public ОбъёмыКоллайдеров.ОбразецСетки образец;
     }
 
-    // Объём коробки вычисляется в её системе координат. Для остальных форм
-    // используются объём примитива или приближённая граница выпуклой сетки.
-    static float Геометрия(Collider часть, Rigidbody тело, out Vector3 центр,
+    // Размеры и центр сетки берутся в её локальных осях. Мировой AABB меняется
+    // при повороте и не подходит для вычисления объёма или точек плавучести.
+    float Геометрия(Collider часть, Rigidbody тело, out Vector3 центр,
         out Vector3 x, out Vector3 y, out Vector3 z)
     {
         Quaternion поправка = тело.rotation * Quaternion.Inverse(тело.transform.rotation);
@@ -397,29 +415,44 @@ public class Вода : RunityComponent
             x = a * 0.25f; y = b * 0.25f; z = c * 0.25f;
             return Mathf.Abs(Vector3.Dot(Vector3.Cross(a, b), c));
         }
-
-        Bounds границы = часть.bounds;
-        центр = тело.position + поправка * (границы.center - тело.transform.position);
-        x = Vector3.right * границы.extents.x * 0.5f;
-        y = Vector3.up * границы.extents.y * 0.5f;
-        z = Vector3.forward * границы.extents.z * 0.5f;
+        if (часть is MeshCollider сетка)
+        {
+            if (!сетка.convex || сетка.sharedMesh == null)
+            { центр = x = y = z = Vector3.zero; return 0; }
+            Transform место = сетка.transform;
+            Bounds границы = сетка.sharedMesh.bounds;
+            центр = тело.position + поправка * (место.TransformPoint(границы.center) - тело.transform.position);
+            x = поправка * место.TransformVector(Vector3.right * (границы.extents.x * 0.5f));
+            y = поправка * место.TransformVector(Vector3.up * (границы.extents.y * 0.5f));
+            z = поправка * место.TransformVector(Vector3.forward * (границы.extents.z * 0.5f));
+            return ОбъёмыКоллайдеров.Объём(сетка);
+        }
         if (часть is SphereCollider сфера)
         {
             Vector3 масштаб = сфера.transform.lossyScale;
             float r = сфера.radius * Mathf.Max(Mathf.Abs(масштаб.x), Mathf.Abs(масштаб.y), Mathf.Abs(масштаб.z));
+            центр = тело.position + поправка * (сфера.transform.TransformPoint(сфера.center) - тело.transform.position);
+            x = Vector3.right * (r * 0.5f); y = Vector3.up * (r * 0.5f); z = Vector3.forward * (r * 0.5f);
             return 4f / 3f * Mathf.PI * r * r * r;
         }
         if (часть is CapsuleCollider капсула)
         {
             Vector3 масштаб = капсула.transform.lossyScale;
-            float[] оси = { Mathf.Abs(масштаб.x), Mathf.Abs(масштаб.y), Mathf.Abs(масштаб.z) };
+            масштаб = new Vector3(Mathf.Abs(масштаб.x), Mathf.Abs(масштаб.y), Mathf.Abs(масштаб.z));
             int d = капсула.direction;
-            float r = капсула.radius * Mathf.Max(оси[(d + 1) % 3], оси[(d + 2) % 3]);
-            float h = Mathf.Max(0, капсула.height * оси[d] - 2 * r);
+            float r = капсула.radius * Mathf.Max(масштаб[(d + 1) % 3], масштаб[(d + 2) % 3]);
+            float h = Mathf.Max(0, капсула.height * масштаб[d] - 2 * r);
+            центр = тело.position + поправка * (капсула.transform.TransformPoint(капсула.center) - тело.transform.position);
+            Quaternion поворот = поправка * капсула.transform.rotation;
+            Vector3 размеры = Vector3.one * r;
+            размеры[d] += h * 0.5f;
+            x = поворот * Vector3.right * (размеры.x * 0.5f);
+            y = поворот * Vector3.up * (размеры.y * 0.5f);
+            z = поворот * Vector3.forward * (размеры.z * 0.5f);
             return Mathf.PI * r * r * h + 4f / 3f * Mathf.PI * r * r * r;
         }
-        if (часть is MeshCollider сетка && !сетка.convex) return 0;
-        return границы.size.x * границы.size.y * границы.size.z * 0.65f;
+        центр = x = y = z = Vector3.zero;
+        return 0;
     }
 
     bool Толкать(Rigidbody тело, float гладь, float время)
@@ -433,31 +466,50 @@ public class Вода : RunityComponent
                 float объём = Геометрия(часть, тело, out Vector3 центр, out Vector3 x, out Vector3 y, out Vector3 z);
                 if (объём <= 0) continue;
                 объёмТела += объём;
-                геометрияТела.Add(new ГеометрияЧасти { объём = объём, центр = центр, x = x, y = y, z = z });
+                bool действует = !Physics.GetIgnoreLayerCollision(this.объём.gameObject.layer, часть.gameObject.layer) &&
+                    !Physics.GetIgnoreCollision(this.объём, часть);
+                MeshCollider сетка = часть as MeshCollider;
+                геометрияТела.Add(new ГеометрияЧасти { объём = объём, центр = центр, x = x, y = y, z = z,
+                    водаДействует = действует, сетка = сетка, образец = сетка != null ? ОбъёмыКоллайдеров.ПолучитьОбразец(сетка) : null });
             }
-        if (объёмТела <= 0.000001f) return false;
+        if (объёмТела <= 0.000000001f) return false;
 
         bool мокрый = false;
         float сопротивление = Mathf.Min(Mathf.Max(0, (float)_сопротивление), 0.5f / Time.fixedDeltaTime);
         Vector3 гравитация = Physics.gravity;
+        float дно = ГраницыВоды.min.y;
         foreach (ГеометрияЧасти часть in геометрияТела)
         {
+            if (!часть.водаДействует) continue;
             float объём = часть.объём;
             Vector3 центр = часть.центр, x = часть.x, y = часть.y, z = часть.z;
-            float высотаЯчейки = Mathf.Max(0.01f, 2 * (Mathf.Abs(x.y) + Mathf.Abs(y.y) + Mathf.Abs(z.y)));
+            float высотаЯчейки = Mathf.Max(0.000001f, 2 * (Mathf.Abs(x.y) + Mathf.Abs(y.y) + Mathf.Abs(z.y)));
             for (int i = 0; i < 8; i++)
             {
-                Vector3 точка = центр + ((i & 1) == 0 ? x : -x)
+                float вес = часть.образец != null ? часть.образец.доли[i] : 0.125f;
+                if (вес <= 0) continue;
+                Vector3 точка;
+                if (часть.образец != null)
+                {
+                    Vector3 мир = часть.сетка.transform.TransformPoint(часть.образец.точки[i]);
+                    Quaternion поправка = тело.rotation * Quaternion.Inverse(тело.transform.rotation);
+                    точка = тело.position + поправка * (мир - тело.transform.position);
+                }
+                else точка = центр + ((i & 1) == 0 ? x : -x)
                     + ((i & 2) == 0 ? y : -y) + ((i & 4) == 0 ? z : -z);
                 if (!ВнутриГраниц(точка)) continue;
-                float глубина = гладь + СмещениеПодготовленныхВолн(точка, время) - точка.y;
-                float доля = Mathf.Clamp01(0.5f + глубина / высотаЯчейки);
+                float поверхность = гладь + СмещениеПодготовленныхВолн(точка, время);
+                float глубина = поверхность - точка.y;
+                // Ячейка может пересекать и дно, особенно у высоких составных тел.
+                // Учитываем только часть между дном и свободной поверхностью.
+                float доля = Mathf.Clamp01(0.5f + глубина / высотаЯчейки)
+                    - Mathf.Clamp01(0.5f + (дно - точка.y) / высотаЯчейки);
                 if (доля <= 0) continue;
                 мокрый = true;
-                Vector3 подъём = -гравитация * ((float)_плотность * объём * доля / 8);
+                Vector3 подъём = -гравитация * ((float)_плотность * объём * доля * вес);
                 Vector3 скоростьВоды = СкоростьПодготовленныхВолн(точка, время, Mathf.Max(0, глубина));
                 Vector3 сопротивлениеТочки = (скоростьВоды - тело.GetPointVelocity(точка))
-                    * (тело.mass * объём / объёмТела * доля * сопротивление / 8);
+                    * (тело.mass * объём / объёмТела * доля * сопротивление * вес);
                 тело.AddForceAtPosition(подъём + сопротивлениеТочки, точка, ForceMode.Force);
             }
         }
@@ -515,24 +567,51 @@ public class Вода : RunityComponent
     Matrix4x4 последняяМатрицаСетки;
     float последняяГладь;
     bool сеткаОбновлена, сеткаСтатична;
+    Matrix4x4 матрицаГраницСетки;
+    float размахГраницСетки = -1, гладьГраницСетки;
+    Bounds исходныеГраницыСетки;
 
     void LateUpdate()
     {
         ПередатьНастройкиПоверхности();
         if (сетка == null)
         {
-            if (!TryGetComponent(out фильтр) || фильтр.sharedMesh == null || фильтр.sharedMesh.name != "Cube" || !(объём is BoxCollider)) return;
+            if (!TryGetComponent(out фильтр) || фильтр.sharedMesh == null || фильтр.sharedMesh.name != "Cube" || !(Объём is BoxCollider)) return;
             исходнаяСетка = фильтр.sharedMesh;
             СоздатьСеткуВолн(исходнаяСетка.bounds);
         }
         if (фильтр.sharedMesh == исходнаяСетка) фильтр.sharedMesh = сетка;
         if (фильтр.sharedMesh != сетка) return;
 
+        ОбновитьГраницыСетки();
+        // Физика воды продолжает работать вне камеры. Деформация вершин нужна
+        // только когда рендерер виден хотя бы одной камере, включая тени.
+        if (отрисовщикВоды != null && !отрисовщикВоды.isVisible) return;
         ОбновитьСетку(ВремяПоверхности);
+    }
+
+    void ОбновитьГраницыСетки()
+    {
+        Matrix4x4 матрица = transform.localToWorldMatrix;
+        float гладь = Гладь, размах = Размах;
+        if (размахГраницСетки == размах && гладьГраницСетки == гладь && матрицаГраницСетки == матрица) return;
+        Bounds границы = исходныеГраницыСетки;
+        // Запас учитывает перемещение поверхности к уровню коллайдера и её наклон.
+        Vector3 верх = transform.TransformPoint(new Vector3(границы.center.x, верхСетки, границы.center.z));
+        float запас = Mathf.Abs(гладь - верх.y) + размах +
+            Mathf.Abs(transform.TransformVector(Vector3.right * границы.extents.x).y) +
+            Mathf.Abs(transform.TransformVector(Vector3.forward * границы.extents.z).y);
+        Vector3 отступ = transform.InverseTransformVector(Vector3.up * запас);
+        границы.Expand(new Vector3(Mathf.Abs(отступ.x), Mathf.Abs(отступ.y), Mathf.Abs(отступ.z)) * 2);
+        сетка.bounds = границы;
+        матрицаГраницСетки = матрица;
+        гладьГраницСетки = гладь;
+        размахГраницСетки = размах;
     }
 
     void ОбновитьСетку(float время)
     {
+        ОбновитьГраницыСетки();
         float гладь = Гладь;
         bool статична = !_рисоватьВолны || Размах <= 0;
         Matrix4x4 матрица = transform.localToWorldMatrix;
@@ -549,9 +628,8 @@ public class Вода : RunityComponent
             }
             вершиныВолн[i] = вершина;
         }
-        сетка.vertices = вершиныВолн;
+        сетка.SetVertices(вершиныВолн, 0, вершиныВолн.Length, MeshUpdateFlags.DontRecalculateBounds);
         сетка.RecalculateNormals();
-        сетка.RecalculateBounds();
         последняяМатрицаСетки = матрица;
         последняяГладь = гладь;
         сеткаСтатична = статична;
@@ -620,6 +698,7 @@ public class Вода : RunityComponent
 
     void СоздатьСеткуВолн(Bounds границы)
     {
+        исходныеГраницыСетки = границы;
         var вершины = new List<Vector3>();
         var треугольники = new List<int>();
         var текстура = new List<Vector2>();
@@ -654,6 +733,7 @@ public class Вода : RunityComponent
         вершиныВолн = new Vector3[основаВолн.Length];
         сетка = new Mesh { name = "Поверхность воды", hideFlags = HideFlags.DontSave };
         сеткаОбновлена = false;
+        размахГраницСетки = -1;
         сетка.MarkDynamic();
         сетка.SetVertices(вершины);
         сетка.SetUVs(0, текстура);

@@ -58,10 +58,15 @@ public class Сцены : RunityComponent
         }
     }
 
-    static bool НачатьПереход(Func<AsyncOperation> начать)
+    static bool НачатьПереход(Func<AsyncOperation> начать, Action приОтказе = null)
     {
         if (!МожноНачатьПереход) return false;
-        return ЭкранЗагрузки.Начать(начать) || БезопасноНачать(начать) != null;
+        try { return ЭкранЗагрузки.Начать(начать, приОтказе) || БезопасноНачать(начать) != null; }
+        catch (Exception ошибка)
+        {
+            Debug.LogException(ошибка);
+            return false;
+        }
     }
 
     /// <summary>
@@ -98,10 +103,19 @@ public class Сцены : RunityComponent
     /// </summary>
     public static void Запустить(Строка имяСцены) => ПопробоватьЗапустить(имяСцены);
 
-    internal static bool ПопробоватьЗапустить(string имя, Action<Scene> послеЗагрузки = null, Action передЗагрузкой = null)
+    internal static bool ПопробоватьЗапустить(string имя, Action<Scene> послеЗагрузки = null,
+        Action передЗагрузкой = null, Action приОтказе = null)
     {
         if (!ПроверитьНаличиеСцены(имя))
         {
+#if UNITY_EDITOR
+            ПутьВПроекте(имя, out bool неоднозначно);
+            if (неоднозначно)
+            {
+                Консоль.НапечататьОшибку($"Имя сцены «{имя}» неоднозначно. Укажите полный путь к сцене.");
+                return false;
+            }
+#endif
             Консоль.НапечататьОшибку($"Сцены {имя} нет среди зарегистрированных. Вы можете зарегистрировать новые сцены через меню Runity - Список сцен");
             return false;
         }
@@ -113,7 +127,7 @@ public class Сцены : RunityComponent
             if (операция != null && послеЗагрузки != null)
                 операция.completed += _ => послеЗагрузки(SceneManager.GetActiveScene());
             return операция;
-        });
+        }, приОтказе);
     }
 
     static bool ЗагрузитьСцену(Число номер) =>
@@ -188,18 +202,35 @@ public class Сцены : RunityComponent
     }
 
 #if UNITY_EDITOR
-    static string ПутьВПроекте(string имя)
+    static string ПутьВПроекте(string имя) => ПутьВПроекте(имя, out _);
+
+    static string ПутьВПроекте(string имя, out bool неоднозначно)
     {
+        неоднозначно = false;
         if (string.IsNullOrWhiteSpace(имя)) return null;
         if (имя.Contains("/"))
             return AssetDatabase.LoadAssetAtPath<SceneAsset>(имя) != null ? имя : null;
 
+        // Unity выбирает первую сцену с таким именем в списке сборки.
+        // Соблюдаем тот же порядок при запуске в редакторе.
+        foreach (EditorBuildSettingsScene запись in EditorBuildSettings.scenes)
+            if (запись.enabled && System.IO.Path.GetFileNameWithoutExtension(запись.path) == имя &&
+                AssetDatabase.LoadAssetAtPath<SceneAsset>(запись.path) != null)
+                return запись.path;
+
+        string найденныйПуть = null;
         foreach (string guid in AssetDatabase.FindAssets("t:Scene " + имя))
         {
             string путь = AssetDatabase.GUIDToAssetPath(guid);
-            if (System.IO.Path.GetFileNameWithoutExtension(путь) == имя) return путь;
+            if (System.IO.Path.GetFileNameWithoutExtension(путь) != имя) continue;
+            if (найденныйПуть != null && найденныйПуть != путь)
+            {
+                неоднозначно = true;
+                return null;
+            }
+            найденныйПуть = путь;
         }
-        return null;
+        return найденныйПуть;
     }
 #endif
 
@@ -282,7 +313,8 @@ public class Сцены : RunityComponent
         if (string.IsNullOrWhiteSpace(имяСцены)) return false;
 #if UNITY_EDITOR
         // В редакторе можно запускать любые сцены проекта
-        if (ПутьВПроекте(имяСцены) != null) return true;
+        if (ПутьВПроекте(имяСцены, out bool неоднозначно) != null) return true;
+        if (неоднозначно) return false;
 #endif
         return Application.CanStreamedLevelBeLoaded(имяСцены);
     }
