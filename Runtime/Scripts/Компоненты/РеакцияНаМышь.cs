@@ -7,7 +7,7 @@ using UnityEngine;
 /// Запускает события, когда игрок крутит колёсико или двигает мышь: влево, вправо, вверх, вниз. Код писать не нужно.
 /// Нажатия кнопок мыши - в компоненте Реакция на клавишу
 /// </summary>
-[AddComponentMenu("  Runity/ Ввод/Реакция На Мышь")]
+[AddComponentMenu("  Runity/Ввод/Реакция На Мышь")]
 public class РеакцияНаМышь : RunityComponent
 {
     protected override void OnEnable() { }

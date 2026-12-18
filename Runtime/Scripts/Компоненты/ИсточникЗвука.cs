@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(AudioSource))]
-[AddComponentMenu("  Runity/ Эффекты/Источник Звука")]
+[AddComponentMenu("  Runity/Звук/Источник звука")]
 public class ИсточникЗвука : RunityComponent
 {
     void Awake()

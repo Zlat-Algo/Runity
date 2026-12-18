@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CanvasGroup))]
-[AddComponentMenu("  Runity/ Интерфейс/ Основа/Группа Интерфейса")]
+[AddComponentMenu("  Runity/Интерфейс/Основа/Группа Интерфейса")]
 public class ГруппаИнтерфейса : RunityComponent
 {
     protected override void OnEnable() { }

@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(FixedJoint))]
-[AddComponentMenu("  Runity/ Физика 3D/ Соединения/Жёсткое Соединение")]
+[AddComponentMenu("  Runity/Физика 3D/Соединения/Жёсткое Соединение")]
 public class ЖёсткоеСоединение : Соединение3D
 {
 }

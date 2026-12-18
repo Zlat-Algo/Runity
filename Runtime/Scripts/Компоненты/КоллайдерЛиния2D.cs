@@ -6,9 +6,8 @@ using UnityEngine;
 /// <summary>
 /// Физический объём в форме линии
 /// </summary>
-[DisallowMultipleComponent]
 [RequireComponent(typeof(EdgeCollider2D))]
-[AddComponentMenu("  Runity/ Физика 2D/ Коллайдеры/Коллайдер Линия 2D")]
+[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Линия 2D")]
 public class КоллайдерЛиния2D : Коллайдер2D
 {
     /*void Awake()

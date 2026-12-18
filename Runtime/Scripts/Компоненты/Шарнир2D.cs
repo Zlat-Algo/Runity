@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(HingeJoint2D))]
-[AddComponentMenu("  Runity/ Физика 2D/ Соединения/Шарнир 2D")]
+[AddComponentMenu("  Runity/Физика 2D/Соединения/Шарнир 2D")]
 public class Шарнир2D : Соединение2D
 {
     HingeJoint2D шарнир => (HingeJoint2D)оригинальныйКомпонент;

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Button))]
-[AddComponentMenu("  Runity/ Интерфейс/ Элементы/Кнопка Интерфейса")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Кнопка Интерфейса")]
 public class КнопкаИнтерфейса : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Button>();

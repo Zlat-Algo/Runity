@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(DistanceJoint2D))]
-[AddComponentMenu("  Runity/ Физика 2D/ Соединения/Верёвка 2D")]
+[AddComponentMenu("  Runity/Физика 2D/Соединения/Верёвка 2D")]
 public class Верёвка2D : Соединение2D
 {
     DistanceJoint2D верёвка => (DistanceJoint2D)оригинальныйКомпонент;

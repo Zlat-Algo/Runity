@@ -7,7 +7,7 @@ using UnityEngine;
 /// Поверхность, которая сама везёт стоящие на ней объекты, как лента конвейера или эскалатор
 /// </summary>
 [RequireComponent(typeof(SurfaceEffector2D))]
-[AddComponentMenu("  Runity/ Физика 2D/ Зоны/Конвейер")]
+[AddComponentMenu("  Runity/Физика 2D/Зоны/Конвейер")]
 public class Конвейер : Эффектор2D
 {
     protected override bool нуженНетвёрдыйКоллайдер => false;

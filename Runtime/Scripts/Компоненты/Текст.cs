@@ -14,7 +14,7 @@ public enum Выравнивание { СлеваСверху, Сверху, С�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Text))]
-[AddComponentMenu("  Runity/ Интерфейс/ Элементы/Текст")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Текст")]
 public class Текст : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Text>();

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ScrollRect))]
-[AddComponentMenu("  Runity/ Интерфейс/ Основа/Прокрутка")]
+[AddComponentMenu("  Runity/Интерфейс/Основа/Прокрутка")]
 public class Прокрутка : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<ScrollRect>();

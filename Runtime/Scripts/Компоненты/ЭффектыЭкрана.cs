@@ -23,7 +23,7 @@ public enum Тонирование { Нет, Нейтральное, Кино }
 [ExecuteAlways]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Volume))]
-[AddComponentMenu("  Runity/ Эффекты/Эффекты Экрана")]
+[AddComponentMenu("  Runity/Эффекты/Эффекты Экрана")]
 public class ЭффектыЭкрана : RunityComponent
 {
     protected override void OnEnable()

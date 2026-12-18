@@ -11,7 +11,7 @@ public enum ДействиеПриПотереЗдоровья { Удалени�
 /// Хранит здоровье объекта и решает, что будет, когда оно закончится
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/ Бой/Здоровье")]
+[AddComponentMenu("  Runity/Механики/Бой/Здоровье")]
 public class Здоровье : RunityComponent
 {
     protected override void OnEnable() { }

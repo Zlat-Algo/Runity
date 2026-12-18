@@ -7,7 +7,7 @@ using UnityEngine;
 /// Запускает события при нажатии любой клавиши, кнопки мыши или сочетания клавиш (например, Ctrl+S). Код писать не нужно.
 /// Прокрутка колёсика и движение мыши - в компоненте Реакция на мышь
 /// </summary>
-[AddComponentMenu("  Runity/ Ввод/Реакция На Клавишу")]
+[AddComponentMenu("  Runity/Ввод/Реакция На Клавишу")]
 public class РеакцияНаКлавишу : RunityComponent
 {
     protected override void OnEnable() { }

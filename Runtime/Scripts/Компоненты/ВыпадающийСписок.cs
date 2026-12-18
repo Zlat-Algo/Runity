@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Dropdown))]
-[AddComponentMenu("  Runity/ Интерфейс/ Элементы/Выпадающий Список")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Выпадающий Список")]
 public class ВыпадающийСписок : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Dropdown>();

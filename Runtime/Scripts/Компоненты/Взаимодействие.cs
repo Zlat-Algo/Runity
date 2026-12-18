@@ -9,7 +9,7 @@ using UnityEngine.Events;
 /// Игрок может навестись на этот объект и нажать кнопку, чтобы что-то произошло
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/Взаимодействие")]
+[AddComponentMenu("  Runity/Механики/Взаимодействие")]
 public class Взаимодействие : RunityComponent
 {
     protected override void OnEnable() => все.Add(this);

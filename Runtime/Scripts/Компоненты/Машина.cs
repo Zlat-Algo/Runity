@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
-[AddComponentMenu("  Runity/ Передвижение/ Управление игроком/Машина")]
+[AddComponentMenu("  Runity/Транспорт/Машина")]
 public class Машина : RunityComponent
 {
     protected override void OnEnable() { }

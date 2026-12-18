@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>Сохраняет место, включённость, здоровье, счётчики и инвентарь объекта.</summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/Сохраняемый")]
+[AddComponentMenu("  Runity/Механики/Сохраняемый")]
 public class Сохраняемый : RunityComponent
 {
     protected override void OnEnable() { }

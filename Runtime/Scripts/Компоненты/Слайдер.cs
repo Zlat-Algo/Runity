@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Slider))]
-[AddComponentMenu("  Runity/ Интерфейс/ Элементы/Слайдер")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Слайдер")]
 public class Слайдер : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Slider>();

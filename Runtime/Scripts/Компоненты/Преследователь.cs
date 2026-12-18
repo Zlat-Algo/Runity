@@ -8,7 +8,7 @@ using UnityEngine.Serialization;
 /// Объект сам движется к другому объекту
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Передвижение/ Самостоятельное/Преследователь")]
+[AddComponentMenu("  Runity/Передвижение/Самостоятельное/Преследователь")]
 public class Преследователь : RunityComponent, IОбновлениеДанных
 {
     [SerializeField] Transform _цель;

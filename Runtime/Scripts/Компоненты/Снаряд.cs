@@ -12,7 +12,7 @@ public enum ДействиеСнарядаПриПрепятствии { Уни�
 /// Летит вперёд, наносит урон при попадании и уничтожается или отскакивает от препятствий
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/ Бой/Снаряд")]
+[AddComponentMenu("  Runity/Механики/Бой/Снаряд")]
 public class Снаряд : RunityComponent
 {
     protected override void OnEnable() { }

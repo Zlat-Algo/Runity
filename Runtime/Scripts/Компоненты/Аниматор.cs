@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Animator))]
-[AddComponentMenu("  Runity/ Анимация/Аниматор")]
+[AddComponentMenu("  Runity/Анимация/Аниматор")]
 public class Аниматор : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Animator>();

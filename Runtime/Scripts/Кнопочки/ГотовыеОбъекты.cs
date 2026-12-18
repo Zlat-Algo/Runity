@@ -143,10 +143,10 @@ internal static class ГотовыеОбъекты
         Закончить(монета);
     }
 
-    [MenuItem("GameObject/Runity/2D/Монета", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Игровые предметы/Монета", false, -40)]
     static void Монета2D(MenuCommand команда) => Монета(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Монета", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Игровые предметы/Монета", false, -40)]
     static void Монета3D(MenuCommand команда) => Монета(команда, false);
 
     static void Чекпоинт(MenuCommand команда, bool режим2D)
@@ -187,10 +187,10 @@ internal static class ГотовыеОбъекты
         Закончить(точка);
     }
 
-    [MenuItem("GameObject/Runity/2D/Чекпоинт", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Уровень/Чекпоинт", false, -40)]
     static void Чекпоинт2D(MenuCommand команда) => Чекпоинт(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Чекпоинт", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Уровень/Чекпоинт", false, -40)]
     static void Чекпоинт3D(MenuCommand команда) => Чекпоинт(команда, false);
 
     static void Ловушка(MenuCommand команда, bool режим2D)
@@ -215,13 +215,13 @@ internal static class ГотовыеОбъекты
         Закончить(ловушка);
     }
 
-    [MenuItem("GameObject/Runity/2D/Ловушка", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Опасности/Ловушка", false, -40)]
     static void Ловушка2D(MenuCommand команда) => Ловушка(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Ловушка", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Опасности/Ловушка", false, -40)]
     static void Ловушка3D(MenuCommand команда) => Ловушка(команда, false);
 
-    [MenuItem("GameObject/Runity/2D/Враг", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Персонажи/Враг", false, -40)]
     static void Враг2D(MenuCommand команда)
     {
         GameObject враг = Создать(команда, "Враг");
@@ -250,7 +250,7 @@ internal static class ГотовыеОбъекты
         Закончить(враг);
     }
 
-    [MenuItem("GameObject/Runity/3D/Враг", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Враг", false, -40)]
     static void Враг3D(MenuCommand команда)
     {
         GameObject враг = Создать(команда, "Враг");
@@ -320,22 +320,37 @@ internal static class ГотовыеОбъекты
         Закончить(пуля);
     }
 
-    [MenuItem("GameObject/Runity/2D/Пуля", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Игровые предметы/Пуля", false, -40)]
     static void Пуля2D(MenuCommand команда) => Пуля(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Пуля", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Игровые предметы/Пуля", false, -40)]
     static void Пуля3D(MenuCommand команда) => Пуля(команда, false);
 
-    [MenuItem("GameObject/Runity/Передвижение/Игроки/Машина", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Транспорт/Машина", false, -40)]
     static void Машина(MenuCommand команда)
     {
         GameObject машина = Создать(команда, "Машина");
         машина.tag = "Player";
-        GameObject кузов = new GameObject("Кузов");
-        Undo.RegisterCreatedObjectUndo(кузов, "Create Кузов");
-        кузов.transform.SetParent(машина.transform, false);
-        кузов.transform.localPosition = new Vector3(0, 0.5f, 0);
-        Внешность3D(кузов, ФормаМодели.Куб, new Color(0.9f, 0.25f, 0.2f), new Vector3(1.8f, 0.8f, 3.6f));
+        string путьМодели = AssetDatabase.GUIDToAssetPath("7ceee99a12434931bd90d716d64baf64");
+        GameObject образец = AssetDatabase.LoadAssetAtPath<GameObject>(путьМодели);
+        if (образец != null)
+        {
+            GameObject кузов = PrefabUtility.InstantiatePrefab(образец) as GameObject;
+            if (кузов == null) кузов = Object.Instantiate(образец);
+            Undo.RegisterCreatedObjectUndo(кузов, "Создать модель машины");
+            кузов.name = "Кузов";
+            кузов.transform.SetParent(машина.transform, false);
+            кузов.transform.localPosition = new Vector3(0, 0.1f, 0);
+            кузов.transform.localScale = Vector3.one * 1.1f;
+        }
+        else
+        {
+            GameObject кузов = new GameObject("Кузов");
+            Undo.RegisterCreatedObjectUndo(кузов, "Создать кузов");
+            кузов.transform.SetParent(машина.transform, false);
+            кузов.transform.localPosition = new Vector3(0, 0.5f, 0);
+            Внешность3D(кузов, ФормаМодели.Куб, new Color(0.9f, 0.25f, 0.2f), new Vector3(1.8f, 0.8f, 3.6f));
+        }
         машина.AddComponent<КоллайдерКуб>();
         BoxCollider коробка = машина.GetComponent<BoxCollider>();
         коробка.center = new Vector3(0, 0.5f, 0);
@@ -391,10 +406,10 @@ internal static class ГотовыеОбъекты
         Закончить(лестница);
     }
 
-    [MenuItem("GameObject/Runity/2D/Лестница", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Уровень/Лестница", false, -40)]
     static void Лестница2D(MenuCommand команда) => Лестница(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Лестница", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Уровень/Лестница", false, -40)]
     static void Лестница3D(MenuCommand команда) => Лестница(команда, false);
 
     static void Земля(MenuCommand команда, bool режим2D)
@@ -415,10 +430,10 @@ internal static class ГотовыеОбъекты
         Закончить(земля);
     }
 
-    [MenuItem("GameObject/Runity/2D/Земля", false, -41)]
+    [MenuItem("GameObject/Runity/2D/Окружение/Земля", false, -41)]
     static void Земля2D(MenuCommand команда) => Земля(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Земля", false, -41)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Земля", false, -41)]
     static void Земля3D(MenuCommand команда) => Земля(команда, false);
 
     // Аптечка: лечит того, кто в неё вошёл, прячется и через несколько секунд появляется снова
@@ -446,20 +461,29 @@ internal static class ГотовыеОбъекты
         Закончить(аптечка);
     }
 
-    [MenuItem("GameObject/Runity/2D/Аптечка", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Игровые предметы/Аптечка", false, -40)]
     static void Аптечка2D(MenuCommand команда) => Аптечка(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Аптечка", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Игровые предметы/Аптечка", false, -40)]
     static void Аптечка3D(MenuCommand команда) => Аптечка(команда, false);
 
     // Вода: полупрозрачный объём, в котором физические тела всплывают и качаются на волнах
-    [MenuItem("GameObject/Runity/3D/Вода", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Вода", false, -40)]
     static void Вода3D(MenuCommand команда)
     {
         GameObject вода = Создать(команда, "Вода");
         Внешность3D(вода, ФормаМодели.Куб, new Color(0.2f, 0.5f, 0.9f, 0.5f), new Vector3(20, 4, 20));
         Material материал = вода.GetComponent<MeshRenderer>().sharedMaterial;
+        Material образец = Resources.Load<Material>("Runity/Вода");
+        if (образец != null)
+        {
+            вода.GetComponent<MeshRenderer>().sharedMaterial = образец;
+            Object.DestroyImmediate(материал);
+            материал = null;
+        }
         // Прозрачность в URP: тип поверхности «прозрачная»
+        if (материал != null)
+        {
         материал.SetFloat("_Surface", 1);
         материал.SetFloat("_Smoothness", 0.9f);
         материал.SetFloat("_Blend", 0);
@@ -469,6 +493,7 @@ internal static class ГотовыеОбъекты
         материал.SetFloat("_ZWrite", 0);
         материал.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
         материал.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        }
         вода.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         вода.AddComponent<КоллайдерКуб>();
         вода.GetComponent<Collider>().isTrigger = true;
@@ -477,7 +502,7 @@ internal static class ГотовыеОбъекты
     }
 
     // Вода 2D: в ней физические тела всплывают (эффектор плавучести Unity)
-    [MenuItem("GameObject/Runity/2D/Вода", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Окружение/Вода", false, -40)]
     static void Вода2DОбъект(MenuCommand команда)
     {
         GameObject вода = Создать(команда, "Вода");

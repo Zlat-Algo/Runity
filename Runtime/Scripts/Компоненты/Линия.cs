@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(LineRenderer))]
-[AddComponentMenu("  Runity/ Эффекты/Линия")]
+[AddComponentMenu("  Runity/Эффекты/Линия")]
 public class Линия : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<LineRenderer>();

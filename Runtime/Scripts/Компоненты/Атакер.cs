@@ -22,7 +22,7 @@ public enum КудаАтаковать { КудаСмотрит, НаМышку,
 /// Наносит урон компоненту Здоровье у других объектов: вблизи или снарядами
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/ Бой/Атакер")]
+[AddComponentMenu("  Runity/Механики/Бой/Атакер")]
 public class Атакер : RunityComponent
 {
     protected override void OnEnable() { }

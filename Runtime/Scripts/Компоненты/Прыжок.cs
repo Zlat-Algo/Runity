@@ -9,7 +9,7 @@ using UnityEngine;
 /// Объект подпрыгивает по кнопке. Нужно физическое тело
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Передвижение/ Управление игроком/Прыжок")]
+[AddComponentMenu("  Runity/Передвижение/Управление игроком/Прыжок")]
 public class Прыжок : RunityComponent
 {
     protected override void OnEnable() { }

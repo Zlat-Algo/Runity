@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Показывает в тексте значение любого поля любого компонента: здоровье, количество монет, скорость и так далее
 /// </summary>
-[AddComponentMenu("  Runity/ Интерфейс/ Элементы/Вывод Значения")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Вывод Значения")]
 public class ВыводЗначения : RunityComponent
 {
     protected override void OnEnable() { }

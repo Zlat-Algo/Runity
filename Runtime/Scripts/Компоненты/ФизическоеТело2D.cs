@@ -12,7 +12,7 @@ public enum РежимФизическогоТела { Динамичное, П�
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Физика 2D/Физическое Тело 2D")]
+[AddComponentMenu("  Runity/Физика 2D/Физическое Тело 2D")]
 public class ФизическоеТело2D : ФизическоеТелоЛюбое
 {
     internal bool eventFoldout = false;
@@ -275,6 +275,8 @@ internal class ФизическоеТело2DEditor : RunityEditor<Физиче�
 
         Пробел();
 
+        Отметить("теги", "_теги", "приНачалеСтолкновения", "приПродолженииСтолкновения",
+            "приКонцеСтолкновения", "приНачалеПересечения", "приПродолженииПересечения", "приКонцеПересечения");
         компонент.eventFoldout = EditorGUILayout.BeginFoldoutHeaderGroup(компонент.eventFoldout, "События");
         if (компонент.eventFoldout)
         {

@@ -22,8 +22,9 @@ internal static class МатериалыКоллайдеров
             dynamicFriction = трение,
             staticFriction = трение,
             bounciness = Mathf.Min(1, упругость),
-            // Скользкий коллайдер делает скользким касание (лёд), а цепкий - цепким (резина): побеждает тот, кто отличается от обычного
-            frictionCombine = трение < 0.6f ? PhysicsMaterialCombine.Minimum : PhysicsMaterialCombine.Maximum,
+            // Среднее даёт предсказуемое сочетание двух поверхностей. Для другого правила
+            // можно назначить ФизическийМатериал с явным способом сочетания.
+            frictionCombine = PhysicsMaterialCombine.Average,
             // Упругость коллайдера - это то, как от него отскакивают: батут отталкивает, даже если упавший на него мяч не прыгучий
             bounceCombine = PhysicsMaterialCombine.Maximum,
         };
@@ -36,7 +37,12 @@ internal static class МатериалыКоллайдеров
     {
         var ключ = Ключ(трение, упругость);
         if (материалы2D.TryGetValue(ключ, out PhysicsMaterial2D материал) && материал != null) return материал;
-        материал = new PhysicsMaterial2D($"Трение {трение:0.##}, упругость {упругость:0.##}") { friction = трение, bounciness = упругость };
+        материал = new PhysicsMaterial2D($"Трение {трение:0.##}, упругость {упругость:0.##}")
+        {
+            friction = трение, bounciness = упругость,
+            frictionCombine = PhysicsMaterialCombine2D.Average,
+            bounceCombine = PhysicsMaterialCombine2D.Maximum
+        };
         материалы2D[ключ] = материал;
         return материал;
     }

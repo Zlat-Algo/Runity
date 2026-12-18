@@ -9,7 +9,7 @@ using UnityEngine;
 /// Панели - это Группы интерфейса: меню показывает и прячет их само
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Интерфейс/ Основа/Игровое Меню")]
+[AddComponentMenu("  Runity/Интерфейс/Основа/Игровое Меню")]
 public class ИгровоеМеню : RunityComponent
 {
     protected override void OnEnable() { }

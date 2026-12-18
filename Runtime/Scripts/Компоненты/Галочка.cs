@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Toggle))]
-[AddComponentMenu("  Runity/ Интерфейс/ Элементы/Галочка")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Галочка")]
 public class Галочка : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Toggle>();

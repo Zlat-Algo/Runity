@@ -6,9 +6,8 @@ using UnityEngine;
 /// <summary>
 /// Физический объём в форме капсулы
 /// </summary>
-[DisallowMultipleComponent]
 [RequireComponent(typeof(CapsuleCollider2D))]
-[AddComponentMenu("  Runity/ Физика 2D/ Коллайдеры/Коллайдер Капсула 2D")]
+[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Капсула 2D")]
 public class КоллайдерКапсула2D : Коллайдер2D
 {
     /*void Awake()

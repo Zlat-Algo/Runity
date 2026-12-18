@@ -22,7 +22,7 @@ public enum ПодстройкаПодЭкран { ВсёВидно, БезПу�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster))]
-[AddComponentMenu("  Runity/ Интерфейс/ Основа/Интерфейс")]
+[AddComponentMenu("  Runity/Интерфейс/Основа/Интерфейс")]
 public class Интерфейс : RunityComponent
 {
     void Awake()

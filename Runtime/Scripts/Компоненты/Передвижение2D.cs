@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело2D))]
-[AddComponentMenu("  Runity/ Передвижение/ Управление игроком/Передвижение 2D")]
+[AddComponentMenu("  Runity/Передвижение/Управление игроком/Передвижение 2D")]
 public class Передвижение2D : Передвижение
 {
     protected override void OnEnable() { }

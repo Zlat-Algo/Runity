@@ -67,6 +67,14 @@ public class ФизическийМатериал : ScriptableObject
         _ => PhysicsMaterialCombine.Average
     };
 
+    static PhysicsMaterialCombine2D Сочетание2D(СочетаниеФизики сочетание) => сочетание switch
+    {
+        СочетаниеФизики.Наименьшее => PhysicsMaterialCombine2D.Minimum,
+        СочетаниеФизики.Наибольшее => PhysicsMaterialCombine2D.Maximum,
+        СочетаниеФизики.Произведение => PhysicsMaterialCombine2D.Multiply,
+        _ => PhysicsMaterialCombine2D.Average
+    };
+
     // Материалы Unity хранятся внутри этого ассета, поэтому не теряются и попадают в сборку
     void Создать()
     {
@@ -109,6 +117,8 @@ public class ФизическийМатериал : ScriptableObject
         {
             _для2D.friction = _трение;
             _для2D.bounciness = _упругость;
+            _для2D.frictionCombine = Сочетание2D(_сочетаниеТрения);
+            _для2D.bounceCombine = Сочетание2D(_сочетаниеУпругости);
             _для2D.name = name;
         }
 #if UNITY_EDITOR

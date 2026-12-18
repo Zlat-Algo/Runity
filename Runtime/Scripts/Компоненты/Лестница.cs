@@ -9,7 +9,7 @@ using UnityEngine;
 /// Работает с Персонажем (3D) и с физическим телом 2D (Передвижение 2D). Нужен коллайдер-триггер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Передвижение/Лестница")]
+[AddComponentMenu("  Runity/Передвижение/Лестница")]
 public class Лестница : RunityComponent
 {
     protected override void OnEnable() { }

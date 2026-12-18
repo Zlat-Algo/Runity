@@ -6,16 +6,15 @@ using UnityEngine;
 /// <summary>
 /// Физический объём, повторяющий форму спрайта
 /// </summary>
-[DisallowMultipleComponent]
 [RequireComponent(typeof(PolygonCollider2D))]
-[AddComponentMenu("  Runity/ Физика 2D/ Коллайдеры/Коллайдер Полигональный 2D")]
+[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Полигональный 2D")]
 public class КоллайдерПолигональный2D : Коллайдер2D
 {
     protected override void Awake()
     {
         //оригинальныйКомпонент = GetComponent<BoxCollider2D>();
         base.Awake();
-        ((PolygonCollider2D)оригинал).autoTiling = true;
+        if (оригинал is PolygonCollider2D полигон) полигон.autoTiling = true;
     }
     /*void OnValidate() => Awake();
     public BoxCollider2D оригинал => (BoxCollider2D)оригинальныйКомпонент;

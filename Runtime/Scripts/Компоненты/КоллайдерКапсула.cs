@@ -6,9 +6,8 @@ using UnityEngine;
 /// <summary>
 /// Физический объём в форме капсулы. Лучше всего подходит для персонажей
 /// </summary>
-[DisallowMultipleComponent]
 [RequireComponent(typeof(CapsuleCollider))]
-[AddComponentMenu("  Runity/ Физика 3D/ Коллайдеры/Коллайдер Капсула")]
+[AddComponentMenu("  Runity/Физика 3D/Коллайдеры/Коллайдер Капсула")]
 public class КоллайдерКапсула : Коллайдер3D
 {
     CapsuleCollider капсула => (CapsuleCollider)оригинальныйКомпонент;

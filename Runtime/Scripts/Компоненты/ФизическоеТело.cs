@@ -2,16 +2,21 @@
 using UnityEditor;
 #endif
 using UnityEngine;
+using System.Collections.Generic;
 
 /// <summary>
 /// Объект подчиняется физике в 3D и что-то делает при столкновениях и пересечениях
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Физика 3D/Физическое Тело")]
+[AddComponentMenu("  Runity/Физика 3D/Физическое Тело")]
 public class ФизическоеТело : ФизическоеТелоЛюбое
 {
-    void Awake() => оригинальныйКомпонент = GetComponent<Rigidbody>();
+    void Awake()
+    {
+        оригинальныйКомпонент = GetComponent<Rigidbody>();
+        if (Application.isPlaying) ПроверитьПлотность();
+    }
     void OnValidate() => Awake();
     /// <summary>
     /// Оригинальный компонент Unity
@@ -44,7 +49,102 @@ public class ФизическоеТело : ФизическоеТелоЛюбо
     public Дробное масса
     {
         get => оригинал.mass;
-        set => оригинал.mass = value;
+        set
+        {
+            _использоватьПлотность = false;
+            оригинал.mass = value;
+        }
+    }
+
+    [SerializeField] bool _использоватьПлотность;
+    [SerializeField, Min(0.0001f)] float _плотность = 1;
+    readonly List<Collider> коллайдерыПлотности = new();
+    int последняяФорма;
+    bool формаИзвестна;
+
+    /// <summary>Вычислять массу по плотности и объёму коллайдеров тела.</summary>
+    public Флажок использоватьПлотность
+    {
+        get => _использоватьПлотность;
+        set { _использоватьПлотность = value; формаИзвестна = false; ПроверитьПлотность(); }
+    }
+
+    /// <summary>Масса одного кубического метра. Учитываются коллайдеры этого тела, включая дочерние.</summary>
+    public Дробное плотность
+    {
+        get => _плотность;
+        set { _плотность = Mathf.Max(0.0001f, value); формаИзвестна = false; ПроверитьПлотность(); }
+    }
+
+    /// <summary>Рассчитать массу заново по текущим коллайдерам. Возвращает нет, если объёма нет.</summary>
+    public bool ПересчитатьМассуПоПлотности()
+    {
+        if (оригинальныйКомпонент == null) оригинальныйКомпонент = GetComponent<Rigidbody>();
+        _использоватьПлотность = true;
+        формаИзвестна = false;
+        return ПроверитьПлотность();
+    }
+
+    // Проверяем геометрию только в режиме плотности. Коллайдеры другого Rigidbody не входят в тело.
+    internal bool ПроверитьПлотность(System.Action передЗаписью = null)
+    {
+        if (!_использоватьПлотность || оригинальныйКомпонент == null) return false;
+        GetComponentsInChildren(false, коллайдерыПлотности);
+        unchecked
+        {
+            int хэш = _плотность.GetHashCode();
+            bool естьОбъём = false;
+            foreach (Collider часть in коллайдерыПлотности)
+            {
+                if (!часть.enabled || часть.isTrigger || часть.attachedRigidbody != оригинал) continue;
+                if (!ОбъёмыКоллайдеров.Поддерживается(часть)) continue;
+                естьОбъём = true;
+                хэш = хэш * 31 + часть.GetHashCode();
+                хэш = хэш * 31 + часть.transform.lossyScale.GetHashCode();
+                if (часть is BoxCollider коробка) хэш = хэш * 31 + коробка.size.GetHashCode();
+                else if (часть is SphereCollider сфера) хэш = хэш * 31 + сфера.radius.GetHashCode();
+                else if (часть is CapsuleCollider капсула)
+                    хэш = ((хэш * 31 + капсула.radius.GetHashCode()) * 31 + капсула.height.GetHashCode()) * 31 + капсула.direction;
+                else if (часть is MeshCollider модель)
+                    хэш = (хэш * 31 + модель.sharedMesh.GetHashCode()) * 31 + модель.sharedMesh.bounds.size.GetHashCode();
+            }
+            if (!естьОбъём) { формаИзвестна = false; return false; }
+            if (формаИзвестна && хэш == последняяФорма) return false;
+            передЗаписью?.Invoke();
+            double объём = 0;
+            foreach (Collider часть in коллайдерыПлотности)
+                if (часть.enabled && !часть.isTrigger && часть.attachedRigidbody == оригинал)
+                    объём += ОбъёмыКоллайдеров.Объём(часть);
+            if (объём <= 0) { формаИзвестна = false; return false; }
+            оригинал.mass = Mathf.Clamp((float)(объём * _плотность), 0.0001f, 1e15f);
+            последняяФорма = хэш;
+            формаИзвестна = true;
+            return true;
+        }
+    }
+
+    void FixedUpdate() => ПроверитьПлотность();
+
+    /// <summary>Unity сама вычисляет центр тяжести по коллайдерам тела.</summary>
+    public Флажок автоЦентрТяжести
+    {
+        get => оригинал.automaticCenterOfMass;
+        set { if (value) оригинал.ResetCenterOfMass(); else оригинал.automaticCenterOfMass = false; }
+    }
+
+    /// <summary>Центр тяжести в координатах объекта. Изменение включает ручной режим.</summary>
+    public Направление3D центрТяжести
+    {
+        get => оригинал.centerOfMass;
+        set => оригинал.centerOfMass = value;
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Rigidbody тело = GetComponent<Rigidbody>();
+        if (тело == null) return;
+        Gizmos.color = new Color(1, 0.65f, 0.12f, 1);
+        Gizmos.DrawWireSphere(тело.worldCenterOfMass, 0.12f);
     }
 
     /// <summary>
@@ -235,11 +335,34 @@ internal class ФизическоеТелоEditor : RunityEditor<Физичес�
 
         if (компонент.подчиняетсяФизике)
         {
-            Синхрополе("Масса", x => x.масса,
-                (title, value) => EditorGUILayout.FloatField(title, value));
+            Синхрополе("Масса по плотности", x => x.использоватьПлотность,
+                (title, value) => EditorGUILayout.Toggle(title, value), записатьОбёртку: true);
+            Отметить("использоватьПлотность", "плотность", "масса");
+            if (компонент.использоватьПлотность)
+            {
+                Синхрополе("Плотность (кг/м³)", x => x.плотность,
+                    (title, value) => EditorGUILayout.FloatField(title, value), записатьОбёртку: true);
+                foreach (ФизическоеТело тело in components)
+                    if (!Application.isPlaying && тело.ПроверитьПлотность(() => Undo.RecordObject(тело.оригинал, "Пересчитать массу")))
+                    {
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(тело.оригинал);
+                        EditorUtility.SetDirty(тело.оригинал);
+                    }
+                using (new EditorGUI.DisabledScope(true))
+                    EditorGUILayout.FloatField("Масса", компонент.масса);
+            }
+            else Синхрополе("Масса", x => x.масса,
+                (title, value) => EditorGUILayout.FloatField(title, value), записатьОбёртку: true);
             Синхрополе("Гравитация", x => x.гравитация,
                 (title, value) => EditorGUILayout.Toggle(title, value));
 
+            Пробел();
+
+            Синхрополе("Автоцентр тяжести", x => x.автоЦентрТяжести,
+                (title, value) => EditorGUILayout.Toggle(title, value));
+            if (!компонент.автоЦентрТяжести)
+                Синхрополе("Центр тяжести", x => x.центрТяжести,
+                    (title, value) => EditorGUILayout.Vector3Field(title, value));
             Пробел();
 
             Синхрополе("Движение", x => x.движение,
@@ -259,6 +382,8 @@ internal class ФизическоеТелоEditor : RunityEditor<Физичес�
 
         Пробел();
 
+        Отметить("теги", "_теги", "приНачалеСтолкновения", "приПродолженииСтолкновения",
+            "приКонцеСтолкновения", "приНачалеПересечения", "приПродолженииПересечения", "приКонцеПересечения");
         eventFoldout = EditorGUILayout.BeginFoldoutHeaderGroup(eventFoldout, "События");
         if (eventFoldout)
         {

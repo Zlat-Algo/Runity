@@ -8,7 +8,7 @@ using UnityEngine;
 /// Замечает объекты, которые попали в конус перед этим объектом, и запускает события
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/Поле Зрения")]
+[AddComponentMenu("  Runity/Механики/Поле Зрения")]
 public class ПолеЗрения : RunityComponent
 {
     protected override void OnEnable() { }

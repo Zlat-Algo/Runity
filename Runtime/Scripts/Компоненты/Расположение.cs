@@ -18,7 +18,7 @@ public enum ПривязкаПоВысоте { Сверху, ПоЦентру, �
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RectTransform))]
-[AddComponentMenu("  Runity/ Интерфейс/ Основа/Расположение")]
+[AddComponentMenu("  Runity/Интерфейс/Основа/Расположение")]
 public class Расположение : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<RectTransform>();

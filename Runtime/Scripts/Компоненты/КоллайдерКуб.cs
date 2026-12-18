@@ -6,9 +6,8 @@ using UnityEngine;
 /// <summary>
 /// Физический объём в форме коробки
 /// </summary>
-[DisallowMultipleComponent]
 [RequireComponent(typeof(BoxCollider))]
-[AddComponentMenu("  Runity/ Физика 3D/ Коллайдеры/Коллайдер Куб")]
+[AddComponentMenu("  Runity/Физика 3D/Коллайдеры/Коллайдер Куб")]
 public class КоллайдерКуб : Коллайдер3D
 {
     BoxCollider коробка => (BoxCollider)оригинальныйКомпонент;

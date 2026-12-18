@@ -35,7 +35,7 @@ public enum НаправлениеЗаполнения { Вправо, Влев�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Image))]
-[AddComponentMenu("  Runity/ Интерфейс/ Элементы/Картинка")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Картинка")]
 public class Картинка : RunityComponent, IMeshModifier
 {
     const string guidБелогоКвадрата = "1c08e50202374ce42bca6cb30aa4bbbf";

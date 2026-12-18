@@ -13,7 +13,7 @@ public enum ФормаМодели { Куб, Сфера, Капсула, Цил�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-[AddComponentMenu("  Runity/ Визуал/ 3D/Моделлер")]
+[AddComponentMenu("  Runity/Графика/3D/Моделлер")]
 public class Моделлер : RunityComponent
 {
     [SerializeField, HideInInspector] MeshFilter _meshFilter;

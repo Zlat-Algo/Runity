@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(SpringJoint))]
-[AddComponentMenu("  Runity/ Физика 3D/ Соединения/Пружина")]
+[AddComponentMenu("  Runity/Физика 3D/Соединения/Пружина")]
 public class Пружина : Соединение3D
 {
     SpringJoint пружина => (SpringJoint)оригинальныйКомпонент;

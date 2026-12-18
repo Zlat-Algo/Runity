@@ -7,7 +7,7 @@ using UnityEngine;
 /// Зона с водой: лёгкие объекты всплывают, тяжёлые тонут, а течение может их сносить
 /// </summary>
 [RequireComponent(typeof(BuoyancyEffector2D))]
-[AddComponentMenu("  Runity/ Физика 2D/ Зоны/Вода 2D")]
+[AddComponentMenu("  Runity/Окружение/Вода 2D")]
 public class Вода2D : Эффектор2D
 {
     protected override bool нуженНетвёрдыйКоллайдер => true;

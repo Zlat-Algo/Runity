@@ -73,6 +73,15 @@ public class РедакторКартинок : EditorWindow
     [MenuItem("Runity/Редакторы/Редактор картинок", false, 49)]
     static void ОткрытьПустой() => Открыть(null);
 
+    [MenuItem("Assets/Runity/Редакторы/Новая картинка", false, 198)]
+    static void СоздатьКартинку()
+    {
+        var окно = GetWindow<РедакторКартинок>("Редактор картинок");
+        окно.minSize = new Vector2(620, 460);
+        if (!окно.изменено || EditorUtility.DisplayDialog("Редактор картинок", "Закрыть несохранённую картинку?", "Создать", "Отмена"))
+            окно.Новая(256, 256);
+    }
+
     /// <summary>
     /// Открывает картинку в редакторе
     /// </summary>
@@ -191,8 +200,10 @@ public class РедакторКартинок : EditorWindow
         if (GUILayout.Button(new GUIContent("↷", "Повторить (Ctrl+Y)"), EditorStyles.toolbarButton, GUILayout.Width(26))) Повторить();
         GUI.enabled = пиксели != null;
         GUILayout.Space(8);
-        if (GUILayout.Button(new GUIContent("Картинка ▾", "Отражение, поворот, размер, удаление фона"), EditorStyles.toolbarDropDown)) МенюКартинки();
-        if (GUILayout.Button(new GUIContent("Выделение ▾", "Выделить всё, снять, обратить, удалить, обрезать"), EditorStyles.toolbarDropDown)) МенюВыделения();
+        if (GUILayout.Button(new GUIContent("Картинка", "Отражение, поворот, размер, удаление фона"), EditorStyles.toolbarDropDown)) МенюКартинки();
+        if (GUILayout.Button(new GUIContent("Выделение", "Выделить всё, снять, обратить, удалить, обрезать"), EditorStyles.toolbarDropDown)) МенюВыделения();
+        if (GUILayout.Button(new GUIContent("Атлас", "Собрать атлас из картинок в Project"), EditorStyles.toolbarButton))
+            EditorApplication.ExecuteMenuItem("Runity/Редакторы/Атлас картинок");
         GUI.enabled = true;
         GUILayout.FlexibleSpace();
         if (GUILayout.Button(new GUIContent("По размеру окна", "Показать картинку целиком"), EditorStyles.toolbarButton) && пиксели != null) ВписатьВОкно();
@@ -425,22 +436,52 @@ public class РедакторКартинок : EditorWindow
         // Контур лассо, пера или прямоугольника, который сейчас рисуется
         if (точкиКонтура.Count > 0)
         {
-            Handles.color = new Color(0.3f, 0.7f, 1f);
             Vector3[] точки = new Vector3[точкиКонтура.Count + (инструмент == ИнструментКартинки.Перо ? 1 : 0)];
             for (int i = 0; i < точкиКонтура.Count; i++) точки[i] = ВОкно(вОкне, точкиКонтура[i]);
             if (инструмент == ИнструментКартинки.Перо) точки[точки.Length - 1] = ВОкно(вОкне, мышьВКартинке);
-            Handles.DrawAAPolyLine(2, точки);
+            for (int i = 1; i < точки.Length; i++) ЛинияGUI(точки[i - 1], точки[i], new Color(0.3f, 0.7f, 1f), 2);
             if (инструмент == ИнструментКартинки.Перо) foreach (Vector2 т in точкиКонтура) EditorGUI.DrawRect(new Rect(ВОкно(вОкне, т).x - 2, ВОкно(вОкне, т).y - 2, 4, 4), Color.white);
         }
         if (рисуем && инструмент == ИнструментКартинки.Выделение)
         {
             Vector3 а = ВОкно(вОкне, начало), б = ВОкно(вОкне, прошлая);
-            Handles.color = new Color(0.3f, 0.7f, 1f);
-            Handles.DrawAAPolyLine(2, а, new Vector3(б.x, а.y), б, new Vector3(а.x, б.y), а);
+            РамкаGUI(а, б, new Color(0.3f, 0.7f, 1f));
         }
     }
 
     Vector3 ВОкно(Rect вОкне, Vector2 точка) => new Vector3(вОкне.x + точка.x * масштаб, вОкне.y + (в - точка.y) * масштаб);
+
+    static void ЛинияGUI(Vector2 а, Vector2 б, Color цвет, float толщина)
+    {
+        Vector2 разница = б - а;
+        if (разница.sqrMagnitude < 0.0001f) return;
+        Matrix4x4 прежняя = GUI.matrix;
+        GUIUtility.RotateAroundPivot(Mathf.Atan2(разница.y, разница.x) * Mathf.Rad2Deg, а);
+        EditorGUI.DrawRect(new Rect(а.x, а.y - толщина / 2, разница.magnitude, толщина), цвет);
+        GUI.matrix = прежняя;
+    }
+
+    static void РамкаGUI(Vector2 а, Vector2 б, Color цвет)
+    {
+        Vector2 в = new Vector2(б.x, а.y), г = new Vector2(а.x, б.y);
+        ЛинияGUI(а, в, цвет, 1);
+        ЛинияGUI(в, б, цвет, 1);
+        ЛинияGUI(б, г, цвет, 1);
+        ЛинияGUI(г, а, цвет, 1);
+    }
+
+    static void КругGUI(Vector2 центр, float радиус, Color цвет)
+    {
+        int шагов = Mathf.Clamp(Mathf.CeilToInt(радиус * 1.5f), 24, 128);
+        Vector2 прошлая = центр + Vector2.right * радиус;
+        for (int i = 1; i <= шагов; i++)
+        {
+            float угол = i * Mathf.PI * 2 / шагов;
+            Vector2 точка = центр + new Vector2(Mathf.Cos(угол), Mathf.Sin(угол)) * радиус;
+            ЛинияGUI(прошлая, точка, цвет, 1);
+            прошлая = точка;
+        }
+    }
 
     void НарисоватьКурсор(Rect вОкне, Vector2 мышь)
     {
@@ -449,10 +490,22 @@ public class РедакторКартинок : EditorWindow
         if (кистевой)
         {
             float радиус = Mathf.Max(1, размер * масштаб / 2);
-            Handles.color = new Color(1, 1, 1, 0.8f);
-            Handles.DrawWireDisc(мышь, Vector3.forward, радиус);
-            Handles.color = new Color(0, 0, 0, 0.6f);
-            Handles.DrawWireDisc(мышь, Vector3.forward, радиус + 1);
+            if (инструмент == ИнструментКартинки.Карандаш)
+            {
+                int размерПикселей = Mathf.Max(1, Mathf.RoundToInt(размер));
+                int сдвигПикселей = (размерПикселей - 1) / 2;
+                Vector2 началоПикселей = new Vector2(Mathf.FloorToInt(мышьВКартинке.x) - сдвигПикселей,
+                    Mathf.FloorToInt(мышьВКартинке.y) - сдвигПикселей);
+                if (размерПикселей <= 2)
+                    РамкаGUI(ВОкно(вОкне, началоПикселей), ВОкно(вОкне, началоПикселей + Vector2.one * размерПикселей), Color.white);
+                else
+                    КругGUI(ВОкно(вОкне, началоПикселей + Vector2.one * (размерПикселей / 2f)), радиус, Color.white);
+            }
+            else
+            {
+                КругGUI(мышь, радиус + 1, new Color(0, 0, 0, 0.8f));
+                КругGUI(мышь, радиус, new Color(1, 1, 1, 0.9f));
+            }
         }
         else
         {

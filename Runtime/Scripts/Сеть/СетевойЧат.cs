@@ -32,7 +32,7 @@ public class СообщениеЧата
 /// Сетевой объект для чата не нужен
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Сеть/Сетевой Чат")]
+[AddComponentMenu("  Runity/Сеть/Сетевой Чат")]
 public class СетевойЧат : RunityComponent
 {
     protected override void OnEnable() { }

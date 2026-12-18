@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// Проигрывает Кадровую анимацию на Спрайтере или картинке интерфейса на этом объекте
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Анимация/Проигрыватель Кадров")]
+[AddComponentMenu("  Runity/Анимация/Проигрыватель Кадров")]
 public class ПроигрывательКадров : RunityComponent
 {
     protected override void OnEnable()

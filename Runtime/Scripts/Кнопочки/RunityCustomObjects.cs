@@ -34,13 +34,13 @@ public class RunityCustomObjects
         return newObj;
     }
 
-    [MenuItem("GameObject/Runity/Пустышка", false, -151)]
+    [MenuItem("GameObject/Runity/Объекты/Пустышка", false, -151)]
     private static void Пустой(MenuCommand menuCommand)
     {
         CreateObject(menuCommand, "Пустышка");
     }
 
-    [MenuItem("GameObject/Runity/2D/Спрайтер", false, -101)]
+    [MenuItem("GameObject/Runity/2D/Графика/Спрайтер", false, -101)]
     private static void Спрайт(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Спрайтер");
@@ -48,7 +48,7 @@ public class RunityCustomObjects
         newObj.AddComponent<Спрайтер>().СпрайтБелогоКвадрата();
     }
 
-    [MenuItem("GameObject/Runity/2D/Спрайтер с физикой", false, -101)]
+    [MenuItem("GameObject/Runity/2D/Графика/Спрайтер с физикой", false, -101)]
     private static void СпрайтСФизикой(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Спрайтер");
@@ -58,7 +58,7 @@ public class RunityCustomObjects
         newObj.AddComponent<КоллайдерПрямоугольник2D>();
     }
 
-    [MenuItem("GameObject/Runity/Спавнер", false, 0)]
+    [MenuItem("GameObject/Runity/Объекты/Спавнер", false, 0)]
     private static void Спавнер(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Спавнер");
@@ -66,7 +66,7 @@ public class RunityCustomObjects
         newObj.AddComponent<Спавнер>();
     }
 
-    [MenuItem("GameObject/Runity/Управление", false, -51)]
+    [MenuItem("GameObject/Runity/Ввод/Управление", false, -51)]
     private static void Управление(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Управление");
@@ -162,7 +162,7 @@ public class RunityCustomObjects
         НастроитьТело2D(newObj, false);
     }
 
-    [MenuItem("GameObject/Runity/2D/Камера 2D", false, 0)]
+    [MenuItem("GameObject/Runity/2D/Камеры/Камера 2D", false, 0)]
     private static void Камера2D(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Камера");
@@ -174,7 +174,7 @@ public class RunityCustomObjects
         СделатьГлавнойКамерой(newObj, false);
     }
 
-    [MenuItem("GameObject/Runity/3D/Камера 3D", false, 0)]
+    [MenuItem("GameObject/Runity/3D/Камеры/Камера 3D", false, 0)]
     private static void Камера3D(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Камера");
@@ -217,7 +217,7 @@ public class RunityCustomObjects
     static bool ЭтоСтандартнаяКамера(Camera камера) => камера.transform.childCount == 0 &&
         камера.GetComponents<Component>().All(к => к is Transform || к is Camera || к is AudioListener || к.GetType().Name == "UniversalAdditionalCameraData");
 
-    [MenuItem("GameObject/Runity/3D/Моделлер", false, -101)]
+    [MenuItem("GameObject/Runity/3D/Графика/Моделлер", false, -101)]
     private static void Моделлер(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Моделлер");
@@ -251,7 +251,7 @@ public class RunityCustomObjects
         }
     }
 
-    [MenuItem("GameObject/Runity/2D/Тайлер", false, -101)]
+    [MenuItem("GameObject/Runity/2D/Графика/Тайлер", false, -101)]
     private static void СоздатьТайлер(MenuCommand menuCommand)
     {
         GameObject сетка = CreateObject(menuCommand, "Сетка");
@@ -331,7 +331,7 @@ public class RunityCustomObjects
         CreateObject(menuCommand, "Глобальный свет 2D").AddComponent<Свет2D>().тип = ТипСвета2D.Глобальный;
     }
 
-    [MenuItem("GameObject/Runity/2D/Односторонняя платформа", false, -100)]
+    [MenuItem("GameObject/Runity/2D/Уровень/Односторонняя платформа", false, -100)]
     private static void СоздатьОдностороннююПлатформу(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Платформа");
@@ -389,7 +389,7 @@ public class RunityCustomObjects
         CreateObject(menuCommand, "Видео").AddComponent<Видео>();
     }
 
-    [MenuItem("GameObject/Runity/Эффекты/Источник звука", false, 0)]
+    [MenuItem("GameObject/Runity/Звук/Источник звука", false, 0)]
     private static void СоздатьИсточникЗвука(MenuCommand menuCommand)
     {
         CreateObject(menuCommand, "Источник звука").AddComponent<ИсточникЗвука>();

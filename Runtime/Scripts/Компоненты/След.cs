@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(TrailRenderer))]
-[AddComponentMenu("  Runity/ Эффекты/След")]
+[AddComponentMenu("  Runity/Эффекты/След")]
 public class След : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<TrailRenderer>();

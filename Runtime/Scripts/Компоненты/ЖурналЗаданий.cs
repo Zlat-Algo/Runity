@@ -12,7 +12,7 @@ using UnityEngine.UI;
 /// Хранит взятые задания и их прогресс, засчитывает цели и может показывать список заданий в тексте
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/ Задания/Журнал Заданий")]
+[AddComponentMenu("  Runity/Механики/Задания/Журнал Заданий")]
 public class ЖурналЗаданий : RunityComponent
 {
     protected override void OnEnable() { }

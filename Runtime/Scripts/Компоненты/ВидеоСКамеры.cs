@@ -10,7 +10,7 @@ using System.Collections.Generic;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RawImage))]
-[AddComponentMenu("  Runity/ Интерфейс/ Элементы/Видео С Камеры")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Видео С Камеры")]
 public class ВидеоСКамеры : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<RawImage>();

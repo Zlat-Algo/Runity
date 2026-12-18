@@ -127,6 +127,23 @@ internal static class СвязиСUnity
             Связать(nameof(Свет.тени), "m_Shadows.m_Type");
             return связи;
         }
+        // Эти свойства уже показаны в основном инспекторе физического тела.
+        // Имена соответствуют сериализованным полям Rigidbody в Unity.
+        if (тип == typeof(ФизическоеТело))
+        {
+            связи[nameof(ФизическоеТело.масса)] = new() { "Rigidbody|m_Mass" };
+            связи[nameof(ФизическоеТело.гравитация)] = new() { "Rigidbody|m_UseGravity" };
+            связи[nameof(ФизическоеТело.центрТяжести)] = new() { "Rigidbody|m_CenterOfMass" };
+            связи[nameof(ФизическоеТело.автоЦентрТяжести)] = new() { "Rigidbody|m_ImplicitCom" };
+            return связи;
+        }
+        if (тип == typeof(ФизическоеТело2D))
+        {
+            связи[nameof(ФизическоеТело2D.масса)] = new() { "Rigidbody2D|m_Mass" };
+            связи[nameof(ФизическоеТело2D.гравитация)] = new() { "Rigidbody2D|m_GravityScale" };
+            связи[nameof(ФизическоеТело2D.режим)] = new() { "Rigidbody2D|m_BodyType" };
+            return связи;
+        }
         // Произвольный сеттер может менять общие объекты или файлы. Без явного разрешения его не вызываем.
         if (!Attribute.IsDefined(тип, typeof(РазрешитьПроверкуСвязейAttribute), false)) return связи;
         // Компонент может запомнить себя в статическом поле (например, главная камера) - потом вернём как было
@@ -307,7 +324,9 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         System.Collections.Generic.HashSet<string> занятые = ЗанятыеНастройки();
         foreach (Type тип in оригиналы)
         {
-            UnityEngine.Object[] части = components.Select(к => (UnityEngine.Object)к.GetComponent(тип)).Where(к => к != null).ToArray();
+            UnityEngine.Object[] части = components.Select(к => (UnityEngine.Object)
+                (тип.IsInstanceOfType(к.оригинальныйКомпонент) ? к.оригинальныйКомпонент : к.GetComponent(тип)))
+                .Where(к => к != null).ToArray();
             if (части.Length == 0) continue;
 
             Пробел();
@@ -390,6 +409,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         }
 
         Добавить(компонент.оригинальныйКомпонент);
+        // У нескольких коллайдеров одного типа каждая обёртка имеет свой оригинал.
+        if (компонент is Коллайдер3D || компонент is Коллайдер2D) return типы;
         foreach (RequireComponent требование in target.GetType().GetCustomAttributes(typeof(RequireComponent), true))
         {
             foreach (Type нужный in new[] { требование.m_Type0, требование.m_Type1, требование.m_Type2 })

@@ -14,7 +14,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CanvasGroup))]
-[AddComponentMenu("  Runity/ Интерфейс/ Основа/Экран Загрузки")]
+[AddComponentMenu("  Runity/Интерфейс/Основа/Экран Загрузки")]
 public class ЭкранЗагрузки : RunityComponent
 {
     protected override void OnEnable() { }

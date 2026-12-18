@@ -110,7 +110,7 @@ public static class ОбновлениеRunity
 
     static void ПереимпортироватьМодели()
     {
-        foreach (string путь in AssetDatabase.GetAllAssetPaths().Where(п => п.StartsWith("Assets/") && (п.EndsWith(".glb") || п.EndsWith(".gltf") || п.EndsWith(".blend"))))
+        foreach (string путь in AssetDatabase.GetAllAssetPaths().Where(п => ОбновлениеПроекта.МожноИзменять(п) && (п.EndsWith(".glb") || п.EndsWith(".gltf") || п.EndsWith(".blend"))))
             AssetDatabase.ImportAsset(путь, ImportAssetOptions.ForceUpdate);
     }
 
@@ -127,6 +127,7 @@ public static class ОбновлениеRunity
         bool нужнаРучнаяПроверка = false;
         foreach (string путь in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath))
         {
+            if (!ОбновлениеПроекта.МожноИзменять(путь) || !путь.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)) continue;
             GameObject образец = AssetDatabase.LoadAssetAtPath<GameObject>(путь);
             if (образец == null || образец.GetComponentInChildren(сетевойОбъект, true) == null) continue;
 

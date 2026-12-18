@@ -1,18 +1,22 @@
 ﻿using UnityEngine;
 
-[DisallowMultipleComponent]
 [RequireComponent(typeof(Collider2D))]
-//[AddComponentMenu("  Runity/ Физика 2D/Коллайдер Круг 2D")]
+//[AddComponentMenu("  Runity/Физика 2D/Коллайдер Круг 2D")]
 /// <summary>
 /// Заготовка для всех 2D-коллайдеров
 /// </summary>
 public class Коллайдер2D : RunityComponent
 {
-    protected virtual void Awake()
+    [SerializeField, HideInInspector] Collider2D _свойКоллайдер;
+    void Связать(bool создать)
     {
-        оригинальныйКомпонент = GetComponent<Collider2D>();
+        _свойКоллайдер = СвязьКоллайдеров.Найти<Collider2D, Коллайдер2D>(
+            this, _свойКоллайдер, другой => другой._свойКоллайдер, создать);
+        оригинальныйКомпонент = _свойКоллайдер;
     }
-    void OnValidate() => Awake();
+    protected virtual void Awake() => Связать(true);
+    void OnValidate() => Связать(false);
+    void Reset() => Связать(true);
     /// <summary>
     /// Оригинальный компонент Unity
     /// </summary>

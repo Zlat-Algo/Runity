@@ -6,9 +6,8 @@ using UnityEngine;
 /// <summary>
 /// Физический объём в форме круга
 /// </summary>
-[DisallowMultipleComponent]
 [RequireComponent(typeof(CircleCollider2D))]
-[AddComponentMenu("  Runity/ Физика 2D/ Коллайдеры/Коллайдер Круг 2D")]
+[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Круг 2D")]
 public class КоллайдерКруг2D : Коллайдер2D
 {
     /*void Awake()

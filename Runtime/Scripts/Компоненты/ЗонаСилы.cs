@@ -7,7 +7,7 @@ using UnityEngine;
 /// Зона, которая толкает все объекты внутри в одну сторону: ветер, поток воздуха, гравитационный лифт
 /// </summary>
 [RequireComponent(typeof(AreaEffector2D))]
-[AddComponentMenu("  Runity/ Физика 2D/ Зоны/Зона Силы")]
+[AddComponentMenu("  Runity/Физика 2D/Зоны/Зона Силы")]
 public class ЗонаСилы : Эффектор2D
 {
     protected override bool нуженНетвёрдыйКоллайдер => true;

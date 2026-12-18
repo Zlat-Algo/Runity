@@ -18,7 +18,7 @@ public enum РежимЛуча { Выстрел, Датчик }
 /// Пускает невидимый луч и проверяет, во что он попал. Подходит для мгновенной стрельбы, лазеров и датчиков
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/ Бой/Луч")]
+[AddComponentMenu("  Runity/Механики/Бой/Луч")]
 public class Луч : RunityComponent
 {
     protected override void OnEnable() { }

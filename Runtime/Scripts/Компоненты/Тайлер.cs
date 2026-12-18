@@ -9,7 +9,7 @@ using UnityEngine.Tilemaps;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Tilemap), typeof(TilemapRenderer))]
-[AddComponentMenu("  Runity/ Визуал/ 2D/Тайлер")]
+[AddComponentMenu("  Runity/Графика/2D/Тайлер")]
 public class Тайлер : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Tilemap>();

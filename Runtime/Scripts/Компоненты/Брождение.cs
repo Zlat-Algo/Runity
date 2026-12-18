@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Объект сам ходит в случайные точки вокруг места, где появился
 /// </summary>
-[AddComponentMenu("  Runity/ Передвижение/ Самостоятельное/Брождение")]
+[AddComponentMenu("  Runity/Передвижение/Самостоятельное/Брождение")]
 public class Брождение : ДвижениеКТочке
 {
     [SerializeField] Дробное _радиус = 5;

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(InputField))]
-[AddComponentMenu("  Runity/ Интерфейс/ Элементы/Ввод Текста")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Ввод Текста")]
 public class ВводТекста : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<InputField>();

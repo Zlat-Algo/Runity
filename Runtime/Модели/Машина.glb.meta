@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 7ceee99a12434931bd90d716d64baf64
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData:
+  assetBundleName:
+  assetBundleVariant:
+  script: {fileID: 11500000, guid: a57ee305479004d419dfdb57db634084, type: 3}
+  масштаб: 1
+  коллайдер: 0
+  материалы: 1
+  гладкостьИзФайла: 0
+  сократитьИерархию: 1
+  анимации: 1

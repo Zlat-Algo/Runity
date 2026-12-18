@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Считает что угодно: очки, монеты, жизни, патроны, убитых врагов. Пишет число в текст, умеет пределы, цель и сохранение между запусками
 /// </summary>
-[AddComponentMenu("  Runity/ Механики/Счётчик")]
+[AddComponentMenu("  Runity/Механики/Счётчик")]
 public class Счётчик : RunityComponent, IОбновлениеДанных
 {
     protected override void OnEnable() { }

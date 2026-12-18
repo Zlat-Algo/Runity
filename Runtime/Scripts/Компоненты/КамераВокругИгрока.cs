@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(900)]
-[AddComponentMenu("  Runity/ Передвижение/ Управление игроком/Камера Вокруг Игрока")]
+[AddComponentMenu("  Runity/Передвижение/Управление игроком/Камера Вокруг Игрока")]
 public class КамераВокругИгрока : RunityComponent
 {
     protected override void OnEnable() { }

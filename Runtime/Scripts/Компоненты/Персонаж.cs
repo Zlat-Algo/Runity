@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CharacterController))]
-[AddComponentMenu("  Runity/ Передвижение/ Персонаж/Персонаж")]
+[AddComponentMenu("  Runity/Передвижение/Персонаж/Персонаж")]
 public class Персонаж : Передвижение
 {
     void Awake()

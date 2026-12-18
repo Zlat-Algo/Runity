@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RectTransform), typeof(ГруппаЭлементов))]
-[AddComponentMenu("  Runity/ Механики/ Инвентарь/Блок Инвентаря")]
+[AddComponentMenu("  Runity/Механики/Инвентарь/Блок Инвентаря")]
 public class БлокИнвентаря : RunityComponent
 {
     protected override void OnEnable() { }

@@ -7,7 +7,7 @@ using UnityEngine;
 /// Плавно следует за другим объектом
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Передвижение/ Движение объектов/Следование")]
+[AddComponentMenu("  Runity/Передвижение/Движение объектов/Следование")]
 public class Следование : RunityComponent
 {
     protected override void OnEnable() { }

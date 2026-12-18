@@ -12,6 +12,13 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class ОбновлениеПроекта
 {
+    // Пути пакетов виртуальны и могут быть доступны только для чтения.
+    internal static bool МожноИзменять(string путь) => !string.IsNullOrEmpty(путь) &&
+        путь.StartsWith("Assets/", System.StringComparison.Ordinal) &&
+        File.Exists(путь) &&
+        AssetDatabase.IsOpenForEdit(путь) &&
+        (File.GetAttributes(путь) & FileAttributes.ReadOnly) == 0;
+
     // Вызывается ОбновлениемRunity, когда проект открыли с новой версией, где поменялось хранение настроек
     internal static void Предложить(string версия)
     {
@@ -76,6 +83,7 @@ public static class ОбновлениеПроекта
 
             foreach (string путь in ассеты)
             {
+                if (!МожноИзменять(путь)) continue;
                 EditorUtility.DisplayProgressBar("Обновление проекта", путь, (float)сделано++ / всего);
                 foreach (Object ассет in AssetDatabase.LoadAllAssetsAtPath(путь))
                 {
@@ -90,6 +98,7 @@ public static class ОбновлениеПроекта
 
             foreach (string путь in префабы)
             {
+                if (!МожноИзменять(путь)) continue;
                 EditorUtility.DisplayProgressBar("Обновление проекта", путь, (float)сделано++ / всего);
                 // Модели (fbx, glb) тоже считаются префабами, но менять их нельзя
                 if (!путь.EndsWith(".prefab")) continue;
@@ -107,6 +116,7 @@ public static class ОбновлениеПроекта
 
             foreach (string путь in сцены)
             {
+                if (!МожноИзменять(путь)) continue;
                 EditorUtility.DisplayProgressBar("Обновление проекта", путь, (float)сделано++ / всего);
                 // Сцены из пакетов и только для чтения не трогаются
                 if ((File.GetAttributes(путь) & FileAttributes.ReadOnly) != 0) continue;

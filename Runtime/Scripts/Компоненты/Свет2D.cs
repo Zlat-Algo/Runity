@@ -26,7 +26,7 @@ public enum ТипСвета2D
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Light2D))]
-[AddComponentMenu("  Runity/ Визуал/ 2D/Свет 2D")]
+[AddComponentMenu("  Runity/Графика/2D/Свет 2D")]
 public class Свет2D : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Light2D>();

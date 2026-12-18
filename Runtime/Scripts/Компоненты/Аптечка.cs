@@ -9,7 +9,7 @@ using UnityEngine;
 /// Если игрок с полным здоровьем пробежал мимо, аптечка не тратится. Нужен коллайдер-триггер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/ Бой/Аптечка")]
+[AddComponentMenu("  Runity/Механики/Бой/Аптечка")]
 public class Аптечка : RunityComponent
 {
     protected override void OnEnable() { }

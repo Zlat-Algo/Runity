@@ -8,7 +8,7 @@ using UnityEngine;
 /// Заставляет объект мигать: после урона, перед исчезновением или чтобы привлечь внимание
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Эффекты/Мигание")]
+[AddComponentMenu("  Runity/Эффекты/Мигание")]
 public class Мигание : RunityComponent
 {
     protected override void OnEnable() { }

@@ -55,7 +55,7 @@ public class ЗаписьИнвентаря
 /// Хранит вещи по ячейкам. Одинаковые вещи складываются в одну ячейку, пока она не заполнится
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/ Инвентарь/Инвентарь")]
+[AddComponentMenu("  Runity/Механики/Инвентарь/Инвентарь")]
 public class Инвентарь : RunityComponent
 {
     protected override void OnEnable() { }

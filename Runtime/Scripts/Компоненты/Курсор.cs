@@ -7,7 +7,7 @@ using UnityEngine;
 /// Объект следует за курсором мыши
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Ввод/Курсор")]
+[AddComponentMenu("  Runity/Ввод/Курсор")]
 public class Курсор : RunityComponent
 {
     protected override void OnEnable() { }

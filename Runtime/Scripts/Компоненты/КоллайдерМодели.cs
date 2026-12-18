@@ -7,9 +7,8 @@ using UnityEngine;
 /// <summary>
 /// Физический объём точно по форме 3D-модели. Подходит для неподвижных стен, скал и зданий
 /// </summary>
-[DisallowMultipleComponent]
 [RequireComponent(typeof(MeshCollider))]
-[AddComponentMenu("  Runity/ Физика 3D/ Коллайдеры/Коллайдер Модели")]
+[AddComponentMenu("  Runity/Физика 3D/Коллайдеры/Коллайдер Модели")]
 [UnityEngine.Scripting.APIUpdating.MovedFrom(true, null, null, "КоллайдерМеш")]
 public class КоллайдерМодели : Коллайдер3D
 {

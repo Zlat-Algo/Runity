@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(AudioListener))]
-[AddComponentMenu("  Runity/ Эффекты/Слушатель Звука")]
+[AddComponentMenu("  Runity/Звук/Слушатель звука")]
 public class СлушательЗвука : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<AudioListener>();

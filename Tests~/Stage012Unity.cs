@@ -1,0 +1,80 @@
+#if UNITY_EDITOR
+using System;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+public static class Stage012Unity
+{
+    static int проверок;
+    static void Проверить(bool условие, string сообщение)
+    {
+        if (!условие) throw new InvalidOperationException(сообщение);
+        проверок++;
+    }
+
+    public static void Run()
+    {
+        if (!Application.isBatchMode || !Application.dataPath.Contains("Runity-012-Verification"))
+            throw new InvalidOperationException("Запускайте только в отдельном проверочном проекте этапа 012.");
+        проверок = 0;
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var объект = new GameObject("Составное тело");
+        var первый = объект.AddComponent<КоллайдерКуб>();
+        var второй = объект.AddComponent<КоллайдерКуб>();
+        // Reset привязывает отдельный BoxCollider и при программном добавлении.
+        if (первый.оригинал == null || второй.оригинал == null || первый.оригинал == второй.оригинал)
+        {
+            MethodInfo reset = typeof(Коллайдер3D).GetMethod("Reset", BindingFlags.Instance | BindingFlags.NonPublic);
+            reset.Invoke(первый, null);
+            reset.Invoke(второй, null);
+        }
+        Проверить(первый.оригинал is BoxCollider && второй.оригинал is BoxCollider &&
+            первый.оригинал != второй.оригинал, "Две обёртки должны управлять разными BoxCollider");
+        первый.размер = new Vector3(2, 2, 2);
+        второй.размер = Vector3.one;
+        второй.центр = new Vector3(3, 0, 0);
+        var тело = объект.AddComponent<ФизическоеТело>();
+        тело.плотность = 10f;
+        тело.использоватьПлотность = true;
+        Проверить(Mathf.Abs(тело.оригинал.mass - 90) < 0.1f, "Масса составного тела");
+        var ребёнок = new GameObject("Дочерняя часть");
+        ребёнок.transform.SetParent(объект.transform, false);
+        ребёнок.AddComponent<BoxCollider>().size = Vector3.one * 2;
+        typeof(ФизическоеТело).GetMethod("ПроверитьПлотность", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(тело, new object[] { null });
+        Проверить(Mathf.Abs(тело.оригинал.mass - 170) < 0.1f, "Масса дочернего коллайдера");
+        тело.автоЦентрТяжести = false;
+        тело.центрТяжести = new Vector3(0, -0.5f, 0);
+        Проверить(!тело.оригинал.automaticCenterOfMass, "Ручной центр тяжести");
+        тело.автоЦентрТяжести = true;
+        Проверить(тело.оригинал.automaticCenterOfMass, "Автоцентр тяжести");
+        тело.масса = 12f;
+        Проверить(!(bool)тело.использоватьПлотность && Mathf.Abs(тело.оригинал.mass - 12) < 0.01f, "Ручная масса");
+        var вода = new GameObject("Вода").AddComponent<Вода>();
+        вода.течение = new Vector3(2, 0, -1);
+        var поток = (Vector3)typeof(Вода).GetMethod("ДвижениеВолны", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(вода, new object[] { Vector3.zero });
+        Проверить(поток.sqrMagnitude > 0.1f, "Течение передаётся плавающим объектам");
+        Проверить(Resources.Load<Material>("Runity/Вода")?.shader != null, "Материал воды");
+        Проверить(AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath("7ceee99a12434931bd90d716d64baf64")) != null,
+            "Импорт модели машины");
+        Проверить(AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath("6cc5bf0b56bb4ddaa6c2f5c50857f5fd")) != null,
+            "Импорт корпуса");
+        Проверить(Type.GetType("АтласКартинок, Runity.Editor") != null, "Редактор атласа");
+        var shader = Resources.Load<Shader>("Runity/Вода");
+        Проверить(shader != null && !Array.Exists(ShaderUtil.GetShaderMessages(shader), m => m.severity.ToString() == "Error"),
+            "Компиляция шейдера воды");
+        var миграция = typeof(ОбновлениеПроекта).GetMethod("МожноИзменять", BindingFlags.Static | BindingFlags.NonPublic);
+        Проверить(!(bool)миграция.Invoke(null, new object[] { "Packages/com.zlatalgo.runity/Пример.asset" }),
+            "Миграция не изменяет пакет");
+        var пакеты = typeof(ОбновлениеПроекта).Assembly.GetType("ПакетыRunity", true);
+        object[] поиск = { "com.unity.render-pipelines.universal", false };
+        var ссылки = (System.Collections.Generic.List<string>)пакеты.GetMethod("НайтиСсылки", BindingFlags.Static | BindingFlags.NonPublic)
+            .Invoke(null, поиск);
+        Проверить((bool)поиск[1] && ссылки.Count > 0, "Проверка ссылок на установленный пакет");
+        Debug.Log("PASS Runity 012: " + проверок + " проверок");
+    }
+}
+#endif

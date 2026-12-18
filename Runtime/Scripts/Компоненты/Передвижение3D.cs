@@ -14,7 +14,7 @@ public enum ОтносительноЧегоДвижение { Относите�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
-[AddComponentMenu("  Runity/ Передвижение/ Управление игроком/Передвижение 3D")]
+[AddComponentMenu("  Runity/Передвижение/Управление игроком/Передвижение 3D")]
 public class Передвижение3D : Передвижение
 {
     protected override void OnEnable() { }

@@ -10,7 +10,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Касание))]
-[AddComponentMenu("  Runity/ Механики/ Бой/Зона Здоровья")]
+[AddComponentMenu("  Runity/Механики/Бой/Зона Здоровья")]
 public class ЗонаЗдоровья : RunityComponent
 {
     protected override void OnEnable() { }

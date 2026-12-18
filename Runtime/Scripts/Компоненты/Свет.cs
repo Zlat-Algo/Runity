@@ -25,7 +25,7 @@ public enum ТипСвета
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Light))]
-[AddComponentMenu("  Runity/ Визуал/ 3D/Свет")]
+[AddComponentMenu("  Runity/Графика/3D/Свет")]
 public class Свет : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Light>();

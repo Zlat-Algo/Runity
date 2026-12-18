@@ -6,16 +6,15 @@ using UnityEngine;
 /// <summary>
 /// Физический объём в форме прямоугольника
 /// </summary>
-[DisallowMultipleComponent]
 [RequireComponent(typeof(BoxCollider2D))]
-[AddComponentMenu("  Runity/ Физика 2D/ Коллайдеры/Коллайдер Прямоугольник 2D")]
+[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Прямоугольник 2D")]
 public class КоллайдерПрямоугольник2D : Коллайдер2D
 {
     protected override void Awake()
     {
         //оригинальныйКомпонент = GetComponent<BoxCollider2D>();
         base.Awake();
-        ((BoxCollider2D)оригинал).autoTiling = true;
+        if (оригинал is BoxCollider2D коробка) коробка.autoTiling = true;
     }
 
     /// <summary>

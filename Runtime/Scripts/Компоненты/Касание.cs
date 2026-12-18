@@ -8,7 +8,7 @@ using UnityEngine;
 /// Срабатывает, когда кто-то заходит в объект или выходит из него. Подходит для порталов, ловушек, нажимных плит и зон, где что-то происходит
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/Касание")]
+[AddComponentMenu("  Runity/Механики/Касание")]
 public class Касание : RunityComponent
 {
     protected override void OnEnable() { }

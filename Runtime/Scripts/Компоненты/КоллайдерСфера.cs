@@ -6,9 +6,8 @@ using UnityEngine;
 /// <summary>
 /// Физический объём в форме шара
 /// </summary>
-[DisallowMultipleComponent]
 [RequireComponent(typeof(SphereCollider))]
-[AddComponentMenu("  Runity/ Физика 3D/ Коллайдеры/Коллайдер Сфера")]
+[AddComponentMenu("  Runity/Физика 3D/Коллайдеры/Коллайдер Сфера")]
 public class КоллайдерСфера : Коллайдер3D
 {
     SphereCollider сфера => (SphereCollider)оригинальныйКомпонент;

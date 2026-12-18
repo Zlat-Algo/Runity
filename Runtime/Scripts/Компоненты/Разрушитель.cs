@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Удаляет объект через указанное время
 /// </summary>
-[AddComponentMenu("  Runity/ Работа с объектами/ Создание и удаление/Разрушитель")]
+[AddComponentMenu("  Runity/Работа с объектами/Создание и удаление/Разрушитель")]
 public class Разрушитель : RunityComponent
 {
     protected override void OnEnable() { }

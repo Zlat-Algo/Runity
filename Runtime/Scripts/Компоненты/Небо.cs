@@ -10,7 +10,7 @@ public enum РежимОкружающегоСвета { Небесный, Гр�
 /// Настраивает небо и солнце на сцене
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Визуал/ Окружение/Небо")]
+[AddComponentMenu("  Runity/Окружение/Небо")]
 public class Небо : RunityComponent
 {
     protected override void OnEnable() { }

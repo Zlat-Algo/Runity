@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>
 /// Персонаж, с которым можно поговорить. Запускает свой Диалог в Окне диалога и реагирует на метки из разговора
 /// </summary>
-[AddComponentMenu("  Runity/ Механики/ Диалоги/Собеседник")]
+[AddComponentMenu("  Runity/Механики/Диалоги/Собеседник")]
 public class Собеседник : RunityComponent
 {
     protected override void OnEnable() { }

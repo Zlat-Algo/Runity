@@ -16,7 +16,7 @@ public enum КудаВыводитьВидео { ПоверхЭкрана, Фо�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(VideoPlayer))]
-[AddComponentMenu("  Runity/ Визуал/Видео")]
+[AddComponentMenu("  Runity/Графика/Видео")]
 public class Видео : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<VideoPlayer>();

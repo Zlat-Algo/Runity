@@ -13,7 +13,7 @@ public enum ПресетЧастиц { Огонь, Дым, Искры, Взры�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ParticleSystem))]
-[AddComponentMenu("  Runity/ Эффекты/Частицы")]
+[AddComponentMenu("  Runity/Эффекты/Частицы")]
 public class Частицы : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<ParticleSystem>();

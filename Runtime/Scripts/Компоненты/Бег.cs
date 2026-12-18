@@ -7,7 +7,7 @@ using UnityEngine;
 /// Объект ускоряется, пока игрок держит клавишу ускорения
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Передвижение/ Управление игроком/Бег")]
+[AddComponentMenu("  Runity/Передвижение/Управление игроком/Бег")]
 public class Бег : RunityComponent
 {
     void Awake()

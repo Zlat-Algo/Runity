@@ -33,7 +33,7 @@ public class Рекорд
 /// Таблица рекордов (лидеров): лучшие результаты с именами игроков. Хранится на этом компьютере между запусками игры и выводится в текст
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/Таблица Рекордов")]
+[AddComponentMenu("  Runity/Механики/Таблица Рекордов")]
 public class ТаблицаРекордов : RunityComponent
 {
     protected override void OnEnable() { }

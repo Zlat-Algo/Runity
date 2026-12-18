@@ -14,7 +14,7 @@ public enum РежимВыбора { ТолькоСобытия, Включат�
 /// Хранит список объектов, из которых выбран один: оружие в руках, ячейка панели быстрого доступа, пункт меню
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Работа с объектами/Выбор")]
+[AddComponentMenu("  Runity/Работа с объектами/Выбор")]
 public class Выбор : RunityComponent
 {
     protected override void OnEnable() { }

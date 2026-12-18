@@ -19,7 +19,7 @@ public enum ФорматВремени { Секунды, МинутыИСеку�
 /// <summary>
 /// Отсчитывает время, делает что-то, когда оно истекло, и может показывать его в тексте
 /// </summary>
-[AddComponentMenu("  Runity/ Работа с объектами/Таймер")]
+[AddComponentMenu("  Runity/Работа с объектами/Таймер")]
 public class Таймер : RunityComponent
 {
     protected override void OnEnable() { }

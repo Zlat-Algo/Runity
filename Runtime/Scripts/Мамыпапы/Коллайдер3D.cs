@@ -3,15 +3,19 @@
 /// <summary>
 /// Заготовка для всех 3D-коллайдеров
 /// </summary>
-[DisallowMultipleComponent]
 [RequireComponent(typeof(Collider))]
 public class Коллайдер3D : RunityComponent
 {
-    protected virtual void Awake()
+    [SerializeField, HideInInspector] Collider _свойКоллайдер;
+    void Связать(bool создать)
     {
-        оригинальныйКомпонент = GetComponent<Collider>();
+        _свойКоллайдер = СвязьКоллайдеров.Найти<Collider, Коллайдер3D>(
+            this, _свойКоллайдер, другой => другой._свойКоллайдер, создать);
+        оригинальныйКомпонент = _свойКоллайдер;
     }
-    void OnValidate() => Awake();
+    protected virtual void Awake() => Связать(true);
+    void OnValidate() => Связать(false);
+    void Reset() => Связать(true);
     /// <summary>
     /// Оригинальный компонент Unity
     /// </summary>

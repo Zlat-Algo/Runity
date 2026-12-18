@@ -7,7 +7,7 @@ using UnityEngine;
 /// Предмет на сцене: кладёт себя в Инвентарь того, кто его коснулся
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Механики/ Инвентарь/Подбираемое")]
+[AddComponentMenu("  Runity/Механики/Инвентарь/Подбираемое")]
 public class Подбираемое : RunityComponent
 {
     protected override void OnEnable() { }

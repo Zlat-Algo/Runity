@@ -13,7 +13,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerInput))]
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(-1000)]
-[AddComponentMenu("  Runity/ Ввод/Управление")]
+[AddComponentMenu("  Runity/Ввод/Управление")]
 public class Управление : RunityComponent
 {
     public static Управление main;

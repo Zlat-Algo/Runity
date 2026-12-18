@@ -1,0 +1,6 @@
+{
+    "name": "Runity.Editor",
+    "references": ["Unity.2D.Sprite.Editor"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

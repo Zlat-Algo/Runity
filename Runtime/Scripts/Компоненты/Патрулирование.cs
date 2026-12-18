@@ -12,7 +12,7 @@ public enum РежимПатрулирования { ПоКругу, ТудаИ�
 /// <summary>
 /// Объект ходит по указанным точкам и ждёт на каждой из них
 /// </summary>
-[AddComponentMenu("  Runity/ Передвижение/ Самостоятельное/Патрулирование")]
+[AddComponentMenu("  Runity/Передвижение/Самостоятельное/Патрулирование")]
 public class Патрулирование : ДвижениеКТочке
 {
     [SerializeField] List<Transform> _точки = new List<Transform>();

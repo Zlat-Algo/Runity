@@ -11,7 +11,7 @@ public enum РежимСпрайтера { Обычный, Плитка, Рам�
 /// </summary>
 [RequireComponent(typeof(SpriteRenderer))]
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/ Визуал/ 2D/Спрайтер")]
+[AddComponentMenu("  Runity/Графика/2D/Спрайтер")]
 public class Спрайтер : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<SpriteRenderer>();
