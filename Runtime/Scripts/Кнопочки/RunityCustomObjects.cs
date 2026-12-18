@@ -162,7 +162,7 @@ public class RunityCustomObjects
         НастроитьТело2D(newObj, false);
     }
 
-    [MenuItem("GameObject/Runity/2D/Камеры/Камера 2D", false, 0)]
+    [MenuItem("GameObject/Runity/2D/Камера 2D", false, 0)]
     private static void Камера2D(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Камера");
@@ -174,7 +174,7 @@ public class RunityCustomObjects
         СделатьГлавнойКамерой(newObj, false);
     }
 
-    [MenuItem("GameObject/Runity/3D/Камеры/Камера 3D", false, 0)]
+    [MenuItem("GameObject/Runity/3D/Камера 3D", false, 0)]
     private static void Камера3D(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Камера");
