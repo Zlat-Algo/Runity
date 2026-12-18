@@ -96,13 +96,15 @@
 2) В самом верху нажмите вкладку Window и выберите Package Management -> Package Manager
 3) Скопируйте следующий текст:
 
-   `https://github.com/Zlat-Algo/Runity.git#upm`
+   `https://github.com/Zlat-Algo/Runity.git`
 
 4) Нажмите на плюсик слева сверху
 5) Выберите Install package from git URL...
 6) Вставьте скопированный текст и нажмите клавишу Enter или кнопку Install
 
 Готово!
+
+Документы разработки и проверочные сценарии доступны в [ветке main](https://github.com/Zlat-Algo/Runity/tree/main).
 
 Для 2D-света и материалов URP выберите при создании проекта шаблон Universal 2D или Universal 3D. В уже созданном проекте без URP создайте ассет через Project → Create → Rendering → URP Asset (with Universal Renderer), затем откройте Runity → Настройки проекта и выберите URP в поле «Конвейер отрисовки». В поле «Вид» выберите 2D или 3D. Перед сборкой проверьте, что в настройках Graphics и активного уровня Quality назначен нужный конвейер. Первый импорт и первая сборка могут занять несколько минут.
 

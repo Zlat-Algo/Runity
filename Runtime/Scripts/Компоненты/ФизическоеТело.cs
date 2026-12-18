@@ -51,8 +51,10 @@ public class ФизическоеТело : ФизическоеТелоЛюбо
         get => оригинал.mass;
         set
         {
+            float число = value;
+            if (!float.IsFinite(число) || число <= 0) return;
             _использоватьПлотность = false;
-            оригинал.mass = value;
+            ЗаписатьМассу(число);
         }
     }
 
@@ -61,19 +63,32 @@ public class ФизическоеТело : ФизическоеТелоЛюбо
     readonly List<Collider> коллайдерыПлотности = new();
     int последняяФорма;
     bool формаИзвестна;
+    double последнийОбъём;
 
     /// <summary>Вычислять массу по плотности и объёму коллайдеров тела.</summary>
     public Флажок использоватьПлотность
     {
         get => _использоватьПлотность;
-        set { _использоватьПлотность = value; формаИзвестна = false; ПроверитьПлотность(); }
+        set { _использоватьПлотность = value; ПроверитьПлотность(); }
     }
 
     /// <summary>Масса одного кубического метра. Учитываются коллайдеры этого тела, включая дочерние.</summary>
     public Дробное плотность
     {
-        get => _плотность;
-        set { _плотность = Mathf.Max(0.0001f, value); формаИзвестна = false; ПроверитьПлотность(); }
+        get
+        {
+            if (_использоватьПлотность) return _плотность;
+            double объём = ОбъёмТела();
+            return объём > 0 ? (float)(оригинал.mass / объём) : 0f;
+        }
+        set
+        {
+            float число = value;
+            if (!float.IsFinite(число) || ОбъёмТела() <= 0) return;
+            _плотность = Mathf.Max(0.0001f, число);
+            _использоватьПлотность = true;
+            ПроверитьПлотность();
+        }
     }
 
     /// <summary>Рассчитать массу заново по текущим коллайдерам. Возвращает нет, если объёма нет.</summary>
@@ -89,10 +104,28 @@ public class ФизическоеТело : ФизическоеТелоЛюбо
     internal bool ПроверитьПлотность(System.Action передЗаписью = null)
     {
         if (!_использоватьПлотность || оригинальныйКомпонент == null) return false;
+        double объём = ОбъёмТела();
+        if (объём <= 0) return false;
+        float масса = Mathf.Clamp((float)(объём * _плотность), 0.0001f, 1e15f);
+        if (оригинал.mass == масса) return false;
+        передЗаписью?.Invoke();
+        ЗаписатьМассу(масса);
+        return true;
+    }
+
+    void ЗаписатьМассу(float масса)
+    {
+        if (float.IsFinite(масса) && масса > 0 && оригинал.mass != масса)
+            оригинал.mass = масса;
+    }
+
+    internal double ОбъёмТела()
+    {
+        if (оригинальныйКомпонент == null) return 0;
         GetComponentsInChildren(false, коллайдерыПлотности);
         unchecked
         {
-            int хэш = _плотность.GetHashCode();
+            int хэш = 17;
             bool естьОбъём = false;
             foreach (Collider часть in коллайдерыПлотности)
             {
@@ -108,18 +141,16 @@ public class ФизическоеТело : ФизическоеТелоЛюбо
                 else if (часть is MeshCollider модель)
                     хэш = (хэш * 31 + модель.sharedMesh.GetHashCode()) * 31 + модель.sharedMesh.bounds.size.GetHashCode();
             }
-            if (!естьОбъём) { формаИзвестна = false; return false; }
-            if (формаИзвестна && хэш == последняяФорма) return false;
-            передЗаписью?.Invoke();
+            if (!естьОбъём) { формаИзвестна = false; return 0; }
+            if (формаИзвестна && хэш == последняяФорма) return последнийОбъём;
             double объём = 0;
             foreach (Collider часть in коллайдерыПлотности)
                 if (часть.enabled && !часть.isTrigger && часть.attachedRigidbody == оригинал)
                     объём += ОбъёмыКоллайдеров.Объём(часть);
-            if (объём <= 0) { формаИзвестна = false; return false; }
-            оригинал.mass = Mathf.Clamp((float)(объём * _плотность), 0.0001f, 1e15f);
             последняяФорма = хэш;
-            формаИзвестна = true;
-            return true;
+            последнийОбъём = объём;
+            формаИзвестна = объём > 0;
+            return объём;
         }
     }
 
@@ -335,24 +366,20 @@ internal class ФизическоеТелоEditor : RunityEditor<Физичес�
 
         if (компонент.подчиняетсяФизике)
         {
-            Синхрополе("Масса по плотности", x => x.использоватьПлотность,
-                (title, value) => EditorGUILayout.Toggle(title, value), записатьОбёртку: true);
             Отметить("использоватьПлотность", "плотность", "масса");
-            if (компонент.использоватьПлотность)
+            foreach (ФизическоеТело тело in components)
+                if (!Application.isPlaying && тело.ПроверитьПлотность(() => Undo.RecordObject(тело.оригинал, "Пересчитать массу")))
+                {
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(тело.оригинал);
+                    EditorUtility.SetDirty(тело.оригинал);
+                }
+            Синхрополе("Масса (кг)", x => x.масса,
+                (title, value) => EditorGUILayout.DelayedFloatField(title, value), записатьОбёртку: true);
+            using (new EditorGUI.DisabledScope(System.Linq.Enumerable.Any(components, тело => тело.ОбъёмТела() <= 0)))
             {
                 Синхрополе("Плотность (кг/м³)", x => x.плотность,
-                    (title, value) => EditorGUILayout.FloatField(title, value), записатьОбёртку: true);
-                foreach (ФизическоеТело тело in components)
-                    if (!Application.isPlaying && тело.ПроверитьПлотность(() => Undo.RecordObject(тело.оригинал, "Пересчитать массу")))
-                    {
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(тело.оригинал);
-                        EditorUtility.SetDirty(тело.оригинал);
-                    }
-                using (new EditorGUI.DisabledScope(true))
-                    EditorGUILayout.FloatField("Масса", компонент.масса);
+                    (title, value) => EditorGUILayout.DelayedFloatField(title, value), записатьОбёртку: true);
             }
-            else Синхрополе("Масса", x => x.масса,
-                (title, value) => EditorGUILayout.FloatField(title, value), записатьОбёртку: true);
             Синхрополе("Гравитация", x => x.гравитация,
                 (title, value) => EditorGUILayout.Toggle(title, value));
 

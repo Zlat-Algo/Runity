@@ -80,6 +80,7 @@ public class Вода : RunityComponent
     public Дробное скоростьВолн { get => _скоростьВолн; set => _скоростьВолн = value; }
 
     [SerializeField] Vector2 _направлениеВолн = Vector2.right;
+    internal Vector2 НаправлениеВолнXZ { get => _направлениеВолн; set => _направлениеВолн = value; }
     /// <summary>Направление распространения волн в мировой плоскости XZ.</summary>
     public Направление3D направлениеВолн
     {
@@ -88,6 +89,7 @@ public class Вода : RunityComponent
     }
 
     [SerializeField] Vector2 _течение;
+    internal Vector2 ТечениеXZ { get => _течение; set => _течение = value; }
     /// <summary>Скорость течения в метрах в секунду по мировым осям X и Z.</summary>
     public Направление3D течение
     {
@@ -171,17 +173,24 @@ public class Вода : RunityComponent
     /// </summary>
     public Дробное ВысотаПоверхности(Направление3D где) => Гладь + СмещениеВолны(где, ВремяПоверхности);
 
-    // Несколько волн с разной длиной и направлением дают меняющийся рисунок гребней.
+    static readonly Vector3[] составляющиеВолн =
+    {
+        new(0, 0.70f, 0.33f), new(53, 0.91f, 0.22f), new(-38, 1.31f, 0.16f),
+        new(112, 1.87f, 0.11f), new(-73, 2.63f, 0.08f), new(24, 3.71f, 0.06f),
+        new(147, 5.17f, 0.04f)
+    };
+
+    // Одинаковые составляющие используются для высоты и движения плавающих тел.
     void Волна(int номер, Vector3 точка, float время, out Vector2 направление, out float амплитуда,
         out float частота, out float скорость, out float фаза)
     {
-        float угол = номер switch { 1 => 53, 2 => -38, 3 => 112, _ => 0 };
-        float рад = угол * Mathf.Deg2Rad;
+        Vector3 составляющая = составляющиеВолн[номер];
+        float рад = составляющая.x * Mathf.Deg2Rad;
         Vector2 основа = _направлениеВолн.sqrMagnitude > 0.0001f ? _направлениеВолн.normalized : Vector2.right;
         направление = new Vector2(основа.x * Mathf.Cos(рад) - основа.y * Mathf.Sin(рад),
             основа.x * Mathf.Sin(рад) + основа.y * Mathf.Cos(рад));
-        частота = номер switch { 1 => 0.91f, 2 => 1.31f, 3 => 1.87f, _ => 0.7f };
-        амплитуда = Размах * (номер switch { 1 => 0.28f, 2 => 0.19f, 3 => 0.11f, _ => 0.42f });
+        частота = составляющая.y;
+        амплитуда = Размах * составляющая.z;
         скорость = (float)_скоростьВолн * Mathf.Sqrt(частота / 0.7f);
         фаза = Vector2.Dot(направление, new Vector2(точка.x, точка.z)) * частота - время * скорость + номер * 1.73f;
     }
@@ -189,7 +198,7 @@ public class Вода : RunityComponent
     float СмещениеВолны(Vector3 точка, float время)
     {
         float высота = 0;
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < составляющиеВолн.Length; i++)
         {
             Волна(i, точка, время, out _, out float амплитуда, out _, out _, out float фаза);
             высота += амплитуда * Mathf.Cos(фаза);
@@ -392,7 +401,7 @@ public class Вода : RunityComponent
     Vector3 СкоростьВолны(Vector3 точка, float время, float глубина)
     {
         Vector3 скоростьВоды = new Vector3(_течение.x, 0, _течение.y);
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < составляющиеВолн.Length; i++)
         {
             Волна(i, точка, время, out Vector2 направление, out float амплитуда,
                 out float частота, out float скорость, out float фаза);
@@ -540,6 +549,12 @@ public class Вода : RunityComponent
 [CustomEditor(typeof(Вода))]
 internal class ВодаEditor : RunityEditor<Вода>
 {
+    static Vector2 ПолеXZ(GUIContent подпись, Vector2 значение)
+    {
+        подпись.tooltip = "Второе поле соответствует мировой оси Z.";
+        return EditorGUILayout.Vector2Field(подпись, значение);
+    }
+
     protected override void Отрисовать()
     {
         Текст("Физические тела в этой воде всплывают и качаются на волнах. Верх коллайдера - поверхность воды");
@@ -554,8 +569,8 @@ internal class ВодаEditor : RunityEditor<Вода>
         Поле("Сопротивление", x => x.сопротивление, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Высота волн", x => x.высотаВолн, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Скорость волн", x => x.скоростьВолн, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Направление волн (X, Z)", x => x.направлениеВолн, (title, value) => EditorGUILayout.Vector3Field(title, value));
-        Поле("Течение, м/с (X, Z)", x => x.течение, (title, value) => EditorGUILayout.Vector3Field(title, value));
+        Поле("Направление волн", x => x.НаправлениеВолнXZ, ПолеXZ);
+        Поле("Течение (м/с)", x => x.ТечениеXZ, ПолеXZ);
         Поле("Рисовать волны", x => x.рисоватьВолны, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Подводный цвет камеры", x => x.подводныйЦвет, (title, value) => EditorGUILayout.Toggle(title, value));
         if (компонент.подводныйЦвет)
