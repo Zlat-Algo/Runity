@@ -14,7 +14,12 @@ public static class Stage005Unity
     [MenuItem("Runity/Проверки/Этап 005 (пустой проект)")]
     public static void Run()
     {
-        if (EditorApplication.isPlaying || EditorBuildSettings.scenes.Length != 0 ||
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            UnityEngine.SceneManagement.SceneManager.sceneCount != 1 ||
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().rootCount != 0 ||
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty ||
+            EditorBuildSettings.scenes.Length != 0 ||
+            AssetDatabase.FindAssets("t:Scene", new[] { "Assets" }).Length != 0 ||
             AssetDatabase.FindAssets("t:СписокСцен", new[] { "Assets" }).Length != 0)
             throw new InvalidOperationException("Запустите проверки в пустом проекте без списка сцен сборки.");
 
@@ -43,7 +48,8 @@ public static class Stage005Unity
         }
         finally
         {
-            EditorBuildSettings.scenes = Array.Empty<EditorBuildSettingsScene>();
+            EditorBuildSettings.scenes = EditorBuildSettings.scenes
+                .Where(сцена => !сцена.path.StartsWith(папка + "/", StringComparison.Ordinal)).ToArray();
             AssetDatabase.DeleteAsset(папка);
         }
     }

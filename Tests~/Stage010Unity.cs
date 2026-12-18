@@ -24,7 +24,10 @@ public static class Stage010Unity
     public static void Run()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            UnityEngine.SceneManagement.SceneManager.sceneCount != 1 ||
             UnityEngine.SceneManagement.SceneManager.GetActiveScene().rootCount != 0 ||
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty ||
+            AssetDatabase.FindAssets("t:Scene", new[] { "Assets" }).Length != 0 ||
             EditorBuildSettings.scenes.Length != 0)
             throw new InvalidOperationException("Запустите в отдельном пустом проекте без сцен сборки.");
 
@@ -90,8 +93,8 @@ public static class Stage010Unity
         }
         finally
         {
-            EditorBuildSettings.scenes = Array.Empty<EditorBuildSettingsScene>();
-            AssetDatabase.SaveAssets();
+            EditorBuildSettings.scenes = EditorBuildSettings.scenes
+                .Where(сцена => !сцена.path.StartsWith(папка + "/", StringComparison.Ordinal)).ToArray();
         }
         Debug.Log("PASS Runity 010 Unity: " + проверок + " проверок");
     }

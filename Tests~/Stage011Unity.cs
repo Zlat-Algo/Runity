@@ -57,8 +57,11 @@ public static class Stage011Unity
     public static void Run()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || SceneManager.sceneCount != 1 ||
-            SceneManager.GetActiveScene().rootCount != 0 || SceneManager.GetActiveScene().isDirty)
-            throw new InvalidOperationException("Нужен отдельный пустой проект.");
+            SceneManager.GetActiveScene().rootCount != 0 || SceneManager.GetActiveScene().isDirty ||
+            EditorBuildSettings.scenes.Length != 0 ||
+            AssetDatabase.FindAssets("t:Scene", new[] { "Assets" }).Length != 0 ||
+            AssetDatabase.FindAssets("t:Задание", new[] { "Assets" }).Length != 0)
+            throw new InvalidOperationException("Нужен отдельный пустой проект без сцен и заданий.");
         checks = 0;
         var help = PackageType("Справка").GetMethod("Описание", Static, null, new[] { typeof(Type), typeof(string) }, null)
             .Invoke(null, new object[] { typeof(Счётчик), "начальное" }) as string;
@@ -145,7 +148,6 @@ public static class Stage011Unity
         registryData.ApplyModifiedPropertiesWithoutUndo();
         Check(EditorSceneManager.SaveScene(scene, folder + "/Игра.unity"), "Сохранена учебная сцена");
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(folder + "/Игра.unity", true) };
-        AssetDatabase.SaveAssets();
         SessionState.SetBool(Active, true);
         SessionState.SetInt(Result, 1);
         EditorApplication.EnterPlaymode();
@@ -183,7 +185,8 @@ public static class Stage011Unity
         {
             int result = SessionState.GetInt(Result, 1);
             SessionState.SetBool(Active, false);
-            EditorBuildSettings.scenes = Array.Empty<EditorBuildSettingsScene>();
+            EditorBuildSettings.scenes = EditorBuildSettings.scenes
+                .Where(сцена => !сцена.path.StartsWith(Path + "/", StringComparison.Ordinal)).ToArray();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             PlayerPrefs.DeleteKey("Runity.Игра." + Slot);
             PlayerPrefs.DeleteKey("Runity.Игра." + Slot + ".B");

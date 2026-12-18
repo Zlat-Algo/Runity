@@ -56,7 +56,8 @@ public static class Stage009Unity
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || SceneManager.sceneCount != 1 ||
             SceneManager.GetActiveScene().rootCount != 0 || SceneManager.GetActiveScene().isDirty ||
-            EditorBuildSettings.scenes.Length != 0)
+            EditorBuildSettings.scenes.Length != 0 ||
+            AssetDatabase.FindAssets("t:Scene", new[] { "Assets" }).Length != 0)
             throw new InvalidOperationException("Запустите в отдельном пустом проекте без списка сцен.");
 
         string имя = "__RunityStage009_" + Guid.NewGuid().ToString("N");
@@ -119,7 +120,8 @@ public static class Stage009Unity
         SessionState.SetBool(Активна, false);
         EditorSettings.enterPlayModeOptions = (EnterPlayModeOptions)SessionState.GetInt(Настройки, 0);
         EditorSettings.enterPlayModeOptionsEnabled = SessionState.GetBool(НастройкиВключены, false);
-        EditorBuildSettings.scenes = Array.Empty<EditorBuildSettingsScene>();
+        EditorBuildSettings.scenes = EditorBuildSettings.scenes
+            .Where(сцена => !сцена.path.StartsWith(папка + "/", StringComparison.Ordinal)).ToArray();
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         if (!string.IsNullOrEmpty(папка)) AssetDatabase.DeleteAsset(папка);
         if (Application.isBatchMode) EditorApplication.Exit(завершение);
