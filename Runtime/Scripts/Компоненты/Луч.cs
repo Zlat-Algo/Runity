@@ -18,7 +18,7 @@ public enum РежимЛуча { Выстрел, Датчик }
 /// Пускает невидимый луч и проверяет, во что он попал. Подходит для мгновенной стрельбы, лазеров и датчиков
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Бой/Луч")]
+[AddComponentMenu("  Runity/Бой/Луч", 0)]
 public class Луч : RunityComponent
 {
     protected override void OnEnable() { }
@@ -377,9 +377,6 @@ internal class ЛучEditor : RunityEditor<Луч>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект пускает невидимый луч и узнаёт, во что тот попал. Луч мгновенный, поэтому снаряд не нужен");
-
-        Пробел();
 
         Поле("Режим", x => x.режим,
             (title, value) => (РежимЛуча)EditorGUILayout.EnumPopup(title, value));

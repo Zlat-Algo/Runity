@@ -14,7 +14,7 @@ public enum Выравнивание { СлеваСверху, Сверху, С�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Text))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Текст")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Текст", 0)]
 public class Текст : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Text>();
@@ -119,9 +119,6 @@ internal class ТекстEditor : RunityEditor<Текст>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект показывает надпись в интерфейсе");
-
-        Пробел();
 
         Синхрополе("Содержимое", x => x.содержимое,
             (title, value) => EditorGUILayout.TextField(title, value));

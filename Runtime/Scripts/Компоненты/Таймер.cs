@@ -19,7 +19,7 @@ public enum ФорматВремени { Секунды, МинутыИСеку�
 /// <summary>
 /// Отсчитывает время, делает что-то, когда оно истекло, и может показывать его в тексте
 /// </summary>
-[AddComponentMenu("  Runity/Работа с объектами/Таймер")]
+[AddComponentMenu("  Runity/Работа с объектами/Таймер", 0)]
 public class Таймер : RunityComponent
 {
     protected override void OnEnable() { }
@@ -282,9 +282,6 @@ internal class ТаймерEditor : RunityEditor<Таймер>
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект отсчитывает время и делает что-то, когда оно истекло. Время можно показывать в тексте");
-
-        Пробел();
 
         Поле("Длительность", x => x.длительность, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Счёт", x => x.счёт, (title, value) => (СчётТаймера)EditorGUILayout.EnumPopup(title, value));

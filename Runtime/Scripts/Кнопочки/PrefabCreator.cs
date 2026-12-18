@@ -6,7 +6,7 @@ using UnityEngine;
 
 public static class PrefabCreator
 {
-    [MenuItem("Assets/Runity/Префаб", false, 3)]
+    [MenuItem("Assets/Create/Runity/Префаб", false, 11)]
     private static void CreatePrefab()
     {
         string parentFolder = GetSelectedFolder();

@@ -7,7 +7,7 @@ using UnityEngine;
 /// Плавно перемещает объект и может повторять движение: туда-сюда, по кругу или дальше и дальше
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Движение объектов/Перемещение")]
+[AddComponentMenu("  Runity/Движение/Перемещение", 0)]
 public class Перемещение : ПлавноеИзменение
 {
     [SerializeField] Направление3D _смещение = new Vector3(0, 2, 0);
@@ -83,9 +83,6 @@ internal class ПеремещениеEditor : ПлавноеИзменениеEd
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект плавно перемещается. Голубая линия в сцене показывает, куда он поедет");
-
-        Пробел();
 
         Поле("Цель", x => x.цель,
             (title, value) => ПолеОбъекта<Transform>(title, value, true));

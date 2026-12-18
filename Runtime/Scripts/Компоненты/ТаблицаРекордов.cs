@@ -33,7 +33,7 @@ public class Рекорд
 /// Таблица рекордов (лидеров): лучшие результаты с именами игроков. Хранится на этом компьютере между запусками игры и выводится в текст
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Таблица Рекордов")]
+[AddComponentMenu("  Runity/Механики/Таблица Рекордов", 0)]
 public class ТаблицаРекордов : RunityComponent
 {
     protected override void OnEnable() { }
@@ -214,9 +214,6 @@ internal class ТаблицаРекордовEditor : RunityEditor<Таблиц�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект хранит лучшие результаты с именами игроков. Записывайте результат методами Добавить, Добавить из счётчика или Добавить из секундомера");
-
-        Пробел();
 
         Поле("Название таблицы", x => x.названиеТаблицы, (title, value) => EditorGUILayout.TextField(title, value));
         Поле("Мест", x => x.мест, (title, value) => EditorGUILayout.IntField(title, value));

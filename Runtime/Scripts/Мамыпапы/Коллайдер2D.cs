@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 
 [RequireComponent(typeof(Collider2D))]
-//[AddComponentMenu("  Runity/Физика 2D/Коллайдер Круг 2D")]
+//[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер круг 2D", 0)]
 /// <summary>
 /// Заготовка для всех 2D-коллайдеров
 /// </summary>

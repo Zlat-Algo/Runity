@@ -11,7 +11,7 @@ using UnityEngine.AI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NavMeshSurface))]
-[AddComponentMenu("  Runity/Передвижение/Навигация/Навигационная Карта")]
+[AddComponentMenu("  Runity/Движение/Навигация/Навигационная Карта", 0)]
 public class НавигационнаяКарта : RunityComponent
 {
     void Awake()
@@ -105,9 +105,6 @@ internal class НавигационнаяКартаEditor : RunityEditor<Нав�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект просчитывает пути, по которым Навигационные агенты идут к своей цели");
-
-        Пробел();
 
         int oldIndex = 0;
         string[] agentNames = new string[NavMesh.GetSettingsCount()];

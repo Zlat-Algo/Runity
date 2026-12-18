@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [ExecuteAlways]
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Окружение/Туман")]
+[AddComponentMenu("  Runity/Окружение/Туман", 0)]
 public class Туман : RunityComponent
 {
     protected override void OnEnable() => RenderSettings.fog = true;
@@ -39,9 +39,6 @@ internal class ТуманEditor : RunityEditor<Туман>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект добавляет туман на карту");
-
-        Пробел();
 
         Поле("Цвет", x => Туман.цвет,
             (title, value) => EditorGUILayout.ColorField(title, value));

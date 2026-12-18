@@ -329,6 +329,13 @@ internal class ОкноСправки : EditorWindow
         GetWindow<ОкноСправки>("Справка Runity");
     }
 
+    internal static void ОткрытьТип(Type тип)
+    {
+        ОкноСправки окно = GetWindow<ОкноСправки>("Справка Runity");
+        окно.поиск = тип.Name;
+        окно.Show();
+    }
+
     void Собрать()
     {
         компоненты = TypeCache.GetTypesDerivedFrom<RunityComponent>()

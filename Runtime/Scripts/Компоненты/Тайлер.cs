@@ -9,7 +9,7 @@ using UnityEngine.Tilemaps;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Tilemap), typeof(TilemapRenderer))]
-[AddComponentMenu("  Runity/Графика/2D/Тайлер")]
+[AddComponentMenu("  Runity/Графика/Тайлер", 0)]
 public class Тайлер : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Tilemap>();
@@ -141,9 +141,6 @@ internal class ТайлерEditor : RunityEditor<Тайлер>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект хранит карту из плиток. Откройте палитру, перетащите в неё спрайты и рисуйте уровень кистью прямо в сцене");
-
-        Пробел();
 
         if (компонент.GetComponentInParent<Grid>() == null)
         {

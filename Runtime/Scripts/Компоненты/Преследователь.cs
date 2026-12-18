@@ -8,7 +8,7 @@ using UnityEngine.Serialization;
 /// Объект сам движется к другому объекту
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Самостоятельное/Преследователь")]
+[AddComponentMenu("  Runity/Движение/Преследователь", 0)]
 public class Преследователь : RunityComponent, IОбновлениеДанных
 {
     [SerializeField] Transform _цель;
@@ -164,9 +164,6 @@ internal class ПреследовательEditor : RunityEditor<Преслед�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект движется в направлении другого объекта");
-
-        Пробел();
 
         Поле("Цель", x => x.цель,
             (title, value) => ПолеОбъекта<Transform>(title, value, true));

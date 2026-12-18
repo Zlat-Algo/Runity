@@ -14,7 +14,7 @@ public enum ФормаПрепятствия { Коробка, Капсула }
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NavMeshObstacle))]
-[AddComponentMenu("  Runity/Передвижение/Навигация/Препятствие Навигации")]
+[AddComponentMenu("  Runity/Движение/Навигация/Препятствие Навигации", 0)]
 public class ПрепятствиеНавигации : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<NavMeshObstacle>();
@@ -66,9 +66,6 @@ internal class ПрепятствиеНавигацииEditor : RunityEditor<П�
 {
     protected override void Отрисовать()
     {
-        Текст("Навигационные агенты обходят этот объект, даже если он двигается");
-
-        Пробел();
 
         EnumField("Форма", x => x.форма, (component, value) => component.форма = value);
 

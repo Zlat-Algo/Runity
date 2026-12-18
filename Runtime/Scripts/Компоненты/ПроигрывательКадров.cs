@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// Проигрывает Кадровую анимацию на Спрайтере или картинке интерфейса на этом объекте
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Анимация/Проигрыватель Кадров")]
+[AddComponentMenu("  Runity/Анимация/Проигрыватель Кадров", 0)]
 public class ПроигрывательКадров : RunityComponent
 {
     protected override void OnEnable()
@@ -186,9 +186,6 @@ internal class ПроигрывательКадровEditor : RunityEditor<Пр�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект проигрывает Кадровую анимацию. Создайте её через правый клик в окне Project - Runity - Кадровая анимация. Рядом должен быть Спрайтер или картинка интерфейса");
-
-        Пробел();
 
         Поле("Анимация", x => x.анимация,
             (title, value) => ПолеОбъекта<КадроваяАнимация>(title, value));

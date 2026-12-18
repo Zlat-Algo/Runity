@@ -14,7 +14,7 @@ public enum ОтносительноЧегоДвижение { Относите�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
-[AddComponentMenu("  Runity/Передвижение/Управление игроком/Передвижение 3D")]
+[AddComponentMenu("  Runity/Движение/Передвижение 3D", 0)]
 public class Передвижение3D : Передвижение
 {
     protected override void OnEnable() { }
@@ -95,9 +95,6 @@ internal class Передвижение3DEditor : ПередвижениеEditor
 {
     protected override void Отрисовать()
     {
-        Текст("Этим объектом может управлять игрок, чтобы перемещаться в 3D. Не забудьте добавить коллайдер");
-
-        Пробел();
 
         ПредупреждениеПроУправление();
 

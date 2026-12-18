@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(SpringJoint))]
-[AddComponentMenu("  Runity/Физика 3D/Соединения/Пружина")]
+[AddComponentMenu("  Runity/Физика/Соединения/Пружина 3D", 0)]
 public class Пружина : Соединение3D
 {
     SpringJoint пружина => (SpringJoint)оригинальныйКомпонент;
@@ -41,9 +41,6 @@ internal class ПружинаEditor : Соединение3DEditor<Пружин�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект соединён пружиной с другим объектом или с точкой в мире");
-
-        Пробел();
 
         ОбщиеНастройки();
 

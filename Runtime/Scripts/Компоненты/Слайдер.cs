@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Slider))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Слайдер")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Слайдер", 0)]
 public class Слайдер : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Slider>();
@@ -88,9 +88,6 @@ internal class СлайдерEditor : RunityEditor<Слайдер>
 {
     protected override void Отрисовать()
     {
-        Текст("Этим ползунком игрок может выбрать число");
-
-        Пробел();
 
         Синхрополе("Значение", x => x.значение,
             (title, value) => EditorGUILayout.Slider(title, value, компонент.минимум, компонент.максимум));

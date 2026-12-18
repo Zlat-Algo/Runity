@@ -12,7 +12,7 @@ public enum ЦельНаведения { Объект, Мышка, Замече�
 /// Поворачивает объект к цели или к курсору: башня, глаз, оружие в руке
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Движение объектов/Наведение")]
+[AddComponentMenu("  Runity/Движение/Наведение", 0)]
 public class Наведение : RunityComponent
 {
     protected override void OnEnable() { }
@@ -129,9 +129,6 @@ internal class НаведениеEditor : RunityEditor<Наведение>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект поворачивается к цели, к курсору или к тому, кого заметил");
-
-        Пробел();
 
         Поле("На что", x => x.наЧто,
             (title, value) => (ЦельНаведения)EditorGUILayout.EnumPopup(title, value));

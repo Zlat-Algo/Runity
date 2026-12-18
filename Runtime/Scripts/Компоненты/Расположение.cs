@@ -18,7 +18,7 @@ public enum ПривязкаПоВысоте { Сверху, ПоЦентру, �
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RectTransform))]
-[AddComponentMenu("  Runity/Интерфейс/Основа/Расположение")]
+[AddComponentMenu("  Runity/Интерфейс/Расположение", 0)]
 public class Расположение : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<RectTransform>();
@@ -157,9 +157,6 @@ internal class РасположениеEditor : RunityEditor<Расположе�
 
     protected override void Отрисовать()
     {
-        Текст("Этот компонент решает, где стоит элемент интерфейса. Нажмите на клетку, чтобы прижать элемент к краю или растянуть его");
-
-        Пробел();
 
         Отметить(nameof(Расположение.поШирине), nameof(Расположение.поВысоте), nameof(Расположение.Привязать), nameof(Расположение.Растянуть));
         EditorGUILayout.LabelField(new GUIContent("Привязка", Справка.Описание(typeof(Расположение), nameof(Расположение.Привязать))), EditorStyles.boldLabel);

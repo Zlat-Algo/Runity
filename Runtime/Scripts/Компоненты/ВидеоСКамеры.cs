@@ -10,7 +10,7 @@ using System.Collections.Generic;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RawImage))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Видео С Камеры")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Видео С Камеры", 0)]
 public class ВидеоСКамеры : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<RawImage>();
@@ -158,9 +158,6 @@ internal class ВидеоСКамерыEditor : RunityEditor<ВидеоСКам�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект показывает в интерфейсе, что видит другая игровая камера. Картинка появляется во время игры");
-
-        Пробел();
 
         Поле("Камера", x => x.камера,
             (title, value) => ПолеОбъекта<Camera>(title, value, true));

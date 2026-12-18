@@ -5,7 +5,7 @@
 /// если посмотреть вниз. Ставится на модель человека (Humanoid) внутри Игрока
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Управление игроком/Тело от первого лица")]
+[AddComponentMenu("  Runity/Движение/Тело от первого лица", 0)]
 public class ТелоОтПервогоЛица : Компонент
 {
     [SerializeField] Флажок _прятатьГолову = да;

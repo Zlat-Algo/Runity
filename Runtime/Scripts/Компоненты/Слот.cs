@@ -10,7 +10,7 @@ using UnityEngine;
 /// когда во всех слотах правильные объекты, срабатывает «Когда все слоты правильно»
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Движение объектов/Слот")]
+[AddComponentMenu("  Runity/Механики/Слот", 0)]
 public class Слот : RunityComponent
 {
     protected override void OnEnable() => все.Add(this);
@@ -134,9 +134,6 @@ internal class СлотEditor : RunityEditor<Слот>
 {
     protected override void Отрисовать()
     {
-        Текст("Сюда кладут объекты с Перетаскиванием: отпущенный рядом объект встаёт ровно в слот");
-
-        Пробел();
 
         Поле("Радиус захвата", x => x.радиусЗахвата, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Правильный объект", x => x.правильный, (title, value) => ПолеОбъекта<GameObject>(title, value, true));

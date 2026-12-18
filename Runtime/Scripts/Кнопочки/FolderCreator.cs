@@ -6,7 +6,7 @@ using UnityEngine;
 
 public static class FolderCreator
 {
-    [MenuItem("Assets/Runity/Папка", false, 4)]
+    [MenuItem("Assets/Create/Runity/Папка", false, 11)]
     private static void CreateFolder()
     {
         string parentFolder = GetSelectedFolder();

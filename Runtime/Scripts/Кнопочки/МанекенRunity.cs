@@ -297,7 +297,7 @@ public static class МанекенRunity
         return персонаж;
     }
 
-    [MenuItem("Assets/Runity/Поставить на сцену как персонажа", false, 103)]
+    [MenuItem("Assets/Runity/Действия/Персонажи/Поставить на сцену как персонажа", false, 133)]
     static void ПоставитьИзМеню()
     {
         GameObject персонаж = ПоставитьПерсонажа((GameObject)Selection.activeObject);
@@ -305,7 +305,7 @@ public static class МанекенRunity
         Selection.activeObject = персонаж;
     }
 
-    [MenuItem("Assets/Runity/Поставить на сцену как персонажа", true)]
+    [MenuItem("Assets/Runity/Действия/Персонажи/Поставить на сцену как персонажа", true)]
     static bool МожноПоставить() => Selection.activeObject is GameObject объект && AssetDatabase.Contains(объект) && объект.GetComponentInChildren<Renderer>(true) != null;
 
     static void СоздатьИзМеню(MenuCommand команда, ВидПерсонажа вид)
@@ -317,21 +317,21 @@ public static class МанекенRunity
         СвёрнутыеКомпоненты.Свернуть(персонаж);
     }
 
-    [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-мужчина", false, -98)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-мужчина", false, -27)]
     static void СоздатьМанекена2(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.МанекенМужчина);
-    [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-женщина", false, -97)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-женщина", false, -27)]
     static void СоздатьДевушку(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.МанекенЖенщина);
-    [MenuItem("GameObject/Runity/3D/Персонажи/Гном-мужчина", false, -96)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Гном-мужчина", false, -27)]
     static void СоздатьГнома(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.ГномМужчина);
-    [MenuItem("GameObject/Runity/3D/Персонажи/Гном-женщина", false, -96)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Гном-женщина", false, -27)]
     static void СоздатьГномаДевушку(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.ГномЖенщина);
-    [MenuItem("GameObject/Runity/3D/Персонажи/Великан", false, -95)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Великан", false, -27)]
     static void СоздатьВеликана(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.Великан);
-    [MenuItem("GameObject/Runity/3D/Персонажи/Скелет", false, -94)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Скелет", false, -27)]
     static void СоздатьСкелета(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.Скелет);
-    [MenuItem("GameObject/Runity/3D/Персонажи/Зомби", false, -93)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Зомби", false, -27)]
     static void СоздатьЗомби(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.Зомби);
-    [MenuItem("GameObject/Runity/3D/Персонажи/Простой манекен", false, -92)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Простой манекен", false, -27)]
     static void СоздатьПростого(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.Простой);
 }
 #endif

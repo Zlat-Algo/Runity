@@ -13,7 +13,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerInput))]
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(-1000)]
-[AddComponentMenu("  Runity/Ввод/Управление")]
+[AddComponentMenu("  Runity/Ввод/Управление", 0)]
 public class Управление : RunityComponent
 {
     public static Управление main;
@@ -450,9 +450,6 @@ internal class УправлениеEditor : RunityEditor<Управление>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект реагирует на нажатия кнопок и движения мышкой. Основные кнопки читаются из набора настроек, а любую другую клавишу можно проверить через Управление.КлавишаНажата");
-
-        Пробел();
 
         Синхрополе("Набор настроек", x => x.наборНастроек,
             (title, value) => ПолеОбъекта<InputActionAsset>(title, value));

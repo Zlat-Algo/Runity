@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CharacterController))]
-[AddComponentMenu("  Runity/Передвижение/Персонаж/Персонаж")]
+[AddComponentMenu("  Runity/Движение/Персонаж", 0)]
 public class Персонаж : Передвижение
 {
     void Awake()
@@ -360,9 +360,6 @@ internal class ПерсонажEditor : ПередвижениеEditor<Перс�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект - персонаж для 3D-игры. Ему не нужны физическое тело и коллайдер: они уже встроены");
-
-        Пробел();
 
         if (компонент.управляетИгрок) ПредупреждениеПроУправление();
 

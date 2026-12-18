@@ -9,7 +9,7 @@ using UnityEngine.AI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NavMeshAgent))]
-[AddComponentMenu("  Runity/Передвижение/Навигация/Навигационный Агент")]
+[AddComponentMenu("  Runity/Движение/Навигация/Навигационный Агент", 0)]
 public class НавигационныйАгент : Передвижение
 {
     void Awake() => оригинальныйКомпонент = GetComponent<NavMeshAgent>();
@@ -265,9 +265,6 @@ internal class НавигационныйАгентEditor : Передвижен
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект умеет находить путь к цели, обходя все препятствия. Ему обязательно нужна Навигационная карта");
-
-        Пробел();
 
         int oldIndex = 0;
         string[] agentNames = new string[NavMesh.GetSettingsCount()];

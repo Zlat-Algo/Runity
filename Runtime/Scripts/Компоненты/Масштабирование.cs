@@ -7,7 +7,7 @@ using UnityEngine;
 /// Плавно меняет размер объекта и может повторять это: пульсировать, расти или сжиматься
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Движение объектов/Масштабирование")]
+[AddComponentMenu("  Runity/Движение/Масштабирование", 0)]
 public class Масштабирование : ПлавноеИзменение
 {
     [SerializeField] Направление3D _воСколькоРаз = new Vector3(1.2f, 1.2f, 1.2f);
@@ -37,9 +37,6 @@ internal class МасштабированиеEditor : ПлавноеИзмене
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект плавно меняет размер. Например, с повтором «Туда-сюда» он будет пульсировать");
-
-        Пробел();
 
         Поле("Во сколько раз", x => x.воСколькоРаз,
             (title, value) => EditorGUILayout.Vector3Field(title, value));

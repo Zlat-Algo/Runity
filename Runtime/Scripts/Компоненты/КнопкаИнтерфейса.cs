@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Button))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Кнопка Интерфейса")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Кнопка Интерфейса", 0)]
 public class КнопкаИнтерфейса : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Button>();
@@ -69,9 +69,6 @@ internal class КнопкаИнтерфейсаEditor : RunityEditor<Кнопк�
 {
     protected override void Отрисовать()
     {
-        Текст("На этот объект можно нажать мышкой, и он что-то сделает");
-
-        Пробел();
 
         Поле("Надпись", x => x.надпись,
             (title, value) => EditorGUILayout.TextField(title, value));

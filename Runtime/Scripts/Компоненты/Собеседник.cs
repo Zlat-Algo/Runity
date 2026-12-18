@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>
 /// Персонаж, с которым можно поговорить. Запускает свой Диалог в Окне диалога и реагирует на метки из разговора
 /// </summary>
-[AddComponentMenu("  Runity/Механики/Диалоги/Собеседник")]
+[AddComponentMenu("  Runity/Диалоги/Собеседник", 0)]
 public class Собеседник : RunityComponent
 {
     protected override void OnEnable() { }
@@ -164,9 +164,6 @@ internal class СобеседникEditor : RunityEditor<Собеседник>
 {
     protected override void Отрисовать()
     {
-        Текст("С этим объектом можно поговорить. Разговор запускается методом «Поговорить», например из Взаимодействия, или сам при касании");
-
-        Пробел();
 
         Поле("Диалог", x => x.диалог, (title, value) => ПолеОбъекта<Диалог>(title, value));
         Поле("Окно", x => x.окно, (title, value) => ПолеОбъекта<ОкноДиалога>(title, value, true));

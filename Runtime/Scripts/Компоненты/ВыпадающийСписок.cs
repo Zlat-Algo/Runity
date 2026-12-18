@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Dropdown))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Выпадающий Список")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Выпадающий Список", 0)]
 public class ВыпадающийСписок : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Dropdown>();
@@ -100,9 +100,6 @@ internal class ВыпадающийСписокEditor : RunityEditor<Выпад�
 {
     protected override void Отрисовать()
     {
-        Текст("В этом списке игрок может выбрать один из вариантов");
-
-        Пробел();
 
         EditorGUILayout.LabelField(Подпись("Варианты", nameof(ВыпадающийСписок.варианты)), EditorStyles.boldLabel);
 

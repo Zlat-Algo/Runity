@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>
 /// Создаёт копии объекта через равные промежутки времени
 /// </summary>
-[AddComponentMenu("  Runity/Работа с объектами/Создание и удаление/Спавнер")]
+[AddComponentMenu("  Runity/Работа с объектами/Создание и удаление/Спавнер", 0)]
 public class Спавнер : RunityComponent, IОбновлениеДанных
 {
     protected override void OnEnable() { }

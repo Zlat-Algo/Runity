@@ -9,7 +9,7 @@ using UnityEngine;
 /// Работает с Персонажем (3D) и с физическим телом 2D (Передвижение 2D). Нужен коллайдер-триггер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Лестница")]
+[AddComponentMenu("  Runity/Движение/Лестница", 0)]
 public class Лестница : RunityComponent
 {
     protected override void OnEnable() { }
@@ -94,7 +94,6 @@ internal class ЛестницаEditor : RunityEditor<Лестница>
 {
     protected override void Отрисовать()
     {
-        Текст("Пока игрок в этой зоне, W и S поднимают и опускают его. Подходит для лестниц, лиан и канатов");
 
         if (компонент.GetComponent<Collider>() == null && компонент.GetComponent<Collider2D>() == null)
             Текст("Добавьте коллайдер на всю высоту лестницы и включите у него «Триггер»", MessageType.Warning);

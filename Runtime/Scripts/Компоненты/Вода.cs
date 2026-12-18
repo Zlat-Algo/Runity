@@ -12,7 +12,7 @@ using UnityEngine.Rendering.Universal;
 /// Нужен коллайдер-триггер на весь объём воды
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Окружение/Вода 3D")]
+[AddComponentMenu("  Runity/Окружение/Вода 3D", 0)]
 public class Вода : RunityComponent
 {
     static readonly HashSet<Вода> воды = new HashSet<Вода>();
@@ -64,7 +64,7 @@ public class Вода : RunityComponent
     public Флажок подводныйЦвет { get => _подводныйЦвет; set => _подводныйЦвет = value; }
 
     [SerializeField] VolumeProfile _подводныйПрофиль;
-    /// <summary>Свой профиль эффектов URP для камеры под водой. Пусто — стандартный голубой оттенок</summary>
+    /// <summary>Профиль URP для камеры под водой. Пусто — голубой оттенок. Камере нужны постобработка и доступ к слою воды.</summary>
     public VolumeProfile подводныйПрофиль { get => _подводныйПрофиль; set => _подводныйПрофиль = value; }
 
     [SerializeField] Дробное _плотность = 1000;
@@ -73,11 +73,17 @@ public class Вода : RunityComponent
     /// </summary>
     public Дробное плотность { get => _плотность; set => _плотность = Mathf.Max(0, value); }
 
-    [SerializeField] Дробное _сопротивление = 2;
-    /// <summary>
-    /// Насколько вода тормозит движение и вращение. Больше - тела быстрее успокаиваются
-    /// </summary>
+    [SerializeField] Дробное _сопротивление = 20;
+    /// <summary>Сопротивление горизонтальному движению. Значение 20 соответствует коэффициенту сопротивления 1; удвоение удваивает силу при той же скорости.</summary>
     public Дробное сопротивление { get => _сопротивление; set => _сопротивление = Mathf.Max(0, value); }
+
+    [SerializeField, Min(0)] float _затуханиеВертикали = 20;
+    /// <summary>Скорость затухания вертикального движения полностью погружённого тела, в 1/с. При частичном погружении действие слабее.</summary>
+    public Дробное затуханиеВертикали { get => _затуханиеВертикали; set => _затуханиеВертикали = Mathf.Max(0, value); }
+
+    [SerializeField, Min(0)] float _затуханиеВращения = 10;
+    /// <summary>Скорость затухания вращения полностью погружённого тела, в 1/с.</summary>
+    public Дробное затуханиеВращения { get => _затуханиеВращения; set => _затуханиеВращения = Mathf.Max(0, value); }
 
     [SerializeField] Дробное _высотаВолн = 0.2;
     /// <summary>
@@ -92,8 +98,7 @@ public class Вода : RunityComponent
     public Дробное скоростьВолн { get => _скоростьВолн; set => _скоростьВолн = value; }
 
     [SerializeField] Vector2 _направлениеВолн = Vector2.right;
-    internal Vector2 НаправлениеВолнXZ { get => _направлениеВолн; set => _направлениеВолн = value; }
-    /// <summary>Направление распространения волн в мировой плоскости XZ.</summary>
+    /// <summary>Куда распространяются гребни относительно течения. X задаёт направление по мировой оси X, Z — по мировой оси Z.</summary>
     public Направление3D направлениеВолн
     {
         get => new Vector3(_направлениеВолн.x, 0, _направлениеВолн.y);
@@ -101,8 +106,7 @@ public class Вода : RunityComponent
     }
 
     [SerializeField] Vector2 _течение;
-    internal Vector2 ТечениеXZ { get => _течение; set => _течение = value; }
-    /// <summary>Скорость течения в метрах в секунду по мировым осям X и Z.</summary>
+    /// <summary>Перенос воды в метрах в секунду. X задаёт скорость вдоль мировой оси X, Z — вдоль мировой оси Z.</summary>
     public Направление3D течение
     {
         get => new Vector3(_течение.x, 0, _течение.y);
@@ -296,6 +300,7 @@ public class Вода : RunityComponent
 
     float СмещениеПодготовленныхВолн(Vector3 точка, float время)
     {
+        if (Размах <= 0) return 0;
         float высота = 0;
         Vector2 положение = new Vector2(точка.x, точка.z) - _течение * время;
         for (int i = 0; i < подготовленныеВолны.Length; i++)
@@ -395,6 +400,7 @@ public class Вода : RunityComponent
         public float объём;
         public Vector3 центр, x, y, z;
         public bool водаДействует;
+        public Collider форма;
         public MeshCollider сетка;
         public ОбъёмыКоллайдеров.ОбразецСетки образец;
     }
@@ -470,18 +476,18 @@ public class Вода : RunityComponent
                     !Physics.GetIgnoreCollision(this.объём, часть);
                 MeshCollider сетка = часть as MeshCollider;
                 геометрияТела.Add(new ГеометрияЧасти { объём = объём, центр = центр, x = x, y = y, z = z,
-                    водаДействует = действует, сетка = сетка, образец = сетка != null ? ОбъёмыКоллайдеров.ПолучитьОбразец(сетка) : null });
+                    водаДействует = действует, форма = часть, сетка = сетка, образец = сетка != null ? ОбъёмыКоллайдеров.ПолучитьОбразец(сетка) : null });
             }
         if (объёмТела <= 0.000000001f) return false;
 
-        bool мокрый = false;
-        float сопротивление = Mathf.Min(Mathf.Max(0, (float)_сопротивление), 0.5f / Time.fixedDeltaTime);
-        Vector3 гравитация = Physics.gravity;
+        float погружённыйОбъём = 0;
+        Vector3 скоростьВоды = Vector3.zero;
         float дно = ГраницыВоды.min.y;
+        площадиПогружения.Clear();
         foreach (ГеометрияЧасти часть in геометрияТела)
         {
             if (!часть.водаДействует) continue;
-            float объём = часть.объём;
+            float объём = часть.объём, мокрыйОбъёмЧасти = 0;
             Vector3 центр = часть.центр, x = часть.x, y = часть.y, z = часть.z;
             float высотаЯчейки = Mathf.Max(0.000001f, 2 * (Mathf.Abs(x.y) + Mathf.Abs(y.y) + Mathf.Abs(z.y)));
             for (int i = 0; i < 8; i++)
@@ -498,22 +504,85 @@ public class Вода : RunityComponent
                 else точка = центр + ((i & 1) == 0 ? x : -x)
                     + ((i & 2) == 0 ? y : -y) + ((i & 4) == 0 ? z : -z);
                 if (!ВнутриГраниц(точка)) continue;
-                float поверхность = гладь + СмещениеПодготовленныхВолн(точка, время);
-                float глубина = поверхность - точка.y;
-                // Ячейка может пересекать и дно, особенно у высоких составных тел.
-                // Учитываем только часть между дном и свободной поверхностью.
-                float доля = Mathf.Clamp01(0.5f + глубина / высотаЯчейки)
-                    - Mathf.Clamp01(0.5f + (дно - точка.y) / высотаЯчейки);
-                if (доля <= 0) continue;
-                мокрый = true;
-                Vector3 подъём = -гравитация * ((float)_плотность * объём * доля * вес);
-                Vector3 скоростьВоды = СкоростьПодготовленныхВолн(точка, время, Mathf.Max(0, глубина));
-                Vector3 сопротивлениеТочки = (скоростьВоды - тело.GetPointVelocity(точка))
-                    * (тело.mass * объём / объёмТела * доля * сопротивление * вес);
-                тело.AddForceAtPosition(подъём + сопротивлениеТочки, точка, ForceMode.Force);
+                float глубина = гладь + СмещениеПодготовленныхВолн(точка, время) - точка.y;
+                float доля = Mathf.Max(0, Mathf.Clamp01(0.5f + глубина / высотаЯчейки)
+                    - Mathf.Clamp01(0.5f + (дно - точка.y) / высотаЯчейки));
+                float вытеснение = объём * доля * вес;
+                if (вытеснение <= 0) continue;
+                мокрыйОбъёмЧасти += вытеснение;
+                // Сила Архимеда распределена по объёму. Её момент создаёт крен и дифферент.
+                тело.AddForceAtPosition(-Physics.gravity * ((float)_плотность * вытеснение), точка, ForceMode.Force);
+                скоростьВоды += СкоростьПодготовленныхВолн(точка, время, Mathf.Max(0, глубина)) * вытеснение;
+                погружённыйОбъём += вытеснение;
             }
+            if (мокрыйОбъёмЧасти > 0) площадиПогружения.Add((часть, Mathf.Clamp01(мокрыйОбъёмЧасти / объём)));
         }
-        return мокрый;
+        if (погружённыйОбъём <= 0) return false;
+
+        // Сопротивление рассчитывается один раз для всего тела. Отдельные точки
+        // больше не умножают демпфирование и не создают неустойчивый момент.
+        скоростьВоды /= погружённыйОбъём;
+        float погружение = Mathf.Clamp01(погружённыйОбъём / объёмТела);
+        float dt = Mathf.Max(0.000001f, Time.fixedDeltaTime);
+        float плотностьВоды = Mathf.Max(0, (float)_плотность);
+        Vector3 относительная = тело.linearVelocity - скоростьВоды;
+        Vector3 горизонталь = Vector3.ProjectOnPlane(относительная, Vector3.up);
+        float скорость = горизонталь.magnitude;
+        if (скорость > 0.000001f && _сопротивление > 0 && плотностьВоды > 0)
+        {
+            Vector3 направление = горизонталь / скорость;
+            float площадь = 0;
+            foreach (var запись in площадиПогружения)
+                площадь += ПроекцияЧасти(запись.часть, направление) * запись.доля;
+            // Точное затухание квадратичного сопротивления при постоянном потоке.
+            float k = 0.5f * плотностьВоды * ((float)_сопротивление / 20) * площадь / тело.mass;
+            float изменение = (k * скорость * dt) / (1 + k * скорость * dt);
+            тело.AddForce(-горизонталь * (тело.mass * изменение), ForceMode.Impulse);
+        }
+        if (плотностьВоды > 0)
+        {
+            float масштабПлотности = плотностьВоды / 1000;
+            float вертикаль = 1 - Mathf.Exp(-_затуханиеВертикали * погружение * масштабПлотности * dt);
+            тело.AddForce(-Vector3.up * (Vector3.Dot(относительная, Vector3.up) * тело.mass * вертикаль), ForceMode.Impulse);
+
+            float вращение = 1 - Mathf.Exp(-_затуханиеВращения * погружение * масштабПлотности * dt);
+            Quaternion оси = тело.rotation * тело.inertiaTensorRotation;
+            Vector3 угловая = Quaternion.Inverse(оси) * тело.angularVelocity;
+            Vector3 момент = оси * Vector3.Scale(тело.inertiaTensor, угловая);
+            тело.AddTorque(-момент * вращение, ForceMode.Impulse);
+        }
+        return true;
+    }
+
+    readonly List<(ГеометрияЧасти часть, float доля)> площадиПогружения = new();
+
+    // Площадь проекции учитывает поворот коллайдера. Для сетки используется
+    // приближение по её границам с поправкой на отношение объёмов.
+    static float ПроекцияЧасти(ГеометрияЧасти часть, Vector3 направление)
+    {
+        Vector3 a = часть.x * 4, b = часть.y * 4, c = часть.z * 4;
+        if (часть.форма is SphereCollider)
+        {
+            float r = часть.x.magnitude * 2;
+            return Mathf.PI * r * r;
+        }
+        if (часть.форма is CapsuleCollider капсула)
+        {
+            Vector3 ось = капсула.direction == 0 ? a : капсула.direction == 1 ? b : c;
+            float длина = ось.magnitude;
+            float r = Mathf.Min(a.magnitude, Mathf.Min(b.magnitude, c.magnitude)) * 0.5f;
+            float вдоль = длина > 0 ? Mathf.Clamp01(Mathf.Abs(Vector3.Dot(ось / длина, направление))) : 1;
+            return Mathf.PI * r * r + 2 * r * Mathf.Max(0, длина - 2 * r) * Mathf.Sqrt(1 - вдоль * вдоль);
+        }
+        Vector3 ab = Vector3.Cross(a, b), bc = Vector3.Cross(b, c), ca = Vector3.Cross(c, a);
+        float площадь = Mathf.Abs(Vector3.Dot(направление, ab)) + Mathf.Abs(Vector3.Dot(направление, bc))
+            + Mathf.Abs(Vector3.Dot(направление, ca));
+        if (часть.форма is MeshCollider)
+        {
+            float границы = Mathf.Abs(Vector3.Dot(ab, c));
+            if (границы > 0) площадь *= Mathf.Pow(Mathf.Clamp01(часть.объём / границы), 0.4f);
+        }
+        return площадь;
     }
 
     bool ВнутриГраниц(Vector3 точка)
@@ -539,6 +608,7 @@ public class Вода : RunityComponent
     Vector3 СкоростьПодготовленныхВолн(Vector3 точка, float время, float глубина)
     {
         Vector3 скоростьВоды = new Vector3(_течение.x, 0, _течение.y);
+        if (Размах <= 0) return скоростьВоды;
         float глубинаВодоёма = глубинаДляВолн;
         Vector2 положение = new Vector2(точка.x, точка.z) - _течение * время;
         for (int i = 0; i < подготовленныеВолны.Length; i++)
@@ -928,15 +998,24 @@ public class Вода : RunityComponent
 [CustomEditor(typeof(Вода))]
 internal class ВодаEditor : RunityEditor<Вода>
 {
-    static Vector2 ПолеXZ(GUIContent подпись, Vector2 значение)
+    static Направление3D ПолеXZ(GUIContent подпись, Направление3D значение)
     {
-        подпись.tooltip = "Второе поле соответствует мировой оси Z.";
-        return EditorGUILayout.Vector2Field(подпись, значение);
+        Vector3 в = значение;
+        Rect область = EditorGUILayout.GetControlRect();
+        область = EditorGUI.PrefixLabel(область, подпись);
+        float половина = (область.width - 4) * 0.5f;
+        float стараяШирина = EditorGUIUtility.labelWidth;
+        EditorGUIUtility.labelWidth = 15;
+        в.x = EditorGUI.FloatField(new Rect(область.x, область.y, половина, область.height), "X", в.x);
+        в.z = EditorGUI.FloatField(new Rect(область.x + половина + 4, область.y, половина, область.height), "Z", в.z);
+        EditorGUIUtility.labelWidth = стараяШирина;
+        в.y = 0;
+        return в;
     }
 
     protected override void Отрисовать()
     {
-        Текст("Вода создаёт плавучесть и сопротивление для физических тел.");
+
 
         Collider коллайдер = компонент.GetComponent<Collider>();
         if (коллайдер == null) Текст("Добавьте коллайдер на весь объём воды (например, Коллайдер куб) и включите «Триггер»", MessageType.Warning);
@@ -945,17 +1024,18 @@ internal class ВодаEditor : RunityEditor<Вода>
         Пробел();
 
         Поле("Плотность воды", x => x.плотность, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Сопротивление", x => x.сопротивление, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Сопротивление потоку", x => x.сопротивление, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Затухание вертикали (1/с)", x => x.затуханиеВертикали, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Затухание вращения (1/с)", x => x.затуханиеВращения, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Высота волн", x => x.высотаВолн, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Скорость волн", x => x.скоростьВолн, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Направление волн", x => x.НаправлениеВолнXZ, ПолеXZ);
-        Поле("Течение (м/с)", x => x.ТечениеXZ, ПолеXZ);
+        Поле("Направление волн", x => x.направлениеВолн, ПолеXZ);
+        Поле("Течение (м/с)", x => x.течение, ПолеXZ);
         Поле("Рисовать волны", x => x.рисоватьВолны, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Подводный цвет камеры", x => x.подводныйЦвет, (title, value) => EditorGUILayout.Toggle(title, value));
         if (компонент.подводныйЦвет)
         {
             Поле("Подводный профиль URP", x => x.подводныйПрофиль, (title, value) => ПолеОбъекта<VolumeProfile>(title, value));
-            Текст("Для эффекта включите «Постобработка» у камеры. Слой воды должен входить в маску эффектов камеры.");
         }
 
         Пробел();

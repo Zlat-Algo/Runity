@@ -11,7 +11,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NetworkObject), typeof(СетевойМост))]
-[AddComponentMenu("  Runity/Сеть/Сетевой Объект")]
+[AddComponentMenu("  Runity/Сеть/Сетевой Объект", 0)]
 public class СетевойОбъект : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<NetworkObject>();

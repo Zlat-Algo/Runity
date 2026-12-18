@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Объект сам ходит в случайные точки вокруг места, где появился
 /// </summary>
-[AddComponentMenu("  Runity/Передвижение/Самостоятельное/Брождение")]
+[AddComponentMenu("  Runity/Движение/Брождение", 0)]
 public class Брождение : ДвижениеКТочке
 {
     [SerializeField] Дробное _радиус = 5;
@@ -89,9 +89,6 @@ internal class БрождениеEditor : ДвижениеКТочкеEditor<Б�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект сам бродит в случайные точки вокруг места, где появился");
-
-        Пробел();
 
         Поле("Радиус", x => x.радиус,
             (title, value) => EditorGUILayout.FloatField(title, value));

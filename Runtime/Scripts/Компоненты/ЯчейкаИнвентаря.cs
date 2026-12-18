@@ -14,7 +14,7 @@ public enum ЧтоПоказываетЯчейка { ЯчейкуПоНомер�
 /// Показывает в интерфейсе одну ячейку инвентаря: иконку вещи и её количество
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Инвентарь/Ячейка Инвентаря")]
+[AddComponentMenu("  Runity/Инвентарь/Ячейка Инвентаря", 0)]
 public class ЯчейкаИнвентаря : RunityComponent, IPointerClickHandler
 {
     protected override void OnEnable()
@@ -251,9 +251,6 @@ internal class ЯчейкаИнвентаряEditor : RunityEditor<Ячейка�
 {
     protected override void Отрисовать()
     {
-        Текст("Эта ячейка показывает иконку и количество вещей из Инвентаря");
-
-        Пробел();
 
         Поле("Инвентарь", x => x.инвентарь,
             (title, value) => ПолеОбъекта<Инвентарь>(title, value, true));

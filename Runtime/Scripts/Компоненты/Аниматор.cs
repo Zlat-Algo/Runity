@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Animator))]
-[AddComponentMenu("  Runity/Анимация/Аниматор")]
+[AddComponentMenu("  Runity/Анимация/Аниматор", 0)]
 public class Аниматор : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Animator>();
@@ -132,9 +132,6 @@ internal class АниматорEditor : RunityEditor<Аниматор>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект проигрывает анимации по схеме из Animator Controller. Для простой покадровой анимации удобнее Проигрыватель кадров");
-
-        Пробел();
 
         Синхрополе("Контроллер", x => x.контроллер,
             (title, value) => ПолеОбъекта<RuntimeAnimatorController>(title, value));

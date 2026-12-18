@@ -7,7 +7,7 @@ using UnityEngine;
 /// Физический объём в форме коробки
 /// </summary>
 [RequireComponent(typeof(BoxCollider))]
-[AddComponentMenu("  Runity/Физика 3D/Коллайдеры/Коллайдер Куб")]
+[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер куб 3D", 0)]
 public class КоллайдерКуб : Коллайдер3D
 {
     BoxCollider коробка => (BoxCollider)оригинальныйКомпонент;
@@ -30,9 +30,6 @@ internal class КоллайдерКубEditor : ИнспекторКоллайд
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект имеет физический объём в форме коробки");
-
-        Пробел();
 
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));

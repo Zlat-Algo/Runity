@@ -23,7 +23,7 @@ public class #SCRIPTNAME# : Компонент
     }
 }";
 
-    [MenuItem("Assets/Runity/Скрипт", false, 1)]
+    [MenuItem("Assets/Create/Runity/Скрипт", false, 10)]
     private static void CreateMyClass()
     {
         string folder = GetSelectedFolder();
@@ -48,7 +48,7 @@ public class #SCRIPTNAME# : Компонент
         );
     }
 
-    [MenuItem("Assets/Runity/Скрипт", true)]
+    [MenuItem("Assets/Create/Runity/Скрипт", true)]
     private static bool ValidateCreateMyClass()
     {
         return true;

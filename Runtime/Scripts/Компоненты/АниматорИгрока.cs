@@ -51,7 +51,7 @@ public class АнимацияСостояния
 /// Сам переключает анимации персонажа: стоит, идёт, прыгает, падает, получает урон и другие. Нужно только разложить анимации по состояниям
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Анимация/Аниматор Игрока")]
+[AddComponentMenu("  Runity/Анимация/Аниматор Игрока", 0)]
 public class АниматорИгрока : RunityComponent
 {
     protected override void OnEnable() { }
@@ -474,7 +474,6 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект сам включает нужную анимацию: стоит, идёт, прыгает, получает урон и так далее. Кнопка слева от поля переключает, что лежит в строке: Гиф - кадровая анимация Runity, Клип - обычный анимационный клип. Пустые строки пропускаются");
 
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button(new GUIContent("Найти анимации в папке...", "Разложит анимации из папки по состояниям по их названиям: Idle, Walk, Run, Jump, Fall, Land, Hit, Attack, Death (и русские). Человеку (Humanoid) подходят человеческие анимации от любых моделей")))

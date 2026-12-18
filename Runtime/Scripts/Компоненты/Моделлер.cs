@@ -13,7 +13,7 @@ public enum ФормаМодели { Куб, Сфера, Капсула, Цил�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-[AddComponentMenu("  Runity/Графика/3D/Моделлер")]
+[AddComponentMenu("  Runity/Графика/Моделлер", 0)]
 public class Моделлер : RunityComponent
 {
     [SerializeField, HideInInspector] MeshFilter _meshFilter;
@@ -84,9 +84,6 @@ internal class МоделлерEditor : RunityEditor<Моделлер>
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект имеет визуальный объём");
-
-        Пробел();
 
         Синхрополе("Модель", x => x.модель,
             (title, value) => ПолеОбъекта<Mesh>(title, value));

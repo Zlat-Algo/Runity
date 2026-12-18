@@ -9,7 +9,7 @@ using System.Collections.Generic;
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Физика 3D/Физическое Тело")]
+[AddComponentMenu("  Runity/Физика/Физическое тело 3D", 0)]
 public class ФизическоеТело : ФизическоеТелоЛюбое
 {
     void Awake()
@@ -391,9 +391,6 @@ internal class ФизическоеТелоEditor : RunityEditor<Физичес�
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект подчиняется физике и что-то делает при пересечении и столкновении с другими объектами. Для столкновений ему нужен коллайдер");
-
-        Пробел();
 
         Синхрополе("Подчиняется физике", x => x.подчиняетсяФизике,
             (title, value) => EditorGUILayout.Toggle(title, value));

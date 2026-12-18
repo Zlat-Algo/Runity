@@ -8,7 +8,7 @@ using UnityEngine;
 /// Замечает объекты, которые попали в конус перед этим объектом, и запускает события
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Поле Зрения")]
+[AddComponentMenu("  Runity/Механики/Поле Зрения", 0)]
 public class ПолеЗрения : RunityComponent
 {
     protected override void OnEnable() { }
@@ -264,9 +264,6 @@ internal class ПолеЗренияEditor : RunityEditor<ПолеЗрения>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект замечает других и что-то делает, когда они попадают в поле зрения или пропадают из него. У целей должны быть коллайдеры. Конус виден в сцене, когда объект выделен");
-
-        Пробел();
 
         Поле("Режим 2D", x => x.режим2D,
             (title, value) => EditorGUILayout.Toggle(title, value));

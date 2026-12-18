@@ -12,7 +12,7 @@ using UnityEngine.UI;
 /// Хранит взятые задания и их прогресс, засчитывает цели и может показывать список заданий в тексте
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Задания/Журнал Заданий")]
+[AddComponentMenu("  Runity/Задания/Журнал Заданий", 0)]
 public class ЖурналЗаданий : RunityComponent
 {
     protected override void OnEnable() { }
@@ -387,9 +387,6 @@ internal class ЖурналЗаданийEditor : RunityEditor<ЖурналЗа�
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект хранит задания игрока. Задания создаются через правый клик в окне Project - Runity - Задание, а цели засчитываются методом «Отметить» с меткой цели или Отметкой задания");
-
-        Пробел();
 
         НачатьСобытия();
         ОтобразитьСвойство("Сразу взятые", "_сразуВзятые");

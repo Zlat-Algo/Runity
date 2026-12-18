@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Удаляет объект через указанное время
 /// </summary>
-[AddComponentMenu("  Runity/Работа с объектами/Создание и удаление/Разрушитель")]
+[AddComponentMenu("  Runity/Работа с объектами/Создание и удаление/Разрушитель", 0)]
 public class Разрушитель : RunityComponent
 {
     protected override void OnEnable() { }
@@ -45,9 +45,6 @@ internal class РазрушительEditor : RunityEditor<Разрушител�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект удалит другой объект через указанное время. Если не указан другой объект, то удалит себя");
-
-        Пробел();
 
         Поле("Цель", x => x.цель,
             (title, value) => ПолеОбъекта<GameObject>(title, value, true));

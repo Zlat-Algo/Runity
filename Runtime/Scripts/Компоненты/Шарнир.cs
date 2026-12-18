@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(HingeJoint))]
-[AddComponentMenu("  Runity/Физика 3D/Соединения/Шарнир")]
+[AddComponentMenu("  Runity/Физика/Соединения/Шарнир 3D", 0)]
 public class Шарнир : Соединение3D
 {
     HingeJoint шарнир => (HingeJoint)оригинальныйКомпонент;
@@ -77,9 +77,6 @@ internal class ШарнирEditor : Соединение3DEditor<Шарнир>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект вращается вокруг оси в точке крепления");
-
-        Пробел();
 
         ОбщиеНастройки();
 

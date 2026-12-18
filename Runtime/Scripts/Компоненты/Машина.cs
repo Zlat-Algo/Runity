@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
-[AddComponentMenu("  Runity/Транспорт/Машина")]
+[AddComponentMenu("  Runity/Движение/Транспорт/Машина", 0)]
 public class Машина : RunityComponent
 {
     protected override void OnEnable() { }
@@ -163,7 +163,6 @@ internal class МашинаEditor : RunityEditor<Машина>
 {
     protected override void Отрисовать()
     {
-        Текст("Машина: W и S - газ и задний ход, A и D - руль, пробел - тормоз. Для кругов на трассе есть компонент Трасса");
 
         if (компонент.GetComponentInChildren<Collider>() == null)
             Текст("Добавьте машине коллайдер (например, Коллайдер куб), иначе она провалится сквозь дорогу", MessageType.Warning);

@@ -7,7 +7,7 @@ using UnityEngine;
 /// Физический объём в форме прямоугольника
 /// </summary>
 [RequireComponent(typeof(BoxCollider2D))]
-[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Прямоугольник 2D")]
+[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер прямоугольник 2D", 0)]
 public class КоллайдерПрямоугольник2D : Коллайдер2D
 {
     protected override void Awake()
@@ -57,9 +57,6 @@ internal class КоллайдерПрямоугольник2DEditor : Инспе
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект имеет прямоугольный физический объём");
-
-        Пробел();
 
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));

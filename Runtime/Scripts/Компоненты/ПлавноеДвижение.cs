@@ -8,7 +8,7 @@ using UnityEngine;
 /// Плавно двигает, поворачивает и меняет размер объекта за указанное время: двери, лифты, всплывающие окна
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Движение объектов/Плавное Движение")]
+[AddComponentMenu("  Runity/Движение/Плавное Движение", 0)]
 public class ПлавноеДвижение : RunityComponent
 {
     protected override void OnEnable() { }
@@ -151,9 +151,6 @@ internal class ПлавноеДвижениеEditor : RunityEditor<Плавно�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект умеет плавно двигаться, поворачиваться и менять размер. Движения запускаются из событий или кода, например «Сдвинуть на (0, 3, 0)» откроет дверь вверх");
-
-        Пробел();
 
         Поле("Длительность", x => x.длительность,
             (title, value) => EditorGUILayout.FloatField(title, value));

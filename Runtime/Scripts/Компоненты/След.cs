@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(TrailRenderer))]
-[AddComponentMenu("  Runity/Эффекты/След")]
+[AddComponentMenu("  Runity/Эффекты/След", 0)]
 public class След : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<TrailRenderer>();
@@ -95,9 +95,6 @@ internal class СледEditor : RunityEditor<След>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект оставляет за собой след, когда движется");
-
-        Пробел();
 
         Синхрополе("Длительность", x => x.длительность,
             (title, value) => EditorGUILayout.FloatField(title, value));

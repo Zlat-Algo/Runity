@@ -7,7 +7,7 @@ using UnityEditor;
 /// <summary>Лодка движется по воде с помощью двигателя и руля. Добавьте на сцену воду и настройте физическое тело корпуса.</summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
-[AddComponentMenu("  Runity/Транспорт/Лодка")]
+[AddComponentMenu("  Runity/Движение/Транспорт/Лодка", 0)]
 public class Лодка : RunityComponent
 {
     static readonly HashSet<Лодка> активные = new();
@@ -34,13 +34,13 @@ public class Лодка : RunityComponent
 #endif
 
     [SerializeField] bool _управляетИгрок = true;
-    /// <summary>Управлять тягой и рулём с клавиатуры. При выключении используйте газ и руль из кода.</summary>
+    /// <summary>Клавиши движения задают газ и руль. При выключении задавайте их из кода.</summary>
     public Флажок управляетИгрок { get => _управляетИгрок; set => _управляетИгрок = value; }
     [SerializeField, Min(0)] float _тяга = 4000;
     /// <summary>Сила двигателя в ньютонах.</summary>
     public Дробное тяга { get => _тяга; set => _тяга = Mathf.Max(0, value); }
     [SerializeField, Min(0)] float _руль = 2;
-    /// <summary>Сила поворота руля при движении относительно воды.</summary>
+    /// <summary>Множитель боковой силы руля. Поворот усиливается с квадратом скорости относительно воды.</summary>
     public Дробное эффективностьРуля { get => _руль; set => _руль = Mathf.Max(0, value); }
     [SerializeField, Min(0.1f)] float _запасДоВоды = 1.5f;
     /// <summary>Расстояние от центра корпуса до воды, при котором работает двигатель.</summary>
@@ -50,7 +50,47 @@ public class Лодка : RunityComponent
     /// <summary>Руль из кода от -1 до 1.</summary>
     public float руль { get; set; }
     Rigidbody тело;
+    readonly List<Collider> части = new();
     void Awake() => тело = GetComponent<Rigidbody>();
+
+    // Размеры корпуса в направлениях движения и руля. Для коробки проекция
+    // считается по её осям, поэтому поворот лодки не меняет размеры руля.
+    bool РазмерыКорпуса(Vector3 вперёд, Vector3 вправо, out float длина, out float ширина, out float высота)
+    {
+        тело.GetComponentsInChildren(false, части);
+        Vector3 минимум = Vector3.one * float.PositiveInfinity;
+        Vector3 максимум = Vector3.one * float.NegativeInfinity;
+        foreach (Collider часть in части)
+        {
+            if (часть == null || !часть.enabled || часть.isTrigger || часть.attachedRigidbody != тело) continue;
+            Vector3 центр, a, b, c;
+            if (часть is BoxCollider коробка)
+            {
+                Transform t = коробка.transform;
+                центр = t.TransformPoint(коробка.center);
+                a = t.TransformVector(Vector3.right * коробка.size.x * 0.5f);
+                b = t.TransformVector(Vector3.up * коробка.size.y * 0.5f);
+                c = t.TransformVector(Vector3.forward * коробка.size.z * 0.5f);
+            }
+            else
+            {
+                Bounds bounds = часть.bounds;
+                центр = bounds.center;
+                a = Vector3.right * bounds.extents.x;
+                b = Vector3.up * bounds.extents.y;
+                c = Vector3.forward * bounds.extents.z;
+            }
+            Vector3 в = центр - тело.worldCenterOfMass;
+            Vector3 координаты = new(Vector3.Dot(в, вперёд), Vector3.Dot(в, вправо), в.y);
+            float Радиус(Vector3 ось) => Mathf.Abs(Vector3.Dot(a, ось)) + Mathf.Abs(Vector3.Dot(b, ось)) + Mathf.Abs(Vector3.Dot(c, ось));
+            Vector3 размер = new(Радиус(вперёд), Радиус(вправо), Радиус(Vector3.up));
+            минимум = Vector3.Min(минимум, координаты - размер);
+            максимум = Vector3.Max(максимум, координаты + размер);
+        }
+        Vector3 итог = максимум - минимум;
+        длина = итог.x; ширина = итог.y; высота = итог.z;
+        return длина > 0 && ширина > 0 && высота > 0 && !float.IsInfinity(длина);
+    }
 
     void FixedUpdate()
     {
@@ -66,21 +106,26 @@ public class Лодка : RunityComponent
         }
         Vector3 вперёд = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
         if (вперёд.sqrMagnitude < 0.01f) return;
-        Vector3 течение = (Vector3)вода.течение;
-        float ход = Vector3.Dot(тело.linearVelocity - течение, вперёд);
+        Vector3 вправо = Vector3.Cross(Vector3.up, вперёд).normalized;
+        Vector3 поток = вода.ДвижениеВолны(тело.worldCenterOfMass);
+        float ход = Vector3.Dot(тело.linearVelocity - поток, вперёд);
         тело.AddForce(вперёд * (_тяга * газСейчас * (газСейчас < 0 ? 0.4f : 1)), ForceMode.Force);
-        // Руль работает сильнее при ходе и меняет направление на заднем ходу.
-        float поворот = Mathf.Clamp(ход, -5, 5) * рульСейчас * _руль;
-        тело.AddTorque(Vector3.up * (поворот * тело.mass), ForceMode.Force);
+        if (рульСейчас == 0 || !РазмерыКорпуса(вперёд, вправо, out float длина, out float ширина, out float высота)) return;
+        // Давление потока на руль растёт с квадратом хода. Сила на корме
+        // создаёт поворот и боковое смещение, на заднем ходу знак меняется.
+        float площадьРуля = ширина * Mathf.Min(высота, ширина) * 0.4f;
+        float сила = 0.5f * (float)вода.плотность * ход * Mathf.Abs(ход) * площадьРуля * _руль * рульСейчас;
+        Vector3 корма = тело.worldCenterOfMass - вперёд * (длина * 0.35f);
+        тело.AddForceAtPosition(-вправо * сила, корма, ForceMode.Force);
     }
 
 #if UNITY_EDITOR
-    [MenuItem("GameObject/Runity/3D/Транспорт/Лодка", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Транспорт/Лодка", false, 17)]
     static void Создать(MenuCommand команда)
     {
         var лодка = new GameObject("Лодка");
         Undo.RegisterCreatedObjectUndo(лодка, "Создать лодку");
-        GameObjectUtility.SetParentAndAlign(лодка, команда.context as GameObject);
+        RunityCustomObjects.РазместитьВИерархии(лодка, команда.context as GameObject);
         var коллайдер = лодка.AddComponent<КоллайдерКуб>();
         коллайдер.размер = new Vector3(2, 0.95f, 4.8f);
         коллайдер.центр = new Vector3(0, -0.02f, 0);
@@ -121,20 +166,16 @@ internal class ЛодкаEditor : RunityEditor<Лодка>
 {
     protected override void Отрисовать()
     {
-        Текст("Лодку удерживает на плаву вода. Для работы двигателя корпус должен находиться рядом с поверхностью.");
-        Синхрополе("Управление игроком", x => x.управляетИгрок,
-            (title, value) => EditorGUILayout.Toggle(title, value), записатьОбёртку: true);
-        if (компонент.управляетИгрок) Текст("W/S — тяга вперёд и назад, A/D — поворот.");
-        Синхрополе("Вырезать воду в корпусе", x => x.вырезатьВоду,
-            (title, value) => EditorGUILayout.Toggle(title, value), записатьОбёртку: true);
-        Текст("Вырез соответствует форме стандартной лодки. Для другой модели выключите его.");
-        Пробел();
-        Синхрополе("Тяга (Н)", x => x.тяга,
-            (title, value) => EditorGUILayout.FloatField(title, value), записатьОбёртку: true);
-        Синхрополе("Эффективность руля", x => x.эффективностьРуля,
-            (title, value) => EditorGUILayout.FloatField(title, value), записатьОбёртку: true);
-        Синхрополе("Запас до воды (м)", x => x.запасДоВоды,
-            (title, value) => EditorGUILayout.FloatField(title, value), записатьОбёртку: true);
+        Поле("Управление игроком", x => x.управляетИгрок,
+            (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Вырезать воду в корпусе", x => x.вырезатьВоду,
+            (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Тяга (Н)", x => x.тяга,
+            (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Эффективность руля", x => x.эффективностьРуля,
+            (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Запас до воды (м)", x => x.запасДоВоды,
+            (title, value) => EditorGUILayout.FloatField(title, value));
     }
 }
 #endif

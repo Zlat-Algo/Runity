@@ -50,14 +50,14 @@ public class НарезкаАнимации : EditorWindow
     [MenuItem("Runity/Редакторы/Нарезка анимации", false, 32)]
     static void Открыть() => GetWindow<НарезкаАнимации>("Нарезка анимации");
 
-    [MenuItem("Assets/Runity/Редакторы/Нарезать анимацию", false, 202)]
+    [MenuItem("Assets/Runity/Действия/Анимация/Нарезать", false, 100)]
     static void ОткрытьДляВыбранного()
     {
         НарезкаАнимации окно = GetWindow<НарезкаАнимации>("Нарезка анимации");
         окно.Загрузить(Клипы(Selection.activeObject).OrderByDescending(к => к.length).FirstOrDefault());
     }
 
-    [MenuItem("Assets/Runity/Редакторы/Нарезать анимацию", true)]
+    [MenuItem("Assets/Runity/Действия/Анимация/Нарезать", true)]
     static bool МожноНарезать() => Клипы(Selection.activeObject).Any();
 
     static IEnumerable<AnimationClip> Клипы(Object выбранное)

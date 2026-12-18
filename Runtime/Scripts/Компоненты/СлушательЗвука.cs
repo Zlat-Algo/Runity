@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(AudioListener))]
-[AddComponentMenu("  Runity/Звук/Слушатель звука")]
+[AddComponentMenu("  Runity/Звук/Слушатель звука", 0)]
 public class СлушательЗвука : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<AudioListener>();
@@ -54,7 +54,6 @@ internal class СлушательЗвукаEditor : RunityEditor<Слушате�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект слышит звуки игры. На сцене должен быть ровно один слушатель, обычно на камере");
 
         if (Object.FindObjectsByType<AudioListener>().Length > 1)
         {

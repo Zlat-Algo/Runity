@@ -9,7 +9,7 @@ using UnityEngine;
 /// Считает круги и время круга. Срезать трассу нельзя: ворота не по порядку не засчитываются
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Трасса")]
+[AddComponentMenu("  Runity/Механики/Трасса", 0)]
 public class Трасса : RunityComponent
 {
     protected override void OnEnable() { }
@@ -154,9 +154,6 @@ internal class ТрассаEditor : RunityEditor<Трасса>
 {
     protected override void Отрисовать()
     {
-        Текст("Ворота проезжают по порядку. Последние ворота - старт и финиш круга. Время круга можно показать Выводом значения");
-
-        Пробел();
 
         ОтобразитьСвойство("Ворота", "_ворота");
         Поле("Кругов", x => x.кругов, (title, value) => EditorGUILayout.IntField(title, value));

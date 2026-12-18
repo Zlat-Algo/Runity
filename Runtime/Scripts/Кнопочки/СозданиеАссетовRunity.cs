@@ -8,10 +8,10 @@ internal static class СозданиеАссетовRunity
     static void Создать<T>(string имя) where T : ScriptableObject =>
         ProjectWindowUtil.CreateAsset(ScriptableObject.CreateInstance<T>(), имя + ".asset");
 
-    [MenuItem("Assets/Runity/Материалы/Материал", false, 20)]
+    [MenuItem("Assets/Create/Runity/Материалы/Материал", false, 44)]
     static void Материал() => Создать<Материал>("Новый материал");
 
-    [MenuItem("Assets/Runity/Материалы/Вода", false, 20)]
+    [MenuItem("Assets/Create/Runity/Материалы/Вода", false, 44)]
     static void МатериалВоды()
     {
         UnityEngine.Material образец = Resources.Load<UnityEngine.Material>("Runity/Вода");
@@ -19,28 +19,28 @@ internal static class СозданиеАссетовRunity
         else Debug.LogError("Runity: материал воды не найден.");
     }
 
-    [MenuItem("Assets/Runity/Материалы/Физический материал", false, 21)]
+    [MenuItem("Assets/Create/Runity/Материалы/Физический материал", false, 44)]
     static void ФизическийМатериал() => Создать<ФизическийМатериал>("Новый физический материал");
 
-    [MenuItem("Assets/Runity/Анимация/Кадровая анимация", false, 22)]
+    [MenuItem("Assets/Create/Runity/Анимация/Кадровая анимация", false, 33)]
     static void КадроваяАнимация() => Создать<КадроваяАнимация>("Новая анимация");
 
-    [MenuItem("Assets/Runity/Игровые данные/Вещь", false, 24)]
+    [MenuItem("Assets/Create/Runity/Игровые данные/Вещь", false, 55)]
     static void Вещь() => Создать<Вещь>("Новая вещь");
 
-    [MenuItem("Assets/Runity/Игровые данные/Диалог", false, 25)]
+    [MenuItem("Assets/Create/Runity/Игровые данные/Диалог", false, 55)]
     static void Диалог() => Создать<Диалог>("Новый диалог");
 
-    [MenuItem("Assets/Runity/Игровые данные/Задание", false, 26)]
+    [MenuItem("Assets/Create/Runity/Игровые данные/Задание", false, 55)]
     static void Задание() => Создать<Задание>("Новое задание");
 
-    [MenuItem("Assets/Runity/Сцены/Список сцен", false, 30)]
+    [MenuItem("Assets/Create/Runity/Сцены/Список сцен", false, 22)]
     static void СписокСцен() => Создать<СписокСцен>("Список сцен");
 
-    [MenuItem("Assets/Runity/Настройки графики", false, 33)]
+    [MenuItem("Assets/Runity/Действия/Настройки/Графика", false, 144)]
     static void НастройкиГрафики() => global::НастройкиГрафики.ОткрытьВРедакторе();
 
-    [MenuItem("Assets/Runity/Настройки проекта", false, 34)]
+    [MenuItem("Assets/Runity/Действия/Настройки/Проект", false, 144)]
     static void НастройкиПроекта() => global::НастройкиПроекта.ОткрытьВРедакторе();
 }
 #endif

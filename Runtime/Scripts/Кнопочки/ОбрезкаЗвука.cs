@@ -32,10 +32,10 @@ public class ОбрезкаЗвука : EditorWindow
     double началоПрослушивания = -1;
     float откудаСлушаем;
 
-    [MenuItem("Assets/Runity/Редакторы/Обрезать звук", false, 200)]
+    [MenuItem("Assets/Runity/Действия/Звук/Обрезать", false, 122)]
     static void ОткрытьДляВыбранного() => Открыть(Selection.activeObject as AudioClip);
 
-    [MenuItem("Assets/Runity/Редакторы/Обрезать звук", true)]
+    [MenuItem("Assets/Runity/Действия/Звук/Обрезать", true)]
     static bool МожноОткрыть() => Selection.activeObject is AudioClip;
 
     [MenuItem("Runity/Редакторы/Обрезка звука", false, 50)]

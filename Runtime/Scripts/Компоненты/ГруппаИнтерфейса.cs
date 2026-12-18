@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CanvasGroup))]
-[AddComponentMenu("  Runity/Интерфейс/Основа/Группа Интерфейса")]
+[AddComponentMenu("  Runity/Интерфейс/Группа Интерфейса", 0)]
 public class ГруппаИнтерфейса : RunityComponent
 {
     protected override void OnEnable() { }
@@ -140,9 +140,6 @@ internal class ГруппаИнтерфейсаEditor : RunityEditor<Групп�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект показывает и прячет всё, что лежит внутри него. Удобно для меню и окон");
-
-        Пробел();
 
         Синхрополе("Непрозрачность", x => x.непрозрачность,
             (title, value) => EditorGUILayout.Slider(title, value, 0, 1));

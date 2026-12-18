@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(DistanceJoint2D))]
-[AddComponentMenu("  Runity/Физика 2D/Соединения/Верёвка 2D")]
+[AddComponentMenu("  Runity/Физика/Соединения/Верёвка 2D", 0)]
 public class Верёвка2D : Соединение2D
 {
     DistanceJoint2D верёвка => (DistanceJoint2D)оригинальныйКомпонент;
@@ -45,9 +45,6 @@ internal class Верёвка2DEditor : Соединение2DEditor<Верёв�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект привязан к другому объекту или к точке в мире");
-
-        Пробел();
 
         ОбщиеНастройки();
 

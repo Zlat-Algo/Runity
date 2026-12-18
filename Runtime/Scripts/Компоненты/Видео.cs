@@ -16,7 +16,7 @@ public enum КудаВыводитьВидео { ПоверхЭкрана, Фо�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(VideoPlayer))]
-[AddComponentMenu("  Runity/Графика/Видео")]
+[AddComponentMenu("  Runity/Графика/Видео", 0)]
 public class Видео : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<VideoPlayer>();
@@ -272,9 +272,6 @@ internal class ВидеоEditor : RunityEditor<Видео>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект проигрывает видео. Перетащите видеофайл в проект, а потом в поле Ролик");
-
-        Пробел();
 
         Синхрополе("Ролик", x => x.ролик,
             (title, value) => ПолеОбъекта<VideoClip>(title, value));

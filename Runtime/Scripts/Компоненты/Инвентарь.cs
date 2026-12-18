@@ -55,7 +55,7 @@ public class ЗаписьИнвентаря
 /// Хранит вещи по ячейкам. Одинаковые вещи складываются в одну ячейку, пока она не заполнится
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Инвентарь/Инвентарь")]
+[AddComponentMenu("  Runity/Инвентарь/Инвентарь", 0)]
 public class Инвентарь : RunityComponent
 {
     protected override void OnEnable() { }
@@ -437,9 +437,6 @@ internal class ИнвентарьEditor : RunityEditor<Инвентарь>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект хранит вещи. Создайте их через правый клик в окне Project - Runity - Вещь. Положить вещь можно компонентом Подбираемое или через события, а показать - Ячейкой инвентаря или Блоком инвентаря");
-
-        Пробел();
 
         Поле("Количество ячеек", x => x.количествоЯчеек,
             (title, value) => EditorGUILayout.IntField(title, value));

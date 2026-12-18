@@ -7,7 +7,7 @@ using UnityEngine;
 /// Физический объём в форме линии
 /// </summary>
 [RequireComponent(typeof(EdgeCollider2D))]
-[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Линия 2D")]
+[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер линия 2D", 0)]
 public class КоллайдерЛиния2D : Коллайдер2D
 {
     /*void Awake()
@@ -38,9 +38,6 @@ internal class КоллайдерЛиния2DEditor : ИнспекторКолл
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект имеет физический объём в виде линии");
-
-        Пробел();
 
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));
