@@ -134,23 +134,26 @@ internal class ПодготовкаЗаданий : UnityEditor.AssetPostprocess
     {
         запланировано = false;
         var задания = new List<Задание>();
-        bool изменено = false;
+        var изменённые = new HashSet<Задание>();
         foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:Задание"))
         {
             string путь = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
             Задание задание = UnityEditor.AssetDatabase.LoadAssetAtPath<Задание>(путь);
             if (задание == null) continue;
             задания.Add(задание);
+            // Пакеты и файлы только для чтения участвуют в проверке имён без изменения.
+            if (!ОбновлениеПроекта.МожноИзменять(путь)) continue;
             if (задание.ПодготовитьИдентификаторы(guid))
             {
                 UnityEditor.EditorUtility.SetDirty(задание);
-                изменено = true;
+                изменённые.Add(задание);
             }
         }
 
         // Старый ключ содержал только имя. При совпадении имён переносить его нельзя.
         foreach (Задание задание in задания)
         {
+            if (!ОбновлениеПроекта.МожноИзменять(UnityEditor.AssetDatabase.GetAssetPath(задание))) continue;
             if (string.IsNullOrEmpty(задание.староеИмя)) continue;
             foreach (Задание другое in задания)
             {
@@ -160,13 +163,13 @@ internal class ПодготовкаЗаданий : UnityEditor.AssetPostprocess
                     if (задание.ОтметитьНеоднозначность())
                     {
                         UnityEditor.EditorUtility.SetDirty(задание);
-                        изменено = true;
+                        изменённые.Add(задание);
                     }
                     break;
                 }
             }
         }
-        if (изменено) UnityEditor.AssetDatabase.SaveAssets();
+        foreach (Задание задание in изменённые) UnityEditor.AssetDatabase.SaveAssetIfDirty(задание);
     }
 }
 #endif
