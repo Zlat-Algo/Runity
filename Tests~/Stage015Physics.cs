@@ -265,6 +265,9 @@ public static class Stage015Physics
         if (!SessionState.GetBool(Key, false)) return;
         if (state == PlayModeStateChange.EnteredPlayMode)
         {
+            var simulation = Physics.simulationMode;
+            var gravity = Physics.gravity;
+            float step = Time.fixedDeltaTime;
             try
             {
                 Physics.simulationMode = SimulationMode.Script;
@@ -273,6 +276,7 @@ public static class Stage015Physics
                 SessionState.SetInt(Key + "Result", 0);
             }
             catch (Exception e) { Debug.LogException(e); SessionState.SetInt(Key + "Result", 1); }
+            finally { Physics.simulationMode = simulation; Physics.gravity = gravity; Time.fixedDeltaTime = step; }
             EditorApplication.isPlaying = false;
         }
         else if (state == PlayModeStateChange.EnteredEditMode)

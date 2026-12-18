@@ -42,6 +42,7 @@ public static class Stage005Unity
 
         try
         {
+            Require(EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), папка + "/Основа.unity"), "Не удалось сохранить исходную сцену проверки.");
             ПроверитьСцены(папка);
             ПроверитьВидео(папка, образецMp4);
             Debug.Log("PASS Runity 005: список сцен и публикация видео");
@@ -50,6 +51,7 @@ public static class Stage005Unity
         {
             EditorBuildSettings.scenes = EditorBuildSettings.scenes
                 .Where(сцена => !сцена.path.StartsWith(папка + "/", StringComparison.Ordinal)).ToArray();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             AssetDatabase.DeleteAsset(папка);
         }
     }

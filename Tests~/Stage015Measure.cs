@@ -26,8 +26,11 @@ public static class Stage015Measure
         if (!SessionState.GetBool(Key, false)) return;
         if (state == PlayModeStateChange.EnteredPlayMode)
         {
+            var simulation = Physics.simulationMode;
+            float step = Time.fixedDeltaTime;
             try { Measure(); SessionState.SetInt(Key + "Result", 0); }
             catch (Exception e) { Debug.LogException(e); SessionState.SetInt(Key + "Result", 1); }
+            finally { Physics.simulationMode = simulation; Time.fixedDeltaTime = step; }
             EditorApplication.isPlaying = false;
         }
         else if (state == PlayModeStateChange.EnteredEditMode)
