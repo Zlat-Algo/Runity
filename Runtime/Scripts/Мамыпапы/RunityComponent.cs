@@ -1,0 +1,1010 @@
+﻿using System;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Reflection;
+using Unity.Mathematics;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+using UnityEngine;
+
+public class RunityComponent : Компонент
+{
+    //protected Флажок вРедакторе => !Application.isPlaying;
+
+    public Component оригинальныйКомпонент { get; protected set; }
+
+    protected TAsset НайтиАссет<TAsset>(string guid) where TAsset : UnityEngine.Object
+    {
+        #if UNITY_EDITOR
+        return AssetDatabase.LoadAssetAtPath<TAsset>(AssetDatabase.GUIDToAssetPath(guid));
+#else
+        return null;
+#endif
+    }
+
+    // Компонент, который тоже зависит от оригинала
+    //protected Component twinComponent;
+
+    protected virtual void OnEnable()
+    {
+        if (оригинальныйКомпонент == null) return;
+        if (оригинальныйКомпонент is Behaviour behaviour)
+            behaviour.enabled = true;
+        else if (оригинальныйКомпонент is Renderer renderer)
+            renderer.enabled = true;
+        else if (оригинальныйКомпонент is Collider collider)
+            collider.enabled = true;
+        else
+            Консоль.НапечататьПредупреждение("Пустое OnEnable", this);
+    }
+    protected virtual void OnDisable()
+    {
+        if (оригинальныйКомпонент == null) return;
+        if (оригинальныйКомпонент is Behaviour behaviour)
+            behaviour.enabled = false;
+        else if (оригинальныйКомпонент is Renderer renderer)
+            renderer.enabled = false;
+        else if (оригинальныйКомпонент is Collider collider)
+            collider.enabled = false;
+        else
+            Консоль.НапечататьПредупреждение("Пустое OnDisable", this);
+    }
+    /*protected virtual void OnDestroy()
+    {
+        if (оригинальныйКомпонент == null) return;
+        if (gameObject == null) return;
+#if !UNITY_EDITOR
+        Destroy(оригинальныйКомпонент, .1f);
+#endif
+#if UNITY_EDITOR
+        print(gameObject);
+        gameObject.AddComponent<ComponentKiller>().SetTargets((twinComponent, оригинальныйКомпонент));
+#endif
+    }*/
+}
+
+#if UNITY_EDITOR
+/// <summary>Разрешает редактору проверять сеттеры типа на временном объекте. Применяйте только к сеттерам без внешних эффектов.</summary>
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
+public sealed class РазрешитьПроверкуСвязейAttribute : Attribute { }
+
+// Узнаёт, какие настройки компонентов Unity меняет каждое свойство компонента Runity. Для этого один раз на каждый тип
+// создаётся невидимый объект, свойства по очереди меняются, и смотрится, что изменилось у компонентов Unity
+internal static class СвязиСUnity
+{
+    static readonly System.Collections.Generic.Dictionary<Type, System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>> кэш =
+        new System.Collections.Generic.Dictionary<Type, System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>>();
+
+    // Свойства, которые при изменении создают файлы в проекте - их не трогаем
+    static readonly System.Collections.Generic.HashSet<string> опасные = new System.Collections.Generic.HashSet<string> { "Камера.отрисовка" };
+
+    public static System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>> Связи(Type тип)
+    {
+        if (кэш.TryGetValue(тип, out var готовые)) return готовые;
+        var связи = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>();
+        кэш[тип] = связи;
+        // Для штатных типов используем известные пути Unity без вызова сеттеров.
+        if (тип == typeof(Спрайтер))
+        {
+            void Связать(string поле, params string[] пути) =>
+                связи[поле] = new System.Collections.Generic.HashSet<string>(пути.Select(п => "SpriteRenderer|" + п));
+            Связать(nameof(Спрайтер.спрайт), "m_Sprite");
+            Связать(nameof(Спрайтер.цвет), "m_Color");
+            Связать(nameof(Спрайтер.отзеркалитьГоризонтально), "m_FlipX");
+            Связать(nameof(Спрайтер.отзеркалитьВертикально), "m_FlipY");
+            Связать(nameof(Спрайтер.режим), "m_DrawMode");
+            Связать(nameof(Спрайтер.размер), "m_Size");
+            Связать(nameof(Спрайтер.целыеКусочкиПлитки), "m_TileMode");
+            return связи;
+        }
+        if (тип == typeof(Камера))
+        {
+            void Связать(string поле, params string[] пути) =>
+                связи[поле] = new System.Collections.Generic.HashSet<string>(пути.Select(п => "Camera|" + п));
+            Связать(nameof(Камера.перспектива), "m_Orthographic");
+            Связать(nameof(Камера.размер), "m_OrthographicSize");
+            Связать(nameof(Камера.близостьОтрисовки), "m_NearClipPlane");
+            Связать(nameof(Камера.дальностьОтрисовки), "m_FarClipPlane");
+            Связать(nameof(Камера.уголОбзора), "m_FieldOfView");
+            Связать(nameof(Камера.слои), "m_CullingMask", "m_CullingMask.m_Bits");
+            Связать(nameof(Камера.порядок), "m_Depth");
+            Связать(nameof(Камера.областьЭкрана), "m_NormalizedViewPortRect");
+            Связать(nameof(Камера.залитьФонЦветом), "m_ClearFlags");
+            Связать(nameof(Камера.фоновыйЦвет), "m_BackGroundColor");
+            return связи;
+        }
+        if (тип == typeof(Свет))
+        {
+            void Связать(string поле, params string[] пути) =>
+                связи[поле] = new System.Collections.Generic.HashSet<string>(пути.Select(п => "Light|" + п));
+            Связать(nameof(Свет.тип), "m_Type");
+            Связать(nameof(Свет.цвет), "m_Color");
+            Связать(nameof(Свет.яркость), "m_Intensity");
+            Связать(nameof(Свет.дальность), "m_Range");
+            Связать(nameof(Свет.уголКонуса), "m_SpotAngle");
+            Связать("уголПрожектора", "m_SpotAngle");
+            Связать(nameof(Свет.тени), "m_Shadows.m_Type");
+            return связи;
+        }
+        // Эти свойства уже показаны в основном инспекторе физического тела.
+        // Имена соответствуют сериализованным полям Rigidbody в Unity.
+        if (тип == typeof(ФизическоеТело))
+        {
+            связи[nameof(ФизическоеТело.масса)] = new() { "Rigidbody|m_Mass" };
+            связи[nameof(ФизическоеТело.гравитация)] = new() { "Rigidbody|m_UseGravity" };
+            связи[nameof(ФизическоеТело.центрТяжести)] = new() { "Rigidbody|m_CenterOfMass" };
+            связи[nameof(ФизическоеТело.автоЦентрТяжести)] = new() { "Rigidbody|m_ImplicitCom" };
+            return связи;
+        }
+        if (тип == typeof(ФизическоеТело2D))
+        {
+            связи[nameof(ФизическоеТело2D.масса)] = new() { "Rigidbody2D|m_Mass" };
+            связи[nameof(ФизическоеТело2D.гравитация)] = new() { "Rigidbody2D|m_GravityScale" };
+            связи[nameof(ФизическоеТело2D.режим)] = new() { "Rigidbody2D|m_BodyType" };
+            return связи;
+        }
+        // Произвольный сеттер может менять общие объекты или файлы. Без явного разрешения его не вызываем.
+        if (!Attribute.IsDefined(тип, typeof(РазрешитьПроверкуСвязейAttribute), false)) return связи;
+        // Компонент может запомнить себя в статическом поле (например, главная камера) - потом вернём как было
+        var статические = new System.Collections.Generic.List<(FieldInfo поле, object значение)>();
+        for (Type т = тип; т != null && т != typeof(MonoBehaviour); т = т.BaseType)
+            foreach (FieldInfo поле in т.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                if (!поле.IsInitOnly && !поле.IsLiteral) статические.Add((поле, поле.GetValue(null)));
+        GameObject проба = new GameObject("Runity проба") { hideFlags = HideFlags.HideAndDontSave };
+        try
+        {
+            Component компонент = проба.AddComponent(тип);
+            if (компонент == null) return связи;
+            var было = Снимок(проба);
+            foreach (PropertyInfo свойство in тип.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (!свойство.CanRead || !свойство.CanWrite || свойство.GetIndexParameters().Length > 0 || свойство.GetSetMethod() == null) continue;
+                if (свойство.DeclaringType == typeof(RunityComponent) || !typeof(RunityComponent).IsAssignableFrom(свойство.DeclaringType)) continue;
+                if (опасные.Contains(тип.Name + "." + свойство.Name)) continue;
+                foreach (int попытка in new[] { 0, 1 })
+                {
+                    try
+                    {
+                        object старое = свойство.GetValue(компонент);
+                        object новое = Другое(старое, свойство.PropertyType, попытка);
+                        if (новое == null) break;
+                        свойство.SetValue(компонент, новое);
+                    }
+                    catch (Exception) { break; }
+                    var стало = Снимок(проба);
+                    System.Collections.Generic.HashSet<string> изменённые = new System.Collections.Generic.HashSet<string>();
+                    foreach (var пара in стало)
+                        if (!было.TryGetValue(пара.Key, out string прежнее) || прежнее != пара.Value) ДобавитьСРодителями(изменённые, пара.Key);
+                    было = стало;
+                    if (изменённые.Count == 0) continue;
+                    связи[свойство.Name] = изменённые;
+                    break;
+                }
+            }
+        }
+        catch (Exception) { }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(проба);
+            foreach (var (поле, значение) in статические)
+            {
+                try { поле.SetValue(null, значение); } catch (Exception) { }
+            }
+        }
+        return связи;
+    }
+
+    static void ДобавитьСРодителями(System.Collections.Generic.HashSet<string> куда, string ключ) => куда.Add(ключ);
+
+    // Значения всех настроек компонентов Unity на объекте
+    static System.Collections.Generic.Dictionary<string, string> Снимок(GameObject объект)
+    {
+        var снимок = new System.Collections.Generic.Dictionary<string, string>();
+        foreach (Component чужой in объект.GetComponents<Component>())
+        {
+            if (чужой == null || чужой is Transform || чужой is Компонент) continue;
+            SerializedObject данные = new SerializedObject(чужой);
+            SerializedProperty п = данные.GetIterator();
+            for (bool есть = п.Next(true); есть; есть = п.Next(true))
+            {
+                if (п.isArray && п.propertyType != SerializedPropertyType.String) continue;
+                string значение = п.propertyType switch
+                {
+                    SerializedPropertyType.Integer => п.longValue.ToString(),
+                    SerializedPropertyType.Boolean => п.boolValue.ToString(),
+                    SerializedPropertyType.Float => п.doubleValue.ToString("R"),
+                    SerializedPropertyType.String => п.stringValue,
+                    SerializedPropertyType.Enum => п.intValue.ToString(),
+                    SerializedPropertyType.ObjectReference => п.objectReferenceValue != null ? п.objectReferenceValue.GetHashCode().ToString() : "-",
+                    SerializedPropertyType.LayerMask => п.intValue.ToString(),
+                    _ => null
+                };
+                if (значение != null) снимок[чужой.GetType().Name + "|" + п.propertyPath] = значение;
+            }
+        }
+        return снимок;
+    }
+
+    // Чуть другое значение того же типа. Вторая попытка - в другую сторону, если первую не пустило ограничение
+    static object Другое(object старое, Type тип, int попытка)
+    {
+        double сдвиг = попытка == 0 ? 0.37 : -0.29;
+        if (тип == typeof(bool)) return !(bool)старое;
+        if (тип == typeof(float)) return (float)((float)старое + сдвиг);
+        if (тип == typeof(double)) return (double)старое + сдвиг;
+        if (тип == typeof(int)) return (int)старое + (попытка == 0 ? 1 : -1);
+        if (тип.IsEnum)
+        {
+            Array значения = Enum.GetValues(тип);
+            if (значения.Length < 2) return null;
+            int где = Array.IndexOf(значения, старое);
+            return значения.GetValue((где + (попытка == 0 ? 1 : значения.Length - 1)) % значения.Length);
+        }
+        if (тип == typeof(Color)) { Color ц = (Color)старое; return new Color(1 - ц.r, 1 - ц.g, 1 - ц.b, попытка == 0 ? ц.a : 1 - ц.a); }
+        if (тип == typeof(Vector2)) return (Vector2)старое + Vector2.one * (float)сдвиг;
+        if (тип == typeof(Vector3)) return (Vector3)старое + Vector3.one * (float)сдвиг;
+        // Типы Runity (Флажок, Дробное, Число, Направление): через их превращение в обычный тип и обратно
+        foreach (Type обычный in new[] { typeof(bool), typeof(double), typeof(float), typeof(int), typeof(Vector3), typeof(Vector2), typeof(Color) })
+        {
+            MethodInfo туда = Превращение(тип, тип, обычный), обратно = Превращение(тип, обычный, тип);
+            if (туда == null || обратно == null) continue;
+            object новое = Другое(туда.Invoke(null, new[] { старое }), обычный, попытка);
+            return новое == null ? null : обратно.Invoke(null, new[] { новое });
+        }
+        return null;
+    }
+
+    static MethodInfo Превращение(Type где, Type из, Type в) => где.GetMethods(BindingFlags.Public | BindingFlags.Static)
+        .FirstOrDefault(м => м.Name == "op_Implicit" && м.ReturnType == в && м.GetParameters().Length == 1 && м.GetParameters()[0].ParameterType == из);
+}
+
+internal abstract class RunityEditor<T> : Editor where T : RunityComponent
+{
+    /// <summary>
+    /// Здесь каждый компонент рисует свои поля. Справка добавляется под ними автоматически
+    /// </summary>
+    protected abstract void Отрисовать();
+
+    // Поля, события и кнопки, которые уже нарисованы в инспекторе. Их не нужно повторять в "Скрытом"
+    readonly System.Collections.Generic.HashSet<string> видимые = new System.Collections.Generic.HashSet<string>();
+
+    public sealed override void OnInspectorGUI()
+    {
+        видимые.Clear();
+        Отрисовать();
+        Пробел();
+        ОтрисоватьПрочее();
+        Справка.ОтобразитьВИнспекторе(target.GetType(), видимые);
+    }
+
+    // Три уровня настроек: сверху - главное (рисует сам компонент), в «Прочем» - все остальные настройки этого компонента
+    // и компонентов Unity, на которых он построен, а в «Скрытом» - то, что доступно только из кода и событий
+    readonly System.Collections.Generic.Dictionary<Type, Editor> встроенные = new System.Collections.Generic.Dictionary<Type, Editor>();
+
+    // Эти компоненты Unity слишком сложные для простого списка настроек - для них показывается их собственный инспектор
+    static readonly System.Collections.Generic.HashSet<string> сложные = new System.Collections.Generic.HashSet<string> { "ParticleSystem", "Animator", "PlayerInput", "NetworkManager", "UnityTransport", "NetworkObject", "VideoPlayer", "TilemapRenderer" };
+
+    protected virtual void ОтрисоватьДополнительно() { }
+
+    void ОтрисоватьПрочее()
+    {
+        serializedObject.Update();
+        System.Collections.Generic.List<SerializedProperty> свои = new System.Collections.Generic.List<SerializedProperty>();
+        SerializedProperty свойство = serializedObject.GetIterator();
+        for (bool есть = свойство.NextVisible(true); есть; есть = свойство.NextVisible(false))
+        {
+            string имя = свойство.name.TrimStart('_');
+            if (свойство.name == "m_Script" || видимые.Contains(имя)) continue;
+            свои.Add(свойство.Copy());
+            видимые.Add(имя);
+        }
+
+        System.Collections.Generic.List<Type> оригиналы = ТипыОригиналов();
+        if (свои.Count == 0 && оригиналы.Count == 0) return;
+
+        string ключ = "Runity.Прочее." + target.GetType().Name;
+        bool открыто = SessionState.GetBool(ключ, false);
+        bool новое = EditorGUILayout.Foldout(открыто, new GUIContent("Прочее", "Все остальные настройки: этого компонента и компонентов Unity, на которых он построен"), true);
+        if (новое != открыто) SessionState.SetBool(ключ, новое);
+        if (!новое) return;
+
+        EditorGUI.indentLevel++;
+        if (свои.Count > 0)
+        {
+            foreach (SerializedProperty поле in свои)
+            {
+                string имя = поле.name.TrimStart('_');
+                EditorGUILayout.PropertyField(поле, new GUIContent(ПереводНастроек.ИзИмени(поле.name), Справка.Описание(target.GetType(), имя)), true);
+            }
+            serializedObject.ApplyModifiedProperties();
+        }
+
+        ОтрисоватьДополнительно();
+        System.Collections.Generic.HashSet<string> занятые = ЗанятыеНастройки();
+        foreach (Type тип in оригиналы)
+        {
+            UnityEngine.Object[] части = components.Select(к => (UnityEngine.Object)
+                (тип.IsInstanceOfType(к.оригинальныйКомпонент) ? к.оригинальныйКомпонент : к.GetComponent(тип)))
+                .Where(к => к != null).ToArray();
+            if (части.Length == 0) continue;
+
+            Пробел();
+            string русское = ОписаниеНастроек.Компонент(тип.Name) ?? (АналогиRunity.Аналог(тип) is Type аналог ? ObjectNames.NicifyVariableName(аналог.Name) : ObjectNames.NicifyVariableName(тип.Name));
+            EditorGUILayout.LabelField(new GUIContent(русское, $"Настройки компонента Unity {тип.Name}, на котором построен этот компонент"), EditorStyles.boldLabel);
+
+            if (сложные.Contains(тип.Name))
+            {
+                встроенные.TryGetValue(тип, out Editor редактор);
+                Editor.CreateCachedEditor(части, null, ref редактор);
+                встроенные[тип] = редактор;
+                редактор.OnInspectorGUI();
+                continue;
+            }
+
+            SerializedObject данные = new SerializedObject(части);
+            данные.Update();
+            SerializedProperty настройка = данные.GetIterator();
+            for (bool есть = настройка.NextVisible(true); есть; есть = настройка.NextVisible(false))
+            {
+                if (настройка.name == "m_Script" || настройка.name == "m_ObjectHideFlags") continue;
+                if (настройка.propertyPath == "m_Material" &&
+                    (target is Коллайдер3D && typeof(Collider).IsAssignableFrom(тип) ||
+                     target is Коллайдер2D && typeof(Collider2D).IsAssignableFrom(тип))) continue;
+                НастройкаUnity(настройка, тип.Name, занятые);
+            }
+            данные.ApplyModifiedProperties();
+        }
+        EditorGUI.indentLevel--;
+    }
+
+    // Настройка компонента Unity с понятным русским названием и описанием. Составные настройки (цвета кнопки, пределы шарнира)
+    // раскрываются по частям, чтобы и внутри всё было по-русски. События и списки рисуются как в Unity
+    static void НастройкаUnity(SerializedProperty настройка, string компонент, System.Collections.Generic.HashSet<string> занятые)
+    {
+        // То, что уже показано среди главных полей компонента Runity, второй раз не показываем
+        string ключ = компонент + "|" + настройка.propertyPath;
+        if (занятые.Contains(ключ)) return;
+        var (имя, описание) = ОписаниеНастроек.Найти(компонент, настройка.displayName);
+        if (имя == null) return;
+        GUIContent подпись = new GUIContent(имя, описание);
+        bool составная = настройка.propertyType == SerializedPropertyType.Generic && !настройка.isArray && настройка.hasVisibleChildren
+            && настройка.FindPropertyRelative("m_PersistentCalls") == null;
+        if (!составная)
+        {
+            // Вектор или цвет: его части (x, y, z) могли быть изменены главным полем
+            if (занятые.Any(з => з.StartsWith(ключ + "."))) return;
+            EditorGUILayout.PropertyField(настройка, подпись, true);
+            return;
+        }
+
+        настройка.isExpanded = EditorGUILayout.Foldout(настройка.isExpanded, подпись, true);
+        if (!настройка.isExpanded) return;
+        EditorGUI.indentLevel++;
+        SerializedProperty часть = настройка.Copy();
+        SerializedProperty конец = настройка.GetEndProperty();
+        for (bool есть = часть.NextVisible(true); есть && !SerializedProperty.EqualContents(часть, конец); есть = часть.NextVisible(false))
+            НастройкаUnity(часть, компонент, занятые);
+        EditorGUI.indentLevel--;
+    }
+
+    // Настройки Unity («Компонент|путь»), которые меняют уже нарисованные главные поля. Вместе с родительскими путями:
+    // если главное поле меняет часть составной настройки, вся она тоже считается показанной, только если других частей нет
+    System.Collections.Generic.HashSet<string> ЗанятыеНастройки()
+    {
+        System.Collections.Generic.HashSet<string> занятые = new System.Collections.Generic.HashSet<string>();
+        foreach (var связь in СвязиСUnity.Связи(target.GetType()))
+            if (видимые.Contains(связь.Key)) занятые.UnionWith(связь.Value);
+        return занятые;
+    }
+
+    // Компоненты Unity, на которых построен этот компонент Runity: его оригинал и всё, что он требует
+    System.Collections.Generic.List<Type> ТипыОригиналов()
+    {
+        System.Collections.Generic.List<Type> типы = new System.Collections.Generic.List<Type>();
+        void Добавить(Component найденный)
+        {
+            if (найденный == null || найденный is Компонент || найденный is Transform || типы.Contains(найденный.GetType())) return;
+            типы.Add(найденный.GetType());
+        }
+
+        Добавить(компонент.оригинальныйКомпонент);
+        // У нескольких коллайдеров одного типа каждая обёртка имеет свой оригинал.
+        if (компонент is Коллайдер3D || компонент is Коллайдер2D) return типы;
+        foreach (RequireComponent требование in target.GetType().GetCustomAttributes(typeof(RequireComponent), true))
+        {
+            foreach (Type нужный in new[] { требование.m_Type0, требование.m_Type1, требование.m_Type2 })
+                if (нужный != null) Добавить(компонент.GetComponent(нужный));
+        }
+        return типы;
+    }
+
+    void OnDisable()
+    {
+        foreach (Editor редактор in встроенные.Values) if (редактор != null) DestroyImmediate(редактор);
+        встроенные.Clear();
+    }
+
+    /// <summary>
+    /// Подпись поля со всплывающей подсказкой из комментария к члену класса
+    /// </summary>
+    protected GUIContent Подпись(string title, string имяЧлена)
+    {
+        видимые.Add(имяЧлена);
+        return new GUIContent(title, Справка.Описание(target.GetType(), имяЧлена));
+    }
+
+    /// <summary>
+    /// Отмечает члены класса, нарисованные вручную, чтобы они не попали в "Скрытое"
+    /// </summary>
+    protected void Отметить(params string[] имена)
+    {
+        foreach (string имя in имена) видимые.Add(имя);
+    }
+
+    /// <summary>
+    /// Кнопка, которая вызывает метод у всех выделенных компонентов. Подсказка берётся из описания метода
+    /// </summary>
+    protected void Кнопка(string message, Expression<Action<T>> метод)
+    {
+        string имя = ((MethodCallExpression)метод.Body).Method.Name;
+        if (GUILayout.Button(Подпись(message, имя)))
+        {
+            Action<T> вызов = метод.Compile();
+            foreach (T component in components)
+            {
+                Undo.RecordObject(component, message);
+                вызов(component);
+                EditorUtility.SetDirty(component);
+            }
+        }
+    }
+
+    protected TAsset НайтиАссет<TAsset>(string guid) where TAsset : UnityEngine.Object
+    {
+        #if UNITY_EDITOR
+        return AssetDatabase.LoadAssetAtPath<TAsset>(AssetDatabase.GUIDToAssetPath(guid));
+#else
+        return null;
+#endif
+    }
+
+    protected void Текст(string message, MessageType type = MessageType.None)
+    {
+        EditorGUILayout.HelpBox(message, type);
+    }
+
+    protected void ПредупреждениеПроУправление()
+    {
+        // Управление создаётся само при запуске игры, поэтому предупреждать не о чем
+
+    }
+
+    protected void Кнопка(string message, Action callback)
+    {
+        MethodInfo метод = callback.Method;
+        bool методКомпонента = !метод.Name.Contains("<") && метод.DeclaringType.IsAssignableFrom(target.GetType());
+        GUIContent подпись = методКомпонента ? Подпись(message, метод.Name) : new GUIContent(message);
+
+        if (GUILayout.Button(подпись))
+        {
+            callback();
+        }
+    }
+
+    /// <summary>
+    /// Кнопка для статического метода. Подсказка берётся из описания метода с указанным именем
+    /// </summary>
+    protected void КнопкаМетода(string message, string имяМетода, Action callback)
+    {
+        if (GUILayout.Button(Подпись(message, имяМетода)))
+        {
+            callback();
+        }
+    }
+
+    protected void Кнопка(string message, string tooltip, Action callback)
+    {
+        if (GUILayout.Button(new GUIContent(message, tooltip)))
+        {
+            callback();
+        }
+    }
+
+    protected bool МиниКнопка(string message, string tooltip)
+    {
+        return GUILayout.Button(new GUIContent(message, tooltip), EditorStyles.miniButton, GUILayout.Width(25));
+    }
+
+    protected void МиниКнопка(string message, string tooltip, Action callback)
+    {
+        if (GUILayout.Button(new GUIContent(message, tooltip), EditorStyles.miniButton, GUILayout.Width(25)))
+        {
+            callback();
+        }
+    }
+
+    protected void Пробел()
+    {
+        EditorGUILayout.Space();
+    }
+
+    protected void Пробел(float ширина)
+    {
+        EditorGUILayout.Space(ширина);
+    }
+
+    // Поле материала коллайдера: принимает и физический материал Unity, и Физический Материал Runity
+    protected PhysicsMaterial ПолеФизическогоМатериала(GUIContent title, PhysicsMaterial value)
+    {
+        UnityEngine.Object новое = EditorGUILayout.ObjectField(title, ВладелецМатериала(value), typeof(UnityEngine.Object), false);
+        if (новое is ФизическийМатериал русский) return русский.для3D;
+        return новое == null ? null : новое as PhysicsMaterial ?? value;
+    }
+
+    protected PhysicsMaterial2D ПолеФизическогоМатериала2D(GUIContent title, PhysicsMaterial2D value)
+    {
+        UnityEngine.Object новое = EditorGUILayout.ObjectField(title, ВладелецМатериала(value), typeof(UnityEngine.Object), false);
+        if (новое is ФизическийМатериал русский) return русский.для2D;
+        return новое == null ? null : новое as PhysicsMaterial2D ?? value;
+    }
+
+    // Если материал Unity лежит внутри Физического Материала Runity, в поле показывается сам Физический Материал
+    static UnityEngine.Object ВладелецМатериала(UnityEngine.Object материал)
+    {
+        if (материал == null) return null;
+        string путь = AssetDatabase.GetAssetPath(материал);
+        UnityEngine.Object главный = string.IsNullOrEmpty(путь) ? null : AssetDatabase.LoadMainAssetAtPath(путь);
+        return главный is ФизическийМатериал ? главный : материал;
+    }
+
+    protected TObj ПолеОбъекта<TObj>(GUIContent title, UnityEngine.Object obj, bool fromScene = false) where TObj : UnityEngine.Object
+    {
+        return (TObj)EditorGUILayout.ObjectField(title, obj, typeof(TObj), fromScene);
+    }
+
+    protected void НачатьСобытия()
+    {
+        serializedObject.Update();
+    }
+
+    protected void ОтобразитьСобытие(string отображаемоеНазвание, string названиеСобытия)
+    {
+        EditorGUILayout.PropertyField(serializedObject.FindProperty(названиеСобытия), Подпись(отображаемоеНазвание, названиеСобытия.TrimStart('_')));
+    }
+
+    /// <summary>
+    /// Рисует сериализованное поле или список полей стандартным способом Unity
+    /// </summary>
+    protected void ОтобразитьСвойство(string отображаемоеНазвание, string названиеПоля)
+    {
+        EditorGUILayout.PropertyField(serializedObject.FindProperty(названиеПоля), Подпись(отображаемоеНазвание, названиеПоля.TrimStart('_')), true);
+    }
+
+    /// <summary>
+    /// Рисует выбор нескольких тегов для поля типа Теги
+    /// </summary>
+    protected void ОтобразитьТеги(string отображаемоеНазвание, string названиеПоля)
+    {
+        serializedObject.Update();
+        ОтобразитьСвойство(отображаемоеНазвание, названиеПоля);
+        serializedObject.ApplyModifiedProperties();
+    }
+
+    /// <summary>
+    /// Выпадающий список с физическими слоями
+    /// </summary>
+    protected LayerMask ПолеСлоёв(GUIContent title, LayerMask value)
+    {
+        int маска = EditorGUILayout.MaskField(title, UnityEditorInternal.InternalEditorUtility.LayerMaskToConcatenatedLayersMask(value), UnityEditorInternal.InternalEditorUtility.layers);
+        return UnityEditorInternal.InternalEditorUtility.ConcatenatedLayersMaskToLayerMask(маска);
+    }
+
+    protected void ЗакончитьСобытия()
+    {
+        serializedObject.ApplyModifiedProperties();
+    }
+
+    protected void НачатьГоризонтальнуюГруппу() => EditorGUILayout.BeginHorizontal();
+    protected void ЗакончитьГоризонтальнуюГруппу() => EditorGUILayout.EndHorizontal();
+
+    protected T компонент => (T)target;
+
+    protected T[] components
+    {
+        get
+        {
+            T[] result = new T[targets.Length];
+
+            for (int i = 0; i < targets.Length; i++)
+                result[i] = (T)targets[i];
+
+            return result;
+        }
+    }
+
+    protected bool IsChanged<TValue>(Func<T, TValue> getter)
+    {
+        if (targets.Length < 2)
+            return false;
+
+        TValue первое = getter(компонент);
+
+        foreach (T объект in components)
+        {
+            if (!Equals(первое, getter(объект)))
+                return true;
+        }
+
+        return false;
+    }
+
+    protected void ChangeOriginals(string title, Func<T, UnityEngine.Object> getOriginal, Action<T> changeAction)
+    {
+        foreach (T component in components)
+        {
+            UnityEngine.Object original =
+                getOriginal(component);
+
+            if (original == null)
+                continue;
+
+            Undo.RecordObject(
+                original,
+                title
+            );
+
+            changeAction(component);
+
+            EditorUtility.SetDirty(original);
+        }
+    }
+
+    // Отражение не умеет неявные преобразования: Дробное в float, Число в int, Флажок в bool и обратно.
+    // Поэтому все значения полей читаются и записываются через эти функции
+    protected static void Записать(PropertyInfo свойство, object цель, object значение) => свойство.SetValue(цель, Привести(значение, свойство.PropertyType));
+
+    protected static object Привести(object значение, Type тип)
+    {
+        if (значение == null || тип.IsInstanceOfType(значение)) return значение;
+        Type из = значение.GetType();
+
+        MethodInfo оператор = Оператор(из, тип);
+        if (оператор != null) return оператор.Invoke(null, new[] { значение });
+
+        // Через простой тип: например, Дробное -> float -> double
+        foreach (Type промежуточный in new[] { typeof(float), typeof(int), typeof(bool), typeof(string), typeof(double) })
+        {
+            MethodInfo первый = Оператор(из, промежуточный);
+            if (первый == null) continue;
+            object простое = первый.Invoke(null, new[] { значение });
+            if (тип.IsInstanceOfType(простое)) return простое;
+            MethodInfo второй = Оператор(промежуточный, тип);
+            if (второй != null) return второй.Invoke(null, new[] { простое });
+            if (тип.IsPrimitive && промежуточный.IsPrimitive) return Convert.ChangeType(простое, тип);
+        }
+
+        if (тип.IsEnum && из.IsPrimitive) return Enum.ToObject(тип, значение);
+        return Convert.ChangeType(значение, тип);
+    }
+
+    static MethodInfo Оператор(Type из, Type в)
+    {
+        foreach (Type владелец in new[] { в, из })
+        {
+            foreach (MethodInfo метод in владелец.GetMethods(BindingFlags.Public | BindingFlags.Static))
+            {
+                if ((метод.Name == "op_Implicit" || метод.Name == "op_Explicit") && метод.ReturnType == в && метод.GetParameters()[0].ParameterType == из)
+                    return метод;
+            }
+        }
+        return null;
+    }
+
+    protected TValue Поле<TValue>(string title, Expression<Func<T, TValue>> property, Func<GUIContent, TValue, TValue> drawer)
+    {
+        PropertyInfo propertyInfo = GetPropertyInfo(property);
+
+        TValue Get(T component)
+        {
+            return (TValue)Привести(propertyInfo.GetValue(component), typeof(TValue));
+        }
+
+        void Set(T component, TValue value)
+        {
+            Записать(propertyInfo, component, value);
+        }
+
+        EditorGUI.showMixedValue = IsChanged(Get);
+
+        EditorGUI.BeginChangeCheck();
+
+        TValue value = НарисоватьСОбязательностью(propertyInfo, title, Get(компонент), drawer);
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            foreach (T component in components)
+            {
+                Undo.RecordObject(
+                    component,
+                    $"Change {title}"
+                );
+
+                Set(component, value);
+
+                EditorUtility.SetDirty(component);
+            }
+        }
+
+        EditorGUI.showMixedValue = false;
+
+        return value;
+    }
+
+    /*protected Диапазон ПолеСДиапазоном(string title, Expression<Func<T, Диапазон>> property)
+    {
+        PropertyInfo propertyInfo = GetPropertyInfo(property);
+
+        Диапазон Get(T component)
+        {
+            return (Диапазон)propertyInfo.GetValue(component);
+        }
+
+        void Set(T component, Диапазон value)
+        {
+            Записать(propertyInfo, component, value);
+        }
+
+        EditorGUI.showMixedValue = IsChanged(Get);
+
+        EditorGUI.BeginChangeCheck();
+
+        НачатьГоризонтальнуюГруппу();
+
+        Диапазон value = Get(компонент);
+
+        /*Диапазон value = drawer(
+            new GUIContent(title),
+            Get(component)
+        );*/
+
+        /*if (value.диапазон)
+        {
+            GUILayout.Label(title);
+            GUILayout.Label(" от ", GUILayout.Width(25));
+            value.минимальное = EditorGUILayout.FloatField(value.минимальное, GUILayout.Width(75));
+            GUILayout.Label(" до ", GUILayout.Width(25));
+            value.максимальное = EditorGUILayout.FloatField(value.максимальное, GUILayout.Width(75));
+            if (МиниКнопка("↕", "Случайное"))
+            {
+                value.диапазон = false;
+                //Set(component, value);
+            }
+        }
+        else
+        {
+            value.минимальное = EditorGUILayout.FloatField(new GUIContent(title), value.минимальное);
+            if (МиниКнопка("=", "Постоянное"))
+            {
+                value.диапазон = true;
+                //Set(component, value);
+            }
+        }
+        ЗакончитьГоризонтальнуюГруппу();
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            foreach (T component in components)
+            {
+                Undo.RecordObject(
+                    component,
+                    $"Change {title}"
+                );
+
+                Set(component, value);
+
+                EditorUtility.SetDirty(component);
+            }
+        }
+
+        EditorGUI.showMixedValue = false;
+
+        return value;
+    }*/
+
+    /// <summary>
+    /// Число, которое бывает постоянным или случайным из диапазона. Кнопка ↕ переключает: одно число или «от ... до»
+    /// </summary>
+    protected (Дробное, Дробное) ПолеСДиапазоном(string title, Expression<Func<T, float>> propertyMin, Expression<Func<T, float>> propertyMax, Expression<Func<T, bool>> propertyMode)
+    {
+        PropertyInfo мин = GetPropertyInfo(propertyMin);
+        PropertyInfo макс = GetPropertyInfo(propertyMax);
+        PropertyInfo режим = GetPropertyInfo(propertyMode);
+        GUIContent подпись = Подпись(title, мин.Name);
+        Отметить(макс.Name, режим.Name);
+
+        float от = (float)Привести(мин.GetValue(компонент), typeof(float));
+        float до = (float)Привести(макс.GetValue(компонент), typeof(float));
+        bool случайно = (bool)Привести(режим.GetValue(компонент), typeof(bool));
+        EditorGUI.showMixedValue = components.Any(к => !Equals(мин.GetValue(к), мин.GetValue(компонент)) || !Equals(макс.GetValue(к), макс.GetValue(компонент)));
+
+        EditorGUI.BeginChangeCheck();
+        НачатьГоризонтальнуюГруппу();
+        if (случайно)
+        {
+            GUILayout.Label(подпись);
+            GUILayout.Label(" от ", GUILayout.Width(25));
+            от = EditorGUILayout.FloatField(от, GUILayout.Width(60));
+            GUILayout.Label(" до ", GUILayout.Width(25));
+            до = EditorGUILayout.FloatField(до, GUILayout.Width(60));
+        }
+        else от = EditorGUILayout.FloatField(подпись, от);
+        bool новыйРежим = GUILayout.Toggle(случайно, new GUIContent("↕", случайно ? "Сейчас время случайное из диапазона. Нажмите, чтобы было одно число" : "Нажмите, чтобы время выбиралось случайно из диапазона «от ... до»"), EditorStyles.miniButton, GUILayout.Width(22));
+        ЗакончитьГоризонтальнуюГруппу();
+        EditorGUI.showMixedValue = false;
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            от = Mathf.Max(0, от);
+            до = Mathf.Max(от, до);
+            foreach (T component in components)
+            {
+                Undo.RecordObject(component, $"Change {title}");
+                Записать(мин, component, от);
+                // Одно число: верхняя граница равна нижней, чтобы старые проекты не считали время случайным
+                Записать(макс, component, новыйРежим ? до : от);
+                Записать(режим, component, новыйРежим);
+                EditorUtility.SetDirty(component);
+            }
+        }
+        return (от, до);
+    }
+
+    protected bool2 СинхрополеСДвойнымBool(string title, Expression<Func<T, bool>> propertyFirst, Expression<Func<T, bool>> propertySecond)
+    {
+        PropertyInfo propertyFirstInfo = GetPropertyInfo(propertyFirst);
+        PropertyInfo propertySecondInfo = GetPropertyInfo(propertySecond);
+
+        bool2 Get(T component)
+        {
+            return new bool2(
+                (bool)Привести(propertyFirstInfo.GetValue(component), typeof(bool)),
+                (bool)Привести(propertySecondInfo.GetValue(component), typeof(bool)));
+        }
+
+        void Set(T component, bool2 value)
+        {
+            Записать(propertyFirstInfo, component, value.x);
+            Записать(propertySecondInfo, component, value.y);
+        }
+
+        EditorGUI.showMixedValue = IsChanged(Get);
+
+        EditorGUI.BeginChangeCheck();
+
+        НачатьГоризонтальнуюГруппу();
+
+        bool2 value = Get(компонент);
+        /*GUILayout.Label(title);
+        GUILayout.Label("X", GUILayout.Width(25));
+        value.x = EditorGUILayout.Toggle(value.x, GUILayout.Width(25));
+        GUILayout.Label("Y", GUILayout.Width(25));
+        value.y = EditorGUILayout.Toggle(value.y);*/
+        Rect rect = EditorGUILayout.GetControlRect();
+        rect = EditorGUI.PrefixLabel(rect, Подпись(title, propertyFirstInfo.Name));
+        Отметить(propertySecondInfo.Name);
+        float width = 30f;
+        EditorGUI.ToggleLeft(new Rect(rect.x, rect.y, width, rect.height),"X", value.x);
+        EditorGUI.ToggleLeft(new Rect(rect.x + width + 10f, rect.y, width, rect.height),"Y", value.y);
+        ЗакончитьГоризонтальнуюГруппу();
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            ChangeOriginals(
+                $"Change {title}",
+                component => component.оригинальныйКомпонент,
+                component => Set(component, value)
+            );
+        }
+
+        EditorGUI.showMixedValue = false;
+
+        return value;
+    }
+
+    // Обязательное поле, которое ещё не заполнили, подсвечивается красным, например «Кого копирует» у Спавнера
+    TValue НарисоватьСОбязательностью<TValue>(PropertyInfo propertyInfo, string title, TValue текущее, Func<GUIContent, TValue, TValue> drawer)
+    {
+        GUIContent подпись = Подпись(title, propertyInfo.Name);
+        bool пустоеОбязательное = propertyInfo.IsDefined(typeof(ОбязательноеAttribute), true) && ОтрисовкаАтрибутов.Пустое(текущее);
+        if (!пустоеОбязательное) return drawer(подпись, текущее);
+
+        подпись.tooltip = ОтрисовкаАтрибутов.ПодсказкаОбязательного(подпись.tooltip);
+        Color былЦвет = GUI.color;
+        GUI.color = ОтрисовкаАтрибутов.цветОбязательного;
+        TValue value = drawer(подпись, текущее);
+        GUI.color = былЦвет;
+        ОтрисовкаАтрибутов.Обвести(GUILayoutUtility.GetLastRect());
+        return value;
+    }
+    PropertyInfo GetPropertyInfo<TValue>(Expression<Func<T, TValue>> property)
+    {
+        // Если тип поля и свойства разный (например, float и Дробное), C# оборачивает свойство в преобразование
+        Expression тело = property.Body;
+        while (тело is UnaryExpression преобразование && (тело.NodeType == ExpressionType.Convert || тело.NodeType == ExpressionType.ConvertChecked)) тело = преобразование.Operand;
+        PropertyInfo propertyInfo = (тело as MemberExpression)?.Member as PropertyInfo;
+        if (propertyInfo == null)
+            throw new ArgumentException("GUIField ожидает свойство.");
+        return propertyInfo;
+    }
+
+    protected TValue Синхрополе<TValue>(string title, Expression<Func<T, TValue>> property, Func<GUIContent, TValue, TValue> drawer, bool записатьОбёртку = false)
+    {
+        PropertyInfo propertyInfo = GetPropertyInfo(property);
+
+        TValue Get(T component)
+        {
+            return (TValue)Привести(propertyInfo.GetValue(component), typeof(TValue));
+        }
+
+        void Set(T component, TValue value)
+        {
+            Записать(propertyInfo, component, value);
+        }
+
+        EditorGUI.showMixedValue =
+            IsChanged(Get);
+
+        EditorGUI.BeginChangeCheck();
+
+        TValue value = НарисоватьСОбязательностью(propertyInfo, title, Get(компонент), drawer);
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            ChangeOriginals(
+                $"Change {title}",
+                component => component.оригинальныйКомпонент,
+                component =>
+                {
+                    if (записатьОбёртку) Undo.RecordObject(component, $"Change {title}");
+                    Set(component, value);
+                    if (записатьОбёртку) PrefabUtility.RecordPrefabInstancePropertyModifications(component);
+                }
+            );
+        }
+
+        EditorGUI.showMixedValue = false;
+
+        return value;
+    }
+
+    protected TEnum EnumField<TEnum>(string title, Expression<Func<T, TEnum>> property, Action<T, TEnum> setter) where TEnum : Enum
+    {
+        Func<T, TEnum> getter = property.Compile();
+        GUIContent подпись = Подпись(title, GetPropertyInfo(property).Name);
+
+        EditorGUI.showMixedValue =
+            IsChanged(getter);
+
+        EditorGUI.BeginChangeCheck();
+
+        TEnum value = (TEnum)EditorGUILayout.EnumPopup(
+            подпись,
+            getter(компонент)
+        );
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            ChangeOriginals(
+                $"Change {title}",
+                component => component.оригинальныйКомпонент,
+                объект => setter(объект, value)
+            );
+        }
+
+        EditorGUI.showMixedValue = false;
+
+        return value;
+    }
+}
+#endif

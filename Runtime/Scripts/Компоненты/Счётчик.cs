@@ -1,0 +1,302 @@
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Считает что угодно: очки, монеты, жизни, патроны, убитых врагов. Пишет число в текст, умеет пределы, цель и сохранение между запусками
+/// </summary>
+[AddComponentMenu("  Runity/Механики/Счётчик")]
+public class Счётчик : RunityComponent, IОбновлениеДанных
+{
+    protected override void OnEnable() { }
+    protected override void OnDisable() { }
+
+    [SerializeField, HideInInspector] string _идентификатор;
+    internal string идентификатор => _идентификатор;
+
+#if UNITY_EDITOR
+    void ПроверитьНомер()
+    {
+        if (Application.isPlaying) return;
+        bool занят = string.IsNullOrEmpty(_идентификатор);
+        if (!занят)
+            foreach (Счётчик другой in GetComponents<Счётчик>())
+            {
+                if (другой == this) break;
+                if (другой._идентификатор == _идентификатор) { занят = true; break; }
+            }
+        if (!занят) return;
+        _идентификатор = System.Guid.NewGuid().ToString("N");
+        EditorUtility.SetDirty(this);
+        if (gameObject.scene.IsValid() && !EditorUtility.IsPersistent(this))
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+            if (PrefabUtility.IsPartOfPrefabInstance(this)) PrefabUtility.RecordPrefabInstancePropertyModifications(this);
+        }
+    }
+#endif
+
+    [SerializeField] int _значение;
+    /// <summary>
+    /// Сколько сейчас насчитано
+    /// </summary>
+    public Число значение { get => _значение; set => Установить(value); }
+
+    [SerializeField] int _начальное;
+    /// <summary>
+    /// С какого числа начинается счёт и куда он возвращается при сбросе
+    /// </summary>
+    public Число начальное
+    {
+        get => _начальное;
+        set
+        {
+            _начальное = value;
+            // До запуска игры показывается то число, с которого она начнётся
+            if (!Application.isPlaying) { _значение = value; ОбновитьТекст(); }
+        }
+    }
+
+    [SerializeField] Флажок _ограничить = нет;
+    /// <summary>
+    /// Если "да", число не выходит за минимум и максимум
+    /// </summary>
+    public Флажок ограничить { get => _ограничить; set => _ограничить = value; }
+
+    [SerializeField] int _минимум;
+    /// <summary>
+    /// Меньше этого число не бывает, если включено «Ограничить»
+    /// </summary>
+    public Число минимум { get => _минимум; set => _минимум = value; }
+
+    [SerializeField] int _максимум = 100;
+    /// <summary>
+    /// Больше этого число не бывает, если включено «Ограничить»
+    /// </summary>
+    public Число максимум { get => _максимум; set => _максимум = value; }
+
+    [SerializeField] int _цель;
+    /// <summary>
+    /// Число, при достижении которого срабатывает «При достижении цели», если включено «Есть цель». Может быть и 0: «врагов осталось 0»
+    /// </summary>
+    public Число цель { get => _цель; set => _цель = value; }
+
+    // -1 - счётчик из версии до 1.9, где цель 0 означала «цели нет»
+    [SerializeField, HideInInspector] int _естьЦель = -1;
+    /// <summary>
+    /// Если "да", при достижении Цели срабатывает «При достижении цели»
+    /// </summary>
+    public Флажок естьЦель { get => _естьЦель < 0 ? _цель != 0 : _естьЦель == 1; set => _естьЦель = value ? 1 : 0; }
+
+    bool IОбновлениеДанных.ОбновитьДанные()
+    {
+        if (_естьЦель >= 0) return false;
+        _естьЦель = _цель != 0 ? 1 : 0;
+        return true;
+    }
+
+    void OnValidate()
+    {
+        ((IОбновлениеДанных)this).ОбновитьДанные();
+#if UNITY_EDITOR
+        ПроверитьНомер();
+#endif
+    }
+
+    [SerializeField] Graphic _текст;
+    /// <summary>
+    /// Текст, в котором показывается число. Если пусто, берётся текст с этого же объекта
+    /// </summary>
+    public Graphic текст { get => _текст; set { _текст = value; ОбновитьТекст(); } }
+
+    [SerializeField] Строка _текстДо = "";
+    /// <summary>
+    /// Что писать перед числом, например «Монеты: »
+    /// </summary>
+    public Строка текстДо { get => _текстДо; set { _текстДо = value; ОбновитьТекст(); } }
+
+    [SerializeField] Строка _текстПосле = "";
+    /// <summary>
+    /// Что писать после числа, например « из 10»
+    /// </summary>
+    public Строка текстПосле { get => _текстПосле; set { _текстПосле = value; ОбновитьТекст(); } }
+
+    [SerializeField] Строка _сохранятьПодИменем = "";
+    /// <summary>
+    /// Если указать имя, число запоминается между запусками игры. Пусто - не запоминать
+    /// </summary>
+    public Строка сохранятьПодИменем { get => _сохранятьПодИменем; set => _сохранятьПодИменем = value; }
+
+    [SerializeField] События _приИзменении;
+    /// <summary>
+    /// Срабатывает при любом изменении числа
+    /// </summary>
+    public События приИзменении => _приИзменении;
+
+    [SerializeField] События _приДостиженииЦели;
+    /// <summary>
+    /// Срабатывает, когда число дошло до цели
+    /// </summary>
+    public События приДостиженииЦели => _приДостиженииЦели;
+
+    [SerializeField] События _приМаксимуме;
+    /// <summary>
+    /// Срабатывает, когда число упёрлось в максимум
+    /// </summary>
+    public События приМаксимуме => _приМаксимуме;
+
+    [SerializeField] События _приМинимуме;
+    /// <summary>
+    /// Срабатывает, когда число упёрлось в минимум, например закончились жизни
+    /// </summary>
+    public События приМинимуме => _приМинимуме;
+
+    bool восстановленИзСохранения;
+
+    void Start()
+    {
+        if (текст == null) _текст = ЗаписьТекста.НайтиРядом(this);
+        if (!восстановленИзСохранения)
+        {
+            _значение = _начальное;
+            if (!string.IsNullOrEmpty(сохранятьПодИменем))
+            {
+                string ключ = Сохранения.КлючПрогресса("Счётчик." + (string)сохранятьПодИменем);
+                if (PlayerPrefs.HasKey(ключ)) _значение = PlayerPrefs.GetInt(ключ, _начальное);
+                else if (Сохранения.МожноЧитатьСтарыйПрогресс && PlayerPrefs.HasKey(сохранятьПодИменем))
+                {
+                    _значение = PlayerPrefs.GetInt(сохранятьПодИменем, _начальное);
+                    PlayerPrefs.SetInt(ключ, _значение);
+                    Сохранения.ЗаписатьПозже();
+                }
+            }
+        }
+        ОбновитьТекст();
+    }
+
+    /// <summary>
+    /// Прибавляет к числу. Чтобы отнять, передайте отрицательное
+    /// </summary>
+    public void Прибавить(Число сколько) => Установить(_значение + (int)сколько);
+
+    /// <summary>
+    /// Прибавляет единицу
+    /// </summary>
+    public void Прибавить() => Прибавить(1);
+
+    /// <summary>
+    /// Отнимает от числа
+    /// </summary>
+    public void Убавить(Число сколько) => Установить(_значение - (int)сколько);
+
+    /// <summary>
+    /// Отнимает единицу
+    /// </summary>
+    public void Убавить() => Убавить(1);
+
+    /// <summary>
+    /// Возвращает число к начальному
+    /// </summary>
+    public void Сбросить() => Установить(_начальное);
+
+    // Для загрузки сохранения: число ставится без событий, чтобы не сработала, например, победа
+    internal void УстановитьТихо(int число)
+    {
+        восстановленИзСохранения = true;
+        _значение = число;
+        if (Application.isPlaying && !string.IsNullOrEmpty(сохранятьПодИменем))
+        {
+            PlayerPrefs.SetInt(Сохранения.КлючПрогресса("Счётчик." + (string)сохранятьПодИменем), число);
+            Сохранения.ЗаписатьПозже();
+        }
+        ОбновитьТекст();
+    }
+
+    /// <summary>
+    /// Ставит числу новое значение
+    /// </summary>
+    public void Установить(Число новое)
+    {
+        int число = новое;
+        if (ограничить) число = Mathf.Clamp(число, _минимум, Mathf.Max(_минимум, _максимум));
+        if (число == _значение) return;
+
+        int было = _значение;
+        _значение = число;
+        ОбновитьТекст();
+        if (!string.IsNullOrEmpty(сохранятьПодИменем) && Application.isPlaying)
+        {
+            PlayerPrefs.SetInt(Сохранения.КлючПрогресса("Счётчик." + (string)сохранятьПодИменем), число);
+            Сохранения.ЗаписатьПозже();
+        }
+        // До запуска кнопки +1 и -1 меняют число, с которого начнётся игра
+        if (!Application.isPlaying) { _начальное = число; return; }
+
+        _приИзменении.Вызвать();
+        if (естьЦель && ((было < _цель && число >= _цель) || (было > _цель && число <= _цель))) _приДостиженииЦели.Вызвать();
+        if (ограничить && число == _максимум) _приМаксимуме.Вызвать();
+        if (ограничить && число == _минимум) _приМинимуме.Вызвать();
+    }
+
+    void ОбновитьТекст()
+    {
+        if (текст != null) ЗаписьТекста.Записать(текст, (string)текстДо + _значение + (string)текстПосле);
+    }
+}
+
+#if UNITY_EDITOR
+[CanEditMultipleObjects]
+[CustomEditor(typeof(Счётчик))]
+internal class СчётчикEditor : RunityEditor<Счётчик>
+{
+    public override bool RequiresConstantRepaint() => Application.isPlaying;
+
+    protected override void Отрисовать()
+    {
+        Текст("Этот объект считает: очки, монеты, жизни. Меняйте число методами Прибавить, Убавить и Сбросить, например из событий");
+
+        Пробел();
+
+        // До запуска значение всегда равно начальному, поэтому отдельное поле только путало бы
+        if (Application.isPlaying) Поле("Значение", x => x.значение, (title, value) => EditorGUILayout.IntField(title, value));
+        Поле("Начальное", x => x.начальное, (title, value) => EditorGUILayout.IntField(title, value));
+        Поле("Есть цель", x => x.естьЦель, (title, value) => EditorGUILayout.Toggle(title, value));
+        if (компонент.естьЦель) Поле("Цель", x => x.цель, (title, value) => EditorGUILayout.IntField(title, value));
+        Поле("Ограничить", x => x.ограничить, (title, value) => EditorGUILayout.Toggle(title, value));
+        if (компонент.ограничить)
+        {
+            Поле("Минимум", x => x.минимум, (title, value) => EditorGUILayout.IntField(title, value));
+            Поле("Максимум", x => x.максимум, (title, value) => EditorGUILayout.IntField(title, value));
+        }
+
+        Пробел();
+
+        Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
+        Поле("Текст до", x => x.текстДо, (title, value) => EditorGUILayout.TextField(title, value));
+        Поле("Текст после", x => x.текстПосле, (title, value) => EditorGUILayout.TextField(title, value));
+        Поле("Сохранять под именем", x => x.сохранятьПодИменем, (title, value) => EditorGUILayout.TextField(title, value));
+
+        Пробел();
+
+        НачатьГоризонтальнуюГруппу();
+        Кнопка("+1", "Прибавить единицу", () => { foreach (Счётчик счётчик in components) счётчик.Прибавить(); });
+        Кнопка("-1", "Отнять единицу", () => { foreach (Счётчик счётчик in components) счётчик.Убавить(); });
+        Кнопка("Сбросить", x => x.Сбросить());
+        ЗакончитьГоризонтальнуюГруппу();
+
+        Пробел();
+
+        НачатьСобытия();
+        ОтобразитьСобытие("При изменении", "_приИзменении");
+        ОтобразитьСобытие("При достижении цели", "_приДостиженииЦели");
+        if (компонент.ограничить)
+        {
+            ОтобразитьСобытие("При максимуме", "_приМаксимуме");
+            ОтобразитьСобытие("При минимуме", "_приМинимуме");
+        }
+        ЗакончитьСобытия();
+    }
+}
+#endif

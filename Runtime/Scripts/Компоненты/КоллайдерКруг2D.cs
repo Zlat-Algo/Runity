@@ -1,0 +1,54 @@
+﻿#if UNITY_EDITOR
+using UnityEditor;
+#endif
+using UnityEngine;
+
+/// <summary>
+/// Физический объём в форме круга
+/// </summary>
+[RequireComponent(typeof(CircleCollider2D))]
+[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Круг 2D")]
+public class КоллайдерКруг2D : Коллайдер2D
+{
+    /*void Awake()
+    {
+        оригинальныйКомпонент = GetComponent<CircleCollider2D>();
+        //оригинал.autoTiling = true;
+    }
+    void OnValidate() => Awake();
+    public CircleCollider2D оригинал => (CircleCollider2D)оригинальныйКомпонент;
+
+    public bool твёрдый
+    {
+        get => !оригинал.isTrigger;
+        set => оригинал.isTrigger = !value;
+    }
+
+    public PhysicsMaterial2D материал
+    {
+        get => оригинал.sharedMaterial;
+        set => оригинал.sharedMaterial = value;
+    }*/
+}
+
+#if UNITY_EDITOR
+[CanEditMultipleObjects]
+[CustomEditor(typeof(КоллайдерКруг2D))]
+internal class КоллайдерКруг2DEditor : ИнспекторКоллайдера2D<КоллайдерКруг2D>
+{
+    protected override void Отрисовать()
+    {
+        Текст("Этот объект имеет круглый физический объём");
+
+        Пробел();
+
+        Синхрополе("Твёрдый", x => x.твёрдый,
+            (title, value) => EditorGUILayout.Toggle(title, value));
+
+        // Отскок и трение можно задать прямо здесь, без физического материала
+        Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Трение", x => x.трение, (title, value) => EditorGUILayout.FloatField(title, value));
+    }
+
+}
+#endif

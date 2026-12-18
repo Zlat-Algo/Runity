@@ -1,0 +1,258 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using Debug = UnityEngine.Debug;
+
+/// <summary>
+/// Когда в проект закидывают архив, рядом появляется папка с тем же названием и его содержимым, а сам архив остаётся на месте
+/// </summary>
+public class РаспаковкаАрхивов : AssetPostprocessor
+{
+    const string ключВключено = "Runity.РаспаковкаАрхивов";
+    const string пунктМеню = "Runity/Распаковывать архивы в проекте";
+
+    static readonly string[] другиеАрхивы = { ".rar", ".7z", ".tar", ".gz", ".tgz", ".unitypackage" };
+
+    /// <summary>
+    /// Если "да", то архивы распаковываются сами
+    /// </summary>
+    public static bool включено
+    {
+        get => EditorPrefs.GetBool(ключВключено, true);
+        set => EditorPrefs.SetBool(ключВключено, value);
+    }
+
+    [MenuItem(пунктМеню, false, 50)]
+    static void Переключить() => включено = !включено;
+
+    [MenuItem(пунктМеню, true)]
+    static bool ПоказатьГалочку()
+    {
+        Menu.SetChecked(пунктМеню, включено);
+        return true;
+    }
+
+    // Архивы, которые только что закинули в проект. Только у нового файла ещё нет .meta, поэтому архивы,
+    // которые давно лежат в проекте, пришли вместе с ним из git или переимпортируются, не трогаются
+    static readonly HashSet<string> новые = new HashSet<string>();
+
+    void OnPreprocessAsset()
+    {
+        if (включено && assetImporter.importSettingsMissing && ЭтоАрхив(assetPath)) новые.Add(assetPath);
+    }
+
+    static void OnPostprocessAllAssets(string[] импортированные, string[] удалённые, string[] перенесённые, string[] откуда)
+    {
+        if (!включено || новые.Count == 0) return;
+
+        List<string> архивы = импортированные.Where(путь => новые.Remove(путь) && File.Exists(путь)).ToList();
+        if (архивы.Count == 0) return;
+
+        // Внутри импорта нельзя создавать и удалять ассеты, поэтому распаковка ждёт его окончания
+        EditorApplication.delayCall += () =>
+        {
+            bool чтоТоРаспаковано = false;
+            foreach (string архив in архивы) чтоТоРаспаковано |= Распаковать(архив);
+            if (чтоТоРаспаковано) AssetDatabase.Refresh();
+        };
+    }
+
+    internal static bool ЭтоАрхив(string путь)
+    {
+        string расширение = Path.GetExtension(путь).ToLowerInvariant();
+        return расширение == ".zip" || другиеАрхивы.Contains(расширение);
+    }
+
+    /// <summary>
+    /// Распаковывает архив в папку рядом с ним. Сам архив остаётся на месте. Даёт "да", если всё получилось
+    /// </summary>
+    public static bool Распаковать(string архив)
+    {
+        if (!File.Exists(архив)) return false;
+
+        string имя = Path.GetFileNameWithoutExtension(архив);
+        if (имя.EndsWith(".tar", StringComparison.OrdinalIgnoreCase)) имя = Path.GetFileNameWithoutExtension(имя);
+        string папка = AssetDatabase.GenerateUniqueAssetPath(Path.Combine(Path.GetDirectoryName(архив), ИмпортGLTF.ЧистоеИмя(имя)).Replace('\\', '/'));
+        string временная = Path.Combine(Path.GetTempPath(), "Runity_" + Guid.NewGuid().ToString("N"));
+
+        string подготовленная = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(папка)), ".Runity_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(временная);
+            var бюджетZip = new ZipExtractionBudget();
+
+            string расширение = Path.GetExtension(архив).ToLowerInvariant();
+            bool распаковано = расширение == ".zip" ? РаспаковатьZip(архив, временная, бюджетZip)
+                : расширение == ".unitypackage" ? ПакетUnity.Распаковать(архив, временная) >= 0
+                : РаспаковатьПрограммой(архив, временная);
+
+            if (!распаковано)
+            {
+                string как = UnityEngine.Application.platform switch
+                {
+                    UnityEngine.RuntimePlatform.OSXEditor => "командой «brew install sevenzip» в Терминале",
+                    UnityEngine.RuntimePlatform.LinuxEditor => "командой «sudo apt install 7zip»",
+                    _ => "с сайта 7-zip.org или командой «winget install 7zip.7zip»"
+                };
+                Программы.ПредложитьУстановку($"Не получилось распаковать {Path.GetFileName(архив)}. Архивы ZIP Runity распаковывает сам, а для RAR и 7z нужна бесплатная программа 7-Zip. Установите её {как}, перезапустите Unity и снова перетащите архив", "https://www.7-zip.org/");
+                return false;
+            }
+
+            // Архивы внутри архива (так Sketchfab кладёт исходник fbx) распаковываются сразу.
+            // Картинки сохраняем на исходных путях: на каждый из них может ссылаться модель.
+            РаспаковатьВложенные(временная, бюджетZip);
+
+            // Скрипты из пакета или архива сразу начинают работать в Unity (в том числе в редакторе), поэтому спрашиваем,
+            // как это делает обычный импорт пакетов Unity. Картинки, модели и звуки так не опасны
+            string[] код = Directory.GetFiles(временная, "*", SearchOption.AllDirectories)
+                .Where(ф => new[] { ".cs", ".dll", ".asmdef", ".asmref", ".rsp" }.Contains(Path.GetExtension(ф).ToLowerInvariant())).ToArray();
+            if (код.Length > 0 && !UnityEngine.Application.isBatchMode)
+            {
+                string список = string.Join("\n", код.Take(12).Select(ф => "  " + Path.GetFileName(ф))) + (код.Length > 12 ? $"\n  ...и ещё {код.Length - 12}" : "");
+                if (!EditorUtility.DisplayDialog("Распаковать с кодом?", $"В {Path.GetFileName(архив)} есть скрипты ({код.Length}). Они сразу начнут работать в Unity, поэтому распаковывайте только то, чему доверяете:\n\n{список}", "Распаковать", "Оставить архивом"))
+                    return false;
+            }
+
+            // Если всё содержимое архива лежит в одной папке, лишняя вложенность не нужна
+            string корень = временная;
+            string[] файлы = Directory.GetFiles(корень);
+            string[] папки = Directory.GetDirectories(корень);
+            if (файлы.Length == 0 && папки.Length == 1) корень = папки[0];
+
+            ПереименоватьБезликиеМодели(корень, ИмпортGLTF.ЧистоеИмя(Path.GetFileName(папка)));
+            // Подготавливаем на том же диске и публикуем только целый каталог. Move не заменяет существующий.
+            ПеренестиСодержимое(корень, подготовленная);
+            Directory.Move(подготовленная, папка);
+            // У пакета Unity свои префабы - его модели не распаковываем
+            if (расширение == ".unitypackage")
+                foreach (string файл in Directory.GetFiles(папка, "*", SearchOption.AllDirectories))
+                    АвтораспаковкаМоделей.пропустить.Add(файл.Replace('\\', '/'));
+            // Сам архив остаётся на месте: распаковка - это копия его содержимого, а не перенос
+
+            Debug.Log($"Архив {Path.GetFileName(архив)} распакован в папку {папка}");
+            return true;
+        }
+        catch (Exception ошибка)
+        {
+            Debug.LogError($"Не получилось распаковать {архив}: {ошибка.Message}");
+            return false;
+        }
+        finally
+        {
+            try { if (Directory.Exists(временная)) Directory.Delete(временная, true); } catch { }
+            try { if (Directory.Exists(подготовленная)) Directory.Delete(подготовленная, true); } catch { }
+        }
+    }
+
+    static bool РаспаковатьZip(string архив, string куда, ZipExtractionBudget бюджет)
+    {
+        SafeZipExtraction.Extract(архив, куда, бюджет);
+        return true;
+    }
+
+    // RAR, 7z и tar распаковывает 7-Zip, а если его нет - встроенная в систему программа tar.
+    // В Windows 11 и macOS она умеет открывать и RAR, и 7z
+    static bool РаспаковатьПрограммой(string архив, string куда)
+    {
+        string[] пути7zip =
+        {
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "7-Zip", "7z.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "7-Zip", "7z.exe")
+        };
+        string семьZip = пути7zip.FirstOrDefault(File.Exists) ?? Программы.Найти("7z") ?? Программы.Найти("7zz");
+
+        if (семьZip != null && Запустить(семьZip, $"x \"{Path.GetFullPath(архив)}\" -o\"{куда}\" -y")) return true;
+        return Запустить("tar", $"-xf \"{Path.GetFullPath(архив)}\" -C \"{куда}\"") && Directory.EnumerateFileSystemEntries(куда).Any();
+    }
+
+    static bool Запустить(string программа, string аргументы)
+    {
+        try
+        {
+            using (Process процесс = Process.Start(new ProcessStartInfo(программа, аргументы) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true }))
+            {
+                процесс.StandardOutput.ReadToEnd();
+                процесс.StandardError.ReadToEnd();
+                процесс.WaitForExit(120000);
+                return процесс.HasExited && процесс.ExitCode == 0;
+            }
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    static void РаспаковатьВложенные(string папка, ZipExtractionBudget бюджет)
+    {
+        for (int глубина = 0; глубина < 3; глубина++)
+        {
+            string[] вложенные = Directory.GetFiles(папка, "*.zip", SearchOption.AllDirectories);
+            if (вложенные.Length == 0) return;
+            foreach (string вложенный in вложенные)
+            {
+                string куда = Path.Combine(Path.GetDirectoryName(вложенный), Path.GetFileNameWithoutExtension(вложенный));
+                string временнаяВложенного = Path.Combine(Path.GetTempPath(), "Runity_" + Guid.NewGuid().ToString("N"));
+                try
+                {
+                    Directory.CreateDirectory(временнаяВложенного);
+                    try { РаспаковатьZip(вложенный, временнаяВложенного, бюджет); }
+                    catch (Exception ошибка)
+                    {
+                        Debug.LogWarning($"Не получилось распаковать вложенный архив {Path.GetFileName(вложенный)}: {ошибка.Message}");
+                        continue;
+                    }
+                    // Ошибка переноса прерывает весь импорт: частичный результат не публикуется.
+                    ПеренестиСодержимое(временнаяВложенного, куда);
+                    File.Delete(вложенный);
+                    // Одна папка внутри папки с тем же именем - лишняя
+                    string[] файлы = Directory.GetFiles(куда), папки = Directory.GetDirectories(куда);
+                    if (файлы.Length == 0 && папки.Length == 1)
+                    {
+                        string внутри = папки[0];
+                        foreach (string ф in Directory.GetFiles(внутри)) File.Move(ф, Path.Combine(куда, Path.GetFileName(ф)));
+                        foreach (string п in Directory.GetDirectories(внутри)) Directory.Move(п, Path.Combine(куда, Path.GetFileName(п)));
+                        Directory.Delete(внутри, true);
+                    }
+                }
+                finally
+                {
+                    try { if (Directory.Exists(временнаяВложенного)) Directory.Delete(временнаяВложенного, true); } catch { }
+                }
+            }
+        }
+    }
+
+    // scene.gltf из Sketchfab получает имя архива, чтобы модель в проекте называлась понятно
+    static void ПереименоватьБезликиеМодели(string папка, string имя)
+    {
+        if (string.IsNullOrWhiteSpace(имя)) return;
+        foreach (string модель in Directory.GetFiles(папка, "*", SearchOption.AllDirectories))
+        {
+            string расширение = Path.GetExtension(модель).ToLowerInvariant();
+            if ((расширение != ".gltf" && расширение != ".glb") || !Path.GetFileNameWithoutExtension(модель).Equals("scene", StringComparison.OrdinalIgnoreCase)) continue;
+            string новое = Path.Combine(Path.GetDirectoryName(модель), имя + расширение);
+            if (!File.Exists(новое)) File.Move(модель, новое);
+        }
+    }
+
+    static void ПеренестиСодержимое(string откуда, string куда)
+    {
+        Directory.CreateDirectory(куда);
+        foreach (string файл in Directory.GetFiles(откуда))
+        {
+            File.Copy(файл, Path.Combine(куда, Path.GetFileName(файл)), true);
+        }
+        foreach (string папка in Directory.GetDirectories(откуда))
+        {
+            ПеренестиСодержимое(папка, Path.Combine(куда, Path.GetFileName(папка)));
+        }
+    }
+}
+#endif

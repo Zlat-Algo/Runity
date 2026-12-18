@@ -1,0 +1,130 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+using Component = UnityEngine.Component;
+
+public partial struct Событие
+{
+    // Один список используется инспектором и исполнителем.
+    internal enum ТипПоля { Нет, _string, _int, _bool, _float, _Color, _Object, _Vector2, _Vector3, _Sprite, _GameObject, _Transform }
+
+    internal static ТипПоля ПолеДляТипа(Type тип)
+    {
+        if (тип == typeof(string) || тип == typeof(Строка)) return ТипПоля._string;
+        if (тип == typeof(int) || тип == typeof(Число)) return ТипПоля._int;
+        if (тип == typeof(bool) || тип == typeof(Флажок)) return ТипПоля._bool;
+        if (тип == typeof(float) || тип == typeof(Дробное)) return ТипПоля._float;
+        if (тип == typeof(Color) || тип == typeof(Цвет)) return ТипПоля._Color;
+        if (тип == typeof(Vector2) || тип == typeof(Направление2D)) return ТипПоля._Vector2;
+        if (тип == typeof(Vector3) || тип == typeof(Направление3D)) return ТипПоля._Vector3;
+        if (тип == typeof(Sprite) || тип == typeof(Спрайт)) return ТипПоля._Sprite;
+        if (тип == typeof(GameObject) || тип == typeof(Объект)) return ТипПоля._GameObject;
+        if (тип == typeof(Transform) || тип == typeof(Трансформация)) return ТипПоля._Transform;
+        if (typeof(UnityEngine.Object).IsAssignableFrom(тип)) return ТипПоля._Object;
+        return ТипПоля.Нет;
+    }
+
+    object ЗначениеДляТипа(Type тип, int номер)
+    {
+        ТипПоля поле = ПолеДляТипа(тип);
+        if (поле == ТипПоля.Нет || номер < 0 || номер >= 5)
+            throw new NotSupportedException($"Тип или номер аргумента не поддерживается: {тип.Name}, {номер}");
+        string имя = поле.ToString() + (номер == 0 ? "" : номер.ToString());
+        FieldInfo данные = typeof(Событие).GetField(имя, BindingFlags.Instance | BindingFlags.Public);
+        object значение = данные.GetValue(this);
+        if (поле == ТипПоля._Object && значение != null && !тип.IsInstanceOfType(значение))
+            throw new ArgumentException($"Для аргумента {номер + 1} нужен объект типа {тип.Name}");
+        return ПреобразоватьВТипRunity(значение, тип);
+    }
+
+    // Имена параметров и версии сборок не входят в подпись.
+    internal static string ИмяТипа(Type тип) => тип.Assembly.GetName().Name + ":" + тип.FullName;
+
+    internal static string Подпись(Вариант вариант)
+    {
+        MemberInfo член = вариант.член;
+        string начало = ИмяТипа(член.DeclaringType) + "|" + член.Name + "|";
+        if (член is PropertyInfo свойство) return начало + "P|" + ИмяТипа(свойство.PropertyType);
+        if (член is MethodInfo метод)
+            return начало + "M|" + string.Join("|", метод.GetParameters().Select(п => ИмяТипа(п.ParameterType)));
+        return "";
+    }
+
+    // В старом ключе после типа параметра записывалось его имя.
+    internal static string БезИменПараметров(string имя)
+    {
+        if (string.IsNullOrEmpty(имя) || !имя.EndsWith(")")) return имя;
+        int начало = имя.LastIndexOf('(');
+        if (начало < 0) return имя;
+        string[] параметры = имя.Substring(начало + 1, имя.Length - начало - 2).Split(',');
+        for (int i = 0; i < параметры.Length; i++)
+        {
+            string параметр = параметры[i].Trim();
+            int пробел = параметр.LastIndexOf(' ');
+            параметры[i] = пробел < 0 ? параметр : параметр.Substring(0, пробел);
+        }
+        return имя.Substring(0, начало + 1) + string.Join(",", параметры) + ")";
+    }
+
+    internal bool Подходит(Вариант вариант, bool динамическая)
+    {
+        if (!string.IsNullOrEmpty(сигнатура))
+        {
+            if (типЦели != ИмяТипа(вариант.типЦели) || сигнатура != Подпись(вариант)) return false;
+            if (динамическая) return true;
+            if (вариант.типЦели == typeof(ДействияОбъекта)) return true;
+            return компонентЦели != null && вариант.владелец == компонентЦели;
+        }
+        return !string.IsNullOrEmpty(компонент) && БезИменПараметров(компонент) == БезИменПараметров(вариант.название);
+    }
+
+#if UNITY_EDITOR
+    internal bool ЕстьВДинамическомКаталоге()
+    {
+        int найдено = 0;
+        foreach (Вариант вариант in ВариантыПоТипам())
+            if (Подходит(вариант, true)) найдено++;
+        return найдено == 1;
+    }
+#endif
+
+    internal bool ПопробоватьНайти(GameObject объект, bool динамическая, out Вариант действие, out string ошибка,
+        IEnumerable<Вариант> варианты = null)
+    {
+        действие = default;
+        ошибка = null;
+        if (объект == null) return false;
+        if (!динамическая && !string.IsNullOrEmpty(сигнатура)
+            && типЦели != ИмяТипа(typeof(ДействияОбъекта))
+            && (компонентЦели == null || компонентЦели.gameObject != объект))
+        {
+            ошибка = "Компонент выбранного действия удалён или принадлежит другому объекту. Выберите действие заново.";
+            return false;
+        }
+
+        int найдено = 0;
+        foreach (Вариант вариант in варианты ?? Варианты(объект))
+        {
+            if (!Подходит(вариант, динамическая)) continue;
+            действие = вариант;
+            найдено++;
+        }
+        if (найдено == 0) return false;
+
+        // Старый номер компонента не доказывает его личность после удаления соседей.
+        // Для динамической цели тип также должен встречаться ровно один раз.
+        bool нуженПодсчёт = динамическая || string.IsNullOrEmpty(сигнатура);
+        if (нуженПодсчёт && действие.владелец != null)
+        {
+            Type тип = действие.типЦели;
+            int компонентов = объект.GetComponents<Component>().Count(к => к != null && к.GetType() == тип);
+            if (компонентов > 1) найдено = Math.Max(найдено, 2);
+        }
+        if (найдено == 1) return true;
+        действие = default;
+        ошибка = "Привязка неоднозначна: найдено несколько подходящих компонентов или действий. Выберите конкретный компонент в инспекторе.";
+        return false;
+    }
+}
