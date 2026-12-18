@@ -55,7 +55,7 @@ public class Лодка : RunityComponent
     void FixedUpdate()
     {
         if (тело == null || тело.isKinematic) return;
-        Вода вода = Вода.НайтиРядом(тело.worldCenterOfMass, _запасДоВоды);
+        Вода вода = Вода.НайтиРядом(тело.worldCenterOfMass, _запасДоВоды, gameObject.scene.GetPhysicsScene());
         if (вода == null) return;
         float газСейчас = Mathf.Clamp(газ, -1, 1), рульСейчас = Mathf.Clamp(руль, -1, 1);
         if (_управляетИгрок)

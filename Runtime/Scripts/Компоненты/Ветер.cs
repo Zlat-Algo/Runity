@@ -49,8 +49,56 @@ public class Ветер : RunityComponent
     sealed class Тело
     {
         public Rigidbody тело;
-        public Collider[] части;
+        public List<Collider> части;
         public float поток;
+    }
+    sealed class ТелоСцены
+    {
+        public Rigidbody тело;
+        public readonly List<Collider> части = new();
+        public int обновление;
+    }
+    // Все ветры разделяют обнаружение тел. Поиск всей сцены выполняется раз в
+    // секунду, а состав коллайдеров считывается один раз на тело, независимо от числа ветров.
+    static readonly List<ТелоСцены> телаСцены = new();
+    static readonly Dictionary<Rigidbody, ТелоСцены> реестр = new();
+    static readonly List<Rigidbody> удалитьИзРеестра = new();
+    static float обновитьРеестрПосле = -1;
+    static int номерОбновления;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void СброситьРеестр()
+    {
+        телаСцены.Clear();
+        реестр.Clear();
+        удалитьИзРеестра.Clear();
+        обновитьРеестрПосле = -1;
+        номерОбновления = 0;
+    }
+
+    static void ОбновитьРеестр()
+    {
+        float сейчас = Time.fixedTime;
+        if (сейчас >= обновитьРеестрПосле - 1 && сейчас < обновитьРеестрПосле) return;
+        обновитьРеестрПосле = сейчас + 1;
+        номерОбновления++;
+        телаСцены.Clear();
+        foreach (Rigidbody тело in Object.FindObjectsByType<Rigidbody>())
+        {
+            if (!реестр.TryGetValue(тело, out ТелоСцены запись))
+            {
+                запись = new ТелоСцены { тело = тело };
+                реестр.Add(тело, запись);
+            }
+            тело.GetComponentsInChildren(false, запись.части);
+            запись.обновление = номерОбновления;
+            телаСцены.Add(запись);
+        }
+        удалитьИзРеестра.Clear();
+        foreach (var пара in реестр)
+            if (пара.Key == null || пара.Value.обновление != номерОбновления) удалитьИзРеестра.Add(пара.Key);
+        foreach (Rigidbody тело in удалитьИзРеестра) реестр.Remove(тело);
+        удалитьИзРеестра.Clear();
     }
     readonly List<Тело> тела = new();
     readonly RaycastHit[] попадания = new RaycastHit[16];
@@ -62,22 +110,26 @@ public class Ветер : RunityComponent
 
     void ОбновитьСписок()
     {
+        ОбновитьРеестр();
+        PhysicsScene сцена = gameObject.scene.GetPhysicsScene();
         var прежние = new Dictionary<Rigidbody, Тело>();
         foreach (Тело запись in тела) if (запись.тело != null) прежние[запись.тело] = запись;
         тела.Clear();
-        foreach (Rigidbody тело in Object.FindObjectsByType<Rigidbody>())
+        foreach (ТелоСцены часть in телаСцены)
         {
-            if (тело.isKinematic || (_слоиТел.value & (1 << тело.gameObject.layer)) == 0) continue;
+            Rigidbody тело = часть.тело;
+            if (тело.isKinematic || !тело.gameObject.scene.GetPhysicsScene().Equals(сцена) ||
+                (_слоиТел.value & (1 << тело.gameObject.layer)) == 0) continue;
             float поток = прежние.TryGetValue(тело, out Тело запись) ? запись.поток : 0;
-            тела.Add(new Тело { тело = тело, части = тело.GetComponentsInChildren<Collider>(), поток = поток });
+            тела.Add(new Тело { тело = тело, части = часть.части, поток = поток });
         }
         if (тела.Count > 0) следующее %= тела.Count;
         обновитьПосле = Time.fixedTime + 1;
     }
 
-    bool Открыт(Vector3 начало, Vector3 противВетра, Rigidbody тело)
+    bool Открыт(PhysicsScene сцена, Vector3 начало, Vector3 противВетра, Rigidbody тело)
     {
-        int число = Physics.RaycastNonAlloc(начало, противВетра, попадания, _дальностьПроверки,
+        int число = сцена.Raycast(начало, противВетра, попадания, _дальностьПроверки,
             _препятствия, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < число; i++)
         {
@@ -87,25 +139,36 @@ public class Ветер : RunityComponent
         return число < попадания.Length;
     }
 
+    bool ВЗоне(Vector3 центр)
+    {
+        if (!_ограничитьЗоной) return true;
+        Vector3 локально = transform.InverseTransformPoint(центр), половина = _размерЗоны * 0.5f;
+        return Mathf.Abs(локально.x) <= половина.x && Mathf.Abs(локально.y) <= половина.y && Mathf.Abs(локально.z) <= половина.z;
+    }
+
     void FixedUpdate()
     {
         if (Time.fixedTime >= обновитьПосле) ОбновитьСписок();
         if (тела.Count == 0 || _скорость <= 0) return;
         Vector3 направлениеПотока = направление;
+        PhysicsScene сцена = gameObject.scene.GetPhysicsScene();
         // Проверки распределены между физическими кадрами, чтобы избежать пиков нагрузки.
         if (_качество != КачествоВетра.Простой)
         {
-            int число = Mathf.Min(32, тела.Count);
+            int проверено = 0;
             Vector3 бок = Vector3.Cross(направлениеПотока, Vector3.up);
             if (бок.sqrMagnitude < 0.01f) бок = Vector3.right;
             бок.Normalize();
             Vector3 верх = Vector3.Cross(бок, направлениеПотока).normalized;
-            for (int i = 0; i < число; i++)
+            for (int просмотрено = 0; просмотрено < тела.Count && проверено < 32; просмотрено++)
             {
-                Тело запись = тела[следующее++ % тела.Count];
-                if (запись.тело == null) continue;
+                Тело запись = тела[следующее];
+                следующее = (следующее + 1) % тела.Count;
+                if (запись.тело == null || запись.тело.isKinematic || !запись.тело.gameObject.activeInHierarchy ||
+                    !запись.тело.gameObject.scene.GetPhysicsScene().Equals(сцена) || !ВЗоне(запись.тело.worldCenterOfMass)) continue;
+                проверено++;
                 Vector3 точка = запись.тело.worldCenterOfMass - направлениеПотока * 0.05f;
-                int открыто = Открыт(точка, -направлениеПотока, запись.тело) ? 1 : 0;
+                int открыто = Открыт(сцена, точка, -направлениеПотока, запись.тело) ? 1 : 0;
                 int всего = 1;
                 if (_качество == КачествоВетра.Подробный)
                 {
@@ -113,10 +176,10 @@ public class Ветер : RunityComponent
                     foreach (Collider часть in запись.части)
                         if (часть != null && часть.attachedRigidbody == запись.тело && !часть.isTrigger)
                             радиус = Mathf.Max(радиус, Mathf.Min(2, часть.bounds.extents.magnitude * 0.5f));
-                    if (Открыт(точка + бок * радиус, -направлениеПотока, запись.тело)) открыто++;
-                    if (Открыт(точка - бок * радиус, -направлениеПотока, запись.тело)) открыто++;
-                    if (Открыт(точка + верх * радиус, -направлениеПотока, запись.тело)) открыто++;
-                    if (Открыт(точка - верх * радиус, -направлениеПотока, запись.тело)) открыто++;
+                    if (Открыт(сцена, точка + бок * радиус, -направлениеПотока, запись.тело)) открыто++;
+                    if (Открыт(сцена, точка - бок * радиус, -направлениеПотока, запись.тело)) открыто++;
+                    if (Открыт(сцена, точка + верх * радиус, -направлениеПотока, запись.тело)) открыто++;
+                    if (Открыт(сцена, точка - верх * радиус, -направлениеПотока, запись.тело)) открыто++;
                     всего = 5;
                 }
                 запись.поток = (float)открыто / всего;
@@ -125,14 +188,10 @@ public class Ветер : RunityComponent
         foreach (Тело запись in тела)
         {
             Rigidbody тело = запись.тело;
-            if (тело == null || тело.isKinematic || !тело.gameObject.activeInHierarchy) continue;
+            if (тело == null || тело.isKinematic || !тело.gameObject.activeInHierarchy ||
+                !тело.gameObject.scene.GetPhysicsScene().Equals(сцена)) continue;
             Vector3 центр = тело.worldCenterOfMass;
-            if (_ограничитьЗоной)
-            {
-                Vector3 локально = transform.InverseTransformPoint(центр);
-                Vector3 половина = _размерЗоны * 0.5f;
-                if (Mathf.Abs(локально.x) > половина.x || Mathf.Abs(локально.y) > половина.y || Mathf.Abs(локально.z) > половина.z) continue;
-            }
+            if (!ВЗоне(центр)) continue;
             float доля = _качество == КачествоВетра.Простой ? 1 : запись.поток;
             if (доля <= 0) continue;
             Bounds границы = new();

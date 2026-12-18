@@ -22,9 +22,12 @@ public class ЭкранЗагрузки : RunityComponent
     {
         if (!идётЗагрузка) return;
 
+        bool отменено = операция == null;
         StopAllCoroutines();
         if (операция != null) операция.allowSceneActivation = true;
         СброситьЭкран();
+        if (отменено) СообщитьОбОтказе();
+        else приОтказе = null;
         if (созданИзОбразца) Destroy(transform.root.gameObject);
     }
 
@@ -104,6 +107,7 @@ public class ЭкранЗагрузки : RunityComponent
 
     CanvasGroup группа;
     AsyncOperation операция;
+    Action приОтказе;
     bool созданИзОбразца;
 
     void Awake()
@@ -118,7 +122,7 @@ public class ЭкранЗагрузки : RunityComponent
     }
 
     // Создаёт экран из образца на время загрузки. Даёт "нет", если образца нет
-    internal static bool Начать(Func<AsyncOperation> начать)
+    internal static bool Начать(Func<AsyncOperation> начать, Action приОтказе = null)
     {
         ЭкранЗагрузки шаблон = Сцены.экранЗагрузки;
         if (шаблон == null) return false;
@@ -134,6 +138,7 @@ public class ЭкранЗагрузки : RunityComponent
             return false;
         }
         экран.созданИзОбразца = true;
+        экран.приОтказе = приОтказе;
         экран.StartCoroutine(экран.Загрузка(начать));
         return true;
     }
@@ -225,6 +230,9 @@ public class ЭкранЗагрузки : RunityComponent
         while (!операция.isDone) yield return null;
 
         yield return Плавно(1, 0);
+        // Сначала даём восстановленной сцене пройти первый кадр. Обработчик
+        // окончания экрана уже должен иметь возможность сохранить или загрузить игру.
+        while (!Сохраняемый.ГотовоЗавершитьЗагрузку) yield return null;
         Завершить(true);
     }
 
@@ -254,8 +262,21 @@ public class ЭкранЗагрузки : RunityComponent
     void Завершить(bool успешно)
     {
         СброситьЭкран();
+        if (успешно) приОтказе = null;
+        else СообщитьОбОтказе();
         if (успешно || созданИзОбразца) Destroy(transform.root.gameObject);
-        if (успешно) _приОкончанииЗагрузки.Вызвать();
+        if (успешно)
+        {
+            Сохраняемый.ЗавершитьГотовуюЗагрузку();
+            _приОкончанииЗагрузки.Вызвать();
+        }
+    }
+
+    void СообщитьОбОтказе()
+    {
+        Action действие = приОтказе;
+        приОтказе = null;
+        действие?.Invoke();
     }
 
     IEnumerator Плавно(float от, float до)

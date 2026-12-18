@@ -245,12 +245,24 @@ public partial struct Событие
         }
     }
 
-    // Кэш различает конкретные компоненты и режимы выбора.
+    // Кэш различает конкретные компоненты и режимы выбора, но не удерживает
+    // все созданные за долгую сцену объекты. Периодически освобождаем уничтоженные.
+    const int ПределКэша = 512;
     static readonly Dictionary<(GameObject, string, string, string, Component, bool), Вариант> найденные =
         new Dictionary<(GameObject, string, string, string, Component, bool), Вариант>();
     static readonly Dictionary<(GameObject, string, string, string, Component, bool), (float время, string ошибка)> промахи =
         new Dictionary<(GameObject, string, string, string, Component, bool), (float, string)>();
     static readonly Dictionary<(GameObject, string), float> предупреждения = new Dictionary<(GameObject, string), float>();
+
+    static void ОсвободитьКэшПриПереполнении()
+    {
+        if (найденные.Count < ПределКэша) return;
+        foreach (var ключ in найденные.Keys.Where(к => к.Item1 == null ||
+            (!object.ReferenceEquals(к.Item5, null) && к.Item5 == null)).ToArray())
+            найденные.Remove(ключ);
+        // Если все объекты ещё живы, ограничение всё равно сохраняется.
+        if (найденные.Count >= ПределКэша) найденные.Clear();
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ПодготовитьКэш()
@@ -321,6 +333,7 @@ public partial struct Событие
         if (string.IsNullOrEmpty(имя)) return null;
         if (поИменам.TryGetValue(имя, out GameObject найденный) && найденный != null && найденный.name == имя && найденный.activeInHierarchy) return найденный;
         найденный = GameObject.Find(имя);
+        if (поИменам.Count >= ПределКэша) поИменам.Clear();
         поИменам[имя] = найденный;
         return найденный;
     }
@@ -363,6 +376,7 @@ public partial struct Событие
             return false;
         }
         промахи.Remove(ключ);
+        ОсвободитьКэшПриПереполнении();
         найденные[ключ] = действие;
         return true;
     }

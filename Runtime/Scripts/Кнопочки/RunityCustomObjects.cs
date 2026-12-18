@@ -3,16 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class RunityCustomObjects
 {
-    // Одно правило для всех пунктов меню: новый объект кладётся в корень сцены там же, где выделенный, а не внутрь него
-    // (внутри растянутой земли он растянулся бы вместе с ней). Элементы интерфейса - исключение: им нужен холст-родитель
+    // Объекты сцены создаются рядом с выделенным, включая сцены, открытые дополнительно.
+    // Для интерфейса отдельно выбирается родительский холст в ПоместитьВИнтерфейс.
     internal static void ПоложитьРядом(GameObject объект, GameObject рядом)
     {
         if (рядом == null) return;
-        if (рядом.transform is RectTransform) { GameObjectUtility.SetParentAndAlign(объект, рядом); return; }
+        Scene сцена = рядом.scene;
+        if (сцена.IsValid() && сцена.isLoaded && объект.scene != сцена && объект.transform.parent == null)
+            SceneManager.MoveGameObjectToScene(объект, сцена);
         объект.transform.position = рядом.transform.position;
     }
 
@@ -108,6 +111,8 @@ public class RunityCustomObjects
         for (int i = 0; i < 2; i++)
         {
             GameObject точка = new GameObject($"Точка {i + 1}");
+            if (точка.scene != newObj.scene && newObj.scene.IsValid() && newObj.scene.isLoaded)
+                SceneManager.MoveGameObjectToScene(точка, newObj.scene);
             Undo.RegisterCreatedObjectUndo(точка, "Create " + точка.name);
             точка.transform.position = newObj.transform.position + new Vector3(i == 0 ? -4 : 4, 0, 0);
             патруль.точки.Add(точка.transform);
@@ -416,9 +421,11 @@ public class RunityCustomObjects
         mask = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UIMask.psd")
     };
 
-    static Интерфейс СоздатьОсновуИнтерфейса()
+    static Интерфейс СоздатьОсновуИнтерфейса(Scene сцена = default)
     {
         GameObject newObj = new GameObject("Интерфейс");
+        if (сцена.IsValid() && сцена.isLoaded && newObj.scene != сцена)
+            SceneManager.MoveGameObjectToScene(newObj, сцена);
         Undo.RegisterCreatedObjectUndo(newObj, "Create " + newObj.name);
         Интерфейс интерфейс = newObj.AddComponent<Интерфейс>();
         интерфейс.СтандартныеНастройки();
@@ -431,13 +438,19 @@ public class RunityCustomObjects
     {
         GameObject выбранный = menuCommand.context as GameObject;
         Transform родитель = выбранный != null && выбранный.GetComponentInParent<Canvas>() != null ? выбранный.transform : null;
+        Scene сцена = выбранный != null ? выбранный.scene : элемент.scene;
 
         if (родитель == null)
         {
-            Canvas основа = Object.FindAnyObjectByType<Canvas>();
-            родитель = основа != null ? основа.transform : СоздатьОсновуИнтерфейса().transform;
+            Canvas основа = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude)
+                .Where(к => к.gameObject.scene == сцена && к.isRootCanvas && к.renderMode != RenderMode.WorldSpace)
+                .OrderBy(к => к.transform.GetSiblingIndex()).FirstOrDefault();
+            родитель = основа != null ? основа.transform : СоздатьОсновуИнтерфейса(сцена).transform;
         }
 
+        if (элемент.scene != родитель.gameObject.scene && элемент.transform.parent == null &&
+            родитель.gameObject.scene.IsValid() && родитель.gameObject.scene.isLoaded)
+            SceneManager.MoveGameObjectToScene(элемент, родитель.gameObject.scene);
         GameObjectUtility.SetParentAndAlign(элемент, родитель.gameObject);
         Undo.RegisterCreatedObjectUndo(элемент, "Create " + элемент.name);
         Selection.activeObject = элемент;
@@ -455,7 +468,7 @@ public class RunityCustomObjects
     [MenuItem("GameObject/Runity/Интерфейс/Основа/Интерфейс", false, 10)]
     private static void СоздатьИнтерфейс(MenuCommand menuCommand)
     {
-        Selection.activeObject = СоздатьОсновуИнтерфейса().gameObject;
+        Selection.activeObject = СоздатьОсновуИнтерфейса((menuCommand.context as GameObject)?.scene ?? default).gameObject;
     }
 
     [MenuItem("GameObject/Runity/Интерфейс/Элементы/Текст", false, 11)]
