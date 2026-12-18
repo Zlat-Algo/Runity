@@ -11,7 +11,7 @@ public enum ДействиеПриПотереЗдоровья { Удалени�
 /// Хранит здоровье объекта и решает, что будет, когда оно закончится
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Бой/Здоровье")]
+[AddComponentMenu("  Runity/Бой/Здоровье", 0)]
 public class Здоровье : RunityComponent
 {
     protected override void OnEnable() { }
@@ -253,9 +253,6 @@ internal class ЗдоровьеEditor : RunityEditor<Здоровье>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект имеет определённое количество здоровья и что-то сделает при его потере");
-
-        Пробел();
 
         Поле("Текущее", x => x.текущее,
             (title, value) => EditorGUILayout.IntField(title, value));

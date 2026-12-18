@@ -12,7 +12,7 @@ public enum ДействиеСнарядаПриПрепятствии { Уни�
 /// Летит вперёд, наносит урон при попадании и уничтожается или отскакивает от препятствий
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Бой/Снаряд")]
+[AddComponentMenu("  Runity/Бой/Снаряд", 0)]
 public class Снаряд : RunityComponent
 {
     protected override void OnEnable() { }
@@ -247,9 +247,6 @@ internal class СнарядEditor : RunityEditor<Снаряд>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект летит вперёд и наносит урон при попадании. Ему нужен коллайдер, а чтобы столкновения срабатывали, у снаряда или у того, во что он врезается, должно быть физическое тело");
-
-        Пробел();
 
         Поле("Скорость", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));

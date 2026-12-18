@@ -7,7 +7,7 @@ using UnityEngine;
 /// Предмет на сцене: кладёт себя в Инвентарь того, кто его коснулся
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Инвентарь/Подбираемое")]
+[AddComponentMenu("  Runity/Инвентарь/Подбираемое", 0)]
 public class Подбираемое : RunityComponent
 {
     protected override void OnEnable() { }
@@ -106,9 +106,6 @@ internal class ПодбираемоеEditor : RunityEditor<Подбираемо�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот предмет попадёт в Инвентарь того, кто его коснётся. Предмету нужен нетвёрдый коллайдер, а игроку - физическое тело и Инвентарь");
-
-        Пробел();
 
         Поле("Вещь", x => x.вещь,
             (title, value) => ВещьDrawer.Выбрать(title, value));

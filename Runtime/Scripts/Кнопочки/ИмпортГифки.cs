@@ -12,7 +12,7 @@ using UnityEngine;
 /// </summary>
 public static class ИмпортГифки
 {
-    [MenuItem("Assets/Runity/Анимация из гифки...", false, 23)]
+    [MenuItem("Assets/Runity/Действия/Анимация/Импорт GIF", false, 100)]
     static void СоздатьАнимацию()
     {
         string файл = ВыбранныйФайлГифки();

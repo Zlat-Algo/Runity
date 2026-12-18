@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Плавно качает объект туда-обратно: парящие монеты, пульсирующие кнопки, раскачивающиеся фонари
 /// </summary>
-[AddComponentMenu("  Runity/Передвижение/Движение объектов/Покачивание")]
+[AddComponentMenu("  Runity/Движение/Покачивание", 0)]
 public class Покачивание : RunityComponent
 {
     protected override void OnEnable() { }
@@ -82,9 +82,6 @@ internal class ПокачиваниеEditor : RunityEditor<Покачивани�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект плавно качается. Пока он качается, не двигайте его другими компонентами");
-
-        Пробел();
 
         Поле("Сдвиг", x => x.сдвиг,
             (title, value) => EditorGUILayout.Vector3Field(title, value));

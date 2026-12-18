@@ -24,7 +24,7 @@ public class РеакцияДиалога
 /// Окно в интерфейсе, которое показывает разговор: имя, портрет, текст по буквам и кнопки ответов
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Окно Диалога")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Окно Диалога", 0)]
 public class ОкноДиалога : RunityComponent, IPointerClickHandler
 {
     protected override void OnEnable()
@@ -456,9 +456,6 @@ internal class ОкноДиалогаEditor : RunityEditor<ОкноДиалог�
 {
     protected override void Отрисовать()
     {
-        Текст("Это окно показывает разговоры. Проще всего создать его через правый клик в Hierarchy - Runity - Интерфейс - Элементы - Окно диалога, а разговор запустить Собеседником");
-
-        Пробел();
 
         Поле("Панель", x => x.панель, (title, value) => ПолеОбъекта<GameObject>(title, value, true));
         Поле("Текст имени", x => x.текстИмени, (title, value) => ПолеОбъекта<Graphic>(title, value, true));

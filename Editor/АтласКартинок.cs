@@ -27,14 +27,14 @@ public sealed class АтласКартинок : EditorWindow
     [MenuItem("Runity/Редакторы/Атлас картинок", false, 50)]
     static void Открыть() => GetWindow<АтласКартинок>("Атлас картинок");
 
-    [MenuItem("Assets/Runity/Редакторы/Создать атлас", false, 197)]
+    [MenuItem("Assets/Runity/Действия/Изображения/Создать атлас", false, 111)]
     static void ИзВыделенного()
     {
         var окно = GetWindow<АтласКартинок>("Атлас картинок");
         окно.ДобавитьВыделенное();
     }
 
-    [MenuItem("Assets/Runity/Редакторы/Создать атлас", true)]
+    [MenuItem("Assets/Runity/Действия/Изображения/Создать атлас", true)]
     static bool МожноСоздать() => Selection.objects.Any(Подходит);
 
     static bool Подходит(Object объект) => объект is Texture2D || объект is Sprite;

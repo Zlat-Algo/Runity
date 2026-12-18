@@ -8,7 +8,7 @@ using UnityEngine;
 /// Срабатывает, когда кто-то заходит в объект или выходит из него. Подходит для порталов, ловушек, нажимных плит и зон, где что-то происходит
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Касание")]
+[AddComponentMenu("  Runity/Механики/Касание", 0)]
 public class Касание : RunityComponent
 {
     protected override void OnEnable() { }
@@ -213,7 +213,6 @@ internal class КасаниеEditor : RunityEditor<Касание>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект замечает, когда в него заходят и когда из него выходят");
 
         Collider коллайдер = компонент.GetComponent<Collider>();
         Collider2D коллайдер2D = компонент.GetComponent<Collider2D>();

@@ -8,7 +8,7 @@ using UnityEngine;
 /// Перестаёт рисовать объект, когда он далеко от камеры, и снова показывает, когда камера рядом. Ускоряет большие уровни
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Графика/Оптимизация/Скрытие Вдали")]
+[AddComponentMenu("  Runity/Графика/Оптимизация/Скрытие Вдали", 0)]
 public class СкрытиеВдали : RunityComponent
 {
     protected override void OnEnable()
@@ -140,9 +140,6 @@ internal class СкрытиеВдалиEditor : RunityEditor<СкрытиеВд�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект не рисуется, когда камера дальше указанного расстояния. Оранжевая сфера в сцене показывает дальность");
-
-        Пробел();
 
         Поле("Дальность", x => x.дальность, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Вместе с детьми", x => x.вместеСДетьми, (title, value) => EditorGUILayout.Toggle(title, value));

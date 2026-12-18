@@ -12,7 +12,7 @@ public enum РежимВращения { Постоянно, НаУгол }
 /// Вращает объект в 2D или 3D: постоянно с заданной скоростью или плавно на нужный угол с повторами
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Движение объектов/Вращение")]
+[AddComponentMenu("  Runity/Движение/Вращение", 0)]
 public class Вращение : ПлавноеИзменение
 {
     [SerializeField] РежимВращения _режим;
@@ -94,9 +94,6 @@ internal class ВращениеEditor : ПлавноеИзменениеEditor<�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект вращается: постоянно или плавно на нужный угол");
-
-        Пробел();
 
         Поле("Режим", x => x.режим,
             (title, value) => (РежимВращения)EditorGUILayout.EnumPopup(title, value));

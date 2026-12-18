@@ -8,7 +8,7 @@ using UnityEngine;
 /// Физический объём точно по форме 3D-модели. Подходит для неподвижных стен, скал и зданий
 /// </summary>
 [RequireComponent(typeof(MeshCollider))]
-[AddComponentMenu("  Runity/Физика 3D/Коллайдеры/Коллайдер Модели")]
+[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер модели 3D", 0)]
 [UnityEngine.Scripting.APIUpdating.MovedFrom(true, null, null, "КоллайдерМеш")]
 public class КоллайдерМодели : Коллайдер3D
 {
@@ -32,9 +32,6 @@ internal class КоллайдерМоделиEditor : ИнспекторКолл
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект имеет физический объём точно по форме модели");
-
-        Пробел();
 
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));

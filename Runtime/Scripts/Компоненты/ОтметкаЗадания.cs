@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Засчитывает цель задания: при касании, из события или кода. Например, ставится на точку, до которой надо дойти, или на врага
 /// </summary>
-[AddComponentMenu("  Runity/Механики/Задания/Отметка Задания")]
+[AddComponentMenu("  Runity/Задания/Отметка Задания", 0)]
 public class ОтметкаЗадания : RunityComponent
 {
     protected override void OnEnable() { }
@@ -96,9 +96,6 @@ internal class ОтметкаЗаданияEditor : RunityEditor<Отметка�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект засчитывает цель задания в Журнале заданий или выдаёт новое задание");
-
-        Пробел();
 
         Поле("Выдать задание", x => x.выдатьЗадание, (title, value) => ПолеОбъекта<Задание>(title, value));
         if (компонент.выдатьЗадание == null)

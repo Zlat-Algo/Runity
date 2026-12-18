@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(FixedJoint))]
-[AddComponentMenu("  Runity/Физика 3D/Соединения/Жёсткое Соединение")]
+[AddComponentMenu("  Runity/Физика/Соединения/Жёсткое соединение 3D", 0)]
 public class ЖёсткоеСоединение : Соединение3D
 {
 }
@@ -20,9 +20,6 @@ internal class ЖёсткоеСоединениеEditor : Соединение3D
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект скреплён с другим объектом. Укажите прочность, чтобы соединение могло порваться");
-
-        Пробел();
 
         ОбщиеНастройки();
 

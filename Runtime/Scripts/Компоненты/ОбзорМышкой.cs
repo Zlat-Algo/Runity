@@ -7,7 +7,7 @@ using UnityEngine;
 /// Вид от первого лица: мышка поворачивает объект влево-вправо, а камеру вверх-вниз
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Управление игроком/Обзор Мышкой")]
+[AddComponentMenu("  Runity/Движение/Обзор Мышкой", 0)]
 public class ОбзорМышкой : RunityComponent
 {
     protected override void OnEnable()
@@ -84,9 +84,6 @@ internal class ОбзорМышкойEditor : RunityEditor<ОбзорМышко�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект поворачивается за мышкой, как в играх от первого лица");
-
-        Пробел();
 
         Поле("Камера", x => x.камера,
             (title, value) => ПолеОбъекта<Transform>(title, value, true));

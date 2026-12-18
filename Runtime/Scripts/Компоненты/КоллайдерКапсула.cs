@@ -7,7 +7,7 @@ using UnityEngine;
 /// Физический объём в форме капсулы. Лучше всего подходит для персонажей
 /// </summary>
 [RequireComponent(typeof(CapsuleCollider))]
-[AddComponentMenu("  Runity/Физика 3D/Коллайдеры/Коллайдер Капсула")]
+[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер капсула 3D", 0)]
 public class КоллайдерКапсула : Коллайдер3D
 {
     CapsuleCollider капсула => (CapsuleCollider)оригинальныйКомпонент;
@@ -35,9 +35,6 @@ internal class КоллайдерКапсулаEditor : ИнспекторКол
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект имеет физический объём в форме капсулы");
-
-        Пробел();
 
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));

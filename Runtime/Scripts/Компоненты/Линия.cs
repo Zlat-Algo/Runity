@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(LineRenderer))]
-[AddComponentMenu("  Runity/Эффекты/Линия")]
+[AddComponentMenu("  Runity/Эффекты/Линия", 0)]
 public class Линия : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<LineRenderer>();
@@ -155,9 +155,6 @@ internal class ЛинияEditor : RunityEditor<Линия>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект рисует линию. Точки можно задать из кода или указать объекты, которые линия будет соединять");
-
-        Пробел();
 
         Синхрополе("Толщина", x => x.толщина,
             (title, value) => EditorGUILayout.FloatField(title, value));

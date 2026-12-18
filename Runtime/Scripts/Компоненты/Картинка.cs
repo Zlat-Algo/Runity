@@ -35,7 +35,7 @@ public enum НаправлениеЗаполнения { Вправо, Влев�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Image))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Картинка")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Картинка", 0)]
 public class Картинка : RunityComponent, IMeshModifier
 {
     const string guidБелогоКвадрата = "1c08e50202374ce42bca6cb30aa4bbbf";
@@ -536,9 +536,6 @@ internal class КартинкаEditor : RunityEditor<Картинка>
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект показывает картинку в интерфейсе. В режиме Заполнение из неё получается полоска здоровья, загрузки или опыта");
-
-        Пробел();
 
         Синхрополе("Спрайт", x => x.спрайт,
             (title, value) => ПолеОбъекта<Sprite>(title, value));

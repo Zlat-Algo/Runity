@@ -14,7 +14,7 @@ public enum РежимВыбора { ТолькоСобытия, Включат�
 /// Хранит список объектов, из которых выбран один: оружие в руках, ячейка панели быстрого доступа, пункт меню
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Работа с объектами/Выбор")]
+[AddComponentMenu("  Runity/Работа с объектами/Выбор", 0)]
 public class Выбор : RunityComponent
 {
     protected override void OnEnable() { }
@@ -207,9 +207,6 @@ internal class ВыборEditor : RunityEditor<Выбор>
 {
     protected override void Отрисовать()
     {
-        Текст("Из объектов этого списка всегда выбран один. Переключайте выбор колёсиком, цифрами или методами «Выбрать следующий» и «Выбрать предыдущий», например из Реакции на клавишу");
-
-        Пробел();
 
         serializedObject.Update();
         ОтобразитьСвойство("Варианты", "_варианты");

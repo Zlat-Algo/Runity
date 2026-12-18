@@ -9,7 +9,7 @@ using UnityEngine;
 /// Если игрок с полным здоровьем пробежал мимо, аптечка не тратится. Нужен коллайдер-триггер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Бой/Аптечка")]
+[AddComponentMenu("  Runity/Бой/Аптечка", 0)]
 public class Аптечка : RunityComponent
 {
     protected override void OnEnable() { }
@@ -112,7 +112,6 @@ internal class АптечкаEditor : RunityEditor<Аптечка>
 {
     protected override void Отрисовать()
     {
-        Текст("Лечит вошедшего, если его здоровье неполное, прячется и через паузу появляется снова");
 
         if (компонент.GetComponent<Collider>() == null && компонент.GetComponent<Collider2D>() == null)
             Текст("Добавьте коллайдер и включите у него «Триггер»", MessageType.Warning);

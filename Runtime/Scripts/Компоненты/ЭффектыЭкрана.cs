@@ -23,7 +23,7 @@ public enum Тонирование { Нет, Нейтральное, Кино }
 [ExecuteAlways]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Volume))]
-[AddComponentMenu("  Runity/Эффекты/Эффекты Экрана")]
+[AddComponentMenu("  Runity/Эффекты/Эффекты Экрана", 0)]
 public class ЭффектыЭкрана : RunityComponent
 {
     protected override void OnEnable()
@@ -417,7 +417,6 @@ internal class ЭффектыЭкранаEditor : RunityEditor<ЭффектыЭ�
 {
     protected override void Отрисовать()
     {
-        Текст("Эффекты действуют на всю картинку камеры. Выберите готовый вид или настройте эффекты сами. Тонкие настройки - в «Прочее»");
 
         Синхрополе("Вид", x => x.вид,
             (title, value) => (ВидЭффектов)EditorGUILayout.EnumPopup(title, value));

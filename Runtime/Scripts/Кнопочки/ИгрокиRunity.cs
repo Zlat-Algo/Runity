@@ -5,8 +5,8 @@ using UnityEngine;
 // Игроки от первого и третьего лица: без модели или сразу с персонажем Runity, у которого работают анимации
 internal static class ИгрокиRunity
 {
-    const string первое = "GameObject/Runity/Передвижение/Игроки/Игрок 3D (от первого лица)/";
-    const string третье = "GameObject/Runity/Передвижение/Игроки/Игрок 3D (от третьего лица)/";
+    const string первое = "GameObject/Runity/3D/Игроки/Игрок (от первого лица)/";
+    const string третье = "GameObject/Runity/3D/Игроки/Игрок (от третьего лица)/";
 
     /// <summary>
     /// Создаёт игрока. Если указан персонаж, его модель стоит внутри, анимации переключаются сами,
@@ -15,7 +15,7 @@ internal static class ИгрокиRunity
     internal static GameObject Создать(bool отПервогоЛица, ВидПерсонажа? вид, GameObject родитель = null)
     {
         GameObject игрок = new GameObject("Игрок") { tag = "Player" };
-        RunityCustomObjects.ПоложитьРядом(игрок, родитель);
+        RunityCustomObjects.РазместитьВИерархии(игрок, родитель);
         Undo.RegisterCreatedObjectUndo(игрок, "Игрок");
 
         Персонаж персонаж = игрок.AddComponent<Персонаж>();

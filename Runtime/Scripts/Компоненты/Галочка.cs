@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Toggle))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Галочка")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Галочка", 0)]
 public class Галочка : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Toggle>();
@@ -95,9 +95,6 @@ internal class ГалочкаEditor : RunityEditor<Галочка>
 {
     protected override void Отрисовать()
     {
-        Текст("Эту галочку игрок может ставить и снимать");
-
-        Пробел();
 
         Поле("Надпись", x => x.надпись,
             (title, value) => EditorGUILayout.TextField(title, value));

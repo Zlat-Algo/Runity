@@ -11,7 +11,7 @@ public enum РежимСпрайтера { Обычный, Плитка, Рам�
 /// </summary>
 [RequireComponent(typeof(SpriteRenderer))]
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Графика/2D/Спрайтер")]
+[AddComponentMenu("  Runity/Графика/Спрайтер", 0)]
 public class Спрайтер : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<SpriteRenderer>();
@@ -124,9 +124,6 @@ internal class СпрайтерEditor : RunityEditor<Спрайтер>
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект отрисовывает указанный спрайт");
-
-        Пробел();
 
         Синхрополе("Спрайт", x => x.спрайт,
             (title, value) => ПолеОбъекта<Sprite>(title, value));

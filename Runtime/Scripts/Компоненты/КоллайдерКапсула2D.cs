@@ -7,7 +7,7 @@ using UnityEngine;
 /// Физический объём в форме капсулы
 /// </summary>
 [RequireComponent(typeof(CapsuleCollider2D))]
-[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Капсула 2D")]
+[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер капсула 2D", 0)]
 public class КоллайдерКапсула2D : Коллайдер2D
 {
     /*void Awake()
@@ -38,9 +38,6 @@ internal class КоллайдерКапсула2DEditor : ИнспекторКо
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект имеет капсульный физический объём");
-
-        Пробел();
 
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));

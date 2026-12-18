@@ -9,7 +9,7 @@ using UnityEngine.AI;
 /// Выбирает для Навигационного агента ближайший объект из указанных. Расстояние считается по пути в обход препятствий, а не напрямую
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Навигация/Выбор Ближайшей Цели")]
+[AddComponentMenu("  Runity/Движение/Навигация/Выбор Ближайшей Цели", 0)]
 public class ВыборБлижайшейЦели : РасширениеАгента
 {
     [SerializeField] List<Transform> _кандидаты = new List<Transform>();
@@ -154,9 +154,6 @@ internal class ВыборБлижайшейЦелиEditor : RunityEditor<Выб�
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект сам выбирает для Навигационного агента ближайшую цель. Расстояние считается по пути с обходом препятствий");
-
-        Пробел();
 
         serializedObject.Update();
         ОтобразитьСвойство("Кандидаты", "_кандидаты");

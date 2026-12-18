@@ -108,9 +108,9 @@ public static class Stage014Editor
             SceneManager.MoveGameObjectToScene(контекст, вторая);
             контекст.transform.position = new Vector3(3, 4, 5);
             var объект = new GameObject("Объект");
-            typeof(RunityCustomObjects).GetMethod("ПоложитьРядом", Статика).Invoke(null, new object[] { объект, контекст });
-            Проверить(объект.scene == вторая && объект.transform.parent == null && объект.transform.position == контекст.transform.position,
-                "Объект сцены рядом с UI остаётся в корне нужной сцены");
+            typeof(RunityCustomObjects).GetMethod("РазместитьВИерархии", Статика).Invoke(null, new object[] { объект, контекст });
+            Проверить(объект.scene == вторая && объект.transform.parent == контекст.transform && объект.transform.localPosition == Vector3.zero,
+                "Объект становится дочерним выбранному UI в нужной сцене");
 
             var создать = typeof(RunityCustomObjects).GetMethod("СоздатьКнопку", Статика);
             создать.Invoke(null, new object[] { new MenuCommand(контекст) });

@@ -7,7 +7,7 @@ using UnityEngine;
 /// Зона с водой: лёгкие объекты всплывают, тяжёлые тонут, а течение может их сносить
 /// </summary>
 [RequireComponent(typeof(BuoyancyEffector2D))]
-[AddComponentMenu("  Runity/Окружение/Вода 2D")]
+[AddComponentMenu("  Runity/Окружение/Вода 2D", 0)]
 public class Вода2D : Эффектор2D
 {
     protected override bool нуженНетвёрдыйКоллайдер => true;
@@ -41,9 +41,6 @@ internal class Вода2DEditor : Эффектор2DEditor<Вода2D>
 {
     protected override void Отрисовать()
     {
-        Текст("В этой зоне объекты плавают. Насколько хорошо, зависит от их массы");
-
-        Пробел();
 
         ПроверитьКоллайдер();
 

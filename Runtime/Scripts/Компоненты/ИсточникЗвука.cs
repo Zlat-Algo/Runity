@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(AudioSource))]
-[AddComponentMenu("  Runity/Звук/Источник звука")]
+[AddComponentMenu("  Runity/Звук/Источник звука", 0)]
 public class ИсточникЗвука : RunityComponent
 {
     void Awake()
@@ -180,9 +180,6 @@ internal class ИсточникЗвукаEditor : RunityEditor<Источник�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект проигрывает звуки и музыку");
-
-        Пробел();
 
         Синхрополе("Звук", x => x.звук,
             (title, value) => ПолеОбъекта<AudioClip>(title, value));

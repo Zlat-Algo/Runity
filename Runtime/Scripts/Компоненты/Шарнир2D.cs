@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(HingeJoint2D))]
-[AddComponentMenu("  Runity/Физика 2D/Соединения/Шарнир 2D")]
+[AddComponentMenu("  Runity/Физика/Соединения/Шарнир 2D", 0)]
 public class Шарнир2D : Соединение2D
 {
     HingeJoint2D шарнир => (HingeJoint2D)оригинальныйКомпонент;
@@ -72,9 +72,6 @@ internal class Шарнир2DEditor : Соединение2DEditor<Шарнир2
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект вращается вокруг точки крепления. Если ни с чем не связать, он будет висеть на гвозде в мире");
-
-        Пробел();
 
         ОбщиеНастройки();
 

@@ -8,7 +8,7 @@ using UnityEngine.AI;
 /// Навигационный агент сам ходит в случайные точки вокруг места, где появился, и обходит препятствия
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Навигация/Навигационное Брождение")]
+[AddComponentMenu("  Runity/Движение/Навигация/Навигационное Брождение", 0)]
 public class НавигационноеБрождение : РасширениеАгента
 {
     [SerializeField] Дробное _радиус = 5;
@@ -155,9 +155,6 @@ internal class НавигационноеБрождениеEditor : RunityEditor
 {
     protected override void Отрисовать()
     {
-        Текст("Навигационный агент на этом объекте сам бродит по навигационной карте вокруг места, где появился");
-
-        Пробел();
 
         Поле("Радиус", x => x.радиус,
             (title, value) => EditorGUILayout.FloatField(title, value));

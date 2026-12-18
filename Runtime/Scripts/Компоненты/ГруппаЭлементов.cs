@@ -13,7 +13,7 @@ public enum РежимГруппы { Горизонтально, Вертика�
 /// Сама расставляет дочерние элементы интерфейса по горизонтали, вертикали или сеткой. Не нужно двигать каждую кнопку вручную
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Интерфейс/Основа/Группа Элементов")]
+[AddComponentMenu("  Runity/Интерфейс/Группа Элементов", 0)]
 public class ГруппаЭлементов : RunityComponent
 {
     void Awake()
@@ -182,9 +182,6 @@ internal class ГруппаЭлементовEditor : RunityEditor<Группа�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект сам расставляет всё, что лежит внутри него");
-
-        Пробел();
 
         if (компонент.оригинал == null)
         {

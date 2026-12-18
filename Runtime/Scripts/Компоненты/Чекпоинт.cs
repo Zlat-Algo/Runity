@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// возрождается здесь (если у его Здоровья выбрано «Возрождение на чекпоинте»). Нужен коллайдер-триггер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Бой/Чекпоинт")]
+[AddComponentMenu("  Runity/Бой/Чекпоинт", 0)]
 public class Чекпоинт : RunityComponent
 {
     protected override void OnEnable() { }
@@ -98,7 +98,6 @@ internal class ЧекпоинтEditor : RunityEditor<Чекпоинт>
 {
     protected override void Отрисовать()
     {
-        Текст("Игрок, коснувшийся этой точки, после потери здоровья возродится здесь. У Здоровья игрока выберите действие «Возрождение на чекпоинте»");
 
         if (!компонент.TryGetComponent(out Collider к) && !компонент.TryGetComponent(out Collider2D к2))
             Текст("Добавьте коллайдер и включите у него «Триггер» - по нему игрок отмечает чекпоинт", MessageType.Warning);

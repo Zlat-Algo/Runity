@@ -12,7 +12,7 @@ public enum РежимФизическогоТела { Динамичное, П�
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Физика 2D/Физическое Тело 2D")]
+[AddComponentMenu("  Runity/Физика/Физическое тело 2D", 0)]
 public class ФизическоеТело2D : ФизическоеТелоЛюбое
 {
     internal bool eventFoldout = false;
@@ -234,9 +234,6 @@ internal class ФизическоеТело2DEditor : RunityEditor<Физиче�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект подчиняется физике и что-то делает при пересечении и столкновении с другими объектами");
-
-        Пробел();
 
         Синхрополе("Материал", x => x.материал,
             (title, value) => ПолеФизическогоМатериала2D(title, value));

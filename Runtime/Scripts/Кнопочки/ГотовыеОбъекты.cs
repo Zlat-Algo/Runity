@@ -9,8 +9,7 @@ internal static class ГотовыеОбъекты
     static GameObject Создать(MenuCommand команда, string имя)
     {
         GameObject объект = new GameObject(имя);
-        // Готовый объект кладётся в корень сцены, рядом с тем, по которому щёлкнули: внутри растянутой земли он растянулся бы вместе с ней
-        if (команда.context is GameObject рядом) объект.transform.position = рядом.transform.position + Vector3.up;
+        RunityCustomObjects.РазместитьВИерархии(объект, команда.context as GameObject);
         Undo.RegisterCreatedObjectUndo(объект, "Create " + имя);
         Selection.activeObject = объект;
         return объект;
@@ -89,14 +88,14 @@ internal static class ГотовыеОбъекты
     }
 
     // Счётчик монет с надписью в углу экрана. Если он уже есть на сцене, берётся он
-    static Счётчик СчётчикМонет()
+    static Счётчик СчётчикМонет(UnityEngine.SceneManagement.Scene сцена)
     {
         foreach (Счётчик счётчик in Object.FindObjectsByType<Счётчик>(FindObjectsInactive.Include))
-            if (счётчик.name == "Монеты") return счётчик;
+            if (счётчик.name == "Монеты" && счётчик.gameObject.scene == сцена) return счётчик;
 
         GameObject выделено = Selection.activeGameObject;
         Selection.activeObject = null;
-        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Текст");
+        RunityCustomObjects.СоздатьТекст(new MenuCommand(RunityCustomObjects.НайтиИлиСоздатьХолст(сцена).gameObject));
         GameObject надпись = Selection.activeGameObject;
         Selection.activeObject = выделено;
         if (надпись == null) return null;
@@ -136,17 +135,17 @@ internal static class ГотовыеОбъекты
         касание.теги = new Теги("Player");
         касание.толькоОдинРаз = true;
 
-        Счётчик счётчик = СчётчикМонет();
+        Счётчик счётчик = СчётчикМонет(монета.scene);
         // Счётчик ищется по имени во время игры: так монету можно сделать префабом и спавнить
         if (счётчик != null) ДобавитьСобытиеПоИмени(касание, "_приВходе", счётчик.name, "Счётчик/ Прибавить ()");
         ДобавитьСобытие(касание, "_приВходе", монета, "Объект/ Удалить ()");
         Закончить(монета);
     }
 
-    [MenuItem("GameObject/Runity/2D/Игровые предметы/Монета", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Игровые предметы/Монета", false, -65)]
     static void Монета2D(MenuCommand команда) => Монета(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Игровые предметы/Монета", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Игровые предметы/Монета", false, -5)]
     static void Монета3D(MenuCommand команда) => Монета(команда, false);
 
     static void Чекпоинт(MenuCommand команда, bool режим2D)
@@ -187,10 +186,10 @@ internal static class ГотовыеОбъекты
         Закончить(точка);
     }
 
-    [MenuItem("GameObject/Runity/2D/Уровень/Чекпоинт", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Окружение/Чекпоинт", false, -76)]
     static void Чекпоинт2D(MenuCommand команда) => Чекпоинт(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Уровень/Чекпоинт", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Чекпоинт", false, -16)]
     static void Чекпоинт3D(MenuCommand команда) => Чекпоинт(команда, false);
 
     static void Ловушка(MenuCommand команда, bool режим2D)
@@ -215,13 +214,13 @@ internal static class ГотовыеОбъекты
         Закончить(ловушка);
     }
 
-    [MenuItem("GameObject/Runity/2D/Опасности/Ловушка", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Опасности/Ловушка", false, -54)]
     static void Ловушка2D(MenuCommand команда) => Ловушка(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Опасности/Ловушка", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Опасности/Ловушка", false, 6)]
     static void Ловушка3D(MenuCommand команда) => Ловушка(команда, false);
 
-    [MenuItem("GameObject/Runity/2D/Персонажи/Враг", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Персонажи/Враг", false, -87)]
     static void Враг2D(MenuCommand команда)
     {
         GameObject враг = Создать(команда, "Враг");
@@ -250,7 +249,7 @@ internal static class ГотовыеОбъекты
         Закончить(враг);
     }
 
-    [MenuItem("GameObject/Runity/3D/Персонажи/Враг", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Враг", false, -27)]
     static void Враг3D(MenuCommand команда)
     {
         GameObject враг = Создать(команда, "Враг");
@@ -320,13 +319,13 @@ internal static class ГотовыеОбъекты
         Закончить(пуля);
     }
 
-    [MenuItem("GameObject/Runity/2D/Игровые предметы/Пуля", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Игровые предметы/Пуля", false, -65)]
     static void Пуля2D(MenuCommand команда) => Пуля(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Игровые предметы/Пуля", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Игровые предметы/Пуля", false, -5)]
     static void Пуля3D(MenuCommand команда) => Пуля(команда, false);
 
-    [MenuItem("GameObject/Runity/3D/Транспорт/Машина", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Транспорт/Машина", false, 17)]
     static void Машина(MenuCommand команда)
     {
         GameObject машина = Создать(команда, "Машина");
@@ -406,10 +405,10 @@ internal static class ГотовыеОбъекты
         Закончить(лестница);
     }
 
-    [MenuItem("GameObject/Runity/2D/Уровень/Лестница", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Окружение/Лестница", false, -76)]
     static void Лестница2D(MenuCommand команда) => Лестница(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Уровень/Лестница", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Лестница", false, -16)]
     static void Лестница3D(MenuCommand команда) => Лестница(команда, false);
 
     static void Земля(MenuCommand команда, bool режим2D)
@@ -430,10 +429,10 @@ internal static class ГотовыеОбъекты
         Закончить(земля);
     }
 
-    [MenuItem("GameObject/Runity/2D/Окружение/Земля", false, -41)]
+    [MenuItem("GameObject/Runity/2D/Окружение/Земля", false, -76)]
     static void Земля2D(MenuCommand команда) => Земля(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Окружение/Земля", false, -41)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Земля", false, -16)]
     static void Земля3D(MenuCommand команда) => Земля(команда, false);
 
     // Аптечка: лечит того, кто в неё вошёл, прячется и через несколько секунд появляется снова
@@ -461,14 +460,14 @@ internal static class ГотовыеОбъекты
         Закончить(аптечка);
     }
 
-    [MenuItem("GameObject/Runity/2D/Игровые предметы/Аптечка", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Игровые предметы/Аптечка", false, -65)]
     static void Аптечка2D(MenuCommand команда) => Аптечка(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Игровые предметы/Аптечка", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Игровые предметы/Аптечка", false, -5)]
     static void Аптечка3D(MenuCommand команда) => Аптечка(команда, false);
 
     // Вода: полупрозрачный объём, в котором физические тела всплывают и качаются на волнах
-    [MenuItem("GameObject/Runity/3D/Окружение/Вода", false, -40)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Вода", false, -16)]
     static void Вода3D(MenuCommand команда)
     {
         GameObject вода = Создать(команда, "Вода");
@@ -502,7 +501,7 @@ internal static class ГотовыеОбъекты
     }
 
     // Вода 2D: в ней физические тела всплывают (эффектор плавучести Unity)
-    [MenuItem("GameObject/Runity/2D/Окружение/Вода", false, -40)]
+    [MenuItem("GameObject/Runity/2D/Окружение/Вода", false, -76)]
     static void Вода2DОбъект(MenuCommand команда)
     {
         GameObject вода = Создать(команда, "Вода");
@@ -514,11 +513,11 @@ internal static class ГотовыеОбъекты
         Закончить(вода);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Прицел", false, 19)]
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Прицел", false, 92)]
     static void Прицел(MenuCommand команда)
     {
         GameObject выделено = Selection.activeGameObject;
-        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Картинка");
+        RunityCustomObjects.СоздатьКартинку(команда);
         GameObject прицел = Selection.activeGameObject;
         if (прицел == null || прицел == выделено) return;
         прицел.name = "Прицел";

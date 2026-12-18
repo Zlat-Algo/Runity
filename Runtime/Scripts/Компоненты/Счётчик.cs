@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Считает что угодно: очки, монеты, жизни, патроны, убитых врагов. Пишет число в текст, умеет пределы, цель и сохранение между запусками
 /// </summary>
-[AddComponentMenu("  Runity/Механики/Счётчик")]
+[AddComponentMenu("  Runity/Механики/Счётчик", 0)]
 public class Счётчик : RunityComponent, IОбновлениеДанных
 {
     protected override void OnEnable() { }
@@ -271,9 +271,6 @@ internal class СчётчикEditor : RunityEditor<Счётчик>
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект считает: очки, монеты, жизни. Меняйте число методами Прибавить, Убавить и Сбросить, например из событий");
-
-        Пробел();
 
         // До запуска значение всегда равно начальному, поэтому отдельное поле только путало бы
         if (Application.isPlaying) Поле("Значение", x => x.значение, (title, value) => EditorGUILayout.IntField(title, value));

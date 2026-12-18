@@ -8,15 +8,16 @@ using UnityEngine.UI;
 
 public class RunityCustomObjects
 {
-    // Объекты сцены создаются рядом с выделенным, включая сцены, открытые дополнительно.
-    // Для интерфейса отдельно выбирается родительский холст в ПоместитьВИнтерфейс.
-    internal static void ПоложитьРядом(GameObject объект, GameObject рядом)
+    // Новые объекты сначала попадают в редактируемую стадию. Контекст ПКМ
+    // определяет родителя и сцену, в том числе при аддитивной загрузке.
+    internal static void РазместитьВИерархии(GameObject объект, GameObject родитель)
     {
-        if (рядом == null) return;
-        Scene сцена = рядом.scene;
+        UnityEditor.SceneManagement.StageUtility.PlaceGameObjectInCurrentStage(объект);
+        if (родитель == null) return;
+        Scene сцена = родитель.scene;
         if (сцена.IsValid() && сцена.isLoaded && объект.scene != сцена && объект.transform.parent == null)
             SceneManager.MoveGameObjectToScene(объект, сцена);
-        объект.transform.position = рядом.transform.position;
+        GameObjectUtility.SetParentAndAlign(объект, родитель);
     }
 
     static GameObject CreateObject(MenuCommand menuCommand, string name)
@@ -25,7 +26,7 @@ public class RunityCustomObjects
         GameObject newObj = new GameObject(name);
 
         // 2. Настраиваем родительский объект и выравнивание (важно для клика в Hierarchy)
-        ПоложитьРядом(newObj, menuCommand.context as GameObject);
+        РазместитьВИерархии(newObj, menuCommand.context as GameObject);
 
         // 3. Регистрируем создание для возможности отмены (Ctrl+Z)
         Undo.RegisterCreatedObjectUndo(newObj, "Create " + newObj.name);
@@ -37,13 +38,13 @@ public class RunityCustomObjects
         return newObj;
     }
 
-    [MenuItem("GameObject/Runity/Объекты/Пустышка", false, -151)]
+    [MenuItem("GameObject/Runity/Пустой объект", false, -150)]
     private static void Пустой(MenuCommand menuCommand)
     {
-        CreateObject(menuCommand, "Пустышка");
+        CreateObject(menuCommand, "Пустой объект");
     }
 
-    [MenuItem("GameObject/Runity/2D/Графика/Спрайтер", false, -101)]
+    [MenuItem("GameObject/Runity/2D/Графика/Спрайтер", false, -21)]
     private static void Спрайт(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Спрайтер");
@@ -51,7 +52,7 @@ public class RunityCustomObjects
         newObj.AddComponent<Спрайтер>().СпрайтБелогоКвадрата();
     }
 
-    [MenuItem("GameObject/Runity/2D/Графика/Спрайтер с физикой", false, -101)]
+    [MenuItem("GameObject/Runity/2D/Графика/Спрайтер с физикой", false, -21)]
     private static void СпрайтСФизикой(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Спрайтер");
@@ -61,7 +62,7 @@ public class RunityCustomObjects
         newObj.AddComponent<КоллайдерПрямоугольник2D>();
     }
 
-    [MenuItem("GameObject/Runity/Объекты/Спавнер", false, 0)]
+    [MenuItem("GameObject/Runity/Механики/Спавнер", false, 70)]
     private static void Спавнер(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Спавнер");
@@ -69,7 +70,7 @@ public class RunityCustomObjects
         newObj.AddComponent<Спавнер>();
     }
 
-    [MenuItem("GameObject/Runity/Ввод/Управление", false, -51)]
+    [MenuItem("GameObject/Runity/Ввод/Управление", false, 81)]
     private static void Управление(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Управление");
@@ -77,7 +78,7 @@ public class RunityCustomObjects
         newObj.AddComponent<Управление>().УстановитьСтандартныеНастройки();
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Навигация/Навигационная карта", false, -51)]
+    [MenuItem("GameObject/Runity/3D/Навигация/Навигационная карта", false, 28)]
     private static void НавигационнаяКарта(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Навигационная карта");
@@ -85,7 +86,7 @@ public class RunityCustomObjects
         newObj.AddComponent<НавигационнаяКарта>();
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Навигация/Навигационный агент", false, -51)]
+    [MenuItem("GameObject/Runity/3D/Навигация/Навигационный агент", false, 28)]
     private static void НавигационныйАгент(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Навигационный агент");
@@ -93,7 +94,7 @@ public class RunityCustomObjects
         newObj.AddComponent<НавигационныйАгент>();
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Навигация/Бродячий агент", false, -50)]
+    [MenuItem("GameObject/Runity/3D/Навигация/Бродячий агент", false, 28)]
     private static void БродячийАгент(MenuCommand menuCommand)
     {
         GameObject newObj = СоздатьФорму<КоллайдерКапсула>(menuCommand, "Бродячий агент", PrimitiveType.Capsule);
@@ -101,7 +102,7 @@ public class RunityCustomObjects
         newObj.AddComponent<НавигационноеБрождение>();
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Навигация/Агент-патрульный", false, -50)]
+    [MenuItem("GameObject/Runity/3D/Навигация/Агент-патрульный", false, 28)]
     private static void АгентПатрульный(MenuCommand menuCommand)
     {
         GameObject newObj = СоздатьФорму<КоллайдерКапсула>(menuCommand, "Агент-патрульный", PrimitiveType.Capsule);
@@ -111,15 +112,14 @@ public class RunityCustomObjects
         for (int i = 0; i < 2; i++)
         {
             GameObject точка = new GameObject($"Точка {i + 1}");
-            if (точка.scene != newObj.scene && newObj.scene.IsValid() && newObj.scene.isLoaded)
-                SceneManager.MoveGameObjectToScene(точка, newObj.scene);
-            Undo.RegisterCreatedObjectUndo(точка, "Create " + точка.name);
-            точка.transform.position = newObj.transform.position + new Vector3(i == 0 ? -4 : 4, 0, 0);
+            точка.transform.SetParent(newObj.transform, false);
+            точка.transform.localPosition = new Vector3(i == 0 ? -4 : 4, 0, 0);
+            Undo.RegisterCreatedObjectUndo(точка, "Создать " + точка.name);
             патруль.точки.Add(точка.transform);
         }
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Игроки/Игрок 2D (платформер)", false, -51)]
+    [MenuItem("GameObject/Runity/2D/Игроки/Игрок (платформер)", false, -98)]
     private static void ИгрокДляПлатформера(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Игрок");
@@ -150,7 +150,7 @@ public class RunityCustomObjects
         if (!гравитация) тело.gravityScale = 0;
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Игроки/Игрок 2D (вид сверху)", false, -51)]
+    [MenuItem("GameObject/Runity/2D/Игроки/Игрок (вид сверху)", false, -98)]
     private static void ИгрокДляВидаСверху(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Игрок");
@@ -167,7 +167,7 @@ public class RunityCustomObjects
         НастроитьТело2D(newObj, false);
     }
 
-    [MenuItem("GameObject/Runity/2D/Камера 2D", false, 0)]
+    [MenuItem("GameObject/Runity/2D/Камера 2D", false, -120)]
     private static void Камера2D(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Камера");
@@ -179,7 +179,7 @@ public class RunityCustomObjects
         СделатьГлавнойКамерой(newObj, false);
     }
 
-    [MenuItem("GameObject/Runity/3D/Камера 3D", false, 0)]
+    [MenuItem("GameObject/Runity/3D/Камера 3D", false, -60)]
     private static void Камера3D(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Камера");
@@ -222,7 +222,7 @@ public class RunityCustomObjects
     static bool ЭтоСтандартнаяКамера(Camera камера) => камера.transform.childCount == 0 &&
         камера.GetComponents<Component>().All(к => к is Transform || к is Camera || к is AudioListener || к.GetType().Name == "UniversalAdditionalCameraData");
 
-    [MenuItem("GameObject/Runity/3D/Графика/Моделлер", false, -101)]
+    [MenuItem("GameObject/Runity/3D/Графика/Моделлер", false, 39)]
     private static void Моделлер(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Моделлер");
@@ -230,7 +230,7 @@ public class RunityCustomObjects
         newObj.AddComponent<Моделлер>();
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Самостоятельное/Брождение", false, -51)]
+    [MenuItem("GameObject/Runity/Механики/Брождение", false, 70)]
     private static void СоздатьБрождение(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Бродяга");
@@ -239,7 +239,7 @@ public class RunityCustomObjects
         newObj.AddComponent<Брождение>();
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Самостоятельное/Патрулирование", false, -51)]
+    [MenuItem("GameObject/Runity/Механики/Патрулирование", false, 70)]
     private static void СоздатьПатрулирование(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Патрульный");
@@ -250,13 +250,14 @@ public class RunityCustomObjects
         for (int i = 0; i < 2; i++)
         {
             GameObject точка = new GameObject($"Точка {i + 1}");
-            Undo.RegisterCreatedObjectUndo(точка, "Create " + точка.name);
-            точка.transform.position = newObj.transform.position + new Vector3(i == 0 ? -3 : 3, 0, 0);
+            точка.transform.SetParent(newObj.transform, false);
+            точка.transform.localPosition = new Vector3(i == 0 ? -3 : 3, 0, 0);
+            Undo.RegisterCreatedObjectUndo(точка, "Создать " + точка.name);
             патрулирование.точки.Add(точка.transform);
         }
     }
 
-    [MenuItem("GameObject/Runity/2D/Графика/Тайлер", false, -101)]
+    [MenuItem("GameObject/Runity/2D/Графика/Тайлер", false, -21)]
     private static void СоздатьТайлер(MenuCommand menuCommand)
     {
         GameObject сетка = CreateObject(menuCommand, "Сетка");
@@ -270,33 +271,33 @@ public class RunityCustomObjects
         СвёрнутыеКомпоненты.Свернуть(newObj);
     }
 
-    [MenuItem("GameObject/Runity/Передвижение/Навигация/Препятствие навигации", false, -51)]
+    [MenuItem("GameObject/Runity/3D/Навигация/Препятствие навигации", false, 28)]
     private static void СоздатьПрепятствие(MenuCommand menuCommand)
     {
         GameObject newObj = СоздатьФорму<КоллайдерКуб>(menuCommand, "Препятствие", PrimitiveType.Cube);
         newObj.AddComponent<ПрепятствиеНавигации>().вырезатьВКарте = true;
     }
 
-    [MenuItem("GameObject/Runity/3D/Формы/Куб", false, -100)]
+    [MenuItem("GameObject/Runity/3D/Куб", false, -49)]
     private static void ФормаКуб(MenuCommand menuCommand) => СоздатьФорму<КоллайдерКуб>(menuCommand, "Куб", PrimitiveType.Cube);
 
-    [MenuItem("GameObject/Runity/3D/Формы/Сфера", false, -100)]
+    [MenuItem("GameObject/Runity/3D/Сфера", false, -49)]
     private static void ФормаСфера(MenuCommand menuCommand) => СоздатьФорму<КоллайдерСфера>(menuCommand, "Сфера", PrimitiveType.Sphere);
 
-    [MenuItem("GameObject/Runity/3D/Формы/Капсула", false, -100)]
+    [MenuItem("GameObject/Runity/3D/Капсула", false, -49)]
     private static void ФормаКапсула(MenuCommand menuCommand) => СоздатьФорму<КоллайдерКапсула>(menuCommand, "Капсула", PrimitiveType.Capsule);
 
-    [MenuItem("GameObject/Runity/3D/Формы/Цилиндр", false, -100)]
+    [MenuItem("GameObject/Runity/3D/Цилиндр", false, -49)]
     private static void ФормаЦилиндр(MenuCommand menuCommand) => СоздатьФорму<КоллайдерКапсула>(menuCommand, "Цилиндр", PrimitiveType.Cylinder);
 
-    [MenuItem("GameObject/Runity/3D/Формы/Плоскость", false, -100)]
+    [MenuItem("GameObject/Runity/3D/Плоскость", false, -49)]
     private static void ФормаПлоскость(MenuCommand menuCommand) => СоздатьФорму<КоллайдерМодели>(menuCommand, "Плоскость", PrimitiveType.Plane);
 
     static GameObject СоздатьФорму<TКоллайдер>(MenuCommand menuCommand, string имя, PrimitiveType тип) where TКоллайдер : Коллайдер3D
     {
         GameObject newObj = GameObject.CreatePrimitive(тип);
         newObj.name = имя;
-        ПоложитьРядом(newObj, menuCommand.context as GameObject);
+        РазместитьВИерархии(newObj, menuCommand.context as GameObject);
         Undo.RegisterCreatedObjectUndo(newObj, "Create " + имя);
         Selection.activeObject = newObj;
         СвёрнутыеКомпоненты.Свернуть(newObj);
@@ -306,13 +307,13 @@ public class RunityCustomObjects
         return newObj;
     }
 
-    [MenuItem("GameObject/Runity/3D/Свет/Из точки", false, -90)]
+    [MenuItem("GameObject/Runity/3D/Свет/Из точки", false, 50)]
     private static void СветТочечный(MenuCommand menuCommand) => СоздатьСвет(menuCommand, "Лампочка", ТипСвета.ИзТочки);
 
-    [MenuItem("GameObject/Runity/3D/Свет/Направленный (солнце)", false, -90)]
+    [MenuItem("GameObject/Runity/3D/Свет/Направленный (солнце)", false, 50)]
     private static void СветНаправленный(MenuCommand menuCommand) => СоздатьСвет(menuCommand, "Солнце", ТипСвета.Направленный).transform.rotation = Quaternion.Euler(50, -30, 0);
 
-    [MenuItem("GameObject/Runity/3D/Свет/Конус", false, -90)]
+    [MenuItem("GameObject/Runity/3D/Свет/Конус", false, 50)]
     private static void СветПрожектор(MenuCommand menuCommand) => СоздатьСвет(menuCommand, "Фонарь", ТипСвета.Конус).transform.rotation = Quaternion.Euler(90, 0, 0);
 
     static GameObject СоздатьСвет(MenuCommand menuCommand, string имя, ТипСвета тип)
@@ -324,19 +325,19 @@ public class RunityCustomObjects
         return newObj;
     }
 
-    [MenuItem("GameObject/Runity/2D/Свет/Из точки", false, -100)]
+    [MenuItem("GameObject/Runity/2D/Свет/Из точки", false, -10)]
     private static void СоздатьСвет2D(MenuCommand menuCommand)
     {
         CreateObject(menuCommand, "Свет 2D").AddComponent<Свет2D>().тип = ТипСвета2D.ИзТочки;
     }
 
-    [MenuItem("GameObject/Runity/2D/Свет/Глобальный", false, -100)]
+    [MenuItem("GameObject/Runity/2D/Свет/Глобальный", false, -10)]
     private static void СоздатьГлобальныйСвет2D(MenuCommand menuCommand)
     {
         CreateObject(menuCommand, "Глобальный свет 2D").AddComponent<Свет2D>().тип = ТипСвета2D.Глобальный;
     }
 
-    [MenuItem("GameObject/Runity/2D/Уровень/Односторонняя платформа", false, -100)]
+    [MenuItem("GameObject/Runity/2D/Окружение/Односторонняя платформа", false, -76)]
     private static void СоздатьОдностороннююПлатформу(MenuCommand menuCommand)
     {
         GameObject newObj = CreateObject(menuCommand, "Платформа");
@@ -347,28 +348,28 @@ public class RunityCustomObjects
         newObj.AddComponent<ОдносторонняяПлатформа>();
     }
 
-    [MenuItem("GameObject/Runity/Эффекты/Частицы/Огонь", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Частицы/Огонь", false, 125)]
     private static void ЧастицыОгонь(MenuCommand menuCommand) => СоздатьЧастицы(menuCommand, ПресетЧастиц.Огонь);
 
-    [MenuItem("GameObject/Runity/Эффекты/Частицы/Дым", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Частицы/Дым", false, 125)]
     private static void ЧастицыДым(MenuCommand menuCommand) => СоздатьЧастицы(menuCommand, ПресетЧастиц.Дым);
 
-    [MenuItem("GameObject/Runity/Эффекты/Частицы/Искры", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Частицы/Искры", false, 125)]
     private static void ЧастицыИскры(MenuCommand menuCommand) => СоздатьЧастицы(menuCommand, ПресетЧастиц.Искры);
 
-    [MenuItem("GameObject/Runity/Эффекты/Частицы/Взрыв", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Частицы/Взрыв", false, 125)]
     private static void ЧастицыВзрыв(MenuCommand menuCommand) => СоздатьЧастицы(menuCommand, ПресетЧастиц.Взрыв);
 
-    [MenuItem("GameObject/Runity/Эффекты/Частицы/Снег", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Частицы/Снег", false, 125)]
     private static void ЧастицыСнег(MenuCommand menuCommand) => СоздатьЧастицы(menuCommand, ПресетЧастиц.Снег);
 
-    [MenuItem("GameObject/Runity/Эффекты/Частицы/Дождь", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Частицы/Дождь", false, 125)]
     private static void ЧастицыДождь(MenuCommand menuCommand) => СоздатьЧастицы(menuCommand, ПресетЧастиц.Дождь);
 
-    [MenuItem("GameObject/Runity/Эффекты/Частицы/Пыль", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Частицы/Пыль", false, 125)]
     private static void ЧастицыПыль(MenuCommand menuCommand) => СоздатьЧастицы(menuCommand, ПресетЧастиц.Пыль);
 
-    [MenuItem("GameObject/Runity/Эффекты/Частицы/Волшебство", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Частицы/Волшебство", false, 125)]
     private static void ЧастицыВолшебство(MenuCommand menuCommand) => СоздатьЧастицы(menuCommand, ПресетЧастиц.Волшебство);
 
     static void СоздатьЧастицы(MenuCommand menuCommand, ПресетЧастиц пресет)
@@ -377,10 +378,10 @@ public class RunityCustomObjects
         newObj.AddComponent<Частицы>().ПрименитьПресет(пресет);
     }
 
-    [MenuItem("GameObject/Runity/Эффекты/Эффекты экрана", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Эффекты экрана", false, 125)]
     private static void ЭффектыЭкранаНаСцену(MenuCommand menuCommand) => CreateObject(menuCommand, "Эффекты экрана").AddComponent<ЭффектыЭкрана>();
 
-    [MenuItem("GameObject/Runity/Эффекты/Линия", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Линия", false, 125)]
     private static void СоздатьЛинию(MenuCommand menuCommand)
     {
         Линия линия = CreateObject(menuCommand, "Линия").AddComponent<Линия>();
@@ -388,19 +389,19 @@ public class RunityCustomObjects
         линия.Провести(new Vector3(-1, 0, 0), new Vector3(1, 0, 0));
     }
 
-    [MenuItem("GameObject/Runity/Эффекты/Видео", false, 0)]
+    [MenuItem("GameObject/Runity/Эффекты/Видео", false, 125)]
     private static void СоздатьВидео(MenuCommand menuCommand)
     {
         CreateObject(menuCommand, "Видео").AddComponent<Видео>();
     }
 
-    [MenuItem("GameObject/Runity/Звук/Источник звука", false, 0)]
+    [MenuItem("GameObject/Runity/Звук/Источник звука", false, 114)]
     private static void СоздатьИсточникЗвука(MenuCommand menuCommand)
     {
         CreateObject(menuCommand, "Источник звука").AddComponent<ИсточникЗвука>();
     }
 
-    [MenuItem("GameObject/Runity/Ввод/Читер", false, 0)]
+    [MenuItem("GameObject/Runity/Ввод/Читер", false, 81)]
     private static void СоздатьЧитера(MenuCommand menuCommand)
     {
         CreateObject(menuCommand, "Читер").AddComponent<Читер>();
@@ -421,16 +422,25 @@ public class RunityCustomObjects
         mask = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UIMask.psd")
     };
 
-    static Интерфейс СоздатьОсновуИнтерфейса(Scene сцена = default)
+    static Интерфейс СоздатьОсновуИнтерфейса(Scene сцена = default, GameObject родитель = null)
     {
         GameObject newObj = new GameObject("Интерфейс");
-        if (сцена.IsValid() && сцена.isLoaded && newObj.scene != сцена)
+        РазместитьВИерархии(newObj, родитель);
+        if (родитель == null && сцена.IsValid() && сцена.isLoaded && newObj.scene != сцена)
             SceneManager.MoveGameObjectToScene(newObj, сцена);
         Undo.RegisterCreatedObjectUndo(newObj, "Create " + newObj.name);
         Интерфейс интерфейс = newObj.AddComponent<Интерфейс>();
         интерфейс.СтандартныеНастройки();
         АналогиRunity.Добавить(newObj);
         return интерфейс;
+    }
+
+    internal static Canvas НайтиИлиСоздатьХолст(Scene сцена)
+    {
+        Canvas основа = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude)
+            .Where(к => к.gameObject.scene == сцена && к.isRootCanvas && к.renderMode != RenderMode.WorldSpace)
+            .OrderBy(к => к.transform.GetSiblingIndex()).FirstOrDefault();
+        return основа != null ? основа : СоздатьОсновуИнтерфейса(сцена).GetComponent<Canvas>();
     }
 
     // Элемент должен лежать внутри Интерфейса, иначе он не будет виден
@@ -442,10 +452,10 @@ public class RunityCustomObjects
 
         if (родитель == null)
         {
-            Canvas основа = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude)
-                .Where(к => к.gameObject.scene == сцена && к.isRootCanvas && к.renderMode != RenderMode.WorldSpace)
-                .OrderBy(к => к.transform.GetSiblingIndex()).FirstOrDefault();
-            родитель = основа != null ? основа.transform : СоздатьОсновуИнтерфейса(сцена).transform;
+            // При явном выборе обычного объекта холст создаётся внутри него.
+            // Без выбора переиспользуем экранный холст текущей сцены.
+            родитель = выбранный == null ? НайтиИлиСоздатьХолст(сцена).transform
+                : СоздатьОсновуИнтерфейса(сцена, выбранный).transform;
         }
 
         if (элемент.scene != родитель.gameObject.scene && элемент.transform.parent == null &&
@@ -465,14 +475,14 @@ public class RunityCustomObjects
         АналогиRunity.Добавить(элемент);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Основа/Интерфейс", false, 10)]
+    [MenuItem("GameObject/Runity/Интерфейс/Основа/Интерфейс", false, 92)]
     private static void СоздатьИнтерфейс(MenuCommand menuCommand)
     {
-        Selection.activeObject = СоздатьОсновуИнтерфейса((menuCommand.context as GameObject)?.scene ?? default).gameObject;
+        Selection.activeObject = СоздатьОсновуИнтерфейса((menuCommand.context as GameObject)?.scene ?? default, menuCommand.context as GameObject).gameObject;
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Текст", false, 11)]
-    private static void СоздатьТекст(MenuCommand menuCommand)
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Текст", false, 92)]
+    internal static void СоздатьТекст(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreateText(РесурсыИнтерфейса());
         newObj.name = "Текст";
@@ -484,8 +494,8 @@ public class RunityCustomObjects
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Кнопка", false, 12)]
-    private static void СоздатьКнопку(MenuCommand menuCommand)
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Кнопка", false, 92)]
+    internal static void СоздатьКнопку(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreateButton(РесурсыИнтерфейса());
         newObj.name = "Кнопка";
@@ -496,8 +506,8 @@ public class RunityCustomObjects
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Ввод текста", false, 13)]
-    private static void СоздатьВводТекста(MenuCommand menuCommand)
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Ввод текста", false, 92)]
+    internal static void СоздатьВводТекста(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreateInputField(РесурсыИнтерфейса());
         newObj.name = "Ввод текста";
@@ -507,7 +517,7 @@ public class RunityCustomObjects
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Слайдер", false, 14)]
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Слайдер", false, 92)]
     private static void СоздатьСлайдер(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreateSlider(РесурсыИнтерфейса());
@@ -517,7 +527,7 @@ public class RunityCustomObjects
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Прогрессбар", false, 15)]
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Прогрессбар", false, 92)]
     private static void СоздатьПрогрессбар(MenuCommand menuCommand)
     {
         Sprite белыйКвадрат = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guidБелогоКвадрата));
@@ -549,8 +559,8 @@ public class RunityCustomObjects
         СвёрнутыеКомпоненты.Свернуть(заполнение);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Картинка", false, 11)]
-    private static void СоздатьКартинку(MenuCommand menuCommand)
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Картинка", false, 92)]
+    internal static void СоздатьКартинку(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreateImage(РесурсыИнтерфейса());
         newObj.name = "Картинка";
@@ -558,7 +568,7 @@ public class RunityCustomObjects
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Фоновая картинка", false, 11)]
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Фоновая картинка", false, 92)]
     private static void СоздатьФоновуюКартинку(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreateImage(РесурсыИнтерфейса());
@@ -575,7 +585,7 @@ public class RunityCustomObjects
         картинка.размер = РазмерКартинки.БезПустыхКраёв;
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Галочка", false, 13)]
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Галочка", false, 92)]
     private static void СоздатьГалочку(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreateToggle(РесурсыИнтерфейса());
@@ -584,7 +594,7 @@ public class RunityCustomObjects
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Выпадающий список", false, 13)]
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Выпадающий список", false, 92)]
     private static void СоздатьВыпадающийСписок(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreateDropdown(РесурсыИнтерфейса());
@@ -594,7 +604,7 @@ public class RunityCustomObjects
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Основа/Прокрутка", false, 16)]
+    [MenuItem("GameObject/Runity/Интерфейс/Основа/Прокрутка", false, 92)]
     private static void СоздатьПрокрутку(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreateScrollView(РесурсыИнтерфейса());
@@ -612,8 +622,8 @@ public class RunityCustomObjects
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Основа/Панель", false, 16)]
-    private static void СоздатьПанель(MenuCommand menuCommand)
+    [MenuItem("GameObject/Runity/Интерфейс/Основа/Панель", false, 92)]
+    internal static void СоздатьПанель(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreatePanel(РесурсыИнтерфейса());
         newObj.name = "Панель";
@@ -625,9 +635,7 @@ public class RunityCustomObjects
         раскладка.выравнивание = Выравнивание.ПоЦентру;
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
-
-    [MenuItem("GameObject/Runity/Интерфейс/Основа/Экран загрузки", false, 17)]
-    [MenuItem("Assets/Runity/Экран загрузки", false, 32)]
+    [MenuItem("Assets/Create/Runity/Интерфейс/Экран загрузки", false, 66)]
     private static void СоздатьЭкранЗагрузки()
     {
         string путь = "Assets/Resources/" + ЭкранЗагрузки.имяОбразца + ".prefab";
@@ -705,7 +713,7 @@ public class RunityCustomObjects
         return путь;
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Окно диалога", false, 18)]
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Окно диалога", false, 92)]
     private static void СоздатьОкноДиалога(MenuCommand menuCommand)
     {
         Sprite белыйКвадрат = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guidБелогоКвадрата));
@@ -753,7 +761,7 @@ public class RunityCustomObjects
         Растянуть((RectTransform)окно.transform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 30), new Vector2(-40, 290));
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Основа/Игровое меню", false, 17)]
+    [MenuItem("GameObject/Runity/Интерфейс/Основа/Игровое меню", false, 92)]
     private static void СоздатьИгровоеМеню(MenuCommand menuCommand)
     {
         Sprite белыйКвадрат = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guidБелогоКвадрата));
@@ -844,7 +852,7 @@ public class RunityCustomObjects
         return текст;
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Журнал заданий", false, 19)]
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Журнал заданий", false, 92)]
     private static void СоздатьЖурналЗаданий(MenuCommand menuCommand)
     {
         GameObject newObj = DefaultControls.CreateText(РесурсыИнтерфейса());
@@ -867,14 +875,14 @@ public class RunityCustomObjects
         область.offsetMax = отступДо;
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Инвентарь/Ячейка инвентаря", false, 20)]
+    [MenuItem("GameObject/Runity/Интерфейс/Инвентарь/Ячейка инвентаря", false, 92)]
     private static void СоздатьЯчейкуИнвентаря(MenuCommand menuCommand)
     {
         ЯчейкаИнвентаря ячейка = ЯчейкаИнвентаря.СоздатьСтандартную(null, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"));
         ПоместитьВИнтерфейс(menuCommand, ячейка.gameObject);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Инвентарь/Блок инвентаря", false, 21)]
+    [MenuItem("GameObject/Runity/Интерфейс/Инвентарь/Блок инвентаря", false, 92)]
     private static void СоздатьБлокИнвентаря(MenuCommand menuCommand)
     {
         GameObject newObj = new GameObject("Блок инвентаря", typeof(RectTransform));
@@ -884,7 +892,7 @@ public class RunityCustomObjects
         блок.Перестроить();
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Видео с камеры", false, 16)]
+    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Видео с камеры", false, 92)]
     private static void СоздатьВидеоСКамеры(MenuCommand menuCommand)
     {
         GameObject newObj = new GameObject("Видео с камеры", typeof(RectTransform));

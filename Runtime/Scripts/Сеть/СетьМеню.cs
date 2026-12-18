@@ -6,14 +6,16 @@ using UnityEngine.UI;
 // Готовые сетевые объекты в меню Hierarchy - Runity - Сеть
 internal static class СетьМеню
 {
-    [MenuItem("GameObject/Runity/Сеть/Сеть с меню", false, 0)]
+    [MenuItem("GameObject/Runity/Сеть/Сеть с меню", false, 103)]
     static void СетьСМеню(MenuCommand команда)
     {
         GameObject объект = new GameObject("Сеть");
+        RunityCustomObjects.РазместитьВИерархии(объект, команда.context as GameObject);
         Undo.RegisterCreatedObjectUndo(объект, "Create Сеть");
+        Selection.activeGameObject = объект;
         Сеть сеть = объект.AddComponent<Сеть>();
 
-        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Основа/Панель");
+        RunityCustomObjects.СоздатьПанель(new MenuCommand(объект));
         GameObject панель = Selection.activeGameObject;
         панель.name = "Меню сети";
         RectTransform область = (RectTransform)панель.transform;
@@ -22,7 +24,7 @@ internal static class СетьМеню
         область.anchoredPosition = new Vector2(20, -20);
         область.sizeDelta = new Vector2(420, 400);
 
-        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Текст");
+        RunityCustomObjects.СоздатьТекст(new MenuCommand(панель));
         GameObject состояние = Selection.activeGameObject;
         состояние.name = "Состояние сети";
         состояние.transform.SetParent(панель.transform, false);
@@ -32,7 +34,7 @@ internal static class СетьМеню
         вывод.объект = объект;
         вывод.поле = "Сеть/состояние";
 
-        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Ввод текста");
+        RunityCustomObjects.СоздатьВводТекста(new MenuCommand(панель));
         GameObject ввод = Selection.activeGameObject;
         ввод.name = "Адрес хозяина";
         ввод.transform.SetParent(панель.transform, false);
@@ -58,7 +60,7 @@ internal static class СетьМеню
 
     static void Кнопка(Transform родитель, string надпись, GameObject цель, string действие)
     {
-        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Кнопка");
+        RunityCustomObjects.СоздатьКнопку(new MenuCommand(родитель.gameObject));
         GameObject кнопка = Selection.activeGameObject;
         кнопка.name = надпись;
         кнопка.transform.SetParent(родитель, false);
@@ -78,14 +80,14 @@ internal static class СетьМеню
         данные.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    [MenuItem("GameObject/Runity/Сеть/Сетевой игрок (3D)", false, 1)]
+    [MenuItem("GameObject/Runity/3D/Игроки/Сетевой игрок", false, -38)]
     static void СетевойИгрок(MenuCommand команда)
     {
         GameObject игрок = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         игрок.name = "Сетевой игрок";
         игрок.tag = "Player";
         Object.DestroyImmediate(игрок.GetComponent<Collider>());
-        GameObjectUtility.SetParentAndAlign(игрок, команда.context as GameObject);
+        RunityCustomObjects.РазместитьВИерархии(игрок, команда.context as GameObject);
         Undo.RegisterCreatedObjectUndo(игрок, "Create Сетевой игрок");
         игрок.AddComponent<Персонаж>();
         игрок.AddComponent<ВладельческаяСинхронизация>();
@@ -97,10 +99,10 @@ internal static class СетьМеню
         EditorUtility.DisplayDialog("Сетевой игрок", "Перетащите этого игрока в окно Project, чтобы получился образец (префаб), удалите его со сцены и укажите образец в поле «Игрок» у Сети", "Понятно");
     }
 
-    [MenuItem("GameObject/Runity/Сеть/Чат", false, 2)]
+    [MenuItem("GameObject/Runity/Сеть/Чат", false, 103)]
     static void Чат(MenuCommand команда)
     {
-        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Основа/Панель");
+        RunityCustomObjects.СоздатьПанель(команда);
         GameObject панель = Selection.activeGameObject;
         панель.name = "Чат";
         RectTransform область = (RectTransform)панель.transform;
@@ -110,7 +112,7 @@ internal static class СетьМеню
         область.sizeDelta = new Vector2(460, 320);
         СетевойЧат чат = панель.AddComponent<СетевойЧат>();
 
-        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Текст");
+        RunityCustomObjects.СоздатьТекст(new MenuCommand(панель));
         GameObject сообщения = Selection.activeGameObject;
         сообщения.name = "Сообщения";
         сообщения.transform.SetParent(панель.transform, false);
@@ -121,7 +123,7 @@ internal static class СетьМеню
         ((RectTransform)сообщения.transform).sizeDelta = new Vector2(420, 200);
         чат.текстЧата = сообщения.GetComponent<Текст>();
 
-        EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Ввод текста");
+        RunityCustomObjects.СоздатьВводТекста(new MenuCommand(панель));
         GameObject ввод = Selection.activeGameObject;
         ввод.name = "Сообщение";
         ввод.transform.SetParent(панель.transform, false);

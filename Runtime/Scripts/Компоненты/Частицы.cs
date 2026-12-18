@@ -13,7 +13,7 @@ public enum ПресетЧастиц { Огонь, Дым, Искры, Взры�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ParticleSystem))]
-[AddComponentMenu("  Runity/Эффекты/Частицы")]
+[AddComponentMenu("  Runity/Эффекты/Частицы", 0)]
 public class Частицы : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<ParticleSystem>();
@@ -309,9 +309,6 @@ internal class ЧастицыEditor : RunityEditor<Частицы>
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект выпускает частицы. Начните с готового пресета, а потом подправьте цифры");
-
-        Пробел();
 
         НачатьГоризонтальнуюГруппу();
         пресет = (ПресетЧастиц)EditorGUILayout.EnumPopup(Подпись("Пресет", nameof(Частицы.ПрименитьПресет)), пресет);

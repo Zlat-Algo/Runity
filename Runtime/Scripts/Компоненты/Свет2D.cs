@@ -26,7 +26,7 @@ public enum ТипСвета2D
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Light2D))]
-[AddComponentMenu("  Runity/Графика/2D/Свет 2D")]
+[AddComponentMenu("  Runity/Графика/Свет 2D", 0)]
 public class Свет2D : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Light2D>();
@@ -182,9 +182,6 @@ internal class Свет2DEditor : RunityEditor<Свет2D>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект освещает 2D-сцену. Свет виден, только если в настройках графики выбран 2D Renderer. Когда на сцене есть хотя бы один 2D-свет, всё остальное становится темнее, поэтому обычно добавляют ещё и Глобальный свет");
-
-        Пробел();
 
         EnumField("Тип", x => x.тип, (component, value) => component.тип = value);
 

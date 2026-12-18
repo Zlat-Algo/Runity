@@ -7,7 +7,7 @@ using UnityEngine;
 /// Физический объём, повторяющий форму спрайта
 /// </summary>
 [RequireComponent(typeof(PolygonCollider2D))]
-[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Полигональный 2D")]
+[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер полигональный 2D", 0)]
 public class КоллайдерПолигональный2D : Коллайдер2D
 {
     protected override void Awake()
@@ -39,9 +39,6 @@ internal class КоллайдерПолигональный2DEditor : Инспе
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект имеет физический объём, состоящий из настраиваемых полигонов");
-
-        Пробел();
 
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));

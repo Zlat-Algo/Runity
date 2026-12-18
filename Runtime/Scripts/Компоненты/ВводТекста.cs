@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(InputField))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Ввод Текста")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Ввод Текста", 0)]
 public class ВводТекста : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<InputField>();
@@ -103,9 +103,6 @@ internal class ВводТекстаEditor : RunityEditor<ВводТекста>
 {
     protected override void Отрисовать()
     {
-        Текст("В этом поле игрок может что-нибудь написать");
-
-        Пробел();
 
         Синхрополе("Содержимое", x => x.содержимое,
             (title, value) => EditorGUILayout.TextField(title, value));

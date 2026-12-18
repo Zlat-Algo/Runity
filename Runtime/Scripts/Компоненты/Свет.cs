@@ -25,7 +25,7 @@ public enum ТипСвета
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Light))]
-[AddComponentMenu("  Runity/Графика/3D/Свет")]
+[AddComponentMenu("  Runity/Графика/Свет", 0)]
 public class Свет : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Light>();
@@ -172,9 +172,6 @@ internal class СветEditor : RunityEditor<Свет>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект освещает 3D-сцену");
-
-        Пробел();
 
         EnumField("Тип", x => x.тип, (component, value) => component.тип = value);
 

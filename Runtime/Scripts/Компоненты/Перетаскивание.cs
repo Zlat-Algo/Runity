@@ -8,7 +8,7 @@ using UnityEngine;
 /// пятнашек и расстановки фигур. В 2D объект двигается по экрану, в 3D - по полу на своей высоте. Нужен коллайдер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Передвижение/Движение объектов/Перетаскивание")]
+[AddComponentMenu("  Runity/Движение/Перетаскивание", 0)]
 public class Перетаскивание : RunityComponent
 {
     protected override void OnEnable() { }
@@ -204,7 +204,6 @@ internal class ПеретаскиваниеEditor : RunityEditor<Перетас�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект можно таскать мышью. С размером клетки он встаёт ровно по сетке");
 
         if (компонент.GetComponentInChildren<Collider>() == null && компонент.GetComponentInChildren<Collider2D>() == null)
             Текст("Добавьте коллайдер: по нему мышь находит объект", MessageType.Warning);

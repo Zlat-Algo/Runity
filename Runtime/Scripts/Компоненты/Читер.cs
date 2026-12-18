@@ -35,7 +35,7 @@ public class ЧитКод
 /// Следит за тем, что набирает игрок, и выполняет чит-коды
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Ввод/Читер")]
+[AddComponentMenu("  Runity/Ввод/Читер", 0)]
 public class Читер : RunityComponent
 {
     protected override void OnEnable()
@@ -174,9 +174,6 @@ internal class ЧитерEditor : RunityEditor<Читер>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект следит за тем, что набирает игрок. Когда игрок набирает чит-код, срабатывает готовое действие и указанные события");
-
-        Пробел();
 
         Поле("Пауза сброса", x => x.паузаСброса,
             (title, value) => EditorGUILayout.FloatField(title, value));

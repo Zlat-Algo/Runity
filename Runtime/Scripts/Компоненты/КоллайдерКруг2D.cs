@@ -7,7 +7,7 @@ using UnityEngine;
 /// Физический объём в форме круга
 /// </summary>
 [RequireComponent(typeof(CircleCollider2D))]
-[AddComponentMenu("  Runity/Физика 2D/Коллайдеры/Коллайдер Круг 2D")]
+[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер круг 2D", 0)]
 public class КоллайдерКруг2D : Коллайдер2D
 {
     /*void Awake()
@@ -38,9 +38,6 @@ internal class КоллайдерКруг2DEditor : ИнспекторКолла
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект имеет круглый физический объём");
-
-        Пробел();
 
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));

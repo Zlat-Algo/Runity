@@ -74,16 +74,16 @@ public class РедакторКартинок : EditorWindow
     bool показатьРазмер;
     int размерШирина, размерВысота;
 
-    [MenuItem("Assets/Runity/Редакторы/Редактировать картинку", false, 199)]
+    [MenuItem("Assets/Runity/Действия/Изображения/Редактировать", false, 111)]
     static void ОткрытьДляВыбранной() => Открыть(Selection.activeObject as Texture2D ?? (Selection.activeObject as Sprite)?.texture);
 
-    [MenuItem("Assets/Runity/Редакторы/Редактировать картинку", true)]
+    [MenuItem("Assets/Runity/Действия/Изображения/Редактировать", true)]
     static bool МожноОткрыть() => Selection.activeObject is Texture2D || Selection.activeObject is Sprite;
 
     [MenuItem("Runity/Редакторы/Редактор картинок", false, 49)]
     static void ОткрытьПустой() => Открыть(null);
 
-    [MenuItem("Assets/Runity/Редакторы/Новая картинка", false, 198)]
+    [MenuItem("Assets/Create/Runity/Изображение", false, 77)]
     static void СоздатьКартинку()
     {
         var окно = GetWindow<РедакторКартинок>("Редактор картинок");

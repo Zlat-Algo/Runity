@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Показывает в тексте значение любого поля любого компонента: здоровье, количество монет, скорость и так далее
 /// </summary>
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Вывод Значения")]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Вывод Значения", 0)]
 public class ВыводЗначения : RunityComponent
 {
     protected override void OnEnable() { }
@@ -185,9 +185,6 @@ internal class ВыводЗначенияEditor : RunityEditor<ВыводЗна�
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект пишет в текст значение любого поля. Выберите объект, а потом поле одного из его компонентов");
-
-        Пробел();
 
         Поле("Объект", x => x.объект,
             (title, value) => ПолеОбъекта<GameObject>(title, value, true));

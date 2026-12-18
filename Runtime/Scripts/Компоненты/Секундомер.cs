@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// Считает, сколько прошло времени: время прохождения уровня, забега, круга. Запоминает лучшее время и круги
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Секундомер")]
+[AddComponentMenu("  Runity/Механики/Секундомер", 0)]
 public class Секундомер : RunityComponent
 {
     protected override void OnEnable() { }

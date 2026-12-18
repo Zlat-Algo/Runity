@@ -8,7 +8,7 @@ using UnityEngine;
 /// Заставляет объект мигать: после урона, перед исчезновением или чтобы привлечь внимание
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Эффекты/Мигание")]
+[AddComponentMenu("  Runity/Эффекты/Мигание", 0)]
 public class Мигание : RunityComponent
 {
     protected override void OnEnable() { }
@@ -163,9 +163,6 @@ internal class МиганиеEditor : RunityEditor<Мигание>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект умеет мигать. Подключите «Мигнуть» к событию «При уроне» у Здоровья, и игрок будет мигать после удара");
-
-        Пробел();
 
         Поле("Частота", x => x.частота,
             (title, value) => EditorGUILayout.FloatField(title, value));

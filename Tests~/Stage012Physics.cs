@@ -68,7 +68,7 @@ public static class Stage012Physics
         ветер.порывы = 0;
         ветер.ограничитьЗоной = true;
         ветер.размерЗоны = Vector3.one * 8;
-        ветер.качество = КачествоВетра.Простой;
+        ветер.качество = КачествоВетра.СвободныйПоток;
         var груз = GameObject.CreatePrimitive(PrimitiveType.Cube).AddComponent<Rigidbody>();
         груз.position = new Vector3(200, 1, 0);
         груз.useGravity = false;
@@ -81,7 +81,7 @@ public static class Stage012Physics
         var стена = GameObject.CreatePrimitive(PrimitiveType.Cube);
         стена.transform.position = new Vector3(197, 1, 0);
         стена.transform.localScale = new Vector3(0.2f, 4, 4);
-        ветер.качество = КачествоВетра.СПрепятствиями;
+        ветер.качество = КачествоВетра.ВетроваяТень;
         Physics.SyncTransforms();
         шагВетра.Invoke(ветер, null);
         Physics.Simulate(0.02f);

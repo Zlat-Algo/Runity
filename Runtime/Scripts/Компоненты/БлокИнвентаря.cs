@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RectTransform), typeof(ГруппаЭлементов))]
-[AddComponentMenu("  Runity/Механики/Инвентарь/Блок Инвентаря")]
+[AddComponentMenu("  Runity/Инвентарь/Блок Инвентаря", 0)]
 public class БлокИнвентаря : RunityComponent
 {
     protected override void OnEnable() { }
@@ -150,9 +150,6 @@ internal class БлокИнвентаряEditor : RunityEditor<БлокИнве�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект показывает часть инвентаря сеткой ячеек. Вещи заполняют ячейки по очереди. Размер ячеек и число столбцов меняются в Группе элементов, а после смены количества ячеек нажмите «Перестроить ячейки»");
-
-        Пробел();
 
         Поле("Инвентарь", x => x.инвентарь,
             (title, value) => ПолеОбъекта<Инвентарь>(title, value, true));

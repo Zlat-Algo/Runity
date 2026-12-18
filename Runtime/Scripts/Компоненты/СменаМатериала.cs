@@ -34,7 +34,7 @@ public class ВариантМатериала
 /// Меняет материал объекта на один из заранее заданных вариантов. Подходит для скинов, а ещё чтобы показывать состояния: эмоции, поломку, подсветку, команду
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Графика/Смена Материала")]
+[AddComponentMenu("  Runity/Графика/Смена Материала", 0)]
 public class СменаМатериала : RunityComponent
 {
     protected override void OnEnable() { }
@@ -173,9 +173,6 @@ internal class СменаМатериалаEditor : RunityEditor<СменаМа�
 
     protected override void Отрисовать()
     {
-        Текст("Этот объект меняет свой материал на один из вариантов: для скинов и для состояний вроде «Цел» и «Сломан»");
-
-        Пробел();
 
         serializedObject.Update();
         if (список == null)

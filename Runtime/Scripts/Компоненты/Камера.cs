@@ -17,7 +17,7 @@ public enum ОтрисовкаКамеры { КакВПроекте, Отрис�
 [DefaultExecutionOrder(1000)]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Camera))]
-[AddComponentMenu("  Runity/Камера")]
+[AddComponentMenu("  Runity/Камера", 0)]
 public class Камера : RunityComponent
 {
     void Awake()
@@ -319,9 +319,6 @@ internal class КамераEditor : RunityEditor<Камера>
 {
     protected override void Отрисовать()
     {
-        Текст("Через этот объект смотрит игрок");
-
-        Пробел();
 
         Синхрополе("Близость отрисовки", x => x.близостьОтрисовки,
             (title, value) => EditorGUILayout.FloatField(title, value));

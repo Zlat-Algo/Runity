@@ -7,7 +7,7 @@ using UnityEngine;
 /// Объект следует за курсором мыши
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Ввод/Курсор")]
+[AddComponentMenu("  Runity/Ввод/Курсор", 0)]
 public class Курсор : RunityComponent
 {
     protected override void OnEnable() { }
@@ -48,9 +48,6 @@ internal class КурсорEditor : RunityEditor<Курсор>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект следует за курсором");
-
-        Пробел();
 
         Поле("Следует по оси X", x => x.следуетПоОсиX,
             (title, value) => EditorGUILayout.Toggle(title, value));

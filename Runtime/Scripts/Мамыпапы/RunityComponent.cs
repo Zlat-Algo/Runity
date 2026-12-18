@@ -276,6 +276,9 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         Пробел();
         ОтрисоватьПрочее();
         Справка.ОтобразитьВИнспекторе(target.GetType(), видимые);
+        GUIContent справка = new GUIContent("Справка", Справка.Получить(target.GetType()).описание);
+        if (GUILayout.Button(справка, EditorStyles.miniButton))
+            ОкноСправки.ОткрытьТип(target.GetType());
     }
 
     // Три уровня настроек: сверху - главное (рисует сам компонент), в «Прочем» - все остальные настройки этого компонента
@@ -701,6 +704,26 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         return null;
     }
 
+    // Поле может менять данные обёртки, компонента Unity или обоих. Записываем
+    // оба объекта до вызова сеттера, включая компоненты без оригинала Unity.
+    void ИзменитьИзИнспектора(string название, Action<T> изменить)
+    {
+        foreach (T компонент in components)
+        {
+            Component оригинал = компонент.оригинальныйКомпонент;
+            UnityEngine.Object[] объекты = оригинал != null && оригинал != компонент
+                ? new UnityEngine.Object[] { компонент, оригинал }
+                : new UnityEngine.Object[] { компонент };
+            Undo.RecordObjects(объекты, "Изменить " + название);
+            изменить(компонент);
+            foreach (UnityEngine.Object объект in объекты)
+            {
+                PrefabUtility.RecordPrefabInstancePropertyModifications(объект);
+                EditorUtility.SetDirty(объект);
+            }
+        }
+    }
+
     protected TValue Поле<TValue>(string title, Expression<Func<T, TValue>> property, Func<GUIContent, TValue, TValue> drawer)
     {
         PropertyInfo propertyInfo = GetPropertyInfo(property);
@@ -723,17 +746,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
         if (EditorGUI.EndChangeCheck())
         {
-            foreach (T component in components)
-            {
-                Undo.RecordObject(
-                    component,
-                    $"Change {title}"
-                );
-
-                Set(component, value);
-
-                EditorUtility.SetDirty(component);
-            }
+            ИзменитьИзИнспектора(title, component => Set(component, value));
         }
 
         EditorGUI.showMixedValue = false;
@@ -961,16 +974,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
         if (EditorGUI.EndChangeCheck())
         {
-            ChangeOriginals(
-                $"Change {title}",
-                component => component.оригинальныйКомпонент,
-                component =>
-                {
-                    if (записатьОбёртку) Undo.RecordObject(component, $"Change {title}");
-                    Set(component, value);
-                    if (записатьОбёртку) PrefabUtility.RecordPrefabInstancePropertyModifications(component);
-                }
-            );
+            ИзменитьИзИнспектора(title, component => Set(component, value));
         }
 
         EditorGUI.showMixedValue = false;
@@ -995,11 +999,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
         if (EditorGUI.EndChangeCheck())
         {
-            ChangeOriginals(
-                $"Change {title}",
-                component => component.оригинальныйКомпонент,
-                объект => setter(объект, value)
-            );
+            ИзменитьИзИнспектора(title, объект => setter(объект, value));
         }
 
         EditorGUI.showMixedValue = false;

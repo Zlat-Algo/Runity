@@ -22,7 +22,7 @@ public enum ПодстройкаПодЭкран { ВсёВидно, БезПу�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster))]
-[AddComponentMenu("  Runity/Интерфейс/Основа/Интерфейс")]
+[AddComponentMenu("  Runity/Интерфейс/Интерфейс", 0)]
 public class Интерфейс : RunityComponent
 {
     void Awake()
@@ -234,9 +234,6 @@ internal class ИнтерфейсEditor : RunityEditor<Интерфейс>
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект - основа интерфейса. Создавайте внутри него Текст, Кнопки, Слайдеры и другие элементы через меню Runity - Интерфейс");
-
-        Пробел();
 
         Отметить(nameof(Интерфейс.вМире));
         Синхрополе("Режим", x => x.режим,

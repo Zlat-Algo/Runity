@@ -18,7 +18,7 @@ public enum ПереходПорога { СталВыше, СталНиже, В�
 /// Срабатывает, когда объект переходит заданную координату по одной оси: упал ниже -10 по Y, пересёк финиш по X, поднялся на вершину.
 /// Когда объект выбран, плоскость порога видна в сцене
 /// </summary>
-[AddComponentMenu("  Runity/Механики/Порог Координаты")]
+[AddComponentMenu("  Runity/Механики/Порог Координаты", 0)]
 public class ПорогКоординаты : RunityComponent
 {
     protected override void OnEnable() { }
@@ -160,9 +160,6 @@ internal class ПорогКоординатыEditor : RunityEditor<ПорогК�
 {
     protected override void Отрисовать()
     {
-        Текст("Этот объект срабатывает, когда кто-то переходит координату по одной оси. Розовая плоскость в сцене показывает порог");
-
-        Пробел();
 
         Поле("Ось", x => x.ось, (title, value) => (ОсьКоординаты)EditorGUILayout.EnumPopup(title, value));
         Поле("Значение", x => x.значение, (title, value) => EditorGUILayout.FloatField(title, value));

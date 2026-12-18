@@ -13,7 +13,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
-[AddComponentMenu("  Runity/Сеть/Сеть")]
+[AddComponentMenu("  Runity/Сеть/Сеть", 0)]
 public class Сеть : RunityComponent
 {
     void Awake()

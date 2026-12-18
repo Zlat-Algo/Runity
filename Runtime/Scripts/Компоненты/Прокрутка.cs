@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ScrollRect))]
-[AddComponentMenu("  Runity/Интерфейс/Основа/Прокрутка")]
+[AddComponentMenu("  Runity/Интерфейс/Прокрутка", 0)]
 public class Прокрутка : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<ScrollRect>();
@@ -108,9 +108,6 @@ internal class ПрокруткаEditor : RunityEditor<Прокрутка>
 {
     protected override void Отрисовать()
     {
-        Текст("Содержимое этого объекта можно прокручивать колёсиком мыши или перетаскиванием. Элементы кладите внутрь объекта Content");
-
-        Пробел();
 
         Синхрополе("Вертикальная", x => x.вертикальная,
             (title, value) => EditorGUILayout.Toggle(title, value));
