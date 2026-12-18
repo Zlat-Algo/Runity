@@ -52,6 +52,15 @@ public static class Stage012Unity
         Проверить(тело.оригинал.automaticCenterOfMass, "Автоцентр тяжести");
         тело.масса = 12f;
         Проверить(!(bool)тело.использоватьПлотность && Mathf.Abs(тело.оригинал.mass - 12) < 0.01f, "Ручная масса");
+        Проверить(Mathf.Abs((float)тело.плотность - 12f / 17f) < 0.001f, "Плотность следует за массой");
+        Vector3 центрДо = тело.оригинал.centerOfMass;
+        тело.плотность = 5f;
+        Проверить(Mathf.Abs(тело.оригинал.mass - 85f) < 0.01f, "Масса следует за плотностью");
+        var пересчитать = typeof(ФизическоеТело).GetMethod("ПроверитьПлотность", BindingFlags.Instance | BindingFlags.NonPublic);
+        for (int i = 0; i < 5; i++)
+            Проверить(!(bool)пересчитать.Invoke(тело, new object[] { null }) &&
+                (центрДо - тело.оригинал.centerOfMass).sqrMagnitude < 0.000001f,
+                "При неизменных коллайдерах масса не перезаписывается и автоцентр остаётся прежним");
         var вода = new GameObject("Вода").AddComponent<Вода>();
         вода.течение = new Vector3(2, 0, -1);
         var поток = (Vector3)typeof(Вода).GetMethod("ДвижениеВолны", BindingFlags.Instance | BindingFlags.NonPublic)
