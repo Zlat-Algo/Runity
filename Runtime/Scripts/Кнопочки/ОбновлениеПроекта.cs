@@ -90,12 +90,11 @@ public static class ОбновлениеПроекта
                     if (ассет is IОбновлениеДанных обновляемый && обновляемый.ОбновитьДанные())
                     {
                         EditorUtility.SetDirty(ассет);
+                        AssetDatabase.SaveAssetIfDirty(ассет);
                         изменено++;
                     }
                 }
             }
-            AssetDatabase.SaveAssets();
-
             foreach (string путь in префабы)
             {
                 if (!МожноИзменять(путь)) continue;
