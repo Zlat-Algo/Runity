@@ -782,7 +782,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         {
             Vector3 прежнее = прочитать(к);
             float длина = new Vector2(прежнее.x, прежнее.z).magnitude;
-            if (длина < .0001f) длина = 1;
+            if (длина < .0001f) длина = Mathf.Abs(прежнее.y) > .0001f ? .0001f : 1;
             Vector3 горизонт = new Vector3(новое.x, 0, новое.z).normalized * длина;
             Записать(свойство, к, (Направление3D)new Vector3(горизонт.x, прежнее.y, горизонт.z));
         });

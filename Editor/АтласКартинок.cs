@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.U2D.Sprites;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -158,7 +157,7 @@ public sealed class АтласКартинок : EditorWindow
             if (ширина > 8192 || высота > 8192 || ширина * высота > 16777216)
                 throw new InvalidOperationException("Атлас слишком большой. Уменьшите картинки или разделите их на несколько атласов.");
             var пиксели = new Color32[(int)(ширина * высота)];
-            var спрайты = new List<SpriteRect>();
+            var спрайты = new List<(string имя, Rect область)>();
             var имена = new HashSet<string>();
             for (int i = 0; i < записи.Count; i++)
             {
@@ -174,30 +173,13 @@ public sealed class АтласКартинок : EditorWindow
                 if (назначение == Назначение.КадрыАнимации) имя = $"{i:D3}_{имя}";
                 string уникальное = имя;
                 for (int n = 2; !имена.Add(уникальное); n++) уникальное = $"{имя}_{n}";
-                спрайты.Add(new SpriteRect { name = уникальное, spriteID = GUID.Generate(),
-                    rect = new Rect(x, y, w, h), alignment = SpriteAlignment.Center, pivot = new Vector2(0.5f, 0.5f) });
+                спрайты.Add((уникальное, new Rect(x, y, w, h)));
             }
             атлас = new Texture2D((int)ширина, (int)высота, TextureFormat.RGBA32, false);
             атлас.SetPixels32(пиксели);
             атлас.Apply();
             File.WriteAllBytes(путь, атлас.EncodeToPNG());
-            AssetDatabase.ImportAsset(путь, ImportAssetOptions.ForceSynchronousImport);
-            var импортёр = AssetImporter.GetAtPath(путь) as TextureImporter;
-            if (импортёр == null) throw new InvalidOperationException("Unity не создала импортёр картинки.");
-            импортёр.textureType = TextureImporterType.Sprite;
-            импортёр.spriteImportMode = SpriteImportMode.Multiple;
-            импортёр.maxTextureSize = Mathf.NextPowerOfTwo((int)Math.Max(ширина, высота));
-            импортёр.SaveAndReimport();
-            импортёр = (TextureImporter)AssetImporter.GetAtPath(путь);
-            var фабрика = new SpriteDataProviderFactories();
-            фабрика.Init();
-            var данныеСпрайтов = фабрика.GetSpriteEditorDataProviderFromObject(импортёр);
-            данныеСпрайтов.InitSpriteEditorDataProvider();
-            данныеСпрайтов.SetSpriteRects(спрайты.ToArray());
-            var пары = данныеСпрайтов.GetDataProvider<ISpriteNameFileIdDataProvider>();
-            пары.SetNameFileIdPairs(спрайты.Select(с => new SpriteNameFileIdPair(с.name, с.spriteID)).ToList());
-            данныеСпрайтов.Apply();
-            импортёр.SaveAndReimport();
+            НарезкаАтласа.Импортировать(путь, спрайты, (int)ширина, (int)высота);
             Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(путь);
             EditorGUIUtility.PingObject(Selection.activeObject);
         }

@@ -80,6 +80,14 @@ public partial class РедакторКартинок
         Repaint();
     }
 
+    void ОстановитьПросмотр()
+    {
+        if (!играет) return;
+        int показанный = кадрПросмотра;
+        играет = false;
+        ВыбратьКадрИСлой(показанный, слой);
+    }
+
     Снимок СнятьСнимок()
     {
         СинхронизироватьБуфер();
@@ -115,7 +123,7 @@ public partial class РедакторКартинок
 
     void ИзменитьСтруктуру(Action действие)
     {
-        играет = false;
+        ОстановитьПросмотр();
         Запомнить();
         СинхронизироватьБуфер();
         действие();
@@ -180,8 +188,12 @@ public partial class РедакторКартинок
         {
             if (GUILayout.Button(играет ? "Стоп" : "▶", GUILayout.Width(38)))
             {
-                играет = !играет; кадрПросмотра = кадр;
-                следующийКадр = EditorApplication.timeSinceStartup + длительности[кадр];
+                if (играет) ОстановитьПросмотр();
+                else
+                {
+                    играет = true; кадрПросмотра = кадр;
+                    следующийКадр = EditorApplication.timeSinceStartup + длительности[кадр];
+                }
                 нужноОбновитьХолст = true;
             }
             if (GUILayout.Button("+ кадр", GUILayout.Width(64))) ДобавитьКадр();
@@ -282,6 +294,41 @@ public partial class РедакторКартинок
         }
         Добавить(номер, 1);
         return результат;
+    }
+
+    Color32 ЦветКадра(int номер, int индекс)
+    {
+        СинхронизироватьБуфер();
+        Color32 цвет = default;
+        void Добавить(int k, float доля)
+        {
+            foreach (Слой с in слои)
+                if (с.виден && с.прозрачность > 0)
+                    цвет = Наложить(цвет, с.кадры[k][индекс], с.прозрачность * доля);
+        }
+        if (соседниеКадры && !играет)
+        {
+            if (номер > 0) Добавить(номер - 1, .2f);
+            if (номер + 1 < длительности.Count) Добавить(номер + 1, .2f);
+        }
+        Добавить(номер, 1);
+        return цвет;
+    }
+
+    RectInt ГраницыСодержимого()
+    {
+        СинхронизироватьБуфер();
+        int minX = ш, minY = в, maxX = -1, maxY = -1;
+        foreach (Слой с in слои)
+            foreach (Color32[] изображение in с.кадры)
+                for (int i = 0; i < изображение.Length; i++)
+                {
+                    if (изображение[i].a == 0) continue;
+                    int x = i % ш, y = i / ш;
+                    minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x);
+                    minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
+                }
+        return maxX < minX ? new RectInt(0, 0, 0, 0) : new RectInt(minX, minY, maxX - minX + 1, maxY - minY + 1);
     }
 
     static byte[] КодироватьPNG(int ширина, int высота, Color32[] данные)
@@ -418,6 +465,69 @@ public partial class РедакторКартинок
             AssetDatabase.ImportAsset(путь, ImportAssetOptions.ForceUpdate);
     }
 
+    void ЗаписатьPNG(string куда) => ЗаписатьPNGДляКадра(куда, кадр);
+
+    void ЗаписатьPNGДляКадра(string куда, int номер)
+    {
+        if (!МожноПерезаписать(куда) || куда.EndsWith(".runityimage.png", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Выберите PNG в Assets. Файл данных проекта нельзя перезаписывать.");
+        byte[] данные = КодироватьPNG(ш, в, СобратьКадр(номер, false));
+        if (данные == null || данные.Length == 0) throw new IOException("Не удалось создать PNG.");
+        bool новый = !File.Exists(куда);
+        File.WriteAllBytes(куда, данные);
+        AssetDatabase.ImportAsset(куда, ImportAssetOptions.ForceSynchronousImport);
+        if (новый && !string.IsNullOrEmpty(путь) && путь != куда) УдалениеФона.ПеренестиИмпорт(путь, куда);
+        if (AssetDatabase.LoadAssetAtPath<Texture2D>(куда) == null)
+            throw new IOException("Unity не смогла импортировать изображение.");
+    }
+
+    bool СохранитьPNG(bool как)
+    {
+        if (пиксели == null) return false;
+        string куда = путь;
+        if (как || !МожноПерезаписать(куда) || куда.EndsWith(".runityimage.png", StringComparison.OrdinalIgnoreCase))
+        {
+            string папка = МожноПерезаписать(путь) ? Path.GetDirectoryName(путь).Replace('\\', '/') : "Assets";
+            string имя = string.IsNullOrEmpty(путь) ? "Новая картинка" : Path.GetFileNameWithoutExtension(путь) + (как ? " копия" : "");
+            куда = EditorUtility.SaveFilePanelInProject("Сохранить картинку", имя, "png", "Картинка сохранится в PNG.", папка);
+            if (!МожноПерезаписать(куда)) return false;
+            if (File.Exists(куда) && !EditorUtility.DisplayDialog("Сохранить PNG", "Перезаписать существующую картинку?", "Перезаписать", "Отмена")) return false;
+        }
+        try
+        {
+            ЗаписатьPNG(куда);
+            путь = куда;
+            исходная = AssetDatabase.LoadAssetAtPath<Texture2D>(куда);
+            изменено = false;
+            if (!Application.isBatchMode) ShowNotification(new GUIContent("Сохранено: " + Path.GetFileName(куда)));
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            EditorUtility.DisplayDialog("Редактор картинок", "Не удалось сохранить PNG. " + e.Message, "Закрыть");
+            return false;
+        }
+    }
+
+    void ЭкспортPNG()
+    {
+        string куда = EditorUtility.SaveFilePanelInProject("Экспорт текущего кадра", "Кадр", "png", "Выберите PNG для объединённого изображения.");
+        if (!МожноПерезаписать(куда)) return;
+        if (File.Exists(куда) && !EditorUtility.DisplayDialog("Экспорт PNG", "Перезаписать существующую картинку?", "Перезаписать", "Отмена")) return;
+        try
+        {
+            int номер = КадрДляПросмотра;
+            ЗаписатьPNGДляКадра(куда, номер);
+            ShowNotification(new GUIContent("PNG экспортирован"));
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            EditorUtility.DisplayDialog("Экспорт PNG", e.Message, "Закрыть");
+        }
+    }
+
     [Serializable]
     sealed class ДанныеАтласа
     {
@@ -429,25 +539,36 @@ public partial class РедакторКартинок
     {
         string png = EditorUtility.SaveFilePanelInProject("Экспорт кадров в атлас", "Атлас кадров", "png", "Выберите новое имя PNG.");
         if (string.IsNullOrEmpty(png)) return;
-        string json = Path.ChangeExtension(png, ".frames.json");
-        if (File.Exists(png) || File.Exists(json) || File.Exists(png + ".meta"))
-        { EditorUtility.DisplayDialog("Атлас", "Выберите новое имя. Существующие файлы сохранены.", "Понятно"); return; }
         try
         {
-            ПроверитьРазмер(ш, в, 1, длительности.Count);
-            int ширина = ш * длительности.Count;
-            Color32[] atlas = new Color32[ширина * в];
-            for (int k = 0; k < длительности.Count; k++)
-                Вставить(atlas, ширина, СобратьКадр(k, false), ш, в, k * ш, 0);
-            byte[] bytes = КодироватьPNG(ширина, в, atlas);
-            string meta = JsonUtility.ToJson(new ДанныеАтласа { ширинаКадра = ш, высотаКадра = в, длительности = длительности }, true);
-            File.WriteAllBytes(png, bytes); File.WriteAllText(json, meta);
-            AssetDatabase.ImportAsset(png, ImportAssetOptions.ForceUpdate);
-            AssetDatabase.ImportAsset(json, ImportAssetOptions.ForceUpdate);
+            ЗаписатьКадры(png);
             ShowNotification(new GUIContent("Атлас сохранён"));
         }
         catch (Exception e)
         { Debug.LogException(e); EditorUtility.DisplayDialog("Атлас", "Не удалось экспортировать кадры. " + e.Message, "Закрыть"); }
+    }
+
+    void ЗаписатьКадры(string png)
+    {
+        string json = Path.ChangeExtension(png, ".frames.json");
+        if (!МожноПерезаписать(png) || File.Exists(png) || File.Exists(json) ||
+            File.Exists(png + ".meta") || File.Exists(json + ".meta"))
+            throw new IOException("Выберите новое имя атласа. Существующие файлы сохранены.");
+        ПроверитьРазмер(ш, в, 1, длительности.Count);
+        int ширина = ш * длительности.Count;
+        Color32[] atlas = new Color32[ширина * в];
+        var области = new List<(string имя, Rect область)>();
+        for (int k = 0; k < длительности.Count; k++)
+        {
+            Вставить(atlas, ширина, СобратьКадр(k, false), ш, в, k * ш, 0);
+            области.Add(($"Кадр_{k + 1:D3}", new Rect(k * ш, 0, ш, в)));
+        }
+        byte[] bytes = КодироватьPNG(ширина, в, atlas);
+        string meta = JsonUtility.ToJson(new ДанныеАтласа { ширинаКадра = ш, высотаКадра = в, длительности = длительности }, true);
+        File.WriteAllBytes(png, bytes);
+        File.WriteAllText(json, meta);
+        НарезкаАтласа.Импортировать(png, области, ширина, в);
+        Импортировать(json);
     }
 }
 #endif

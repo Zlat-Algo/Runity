@@ -1,6 +1,6 @@
 {
     "name": "Runity.Editor",
-    "references": ["Unity.2D.Sprite.Editor"],
+    "references": ["Unity.2D.Sprite.Editor", "com.zlatalgo.runity"],
     "includePlatforms": ["Editor"],
     "autoReferenced": true
 }

@@ -32,6 +32,20 @@ public class Ветер : RunityComponent
         }
     }
 
+    /// <summary>Угол ветра над горизонталью в градусах. Положительные значения направляют поток вверх.</summary>
+    public Дробное наклон
+    {
+        get => Mathf.Asin(Mathf.Clamp(((Vector3)направление).normalized.y, -1, 1)) * Mathf.Rad2Deg;
+        set
+        {
+            Vector3 в = направление;
+            Vector3 горизонт = new Vector3(в.x, 0, в.z);
+            if (горизонт.sqrMagnitude < 0.000000000001f) горизонт = Vector3.forward;
+            float угол = Mathf.Clamp((float)value, -90, 90) * Mathf.Deg2Rad;
+            направление = горизонт.normalized * Mathf.Max(0.0001f, Mathf.Cos(угол)) + Vector3.up * Mathf.Sin(угол);
+        }
+    }
+
     [SerializeField, Min(0)] float _скорость = 5;
     /// <summary>Скорость свободного воздуха в метрах в секунду.</summary>
     public Дробное скорость { get => _скорость; set => _скорость = Mathf.Max(0, value); }
@@ -371,6 +385,7 @@ internal class ВетерEditor : RunityEditor<Ветер>
     protected override void Отрисовать()
     {
         НаправлениеПоле("Направление ветра", x => x.направление, x => x.скорость);
+        Поле("Наклон ветра (°)", x => x.наклон, (t, v) => EditorGUILayout.Slider(t, v, -90, 90));
         Поле("Порывы", x => x.порывы, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
         Поле("Режим потока", x => x.качество, (t, v) => (КачествоВетра)EditorGUILayout.Popup(t, (int)v, режимы));
         Поле("Ограничить зоной", x => x.ограничитьЗоной, (t, v) => EditorGUILayout.Toggle(t, v));
