@@ -10,10 +10,10 @@ using UnityEngine.UI;
 /// </summary>
 public static class АнимацияВКлип
 {
-    [MenuItem("Assets/Runity/Анимация/Создать клип", false, 107)]
+    [MenuItem("Assets/Runity/Анимация/Создать клип", false, -893)]
     static void ДляСпрайтера() => ПревратитьВыбранные(typeof(SpriteRenderer));
 
-    [MenuItem("Assets/Runity/Анимация/Создать клип интерфейса", false, 108)]
+    [MenuItem("Assets/Runity/Анимация/Создать клип интерфейса", false, -892)]
     static void ДляИнтерфейса() => ПревратитьВыбранные(typeof(Image));
 
     [MenuItem("Assets/Runity/Анимация/Создать клип", true)]

@@ -83,7 +83,7 @@ public partial class РедакторКартинок : EditorWindow
     bool показатьРазмер, показатьСоздание;
     int размерШирина, размерВысота;
 
-    [MenuItem("Assets/Runity/Изображения/Редактировать", false, 101)]
+    [MenuItem("Assets/Runity/Изображения/Редактировать", false, -899)]
     static void ОткрытьДляВыбранной() => Открыть(Selection.activeObject as Texture2D ?? (Selection.activeObject as Sprite)?.texture);
 
     [MenuItem("Assets/Runity/Изображения/Редактировать", true)]
@@ -92,8 +92,8 @@ public partial class РедакторКартинок : EditorWindow
     [MenuItem("Runity/Редакторы/Редактор картинок", false, 49)]
     static void ОткрытьПустой() => Открыть(null);
 
-    [MenuItem("Assets/Create/Runity/Изображение", false, 77)]
-    [MenuItem("Assets/Runity/Изображения/Создать", false, 100)]
+    [MenuItem("Assets/Create/Runity/Изображение", false, 17)]
+    [MenuItem("Assets/Runity/Изображения/Создать", false, -900)]
     static void СоздатьКартинку()
     {
         var окно = GetWindow<РедакторКартинок>("Редактор картинок");

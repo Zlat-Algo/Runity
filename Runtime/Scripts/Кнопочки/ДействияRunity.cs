@@ -111,7 +111,7 @@ public static class ДействияRunity
 
     #region Распаковка
 
-    [MenuItem("Assets/Runity/Распаковать", false, 155)]
+    [MenuItem("Assets/Runity/Распаковать", false, -845)]
     static void Распаковать()
     {
         foreach (Object выбранный in Selection.objects)
