@@ -276,9 +276,6 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         Пробел();
         ОтрисоватьПрочее();
         Справка.ОтобразитьВИнспекторе(target.GetType(), видимые);
-        GUIContent справка = new GUIContent("Справка", Справка.Получить(target.GetType()).описание);
-        if (GUILayout.Button(справка, EditorStyles.miniButton))
-            ОкноСправки.ОткрытьТип(target.GetType());
     }
 
     // Три уровня настроек: сверху - главное (рисует сам компонент), в «Прочем» - все остальные настройки этого компонента
@@ -288,6 +285,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     // Эти компоненты Unity слишком сложные для простого списка настроек - для них показывается их собственный инспектор
     static readonly System.Collections.Generic.HashSet<string> сложные = new System.Collections.Generic.HashSet<string> { "ParticleSystem", "Animator", "PlayerInput", "NetworkManager", "UnityTransport", "NetworkObject", "VideoPlayer", "TilemapRenderer" };
 
+    protected virtual bool ЕстьДополнительныеНастройки => false;
     protected virtual void ОтрисоватьДополнительно() { }
 
     void ОтрисоватьПрочее()
@@ -303,14 +301,43 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             видимые.Add(имя);
         }
 
-        System.Collections.Generic.List<Type> оригиналы = ТипыОригиналов();
-        if (свои.Count == 0 && оригиналы.Count == 0) return;
+        var занятые = ЗанятыеНастройки();
+        var оригиналы = new System.Collections.Generic.List<(Type тип, UnityEngine.Object[] части, SerializedObject данные, System.Collections.Generic.List<SerializedProperty> поля)>();
+        foreach (Type тип in ТипыОригиналов())
+        {
+            UnityEngine.Object[] части = components.Select(к => (UnityEngine.Object)
+                (тип.IsInstanceOfType(к.оригинальныйКомпонент) ? к.оригинальныйКомпонент : к.GetComponent(тип)))
+                .Where(к => к != null).ToArray();
+            if (части.Length == 0) continue;
+            if (сложные.Contains(тип.Name))
+            {
+                оригиналы.Add((тип, части, null, null));
+                continue;
+            }
+            var данные = new SerializedObject(части);
+            var поля = new System.Collections.Generic.List<SerializedProperty>();
+            SerializedProperty настройка = данные.GetIterator();
+            for (bool есть = настройка.NextVisible(true); есть; есть = настройка.NextVisible(false))
+            {
+                if (настройка.propertyPath == "m_Material" &&
+                    (target is Коллайдер3D && typeof(Collider).IsAssignableFrom(тип) ||
+                     target is Коллайдер2D && typeof(Collider2D).IsAssignableFrom(тип))) continue;
+                if (ЕстьНастройкаUnity(настройка, тип.Name, занятые)) поля.Add(настройка.Copy());
+            }
+            if (поля.Count > 0) оригиналы.Add((тип, части, данные, поля));
+            else данные.Dispose();
+        }
+        if (свои.Count == 0 && оригиналы.Count == 0 && !ЕстьДополнительныеНастройки) return;
 
         string ключ = "Runity.Прочее." + target.GetType().Name;
         bool открыто = SessionState.GetBool(ключ, false);
         bool новое = EditorGUILayout.Foldout(открыто, new GUIContent("Прочее", "Все остальные настройки: этого компонента и компонентов Unity, на которых он построен"), true);
         if (новое != открыто) SessionState.SetBool(ключ, новое);
-        if (!новое) return;
+        if (!новое)
+        {
+            foreach (var оригинал in оригиналы) оригинал.данные?.Dispose();
+            return;
+        }
 
         EditorGUI.indentLevel++;
         if (свои.Count > 0)
@@ -324,13 +351,10 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         }
 
         ОтрисоватьДополнительно();
-        System.Collections.Generic.HashSet<string> занятые = ЗанятыеНастройки();
-        foreach (Type тип in оригиналы)
+        foreach (var оригинал in оригиналы)
         {
-            UnityEngine.Object[] части = components.Select(к => (UnityEngine.Object)
-                (тип.IsInstanceOfType(к.оригинальныйКомпонент) ? к.оригинальныйКомпонент : к.GetComponent(тип)))
-                .Where(к => к != null).ToArray();
-            if (части.Length == 0) continue;
+            Type тип = оригинал.тип;
+            var части = оригинал.части;
 
             Пробел();
             string русское = ОписаниеНастроек.Компонент(тип.Name) ?? (АналогиRunity.Аналог(тип) is Type аналог ? ObjectNames.NicifyVariableName(аналог.Name) : ObjectNames.NicifyVariableName(тип.Name));
@@ -345,34 +369,44 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
                 continue;
             }
 
-            SerializedObject данные = new SerializedObject(части);
-            данные.Update();
-            SerializedProperty настройка = данные.GetIterator();
-            for (bool есть = настройка.NextVisible(true); есть; есть = настройка.NextVisible(false))
-            {
-                if (настройка.name == "m_Script" || настройка.name == "m_ObjectHideFlags") continue;
-                if (настройка.propertyPath == "m_Material" &&
-                    (target is Коллайдер3D && typeof(Collider).IsAssignableFrom(тип) ||
-                     target is Коллайдер2D && typeof(Collider2D).IsAssignableFrom(тип))) continue;
+            foreach (var настройка in оригинал.поля)
                 НастройкаUnity(настройка, тип.Name, занятые);
-            }
-            данные.ApplyModifiedProperties();
+            оригинал.данные.ApplyModifiedProperties();
+            оригинал.данные.Dispose();
         }
         EditorGUI.indentLevel--;
     }
 
     // Настройка компонента Unity с понятным русским названием и описанием. Составные настройки (цвета кнопки, пределы шарнира)
     // раскрываются по частям, чтобы и внутри всё было по-русски. События и списки рисуются как в Unity
+    // Проверяем те же условия, что при рисовании, до создания заголовка.
+    static bool ЕстьНастройкаUnity(SerializedProperty настройка, string компонент, System.Collections.Generic.HashSet<string> занятые)
+    {
+        if (настройка.name == "m_Script" || настройка.name == "m_ObjectHideFlags" ||
+            (компонент == "AudioListener" && настройка.name == "m_Enabled")) return false;
+        string ключ = компонент + "|" + настройка.propertyPath;
+        if (занятые.Contains(ключ) || ОписаниеНастроек.Найти(компонент, настройка.displayName).имя == null) return false;
+        if (!СоставнаяНастройка(настройка)) return !занятые.Any(з => з.StartsWith(ключ + "."));
+        var часть = настройка.Copy();
+        var конец = настройка.GetEndProperty();
+        for (bool есть = часть.NextVisible(true); есть && !SerializedProperty.EqualContents(часть, конец); есть = часть.NextVisible(false))
+            if (ЕстьНастройкаUnity(часть, компонент, занятые)) return true;
+        return false;
+    }
+
+    static bool СоставнаяНастройка(SerializedProperty настройка) =>
+        настройка.propertyType == SerializedPropertyType.Generic && !настройка.isArray && настройка.hasVisibleChildren
+        && настройка.FindPropertyRelative("m_PersistentCalls") == null;
+
     static void НастройкаUnity(SerializedProperty настройка, string компонент, System.Collections.Generic.HashSet<string> занятые)
     {
         // То, что уже показано среди главных полей компонента Runity, второй раз не показываем
         string ключ = компонент + "|" + настройка.propertyPath;
-        if (занятые.Contains(ключ)) return;
+        if (!ЕстьНастройкаUnity(настройка, компонент, занятые)) return;
         var (имя, описание) = ОписаниеНастроек.Найти(компонент, настройка.displayName);
         if (имя == null) return;
         GUIContent подпись = new GUIContent(имя, описание);
-        bool составная = настройка.propertyType == SerializedPropertyType.Generic && !настройка.isArray && настройка.hasVisibleChildren
-            && настройка.FindPropertyRelative("m_PersistentCalls") == null;
+        bool составная = СоставнаяНастройка(настройка);
         if (!составная)
         {
             // Вектор или цвет: его части (x, y, z) могли быть изменены главным полем

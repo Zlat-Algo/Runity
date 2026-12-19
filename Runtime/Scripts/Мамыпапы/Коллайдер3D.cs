@@ -84,6 +84,7 @@ public class Коллайдер3D : RunityComponent
 #if UNITY_EDITOR
 internal abstract class ИнспекторКоллайдера3D<T> : RunityEditor<T> where T : Коллайдер3D
 {
+    protected override bool ЕстьДополнительныеНастройки => true;
     protected override void ОтрисоватьДополнительно()
     {
         Синхрополе("Материал", x => x.материал, (title, value) => ПолеФизическогоМатериала(title, value), записатьОбёртку: true);

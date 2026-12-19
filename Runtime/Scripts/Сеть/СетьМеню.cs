@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // Готовые сетевые объекты в меню Hierarchy - Runity - Сеть
 internal static class СетьМеню
 {
-    [MenuItem("GameObject/Runity/Сеть/Сеть с меню", false, 103)]
+    [MenuItem("GameObject/Runity/Сеть/Сеть с меню", false, -329)]
     static void СетьСМеню(MenuCommand команда)
     {
         GameObject объект = new GameObject("Сеть");
@@ -80,7 +80,7 @@ internal static class СетьМеню
         данные.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    [MenuItem("GameObject/Runity/3D/Игроки/Сетевой игрок", false, -38)]
+    [MenuItem("GameObject/Runity/3D/Игроки/Сетевой игрок", false, -421)]
     static void СетевойИгрок(MenuCommand команда)
     {
         GameObject игрок = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -99,7 +99,7 @@ internal static class СетьМеню
         EditorUtility.DisplayDialog("Сетевой игрок", "Перетащите этого игрока в окно Project, чтобы получился образец (префаб), удалите его со сцены и укажите образец в поле «Игрок» у Сети", "Понятно");
     }
 
-    [MenuItem("GameObject/Runity/Сеть/Чат", false, 103)]
+    [MenuItem("GameObject/Runity/Сеть/Чат", false, -329)]
     static void Чат(MenuCommand команда)
     {
         RunityCustomObjects.СоздатьПанель(команда);
