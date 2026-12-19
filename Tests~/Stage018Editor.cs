@@ -28,17 +28,12 @@ public static class Stage018Editor
         try
         {
             window.Новая(6, 5);
-            Check(!(bool)Call(window, "НуженПроект"), "Один слой сохраняется в PNG");
-            Set(window, "путь", Folder + "/Plain.png");
             Get<Color32[]>(window, "пиксели")[7] = new Color32(255, 0, 0, 255);
-            Check((bool)Call(window, "Сохранить", false), "Сохранение PNG");
-            Check(File.Exists(Folder + "/Plain.png") && !File.Exists(Folder + "/Plain.runityimage.json"), "Формат PNG");
+            Call(window, "ЗаписатьИзображение", Folder + "/Plain.png", true);
+            Check(File.Exists(Folder + "/Plain.png"), "Формат PNG");
             Get<Color32[]>(window, "пиксели")[7] = new Color32(0, 255, 0, 255);
-            Check((bool)Call(window, "Сохранить", false), "Повторная запись PNG");
-
             Call(window, "ДобавитьСлой", false);
             Call(window, "ДобавитьКадр");
-            Check((bool)Call(window, "НуженПроект"), "Слои и кадры требуют проекта");
             var layers = Get<IList>(window, "слои");
             object hidden = layers[1];
             hidden.GetType().GetField("виден").SetValue(hidden, false);
@@ -69,15 +64,11 @@ public static class Stage018Editor
             Call(window, "Отменить");
             Check(Get<Color32[]>(window, "пиксели")[0].a == 0, "Отмена редактирования после просмотра");
 
-            Set(window, "путьПроекта", Folder + "/Layers.runityimage.json");
-            Check((bool)Call(window, "Сохранить", false), "Сохранение редактируемого проекта");
-            Check(File.Exists(Folder + "/Layers.runityimage.json") && File.Exists(Folder + "/Layers.runityimage.png"), "Файлы проекта");
-            Call(window, "ЗаписатьКадры", Folder + "/Animation.png");
+            Call(window, "ЗаписатьИзображение", Folder + "/Animation.png", true);
             var sprites = AssetDatabase.LoadAllAssetsAtPath(Folder + "/Animation.png").OfType<Sprite>().OrderBy(s => s.name).ToArray();
             Check(sprites.Length == 2 && sprites[0].name == "Кадр_001" && sprites[1].name == "Кадр_002", "Нарезка кадров Unity");
             Check(sprites[0].rect == new Rect(0, 0, 6, 5) && sprites[1].rect == new Rect(6, 0, 6, 5), "Области спрайтов");
-            Check(File.Exists(Folder + "/Animation.frames.json"), "Длительности атласа");
-            Check((AssetImporter.GetAtPath(Folder + "/Animation.png") as TextureImporter).spriteImportMode == SpriteImportMode.Multiple, "Режим Multiple");
+            Check(ДанныеPNG.Прочитать(File.ReadAllBytes(Folder + "/Animation.png")) != null, "Данные кадров в PNG");
         }
         finally { Object.DestroyImmediate(window); }
     }
@@ -118,6 +109,7 @@ public static class Stage018Editor
             AssetDatabase.CreateFolder("Assets", "__Runity018");
             Images();
             WindAndMenus();
+            AssetDatabase.DeleteAsset(Folder);
             Debug.Log("RUNITY_STAGE018_EDITOR_PASS");
             EditorApplication.Exit(0);
         }

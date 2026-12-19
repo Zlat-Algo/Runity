@@ -25,7 +25,7 @@ assert all(priorities[i + 1] - last_priorities[i] < 10 for i in (0, 1, 3, 4, 5))
 for suffix in ("Создать папку", "Создать скрипт", "Создать префаб",
                "Сцены/Создать сцену", "Материалы/Создать материал",
                "Игровые данные/Создать вещь", "Изображения/Создать",
-               "Звук/Открыть редактор звука", "Персонажи/Создать манекен"):
+               "Звук/Открыть редактор звука"):
     assert f"Assets/Runity/{suffix}" in paths, suffix
 assert any(p.startswith("Assets/Create/Runity/") for p in paths)
 assert "Runity/Диалоги/Собеседник" not in src

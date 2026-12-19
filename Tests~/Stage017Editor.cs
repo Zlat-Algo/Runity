@@ -110,14 +110,14 @@ public static class Stage017Editor
             layer.GetType().GetField("имя").SetValue(layer, "Блики");
             layer.GetType().GetField("виден").SetValue(layer, false);
             layer.GetType().GetField("прозрачность").SetValue(layer, .42f);
-            Set(window, "путьПроекта", Folder + "/Анимация.runityimage.json");
-            Check((bool)Call(window, "СохранитьПроект", false), "Сохранение проекта");
+            Call(window, "ЗаписатьИзображение", Folder + "/Анимация.png", true);
             Call(window, "ДобавитьКадр");
             Call(window, "Отменить");
             Check(Get<System.Collections.Generic.List<float>>(window, "длительности").Count == 2, "Отмена кадра");
             Call(window, "Повторить");
             Check(Get<System.Collections.Generic.List<float>>(window, "длительности").Count == 3, "Повтор кадра");
-            Call(window, "ПрочитатьПроект", Folder + "/Анимация.runityimage.json");
+            window.DiscardChanges();
+            Call(window, "ЗагрузитьАссет", AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "/Анимация.png"));
             Check(Get<System.Collections.Generic.List<float>>(window, "длительности").Count == 2, "Повторное открытие кадров");
             Check(Mathf.Abs(Get<System.Collections.Generic.List<float>>(window, "длительности")[1] - .37f) < .001f, "Длительность кадра");
             layer = Get<System.Collections.IList>(window, "слои")[1];
@@ -144,6 +144,7 @@ public static class Stage017Editor
             WaterAndWind();
             Menus();
             ImageProject();
+            AssetDatabase.DeleteAsset(Folder);
             Debug.Log("RUNITY_STAGE017_PASS");
             EditorApplication.Exit(0);
         }

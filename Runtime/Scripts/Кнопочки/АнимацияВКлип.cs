@@ -50,13 +50,14 @@ public static class АнимацияВКлип
         EditorCurveBinding привязка = EditorCurveBinding.PPtrCurve("", дляЧего, "m_Sprite");
 
         ObjectReferenceKeyframe[] ключи = new ObjectReferenceKeyframe[кадры.Count + 1];
-        float длительностьКадра = 1f / анимация.кадровВСекунду;
+        float время = 0;
         for (int i = 0; i < кадры.Count; i++)
         {
-            ключи[i] = new ObjectReferenceKeyframe { time = i * длительностьКадра, value = кадры[i] };
+            ключи[i] = new ObjectReferenceKeyframe { time = время, value = кадры[i] };
+            время += анимация.ДлительностьКадра(i);
         }
         // Последний кадр должен показываться столько же, сколько остальные
-        ключи[кадры.Count] = new ObjectReferenceKeyframe { time = кадры.Count * длительностьКадра, value = кадры[кадры.Count - 1] };
+        ключи[кадры.Count] = new ObjectReferenceKeyframe { time = время, value = кадры[кадры.Count - 1] };
 
         AnimationUtility.SetObjectReferenceCurve(клип, привязка, ключи);
 

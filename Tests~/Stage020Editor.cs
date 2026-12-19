@@ -42,27 +42,15 @@ public static class Stage020Editor
 
     static void Mannequin()
     {
-        const string folder = "Assets/__Runity020";
-        Check(!AssetDatabase.IsValidFolder(folder), "Проверочная папка уже есть");
-        AssetDatabase.CreateFolder("Assets", "__Runity020");
-        try
-        {
-            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-            int roots = scene.rootCount;
-            Selection.activeObject = AssetDatabase.LoadAssetAtPath<Object>(folder);
-            typeof(МанекенRunity).GetMethod("СоздатьМанекенИзProject", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(folder + "/Манекен.prefab");
-            Check(prefab != null && prefab.GetComponent<АниматорИгрока>() != null, "Префаб манекена");
-            Check(scene.rootCount == roots, "Текущая сцена не изменилась");
-        }
-        finally { AssetDatabase.DeleteAsset(folder); }
+        Check(typeof(МанекенRunity).GetMethod("СоздатьМанекенИзProject", BindingFlags.Static | BindingFlags.NonPublic) == null,
+            "Отдельная команда Project удалена");
     }
 
     public static void Run()
     {
         try
         {
-            Check(Application.isBatchMode && Application.dataPath.Contains("Runity-1136"), "Нужен проверочный проект");
+            Check(Application.isBatchMode && Application.dataPath.Contains("Runity-1134-Verify"), "Нужен проверочный проект");
             Directions();
             Mannequin();
             Debug.Log("RUNITY_STAGE020_EDITOR_PASS");

@@ -12,7 +12,7 @@ create = sorted(set(int(x) for x in re.findall(r'\[MenuItem\("Assets/Create/Runi
 assert project and max(project) < 0
 assert create and all(b-a < 10 for a,b in zip(create,create[1:]))
 assert 'Assets/Runity/Сцены/Создать экран загрузки' in sources
-assert 'PrefabUtility.SaveAsPrefabAsset(персонаж, путь)' in sources
+assert 'Assets/Runity/Персонажи/Создать манекен' not in sources
 assert 'Rigidbody|m_IsKinematic' in sources and 'Rigidbody|m_LinearDamping' in sources
 for name in ('ПовернутьНаправление', 'ПовернутьВолны', 'ПовернутьПеренос'):
     assert f'public void {name}(Дробное градусы)' in sources

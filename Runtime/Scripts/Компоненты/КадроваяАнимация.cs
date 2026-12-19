@@ -20,6 +20,23 @@ public class КадроваяАнимация : ScriptableObject
     [SerializeField, Min(0.01f), FormerlySerializedAs("framesPerSecond")]
     float _кадровВСекунду = 12f;
 
+    [SerializeField, HideInInspector]
+    List<float> _длительности = new List<float>();
+
+    // Исходные слои принадлежат этому же ассету. В сборке они не нужны.
+#if UNITY_EDITOR
+    [SerializeField, HideInInspector] byte[] _данныеРедактирования;
+    public byte[] данныеРедактирования { get => _данныеРедактирования; set => _данныеРедактирования = value; }
+#endif
+
+    /// <summary>Длительность кадра в секундах. Для старых анимаций используется частота кадров.</summary>
+    public float ДлительностьКадра(int номер) =>
+        _длительности != null && номер >= 0 && номер < _длительности.Count &&
+        !float.IsNaN(_длительности[номер]) && !float.IsInfinity(_длительности[номер]) && _длительности[номер] > 0
+            ? _длительности[номер] : 1f / кадровВСекунду;
+
+    public List<float> длительности => _длительности;
+
     [SerializeField, FormerlySerializedAs("loop")]
     bool _повторять = true;
 
@@ -173,7 +190,7 @@ internal class КадроваяАнимацияEditor : Editor
         EditorGUILayout.HelpBox("Анимация из кадров. Кадрами могут быть спрайты, отдельные картинки, спрайты из атласа или кадры гифки. Проигрывает её компонент Проигрыватель кадров", MessageType.None);
         EditorGUILayout.Space();
 
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("_кадровВСекунду"), new GUIContent("Кадров в секунду"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("_кадровВСекунду"), new GUIContent("Кадров в секунду", "Используется для кадров без заданной длительности"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_повторять"), new GUIContent("Повторять"));
         EditorGUILayout.Space();
 
@@ -294,23 +311,17 @@ internal class КадроваяАнимацияEditor : Editor
         }
 
         double сейчас = EditorApplication.timeSinceStartup;
-        double длительностьКадра = 1.0 / анимация.кадровВСекунду;
-
-        if (сейчас - времяПрошлогоКадра < длительностьКадра) return;
-
-        int шагов = Mathf.Max(1, (int)((сейчас - времяПрошлогоКадра) / длительностьКадра));
-        времяПрошлогоКадра += шагов * длительностьКадра;
-        кадрПросмотра += шагов;
-
-        if (анимация.повторять)
+        bool изменился = false;
+        // Ограничиваем число шагов после паузы редактора.
+        for (int шаг = 0; шаг < 10000 && сейчас - времяПрошлогоКадра >= анимация.ДлительностьКадра(кадрПросмотра); шаг++)
         {
-            кадрПросмотра %= количество;
+            времяПрошлогоКадра += анимация.ДлительностьКадра(кадрПросмотра);
+            изменился = true;
+            if (кадрПросмотра + 1 < количество) кадрПросмотра++;
+            else if (анимация.повторять) кадрПросмотра = 0;
+            else { просмотрИдёт = false; break; }
         }
-        else if (кадрПросмотра >= количество - 1)
-        {
-            кадрПросмотра = количество - 1;
-            просмотрИдёт = false;
-        }
+        if (!изменился) return;
 
         Repaint();
     }

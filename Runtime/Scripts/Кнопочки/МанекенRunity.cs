@@ -322,25 +322,6 @@ public static class МанекенRunity
         СвёрнутыеКомпоненты.Свернуть(персонаж);
     }
 
-    [MenuItem("Assets/Runity/Персонажи/Создать манекен", false, -884)]
-    static void СоздатьМанекенИзProject()
-    {
-        string папка = AssetDatabase.GetAssetPath(Selection.activeObject);
-        if (!AssetDatabase.IsValidFolder(папка)) папка = System.IO.Path.GetDirectoryName(папка)?.Replace('\\', '/');
-        if (string.IsNullOrEmpty(папка) || !(папка == "Assets" || папка.StartsWith("Assets/")))
-            папка = "Assets";
-        string путь = AssetDatabase.GenerateUniqueAssetPath(папка + "/Манекен.prefab");
-        var сцена = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
-        try
-        {
-            GameObject персонаж = СоздатьВнутри(ВидПерсонажа.МанекенМужчина, null, null, сцена);
-            if (персонаж == null) return;
-            GameObject префаб = PrefabUtility.SaveAsPrefabAsset(персонаж, путь);
-            if (префаб != null) ProjectWindowUtil.ShowCreatedAsset(префаб);
-        }
-        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(сцена); }
-    }
-
     [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-мужчина", false, -400)]
     static void СоздатьМанекена2(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.МанекенМужчина);
     [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-женщина", false, -400)]

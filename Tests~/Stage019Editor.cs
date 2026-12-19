@@ -62,10 +62,9 @@ public static class Stage019Editor
         try
         {
             window.Новая(6, 5);
-            Set(window, "путь", Folder + "/Plain.png");
             var transparent = new Color32(11, 22, 33, 0);
             Get<Color32[]>(window, "пиксели")[0] = transparent;
-            Check((bool)Call(window, "Сохранить", false), "PNG");
+            Call(window, "ЗаписатьИзображение", Folder + "/Plain.png", true);
             var texture = new Texture2D(2, 2);
             try
             {
@@ -76,14 +75,10 @@ public static class Stage019Editor
 
             Call(window, "ДобавитьКадр");
             Get<Color32[]>(window, "пиксели")[3] = new Color32(255, 0, 0, 255);
-            Set(window, "путьПроекта", Folder + "/Animation.runityimage.json");
-            Check((bool)Call(window, "Сохранить", false), "Запись проекта");
-            Call(window, "ЗаписатьКадры", Folder + "/Export.png");
-            Call(window, "ПрочитатьПроект", Folder + "/Animation.runityimage.json");
-            Check(Get<IList>(window, "длительности").Count == 2 && Get<IList>(window, "слои").Count == 1, "Открытие проекта");
-            Call(window, "ПрочитатьПроект", Folder + "/Export.frames.json");
-            Check(Get<IList>(window, "длительности").Count == 2 && Get<IList>(window, "слои").Count == 1, "Импорт кадров");
-            Check(Get<string>(window, "путьПроекта") == null && Get<bool>(window, "изменено"), "Экспорт не перезаписывается");
+            Call(window, "ЗаписатьИзображение", Folder + "/Export.png", true);
+            window.DiscardChanges();
+            Call(window, "ЗагрузитьАссет", AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "/Export.png"));
+            Check(Get<IList>(window, "длительности").Count == 2 && Get<IList>(window, "слои").Count == 1, "Открытие кадров");
             Call(window, "ВыбратьКадрИСлой", 1, 0);
             Check(Get<Color32[]>(window, "пиксели")[3].r == 255, "Пиксели кадра");
             string wrong = Folder + "/Wrong.json";
@@ -99,10 +94,11 @@ public static class Stage019Editor
     {
         try
         {
-            Check(Application.isBatchMode && Application.dataPath.Contains("Runity-1135"), "Нужен отдельный проверочный проект");
+            Check(Application.isBatchMode && Application.dataPath.Contains("Runity-1134-Verify"), "Нужен отдельный проверочный проект");
             Check(!AssetDatabase.IsValidFolder(Folder), "Папка уже существует");
             AssetDatabase.CreateFolder("Assets", "__Runity019");
             Water(); Images();
+            AssetDatabase.DeleteAsset(Folder);
             Debug.Log("RUNITY_STAGE019_EDITOR_PASS");
             EditorApplication.Exit(0);
         }

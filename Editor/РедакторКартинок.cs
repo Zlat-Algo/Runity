@@ -84,10 +84,10 @@ public partial class РедакторКартинок : EditorWindow
     int размерШирина, размерВысота;
 
     [MenuItem("Assets/Runity/Изображения/Редактировать", false, -899)]
-    static void ОткрытьДляВыбранной() => Открыть(Selection.activeObject as Texture2D ?? (Selection.activeObject as Sprite)?.texture);
+    static void ОткрытьДляВыбранной() => ОткрытьАссет(Selection.activeObject);
 
     [MenuItem("Assets/Runity/Изображения/Редактировать", true)]
-    static bool МожноОткрыть() => Selection.activeObject is Texture2D || Selection.activeObject is Sprite;
+    static bool МожноОткрыть() => Selection.activeObject is Texture2D || Selection.activeObject is Sprite || Selection.activeObject is КадроваяАнимация;
 
     [MenuItem("Runity/Редакторы/Редактор картинок", false, 49)]
     static void ОткрытьПустой() => Открыть(null);
@@ -150,16 +150,7 @@ public partial class РедакторКартинок : EditorWindow
 
     void Загрузить(Texture2D картинка)
     {
-        if (изменено && !EditorUtility.DisplayDialog("Редактор картинок", "Изменения в текущей картинке не сохранены. Открыть другую?", "Открыть", "Отмена")) return;
-        Texture2D копия = УдалениеФона.Прочитать(картинка);
-        исходная = картинка;
-        путь = AssetDatabase.GetAssetPath(картинка);
-        Установить(копия.width, копия.height, копия.GetPixels32());
-        СброситьПроект();
-        DestroyImmediate(копия);
-        ОчиститьИсторию();
-        изменено = false;
-        ВписатьВОкно();
+        ЗагрузитьАссет(картинка);
     }
 
     /// <summary>
@@ -169,6 +160,8 @@ public partial class РедакторКартинок : EditorWindow
     {
         if (!РазмерПроектаДопустим(ширина, высота, 1, 1))
         { ShowNotification(new GUIContent("Слишком большой холст")); return; }
+        СброситьЦель();
+        открытыйОбъект = null;
         исходная = null;
         путь = null;
         Установить(ширина, высота, new Color32[ширина * высота]);
@@ -196,8 +189,9 @@ public partial class РедакторКартинок : EditorWindow
     {
         if (ш == 0) return;
         Rect место = областьХолста.width > 10 && областьХолста.height > 10
-            ? областьХолста : new Rect(0, 0, Mathf.Max(10, position.width - 182), Mathf.Max(10, position.height - 130));
-        масштаб = Mathf.Max(0.05f, Mathf.Min(место.width / ш, место.height / в));
+            ? областьХолста : new Rect(0, 0, Mathf.Max(10, position.width - 100 - (показыватьПредпросмотр ? 140 : 0)),
+                Mathf.Max(10, position.height - 130 - (панельОткрыта ? 100 : 0)));
+        масштаб = Mathf.Max(0.05f, Mathf.Min(место.width / (ш * (ПовторX ? 3 : 1)), место.height / (в * (ПовторY ? 3 : 1))));
         if (масштаб > 1) масштаб = Mathf.Min(64, Mathf.Floor(масштаб));
         сдвиг = Vector2.zero;
     }
@@ -226,17 +220,16 @@ public partial class РедакторКартинок : EditorWindow
             return;
         }
         ПанельНастроек();
-        ПанельПроекта();
+        ПанельЦветов();
         EditorGUILayout.BeginHorizontal();
-        прокруткаИнструментов = EditorGUILayout.BeginScrollView(прокруткаИнструментов, false, true, GUILayout.Width(172), GUILayout.ExpandHeight(true));
         ПанельИнструментов();
-        ПанельПалитры();
-        EditorGUILayout.EndScrollView();
         Rect место = GUILayoutUtility.GetRect(10, 10, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
         if (играет && Event.current.type == EventType.MouseDown && место.Contains(Event.current.mousePosition))
         { ОстановитьПросмотр(); нужноОбновитьХолст = true; }
         Холст(место);
+        if (показыватьПредпросмотр) ПанельПредпросмотра();
         EditorGUILayout.EndHorizontal();
+        ПанельПроекта();
         СтрокаСостояния();
     }
 
@@ -258,51 +251,6 @@ public partial class РедакторКартинок : EditorWindow
         EditorGUILayout.EndHorizontal();
     }
 
-    void ВерхняяПанель()
-    {
-        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-        Texture2D выбрана = (Texture2D)EditorGUILayout.ObjectField(исходная, typeof(Texture2D), false, GUILayout.Width(142));
-        if (выбрана != исходная && выбрана != null) Загрузить(выбрана);
-        if (GUILayout.Button("Новая", EditorStyles.toolbarButton)) ОткрытьНовую();
-        if (GUILayout.Button("Открыть проект", EditorStyles.toolbarButton)) ОткрытьПроект();
-        using (new EditorGUI.DisabledScope(!холстВРазметке))
-        {
-            if (GUILayout.Button(new GUIContent("Сохранить", "Ctrl+S"), EditorStyles.toolbarButton)) Сохранить(false);
-            if (GUILayout.Button("Как...", EditorStyles.toolbarButton)) Сохранить(true);
-            using (new EditorGUI.DisabledScope(отмена.Count == 0))
-                if (GUILayout.Button(new GUIContent("↶", "Отменить (Ctrl+Z)"), EditorStyles.toolbarButton, GUILayout.Width(26))) Отменить();
-            using (new EditorGUI.DisabledScope(повтор.Count == 0))
-                if (GUILayout.Button(new GUIContent("↷", "Повторить (Ctrl+Y)"), EditorStyles.toolbarButton, GUILayout.Width(26))) Повторить();
-        }
-        GUILayout.FlexibleSpace();
-        if (GUILayout.Button(new GUIContent("Атлас", "Собрать атлас из картинок в Project"), EditorStyles.toolbarButton))
-            EditorApplication.ExecuteMenuItem("Runity/Редакторы/Атлас картинок");
-        EditorGUILayout.EndHorizontal();
-
-        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-        using (new EditorGUI.DisabledScope(!холстВРазметке))
-        {
-            if (GUILayout.Button("Картинка", EditorStyles.toolbarDropDown)) МенюКартинки();
-            if (GUILayout.Button("Выделение", EditorStyles.toolbarDropDown)) МенюВыделения();
-            GUILayout.FlexibleSpace();
-            сеткаПикселей = GUILayout.Toggle(сеткаПикселей, new GUIContent("Сетка", "Сетка пикселей при приближении"), EditorStyles.toolbarButton);
-            if (GUILayout.Button(new GUIContent("1:1", "Масштаб 100% (1)"), EditorStyles.toolbarButton)) { масштаб = 1; сдвиг = Vector2.zero; }
-            if (GUILayout.Button(new GUIContent("Вписать", "Показать картинку целиком (0)"), EditorStyles.toolbarButton)) ВписатьВОкно();
-        }
-        EditorGUILayout.EndHorizontal();
-        if (созданиеВРазметке) ПанельСоздания();
-        if (размерВРазметке)
-        {
-            EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
-            размерШирина = EditorGUILayout.IntField("Ширина", размерШирина);
-            размерВысота = EditorGUILayout.IntField("Высота", размерВысота);
-            if (GUILayout.Button("Растянуть")) { ИзменитьРазмер(размерШирина, размерВысота, true); показатьРазмер = false; }
-            if (GUILayout.Button("Холст")) { ИзменитьРазмер(размерШирина, размерВысота, false); показатьРазмер = false; }
-            if (GUILayout.Button("×", GUILayout.Width(22))) показатьРазмер = false;
-            EditorGUILayout.EndHorizontal();
-        }
-    }
-
     static readonly (ИнструментКартинки инструмент, string надпись, string подсказка)[] кнопки =
     {
         (ИнструментКартинки.Кисть, "Кисть", "Мягкая кисть (B). Правая кнопка мыши рисует вторым цветом"),
@@ -320,76 +268,6 @@ public partial class РедакторКартинок : EditorWindow
         (ИнструментКартинки.Рука, "Рука", "Двигает вид (H или зажатое колёсико). Колёсико - приближение"),
     };
 
-    void ПанельИнструментов()
-    {
-        for (int i = 0; i < кнопки.Length; i += 2)
-        {
-            EditorGUILayout.BeginHorizontal();
-            for (int j = i; j < Mathf.Min(i + 2, кнопки.Length); j++)
-            {
-                var кнопка = кнопки[j];
-                bool выбран = инструмент == кнопка.инструмент;
-                if (GUILayout.Toggle(выбран, new GUIContent(кнопка.надпись, кнопка.подсказка), EditorStyles.miniButton, GUILayout.Width(70)) && !выбран)
-                    ВыбратьИнструмент(кнопка.инструмент);
-            }
-            EditorGUILayout.EndHorizontal();
-        }
-    }
-
-    void ПанельПалитры()
-    {
-        EditorGUILayout.Space(4);
-        EditorGUILayout.BeginHorizontal();
-        EditorGUILayout.LabelField("Палитра", EditorStyles.miniBoldLabel, GUILayout.Width(83));
-        if (GUILayout.Button(new GUIContent("+", "Добавить основной цвет в палитру"), EditorStyles.miniButton, GUILayout.Width(24)))
-        {
-            if (!палитра.Contains(основной))
-            {
-                if (палитра.Count == 16) палитра.RemoveAt(8);
-                палитра.Add(основной);
-            }
-        }
-        EditorGUILayout.EndHorizontal();
-        // Постоянное количество ячеек предотвращает расхождение Layout/Repaint.
-        for (int row = 0; row < 2; row++)
-        {
-            EditorGUILayout.BeginHorizontal();
-            for (int col = 0; col < 8; col++)
-            {
-                int i = row * 8 + col;
-                Rect r = GUILayoutUtility.GetRect(15, 17, GUILayout.Width(15), GUILayout.Height(17));
-                if (i >= палитра.Count) continue;
-                Color c = палитра[i];
-                if (Event.current.type == EventType.Repaint)
-                {
-                    EditorGUI.DrawRect(r, Color.gray);
-                    EditorGUI.DrawRect(new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), c);
-                }
-                GUI.Label(r, new GUIContent("", "Цвет: ЛКМ — основной, ПКМ — второй"));
-                if (Event.current.type == EventType.MouseDown && r.Contains(Event.current.mousePosition))
-                {
-                    if (Event.current.button == 0) основной = c;
-                    else if (Event.current.button == 1) второй = c;
-                    else continue;
-                    Event.current.Use();
-                    Repaint();
-                }
-            }
-            EditorGUILayout.EndHorizontal();
-        }
-        EditorGUILayout.Space(4);
-        EditorGUILayout.LabelField("Предпросмотр", EditorStyles.miniBoldLabel);
-        Rect preview = GUILayoutUtility.GetRect(128, 76, GUILayout.Width(140), GUILayout.Height(76));
-        if (Event.current.type == EventType.Repaint && холст != null)
-        {
-            if (нужноОбновитьХолст) { холст.SetPixels32(СобратьКадр(КадрДляПросмотра)); холст.Apply(false); нужноОбновитьХолст = false; }
-            float ratio = Mathf.Min(1, Mathf.Min(preview.width / ш, preview.height / в));
-            Rect r = new Rect(preview.center.x - ш * ratio / 2, preview.center.y - в * ratio / 2, ш * ratio, в * ratio);
-            УдалениеФона.Шахматка(r, 4);
-            GUI.DrawTexture(r, холст, ScaleMode.StretchToFill, true);
-        }
-    }
-
     void ВыбратьИнструмент(ИнструментКартинки новый)
     {
         if (новый == инструмент || рисуем) return;
@@ -398,42 +276,6 @@ public partial class РедакторКартинок : EditorWindow
         else размерДругих = размер;
         инструмент = новый;
         размер = новый == ИнструментКартинки.Карандаш ? размерКарандаша : размерДругих;
-    }
-
-    void ПанельНастроек()
-    {
-        float ширинаПодписи = EditorGUIUtility.labelWidth;
-        EditorGUIUtility.labelWidth = 65;
-        EditorGUILayout.BeginHorizontal();
-        основной = EditorGUILayout.ColorField(new GUIContent("Цвет", "Основной цвет (левая кнопка мыши)"), основной, GUILayout.Width(135));
-        второй = EditorGUILayout.ColorField(new GUIContent("Второй", "Второй цвет (правая кнопка мыши)"), второй, GUILayout.Width(135));
-        if (GUILayout.Button(new GUIContent("⇄", "Поменять цвета местами (X)"), EditorStyles.miniButton, GUILayout.Width(24))) (основной, второй) = (второй, основной);
-        GUILayout.FlexibleSpace();
-        EditorGUILayout.EndHorizontal();
-
-        EditorGUILayout.BeginHorizontal();
-        bool кистевой = инструментВРазметке == ИнструментКартинки.Кисть || инструментВРазметке == ИнструментКартинки.Ластик || инструментВРазметке == ИнструментКартинки.Карандаш
-            || инструментВРазметке == ИнструментКартинки.Линия || инструментВРазметке == ИнструментКартинки.Прямоугольник || инструментВРазметке == ИнструментКартинки.Овал;
-        if (кистевой)
-        {
-            размер = EditorGUILayout.Slider(new GUIContent("Размер", "Толщина в пикселях. [ и ] - меньше и больше"), размер, 1, 300, GUILayout.MinWidth(160));
-            if (инструментВРазметке != ИнструментКартинки.Карандаш)
-                жёсткость = EditorGUILayout.Slider(new GUIContent("Жёсткость", "0 — мягкий край, 1 — чёткий"), жёсткость, 0, 1, GUILayout.MinWidth(160));
-            непрозрачность = EditorGUILayout.Slider(new GUIContent("Сила", "Непрозрачность мазка"), непрозрачность, 0.01f, 1, GUILayout.MinWidth(150));
-            if (инструментВРазметке == ИнструментКартинки.Прямоугольник || инструментВРазметке == ИнструментКартинки.Овал)
-                залитыеФигуры = EditorGUILayout.ToggleLeft(new GUIContent("Залить", "Фигура залита цветом, а не только контур"), залитыеФигуры, GUILayout.Width(60));
-        }
-        else if (инструментВРазметке == ИнструментКартинки.Заливка)
-        {
-            допуск = EditorGUILayout.Slider(new GUIContent("Допуск", "Насколько цвет может отличаться, чтобы тоже залиться"), допуск, 0, 1);
-            непрозрачность = EditorGUILayout.Slider(new GUIContent("Сила", "Непрозрачность заливки"), непрозрачность, 0.01f, 1);
-            заливкаВезде = EditorGUILayout.ToggleLeft(new GUIContent("Везде", "Залить все пиксели такого цвета, а не только соседние"), заливкаВезде, GUILayout.Width(70));
-        }
-        else if (инструментВРазметке == ИнструментКартинки.Пипетка)
-            братьСоВсехСлоёв = EditorGUILayout.ToggleLeft(new GUIContent("Все слои", "Брать цвет с объединённого изображения"), братьСоВсехСлоёв, GUILayout.Width(100));
-        GUILayout.FlexibleSpace();
-        EditorGUILayout.EndHorizontal();
-        EditorGUIUtility.labelWidth = ширинаПодписи;
     }
 
     void СтрокаСостояния()
@@ -532,16 +374,27 @@ public partial class РедакторКартинок : EditorWindow
                 e.Use();
                 break;
             case EventType.MouseMove:
+                if (режимКартинки == РежимРедактораИзображений.Нормали && освещение) нужноОбновитьХолст = true;
                 Repaint();
                 break;
             case EventType.Repaint:
-                if (нужноОбновитьХолст) { холст.SetPixels32(СобратьКадр(КадрДляПросмотра)); холст.Apply(false); нужноОбновитьХолст = false; }
+                if (нужноОбновитьХолст) { холст.SetPixels32(ВидКадра(КадрДляПросмотра)); холст.Apply(false); нужноОбновитьХолст = false; }
                 // После BeginClip координаты события уже относятся к области отсечения.
                 Vector2 мышьВОбласти = e.mousePosition - место.position;
                 GUI.BeginClip(место);
                 Rect вОкне = new Rect(картинка.x - место.x, картинка.y - место.y, картинка.width, картинка.height);
-                УдалениеФона.Шахматка(Обрезать(вОкне, new Rect(0, 0, место.width, место.height)), 8);
-                GUI.DrawTexture(вОкне, холст, ScaleMode.StretchToFill, true);
+                Rect clip = new Rect(0, 0, место.width, место.height);
+                int nx = ПовторX ? 1 : 0, ny = ПовторY ? 1 : 0;
+                for (int y = -ny; y <= ny; y++)
+                    for (int x = -nx; x <= nx; x++)
+                    {
+                        Rect tile = new Rect(вОкне.x + x * вОкне.width, вОкне.y + y * вОкне.height, вОкне.width, вОкне.height);
+                        Rect visible = Обрезать(tile, clip);
+                        if (visible.width <= 0 || visible.height <= 0) continue;
+                        УдалениеФона.Шахматка(visible, 8);
+                        GUI.DrawTexture(tile, холст, ScaleMode.StretchToFill, true);
+                    }
+                if (nx != 0 || ny != 0) РамкаGUI(вОкне.min, вОкне.max, new Color(.3f, .7f, 1, .9f));
                 if (сеткаПикселей && масштаб >= 8) Сетка(вОкне, место);
                 НарисоватьВыделение(вОкне);
                 НарисоватьКурсор(вОкне, мышьВОбласти);
@@ -693,9 +546,9 @@ public partial class РедакторКартинок : EditorWindow
         if (e.button == 2 || инструмент == ИнструментКартинки.Рука) return;
         Vector2 точка = мышьВКартинке;
         if ((инструмент == ИнструментКартинки.Заливка || инструмент == ИнструментКартинки.Пипетка) &&
-            (точка.x < 0 || точка.y < 0 || точка.x >= ш || точка.y >= в)) return;
+            !КоординатыПикселя(Mathf.FloorToInt(точка.x), Mathf.FloorToInt(точка.y), out _)) return;
         bool правая = e.button == 1;
-        цветДействия = правая ? второй : основной;
+        цветДействия = ЦветДляРисования(правая ? второй : основной);
         начало = прошлая = точка;
         режимВыделения = e.shift ? 1 : e.alt ? 2 : 0;
 
@@ -710,7 +563,7 @@ public partial class РедакторКартинок : EditorWindow
         {
             case ИнструментКартинки.Заливка:
                 Запомнить();
-                Залить((int)точка.x, (int)точка.y, цветДействия, e.shift || заливкаВезде);
+                Залить(Mathf.FloorToInt(точка.x), Mathf.FloorToInt(точка.y), цветДействия, e.shift || заливкаВезде);
                 return;
             case ИнструментКартинки.Перо:
                 if (точкиКонтура.Count > 2 && (e.clickCount >= 2 || Vector2.Distance(точка, точкиКонтура[0]) * масштаб < 8)) { ЗамкнутьКонтур(); return; }
@@ -896,21 +749,20 @@ public partial class РедакторКартинок : EditorWindow
             for (int y = y0; y < y0 + р; y++)
                 for (int x = x0; x < x0 + р; x++)
                 {
-                    if (x < 0 || y < 0 || x >= ш || y >= в) continue;
+                    if (!КоординатыПикселя(x, y, out int i)) continue;
                     if (р > 2)
                     {
                         float dx = x + 0.5f - (x0 + р / 2f), dy = y + 0.5f - (y0 + р / 2f);
                         if (dx * dx + dy * dy > р * р / 4f + 0.25f) continue;
                     }
-                    int i = y * ш + x;
                     покрытие[i] = Mathf.Max(покрытие[i], непрозрачность);
                 }
             return;
         }
 
         float радиус = Mathf.Max(0.5f, размер / 2);
-        int xMin = Mathf.Max(0, Mathf.FloorToInt(центр.x - радиус)), xMax = Mathf.Min(ш - 1, Mathf.CeilToInt(центр.x + радиус));
-        int yMin = Mathf.Max(0, Mathf.FloorToInt(центр.y - радиус)), yMax = Mathf.Min(в - 1, Mathf.CeilToInt(центр.y + радиус));
+        int xMin = Mathf.FloorToInt(центр.x - радиус), xMax = Mathf.CeilToInt(центр.x + радиус);
+        int yMin = Mathf.FloorToInt(центр.y - радиус), yMax = Mathf.CeilToInt(центр.y + радиус);
         float твёрдо = радиус * Mathf.Clamp(жёсткость, 0, 0.999f);
         for (int y = yMin; y <= yMax; y++)
             for (int x = xMin; x <= xMax; x++)
@@ -919,7 +771,7 @@ public partial class РедакторКартинок : EditorWindow
                 if (d > радиус + 0.5f) continue;
                 float сила = d <= твёрдо ? 1 : 1 - Mathf.Clamp01((d - твёрдо) / (радиус - твёрдо + 0.5f));
                 сила = сила * сила * (3 - 2 * сила) * непрозрачность;
-                int i = y * ш + x;
+                if (!КоординатыПикселя(x, y, out int i)) continue;
                 if (сила > покрытие[i]) покрытие[i] = сила;
             }
     }
@@ -972,8 +824,8 @@ public partial class РедакторКартинок : EditorWindow
             Vector2 мин = Vector2.Min(а, б), макс = Vector2.Max(а, б);
             if (залитыеФигуры)
             {
-                for (int y = Mathf.Max(0, (int)мин.y); y < Mathf.Min(в, Mathf.CeilToInt(макс.y)); y++)
-                    for (int x = Mathf.Max(0, (int)мин.x); x < Mathf.Min(ш, Mathf.CeilToInt(макс.x)); x++)
+                for (int y = Mathf.FloorToInt(мин.y); y < Mathf.CeilToInt(макс.y); y++)
+                    for (int x = Mathf.FloorToInt(мин.x); x < Mathf.CeilToInt(макс.x); x++)
                     {
                         if (инструмент == ИнструментКартинки.Овал)
                         {
@@ -981,7 +833,7 @@ public partial class РедакторКартинок : EditorWindow
                             float dx = (x + 0.5f - ц.x) / Mathf.Max(0.5f, р.x), dy = (y + 0.5f - ц.y) / Mathf.Max(0.5f, р.y);
                             if (dx * dx + dy * dy > 1) continue;
                         }
-                        покрытие[y * ш + x] = непрозрачность;
+                        if (КоординатыПикселя(x, y, out int index)) покрытие[index] = непрозрачность;
                     }
             }
             else if (инструмент == ИнструментКартинки.Прямоугольник)
@@ -1008,8 +860,7 @@ public partial class РедакторКартинок : EditorWindow
 
     void Взять(Vector2 точка, bool второйЦвет)
     {
-        int x = Mathf.Clamp((int)точка.x, 0, ш - 1), y = Mathf.Clamp((int)точка.y, 0, в - 1);
-        int индекс = y * ш + x;
+        if (!КоординатыПикселя(Mathf.FloorToInt(точка.x), Mathf.FloorToInt(точка.y), out int индекс)) return;
         Color цвет = братьСоВсехСлоёв ? ЦветКадра(КадрДляПросмотра, индекс) : пиксели[индекс];
         if (второйЦвет) второй = цвет; else основной = цвет;
         Repaint();
@@ -1020,8 +871,8 @@ public partial class РедакторКартинок : EditorWindow
 
     void Залить(int x0, int y0, Color цвет, bool везде)
     {
-        if (x0 < 0 || y0 < 0 || x0 >= ш || y0 >= в) return;
-        Color32 образец = пиксели[y0 * ш + x0];
+        if (!КоординатыПикселя(x0, y0, out int start)) return;
+        Color32 образец = пиксели[start];
         bool[] залито = new bool[ш * в];
         if (везде)
         {
@@ -1030,17 +881,21 @@ public partial class РедакторКартинок : EditorWindow
         else
         {
             Stack<int> стек = new Stack<int>();
-            стек.Push(y0 * ш + x0);
+            bool[] посещены = new bool[ш * в];
+            void Добавить(int x, int y)
+            {
+                if (КоординатыПикселя(x, y, out int index) && !посещены[index])
+                { посещены[index] = true; стек.Push(index); }
+            }
+            Добавить(x0, y0);
             while (стек.Count > 0)
             {
                 int i = стек.Pop();
                 if (залито[i] || !Можно(i) || Разница(пиксели[i], образец) > допуск) continue;
                 залито[i] = true;
                 int x = i % ш, y = i / ш;
-                if (x > 0) стек.Push(i - 1);
-                if (x < ш - 1) стек.Push(i + 1);
-                if (y > 0) стек.Push(i - ш);
-                if (y < в - 1) стек.Push(i + ш);
+                Добавить(x - 1, y); Добавить(x + 1, y);
+                Добавить(x, y - 1); Добавить(x, y + 1);
             }
         }
         Color32 c = цвет;
@@ -1200,7 +1055,7 @@ public partial class РедакторКартинок : EditorWindow
     void ЗалитьВыделенное()
     {
         Запомнить();
-        Color32 c = основной;
+        Color32 c = ЦветДляРисования(основной);
         for (int i = 0; i < пиксели.Length; i++) if (Можно(i)) пиксели[i] = c;
         нужноОбновитьХолст = true;
         изменено = true;
@@ -1423,10 +1278,7 @@ public partial class РедакторКартинок : EditorWindow
             Array.IndexOf(путь.Split('/'), "..") < 0;
     }
 
-    bool Сохранить(bool как) => НуженПроект() ? СохранитьПроект(как) : СохранитьPNG(как);
-
-    bool НуженПроект() => !string.IsNullOrEmpty(путьПроекта) || слои.Count != 1 ||
-        длительности.Count != 1 || !слои[0].виден || слои[0].прозрачность != 1;
+    bool Сохранить(bool как) => СохранитьАссет(как);
 
     #endregion
 }
