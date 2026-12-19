@@ -140,9 +140,9 @@ public static class Stage015Editor
         if (menus != null)
         {
             var assets = menus.Invoke(null, new object[] { "Assets/Runity" }) as string[];
-            Check(assets != null && assets.Any(x => x.Contains("Создать/Скрипт")) &&
-                assets.Any(x => x.Contains("Создать/Сцены/Сцена")) && assets.Any(x => x.Contains("Действия/Изображения/Редактировать")),
-                "Создание и действия в одном контекстном меню");
+            Check(assets != null && assets.Any(x => x.Contains("Создать скрипт")) &&
+                assets.Any(x => x.Contains("Сцены/Создать сцену")) && assets.Any(x => x.Contains("Изображения/Редактировать")),
+                "Команды сгруппированы по ресурсам");
             var hierarchy = menus.Invoke(null, new object[] { "GameObject/Runity" }) as string[];
             Check(hierarchy != null && hierarchy.Any(x => x.Contains("Эффекты/Источник звука")) &&
                 !hierarchy.Any(x => x.Contains("Звук/Источник звука")), "Источник звука в эффектах");
