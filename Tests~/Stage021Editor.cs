@@ -121,6 +121,41 @@ public static class Stage021Editor
         finally { Object.DestroyImmediate(w); }
     }
 
+    static void NativeTexture()
+    {
+        string path = Folder + "/Native.asset";
+        var texture = new Texture2D(4, 2, TextureFormat.RGBA32, false);
+        texture.SetPixels32(Enumerable.Repeat(new Color32(20, 40, 60, 255), 8).ToArray()); texture.Apply();
+        AssetDatabase.CreateAsset(texture, path);
+        var sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), new Vector2(.5f, .5f));
+        sprite.name = "Левый"; AssetDatabase.AddObjectToAsset(sprite, texture);
+        AssetDatabase.SaveAssetIfDirty(sprite);
+        var textureId = Id(texture); var spriteId = Id(sprite);
+        var go = new GameObject("Ссылка");
+        go.AddComponent<SpriteRenderer>().sprite = sprite;
+        string prefab = Folder + "/NativeReference.prefab";
+        PrefabUtility.SaveAsPrefabAsset(go, prefab); Object.DestroyImmediate(go);
+        var w = ScriptableObject.CreateInstance<РедакторКартинок>();
+        try
+        {
+            Call(w, "ЗагрузитьАссет", sprite);
+            Call(w, "ДобавитьСлой", false);
+            Get<Color32[]>(w, "пиксели")[0] = new Color32(200, 1, 2, 255);
+            Check((bool)Call(w, "Сохранить", false), "Сохранение Unity-текстуры");
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            sprite = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Single();
+            Check(Id(texture) == textureId && Id(sprite) == spriteId, "ID Unity-текстуры и спрайта");
+            Check(texture.GetPixels32()[0].r == 200 && texture.GetPixels32()[2].r == 20, "Пиксели и соседняя область");
+            var reference = AssetDatabase.LoadAssetAtPath<GameObject>(prefab).GetComponent<SpriteRenderer>().sprite;
+            Check(reference != null && Id(reference) == spriteId, "Ссылка на Unity-спрайт");
+            Clean(w); Call(w, "ЗагрузитьАссет", sprite);
+            Call(w, "ВыбратьКадрИСлой", 0, 1);
+            Check(Get<IList>(w, "слои").Count == 2 && Get<Color32[]>(w, "пиксели")[0].r == 200, "Слои Unity-текстуры");
+        }
+        finally { Object.DestroyImmediate(w); }
+    }
+
     static void AtlasSlices()
     {
         string path = Folder + "/Atlas.png";
@@ -203,7 +238,7 @@ public static class Stage021Editor
             Check(Application.isBatchMode && Application.dataPath.Contains("Runity-1134-Verify"), "Нужен проверочный проект");
             Check(!AssetDatabase.IsValidFolder(Folder), "Проверочная папка уже существует");
             AssetDatabase.CreateFolder("Assets", "__Runity021");
-            try { Images(); AtlasSlices(); TilesAndModes(); Legacy(); GifFrames(); }
+            try { Images(); AtlasSlices(); NativeTexture(); TilesAndModes(); Legacy(); GifFrames(); }
             finally { AssetDatabase.DeleteAsset(Folder); }
             Check(!typeof(МанекенRunity).GetMethod("СоздатьМанекенИзProject", BindingFlags.Static | BindingFlags.NonPublic)?.IsDefined(typeof(MenuItem), false) ?? true, "Команда манекена удалена");
             Debug.Log("RUNITY_STAGE021_EDITOR_PASS"); EditorApplication.Exit(0);
@@ -237,6 +272,18 @@ public static class Stage021Editor
                 go.AddComponent<SpriteRenderer>().sprite = AssetDatabase.LoadAllAssetsAtPath(Persist + "/Image.png").OfType<Sprite>().OrderBy(s => s.rect.x).First();
                 go.AddComponent<ПроигрывательКадров>().анимация = animation;
                 PrefabUtility.SaveAsPrefabAsset(go, Persist + "/Reference.prefab"); Object.DestroyImmediate(go);
+                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                texture.SetPixels32(Enumerable.Repeat(new Color32(10, 20, 30, 255), 4).ToArray()); texture.Apply();
+                AssetDatabase.CreateAsset(texture, Persist + "/Native.asset");
+                var sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), new Vector2(.5f, .5f));
+                sprite.name = "Спрайт"; AssetDatabase.AddObjectToAsset(sprite, texture);
+                AssetDatabase.SaveAssetIfDirty(sprite);
+                Clean(w); Call(w, "ЗагрузитьАссет", sprite); Call(w, "ДобавитьСлой", false);
+                Get<Color32[]>(w, "пиксели")[0] = new Color32(80, 90, 100, 255);
+                Check((bool)Call(w, "Сохранить", false), "Сохранение Unity-ассета");
+                var nativeRef = new GameObject("Ссылка");
+                nativeRef.AddComponent<SpriteRenderer>().sprite = sprite;
+                PrefabUtility.SaveAsPrefabAsset(nativeRef, Persist + "/NativeReference.prefab"); Object.DestroyImmediate(nativeRef);
                 AssetDatabase.SaveAssets();
             }
             finally { Object.DestroyImmediate(w); }
@@ -265,6 +312,11 @@ public static class Stage021Editor
                 Call(w, "ЗагрузитьАссет", animation);
                 Call(w, "ВыбратьКадрИСлой", 1, 1);
                 Check(Get<Color32[]>(w, "пиксели")[1].g == 220, "Пиксели анимации после перезапуска");
+                var native = AssetDatabase.LoadAllAssetsAtPath(Persist + "/Native.asset").OfType<Sprite>().Single();
+                var nativeRef = AssetDatabase.LoadAssetAtPath<GameObject>(Persist + "/NativeReference.prefab").GetComponent<SpriteRenderer>().sprite;
+                Check(nativeRef != null && Id(nativeRef) == Id(native), "Ссылка на Unity-спрайт после перезапуска");
+                Clean(w); Call(w, "ЗагрузитьАссет", native); Call(w, "ВыбратьКадрИСлой", 0, 1);
+                Check(Get<IList>(w, "слои").Count == 2 && Get<Color32[]>(w, "пиксели")[0].r == 80, "Слои Unity после перезапуска");
             }
             finally { Object.DestroyImmediate(w); }
             AssetDatabase.DeleteAsset(Persist);

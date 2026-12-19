@@ -22,10 +22,11 @@ assert "WriteAllText" not in legacy and "WriteAllText" not in save
 assert ".runityimage.json" in legacy and ".frames.json" in legacy
 assert "НормалиИзВысот" in modes and "Модуль" in modes
 assert "ДлительностьКадра" in animation
+assert "ЗаписатьНативную" in read(editor / "РедакторКартинок.Нативные.cs")
 names = re.findall(r'=> "([^"]+)"', ui.split("void ВерхняяПанель")[0])
 assert names and all((editor / "ImageEditorIcons" / (name + ".png")).is_file() for name in names)
 assert all((editor / "ImageEditorIcons" / (name + ".png.meta")).is_file() for name in names)
 assert all((editor / "ImageEditorIcons" / ("d_" + name + ".png")).is_file() for name in names)
 assert '"версия":' not in read(root / "package.json")
-assert '"version": "1.13.7"' in read(root / "package.json")
+assert '"version": "1.13.8"' in read(root / "package.json")
 print("PASS: PNG, хранение, миграция, режимы, иконки и длительности")

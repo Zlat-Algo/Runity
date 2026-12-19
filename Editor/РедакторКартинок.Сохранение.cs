@@ -22,6 +22,12 @@ public partial class РедакторКартинок
                 изменено = false;
                 return true;
             }
+            if (!как && нативнаяТекстура && целевойАссет is Texture2D nativeTexture)
+            {
+                ЗаписатьНативную(nativeTexture);
+                изменено = false;
+                return true;
+            }
             if (!как && целевойАссет is Texture2D && МожноПерезаписать(путь))
             {
                 if (!File.Exists(путь) || Отпечаток(File.ReadAllBytes(путь)) != отпечатокФайла)
@@ -37,7 +43,8 @@ public partial class РедакторКартинок
                 throw new IOException("Выберите новое имя. Существующий ассет сохранён.");
             ЗаписатьИзображение(куда, true);
             целевойАссет = AssetDatabase.LoadAssetAtPath<Texture2D>(куда);
-            открытыйОбъект = целевойАссет; исходная = целевойАссет as Texture2D; путь = куда; выбранСпрайт = false;
+            открытыйОбъект = целевойАссет; исходная = целевойАссет as Texture2D; путь = куда;
+            выбранСпрайт = нативнаяТекстура = false;
             отпечатокФайла = Отпечаток(File.ReadAllBytes(куда)); путьПроекта = null;
             изменено = false;
             return true;

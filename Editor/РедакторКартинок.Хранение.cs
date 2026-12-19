@@ -30,7 +30,7 @@ public partial class РедакторКартинок
     Object целевойАссет;
     Object открытыйОбъект;
     RectInt областьАссета;
-    bool полосаАссета, выбранСпрайт;
+    bool полосаАссета, выбранСпрайт, нативнаяТекстура;
     string отпечатокФайла;
     РежимРедактораИзображений режимКартинки;
     ПовторКартинки повторКартинки;
@@ -210,6 +210,12 @@ public partial class РедакторКартинок
             Sprite sprite = объект as Sprite;
             Texture2D texture = объект as Texture2D ?? sprite?.texture;
             if (texture == null) throw new InvalidDataException("Выберите текстуру, спрайт или кадровую анимацию.");
+            if (path.StartsWith("Assets/", StringComparison.Ordinal) && path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)
+                && AssetDatabase.GetAssetPath(texture) == path && AssetDatabase.IsNativeAsset(texture))
+            {
+                ЗагрузитьНативную(texture, sprite, объект, path);
+                return;
+            }
             bool png = path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && path.StartsWith("Assets/", StringComparison.Ordinal);
             if (png)
             {
@@ -284,7 +290,7 @@ public partial class РедакторКартинок
 
     void СброситьЦель()
     {
-        целевойАссет = открытыйОбъект = null; областьАссета = default; полосаАссета = выбранСпрайт = false;
+        целевойАссет = открытыйОбъект = null; областьАссета = default; полосаАссета = выбранСпрайт = нативнаяТекстура = false;
         отпечатокФайла = null; режимКартинки = РежимРедактораИзображений.Цвет;
     }
 
