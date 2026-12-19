@@ -11,9 +11,11 @@ using UnityEngine.Rendering.Universal;
 /// Тело плавает, если его масса на кубометр (по размеру коллайдера) меньше плотности воды, иначе тонет.
 /// Нужен коллайдер-триггер на весь объём воды
 /// </summary>
+public enum РежимПереносаВоды { Отключён = 0, ПоНаправлениюВолн = 1, НезависимоеНаправление = 2 }
+
 [DisallowMultipleComponent]
 [AddComponentMenu("  Runity/Окружение/Вода 3D", 0)]
-public class Вода : RunityComponent
+public class Вода : RunityComponent, ISerializationCallbackReceiver
 {
     static readonly HashSet<Вода> воды = new HashSet<Вода>();
 
@@ -56,7 +58,7 @@ public class Вода : RunityComponent
     }
 
     [SerializeField] bool _рисоватьВолны = true;
-    /// <summary>Включает качание поверхности и влияние волн на плавающие тела. Без волн вода становится гладкой, но течение продолжает переносить предметы.</summary>
+    /// <summary>Включает волны поверхности и их влияние на плавающие тела. Перенос объектов остаётся активным.</summary>
     public Флажок рисоватьВолны { get => _рисоватьВолны; set => _рисоватьВолны = value; }
 
     [SerializeField] bool _подводныйЦвет = true;
@@ -98,19 +100,76 @@ public class Вода : RunityComponent
     public Дробное скоростьВолн { get => _скоростьВолн; set => _скоростьВолн = value; }
 
     [SerializeField] Vector2 _направлениеВолн = Vector2.right;
-    /// <summary>Куда бегут гребни волн относительно воды. X и Z — горизонтальные оси сцены. Волны могут идти в сторону, отличную от течения.</summary>
+    /// <summary>Куда распространяются гребни в мировых координатах X и Z.</summary>
     public Направление3D направлениеВолн
     {
         get => new Vector3(_направлениеВолн.x, 0, _направлениеВолн.y);
         set => _направлениеВолн = new Vector2(((Vector3)value).x, ((Vector3)value).z).normalized;
     }
 
-    [SerializeField] Vector2 _течение;
-    /// <summary>Куда и с какой скоростью вода несёт плавающие предметы (м/с). X и Z — горизонтальные оси сцены. Например, X=2, Z=0 несёт предметы вдоль X.</summary>
+    // Поле сохраняется для чтения сцен и префабов до версии 1.13.2.
+    [SerializeField, HideInInspector] Vector2 _течение;
+    [SerializeField] РежимПереносаВоды _режимПереноса = РежимПереносаВоды.ПоНаправлениюВолн;
+    [SerializeField, Min(0)] float _скоростьПереноса;
+    [SerializeField] Vector2 _направлениеПереноса = Vector2.right;
+    [SerializeField, HideInInspector] int _версияПереноса;
+    [SerializeField, HideInInspector] bool _смещатьВолныПереносом;
+
+    public РежимПереносаВоды режимПереноса
+    {
+        get => _режимПереноса;
+        set { _режимПереноса = value; _смещатьВолныПереносом = false; }
+    }
+    /// <summary>Скорость переноса объектов в м/с, независимо от скорости волн.</summary>
+    public Дробное скоростьПереноса
+    {
+        get => _скоростьПереноса;
+        set { _скоростьПереноса = Mathf.Max(0, value); _смещатьВолныПереносом = false; }
+    }
+    /// <summary>Мировое горизонтальное направление независимого переноса.</summary>
+    public Направление3D направлениеПереноса
+    {
+        get => new Vector3(_направлениеПереноса.x, 0, _направлениеПереноса.y);
+        set
+        {
+            Vector3 v = value;
+            if (v.x * v.x + v.z * v.z > 0.000001f) _направлениеПереноса = new Vector2(v.x, v.z).normalized;
+            _смещатьВолныПереносом = false;
+        }
+    }
+    Vector2 Перенос
+    {
+        get
+        {
+            if (_режимПереноса == РежимПереносаВоды.Отключён) return Vector2.zero;
+            Vector2 v = _режимПереноса == РежимПереносаВоды.ПоНаправлениюВолн ? _направлениеВолн : _направлениеПереноса;
+            return (v.sqrMagnitude > 0.000001f ? v.normalized : Vector2.right) * Mathf.Max(0, _скоростьПереноса);
+        }
+    }
+    /// <summary>Совместимый API переноса в м/с в мировых координатах X и Z.</summary>
     public Направление3D течение
     {
-        get => new Vector3(_течение.x, 0, _течение.y);
-        set => _течение = new Vector2(((Vector3)value).x, ((Vector3)value).z);
+        get { Vector2 v = Перенос; return new Vector3(v.x, 0, v.y); }
+        set
+        {
+            Vector3 v = value;
+            _течение = new Vector2(v.x, v.z);
+            _скоростьПереноса = _течение.magnitude;
+            if (_скоростьПереноса > 0) _направлениеПереноса = _течение / _скоростьПереноса;
+            _режимПереноса = _скоростьПереноса > 0 ? РежимПереносаВоды.НезависимоеНаправление : РежимПереносаВоды.Отключён;
+            _смещатьВолныПереносом = true;
+        }
+    }
+
+    public void OnBeforeSerialize() => _версияПереноса = 1;
+    public void OnAfterDeserialize()
+    {
+        if (_версияПереноса != 0) return;
+        _скоростьПереноса = _течение.magnitude;
+        _направлениеПереноса = _скоростьПереноса > 0 ? _течение / _скоростьПереноса : Vector2.right;
+        _режимПереноса = _скоростьПереноса > 0 ? РежимПереносаВоды.НезависимоеНаправление : РежимПереносаВоды.Отключён;
+        _смещатьВолныПереносом = true;
+        _версияПереноса = 1;
     }
 
     [SerializeField, КтоКоснулся("Тот, кто упал в воду")] События _приПогружении;
@@ -234,6 +293,11 @@ public class Вода : RunityComponent
 
     void Reset()
     {
+        _версияПереноса = 1;
+        _режимПереноса = РежимПереносаВоды.ПоНаправлениюВолн;
+        _скоростьПереноса = 0;
+        _направлениеПереноса = Vector2.right;
+        _смещатьВолныПереносом = false;
         if (TryGetComponent(out Collider коллайдер)) коллайдер.isTrigger = true;
     }
 
@@ -302,7 +366,7 @@ public class Вода : RunityComponent
     {
         if (Размах <= 0) return 0;
         float высота = 0;
-        Vector2 положение = new Vector2(точка.x, точка.z) - _течение * время;
+        Vector2 положение = new Vector2(точка.x, точка.z) - (_смещатьВолныПереносом ? Перенос : Vector2.zero) * время;
         for (int i = 0; i < подготовленныеВолны.Length; i++)
         {
             Составляющая волна = подготовленныеВолны[i];
@@ -607,10 +671,11 @@ public class Вода : RunityComponent
 
     Vector3 СкоростьПодготовленныхВолн(Vector3 точка, float время, float глубина)
     {
-        Vector3 скоростьВоды = new Vector3(_течение.x, 0, _течение.y);
+        Vector2 перенос = Перенос;
+        Vector3 скоростьВоды = new Vector3(перенос.x, 0, перенос.y);
         if (Размах <= 0) return скоростьВоды;
         float глубинаВодоёма = глубинаДляВолн;
-        Vector2 положение = new Vector2(точка.x, точка.z) - _течение * время;
+        Vector2 положение = new Vector2(точка.x, точка.z) - (_смещатьВолныПереносом ? перенос : Vector2.zero) * время;
         for (int i = 0; i < подготовленныеВолны.Length; i++)
         {
             Составляющая волна = подготовленныеВолны[i];
@@ -709,7 +774,8 @@ public class Вода : RunityComponent
     void НастроитьСвойстваПоверхности(MaterialPropertyBlock свойства)
     {
         Vector2 направление = _направлениеВолн.sqrMagnitude > 0.0001f ? _направлениеВолн.normalized : Vector2.right;
-        свойства.SetVector("_Flow", new Vector4(_течение.x, _течение.y, 0, 0));
+        Vector2 перенос = _смещатьВолныПереносом ? Перенос : Vector2.zero;
+        свойства.SetVector("_Flow", new Vector4(перенос.x, перенос.y, 0, 0));
         свойства.SetVector("_WaveDirection", new Vector4(направление.x, направление.y, 0, 0));
         свойства.SetFloat("_WaveStrength", _рисоватьВолны ? Mathf.Clamp01((float)_высотаВолн / 0.2f) : 0);
         свойства.SetFloat("_WaveSpeed", _скоростьВолн);
@@ -719,7 +785,7 @@ public class Вода : RunityComponent
     {
         if (отрисовщикВоды == null) TryGetComponent(out отрисовщикВоды);
         Material материал = отрисовщикВоды != null ? отрисовщикВоды.sharedMaterial : null;
-        if (настройкиПереданы && последнееТечение == _течение && последнееНаправление == _направлениеВолн &&
+        if (настройкиПереданы && последнееТечение == (_смещатьВолныПереносом ? Перенос : Vector2.zero) && последнееНаправление == _направлениеВолн &&
             последняяВысота == (float)_высотаВолн && последняяСкорость == (float)_скоростьВолн && последниеВолны == _рисоватьВолны &&
             Лодка.Активные.Count == 0 && !былаМаскаЛодки && материал == последнийМатериал) return;
         if (материал == null || материал.shader.name != "Runity/Вода") return;
@@ -728,7 +794,7 @@ public class Вода : RunityComponent
         НастроитьСвойстваПоверхности(свойстваВоды);
         былаМаскаЛодки = НастроитьМаскиЛодок(свойстваВоды, Лодка.Активные) > 0;
         отрисовщикВоды.SetPropertyBlock(свойстваВоды);
-        последнееТечение = _течение;
+        последнееТечение = _смещатьВолныПереносом ? Перенос : Vector2.zero;
         последнееНаправление = _направлениеВолн;
         последняяВысота = _высотаВолн;
         последняяСкорость = _скоростьВолн;
@@ -998,24 +1064,11 @@ public class Вода : RunityComponent
 [CustomEditor(typeof(Вода))]
 internal class ВодаEditor : RunityEditor<Вода>
 {
-    static Направление3D ПолеXZ(GUIContent подпись, Направление3D значение)
-    {
-        Vector3 в = значение;
-        Rect область = EditorGUILayout.GetControlRect();
-        область = EditorGUI.PrefixLabel(область, подпись);
-        float половина = (область.width - 4) * 0.5f;
-        float стараяШирина = EditorGUIUtility.labelWidth;
-        EditorGUIUtility.labelWidth = 15;
-        в.x = EditorGUI.FloatField(new Rect(область.x, область.y, половина, область.height), "X", в.x);
-        в.z = EditorGUI.FloatField(new Rect(область.x + половина + 4, область.y, половина, область.height), "Z", в.z);
-        EditorGUIUtility.labelWidth = стараяШирина;
-        в.y = 0;
-        return в;
-    }
+    static readonly string[] режимыПереноса = { "Отключён", "По направлению волн", "Независимое направление" };
 
     protected override void Отрисовать()
     {
-
+        Отметить("режимПереноса", "скоростьПереноса", "направлениеПереноса");
 
         Collider коллайдер = компонент.GetComponent<Collider>();
         if (коллайдер == null) Текст("Добавьте коллайдер на весь объём воды (например, Коллайдер куб) и включите «Триггер»", MessageType.Warning);
@@ -1028,13 +1081,16 @@ internal class ВодаEditor : RunityEditor<Вода>
         Поле("Затухание вертикали (1/с)", x => x.затуханиеВертикали, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Затухание вращения (1/с)", x => x.затуханиеВращения, (title, value) => EditorGUILayout.FloatField(title, value));
         Пробел();
-        EditorGUILayout.LabelField("Течение несёт предметы, волны качают их.", EditorStyles.wordWrappedMiniLabel);
-        Поле("Течение (м/с)", x => x.течение, ПолеXZ);
         Поле("Волны", x => x.рисоватьВолны, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Высота волн", x => x.высотаВолн, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Темп волн (×)", x => x.скоростьВолн, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Направление волн", x => x.направлениеВолн, ПолеXZ);
-        Пробел();
+        НаправлениеПоле("Направление волн", x => x.направлениеВолн);
+        Поле("Перенос объектов", x => x.режимПереноса,
+            (t, v) => (РежимПереносаВоды)EditorGUILayout.Popup(t, (int)v, режимыПереноса));
+        if (System.Array.Exists(components, x => x.режимПереноса == РежимПереносаВоды.НезависимоеНаправление))
+            НаправлениеПоле("Направление переноса", x => x.направлениеПереноса, x => x.скоростьПереноса);
+        else if (System.Array.Exists(components, x => x.режимПереноса != РежимПереносаВоды.Отключён))
+            Поле("Скорость переноса (м/с)", x => x.скоростьПереноса, (t, v) => EditorGUILayout.FloatField(t, v));
         Поле("Подводный цвет камеры", x => x.подводныйЦвет, (title, value) => EditorGUILayout.Toggle(title, value));
         if (компонент.подводныйЦвет)
         {
