@@ -137,6 +137,31 @@ public static class Stage015Editor
         }
         File.WriteAllText(Path.GetFullPath(Path.Combine(Application.dataPath, "../stage015-audit.txt")), sb.ToString());
         Check(icons > 0 && noIcons == 0, "Unity не импортировала все иконки компонентов");
+        if (menus != null)
+        {
+            var assets = menus.Invoke(null, new object[] { "Assets/Runity" }) as string[];
+            Check(assets != null && assets.Any(x => x.Contains("Создать/Скрипт")) &&
+                assets.Any(x => x.Contains("Создать/Сцены/Сцена")) && assets.Any(x => x.Contains("Действия/Изображения/Редактировать")),
+                "Создание и действия в одном контекстном меню");
+            var hierarchy = menus.Invoke(null, new object[] { "GameObject/Runity" }) as string[];
+            Check(hierarchy != null && hierarchy.Any(x => x.Contains("Эффекты/Источник звука")) &&
+                !hierarchy.Any(x => x.Contains("Звук/Источник звука")), "Источник звука в эффектах");
+        }
+        var listener = new GameObject("Проверка слушателя").AddComponent<СлушательЗвука>();
+        var listenerEditor = UnityEditor.Editor.CreateEditor(listener);
+        try
+        {
+            var method = listenerEditor.GetType().BaseType.GetMethod("ЕстьНастройкаUnity", Static);
+            using (var serialized = new SerializedObject(listener.GetComponent<AudioListener>()))
+            {
+                var property = serialized.GetIterator();
+                for (bool valid = property.NextVisible(true); valid; valid = property.NextVisible(false))
+                    Check(!(bool)method.Invoke(null, new object[] { property, "AudioListener", new HashSet<string>() }),
+                        "У слушателя нет дополнительных настроек: " + property.name);
+            }
+        }
+        finally { Object.DestroyImmediate(listenerEditor); Object.DestroyImmediate(listener.gameObject); }
+
     }
 
     public static void Run()

@@ -118,24 +118,24 @@ internal static class ИгрокиRunity
 
     static void Меню(MenuCommand команда, bool отПервогоЛица, ВидПерсонажа? вид) => Создать(отПервогоЛица, вид, команда.context as GameObject);
 
-    [MenuItem(первое + "Без модели", false, -51)] static void П0(MenuCommand к) => Меню(к, true, null);
-    [MenuItem(первое + "Манекен-мужчина", false, -40)] static void П1(MenuCommand к) => Меню(к, true, ВидПерсонажа.МанекенМужчина);
-    [MenuItem(первое + "Манекен-женщина", false, -40)] static void П2(MenuCommand к) => Меню(к, true, ВидПерсонажа.МанекенЖенщина);
-    [MenuItem(первое + "Гном-мужчина", false, -40)] static void П3(MenuCommand к) => Меню(к, true, ВидПерсонажа.ГномМужчина);
-    [MenuItem(первое + "Гном-женщина", false, -40)] static void П4(MenuCommand к) => Меню(к, true, ВидПерсонажа.ГномЖенщина);
-    [MenuItem(первое + "Великан", false, -40)] static void П5(MenuCommand к) => Меню(к, true, ВидПерсонажа.Великан);
-    [MenuItem(первое + "Скелет", false, -40)] static void П6(MenuCommand к) => Меню(к, true, ВидПерсонажа.Скелет);
-    [MenuItem(первое + "Зомби", false, -40)] static void П7(MenuCommand к) => Меню(к, true, ВидПерсонажа.Зомби);
-    [MenuItem(первое + "Простой манекен", false, -40)] static void П8(MenuCommand к) => Меню(к, true, ВидПерсонажа.Простой);
+    [MenuItem(первое + "Без модели", false, -421)] static void П0(MenuCommand к) => Меню(к, true, null);
+    [MenuItem(первое + "Манекен-мужчина", false, -410)] static void П1(MenuCommand к) => Меню(к, true, ВидПерсонажа.МанекенМужчина);
+    [MenuItem(первое + "Манекен-женщина", false, -410)] static void П2(MenuCommand к) => Меню(к, true, ВидПерсонажа.МанекенЖенщина);
+    [MenuItem(первое + "Гном-мужчина", false, -410)] static void П3(MenuCommand к) => Меню(к, true, ВидПерсонажа.ГномМужчина);
+    [MenuItem(первое + "Гном-женщина", false, -410)] static void П4(MenuCommand к) => Меню(к, true, ВидПерсонажа.ГномЖенщина);
+    [MenuItem(первое + "Великан", false, -410)] static void П5(MenuCommand к) => Меню(к, true, ВидПерсонажа.Великан);
+    [MenuItem(первое + "Скелет", false, -410)] static void П6(MenuCommand к) => Меню(к, true, ВидПерсонажа.Скелет);
+    [MenuItem(первое + "Зомби", false, -410)] static void П7(MenuCommand к) => Меню(к, true, ВидПерсонажа.Зомби);
+    [MenuItem(первое + "Простой манекен", false, -410)] static void П8(MenuCommand к) => Меню(к, true, ВидПерсонажа.Простой);
 
-    [MenuItem(третье + "Без модели", false, -51)] static void Т0(MenuCommand к) => Меню(к, false, null);
-    [MenuItem(третье + "Манекен-мужчина", false, -40)] static void Т1(MenuCommand к) => Меню(к, false, ВидПерсонажа.МанекенМужчина);
-    [MenuItem(третье + "Манекен-женщина", false, -40)] static void Т2(MenuCommand к) => Меню(к, false, ВидПерсонажа.МанекенЖенщина);
-    [MenuItem(третье + "Гном-мужчина", false, -40)] static void Т3(MenuCommand к) => Меню(к, false, ВидПерсонажа.ГномМужчина);
-    [MenuItem(третье + "Гном-женщина", false, -40)] static void Т4(MenuCommand к) => Меню(к, false, ВидПерсонажа.ГномЖенщина);
-    [MenuItem(третье + "Великан", false, -40)] static void Т5(MenuCommand к) => Меню(к, false, ВидПерсонажа.Великан);
-    [MenuItem(третье + "Скелет", false, -40)] static void Т6(MenuCommand к) => Меню(к, false, ВидПерсонажа.Скелет);
-    [MenuItem(третье + "Зомби", false, -40)] static void Т7(MenuCommand к) => Меню(к, false, ВидПерсонажа.Зомби);
-    [MenuItem(третье + "Простой манекен", false, -40)] static void Т8(MenuCommand к) => Меню(к, false, ВидПерсонажа.Простой);
+    [MenuItem(третье + "Без модели", false, -421)] static void Т0(MenuCommand к) => Меню(к, false, null);
+    [MenuItem(третье + "Манекен-мужчина", false, -410)] static void Т1(MenuCommand к) => Меню(к, false, ВидПерсонажа.МанекенМужчина);
+    [MenuItem(третье + "Манекен-женщина", false, -410)] static void Т2(MenuCommand к) => Меню(к, false, ВидПерсонажа.МанекенЖенщина);
+    [MenuItem(третье + "Гном-мужчина", false, -410)] static void Т3(MenuCommand к) => Меню(к, false, ВидПерсонажа.ГномМужчина);
+    [MenuItem(третье + "Гном-женщина", false, -410)] static void Т4(MenuCommand к) => Меню(к, false, ВидПерсонажа.ГномЖенщина);
+    [MenuItem(третье + "Великан", false, -410)] static void Т5(MenuCommand к) => Меню(к, false, ВидПерсонажа.Великан);
+    [MenuItem(третье + "Скелет", false, -410)] static void Т6(MenuCommand к) => Меню(к, false, ВидПерсонажа.Скелет);
+    [MenuItem(третье + "Зомби", false, -410)] static void Т7(MenuCommand к) => Меню(к, false, ВидПерсонажа.Зомби);
+    [MenuItem(третье + "Простой манекен", false, -410)] static void Т8(MenuCommand к) => Меню(к, false, ВидПерсонажа.Простой);
 }
 #endif

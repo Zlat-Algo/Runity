@@ -56,7 +56,7 @@ public class Вода : RunityComponent
     }
 
     [SerializeField] bool _рисоватьВолны = true;
-    /// <summary>Включает волны поверхности и их влияние на плавающие тела. Течение остаётся активным.</summary>
+    /// <summary>Включает качание поверхности и влияние волн на плавающие тела. Без волн вода становится гладкой, но течение продолжает переносить предметы.</summary>
     public Флажок рисоватьВолны { get => _рисоватьВолны; set => _рисоватьВолны = value; }
 
     [SerializeField] bool _подводныйЦвет = true;
@@ -93,12 +93,12 @@ public class Вода : RunityComponent
 
     [SerializeField] Дробное _скоростьВолн = 1;
     /// <summary>
-    /// Как быстро бегут волны
+    /// Множитель скорости движения гребней относительно воды: 1 — обычная скорость, 0 — гребни не бегут сами. Это не скорость течения.
     /// </summary>
     public Дробное скоростьВолн { get => _скоростьВолн; set => _скоростьВолн = value; }
 
     [SerializeField] Vector2 _направлениеВолн = Vector2.right;
-    /// <summary>Куда распространяются гребни относительно течения. X задаёт направление по мировой оси X, Z — по мировой оси Z.</summary>
+    /// <summary>Куда бегут гребни волн относительно воды. X и Z — горизонтальные оси сцены. Волны могут идти в сторону, отличную от течения.</summary>
     public Направление3D направлениеВолн
     {
         get => new Vector3(_направлениеВолн.x, 0, _направлениеВолн.y);
@@ -106,7 +106,7 @@ public class Вода : RunityComponent
     }
 
     [SerializeField] Vector2 _течение;
-    /// <summary>Перенос воды в метрах в секунду. X задаёт скорость вдоль мировой оси X, Z — вдоль мировой оси Z.</summary>
+    /// <summary>Куда и с какой скоростью вода несёт плавающие предметы (м/с). X и Z — горизонтальные оси сцены. Например, X=2, Z=0 несёт предметы вдоль X.</summary>
     public Направление3D течение
     {
         get => new Vector3(_течение.x, 0, _течение.y);
@@ -1027,11 +1027,14 @@ internal class ВодаEditor : RunityEditor<Вода>
         Поле("Сопротивление потоку", x => x.сопротивление, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Затухание вертикали (1/с)", x => x.затуханиеВертикали, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Затухание вращения (1/с)", x => x.затуханиеВращения, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Высота волн", x => x.высотаВолн, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Скорость волн", x => x.скоростьВолн, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Направление волн", x => x.направлениеВолн, ПолеXZ);
+        Пробел();
+        EditorGUILayout.LabelField("Течение несёт предметы, волны качают их.", EditorStyles.wordWrappedMiniLabel);
         Поле("Течение (м/с)", x => x.течение, ПолеXZ);
-        Поле("Рисовать волны", x => x.рисоватьВолны, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Волны", x => x.рисоватьВолны, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Высота волн", x => x.высотаВолн, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Темп волн (×)", x => x.скоростьВолн, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Направление волн", x => x.направлениеВолн, ПолеXZ);
+        Пробел();
         Поле("Подводный цвет камеры", x => x.подводныйЦвет, (title, value) => EditorGUILayout.Toggle(title, value));
         if (компонент.подводныйЦвет)
         {

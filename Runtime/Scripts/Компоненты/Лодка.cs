@@ -120,7 +120,7 @@ public class Лодка : RunityComponent
     }
 
 #if UNITY_EDITOR
-    [MenuItem("GameObject/Runity/3D/Транспорт/Лодка", false, 17)]
+    [MenuItem("GameObject/Runity/3D/Транспорт/Лодка", false, -396)]
     static void Создать(MenuCommand команда)
     {
         var лодка = new GameObject("Лодка");

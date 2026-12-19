@@ -351,7 +351,7 @@ public class Ветер : RunityComponent
     }
 
 #if UNITY_EDITOR
-    [MenuItem("GameObject/Runity/3D/Окружение/Ветер", false, -16)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Ветер", false, -399)]
     static void Создать(MenuCommand команда)
     {
         var объект = new GameObject("Ветер");
@@ -380,10 +380,11 @@ internal class ВетерEditor : RunityEditor<Ветер>
         Поле("Сопротивление", x => x.силаСопротивления, (t, v) => EditorGUILayout.FloatField(t, v));
 
         Отметить("слоиТел", "препятствия", "дальностьПроверки", "радиусОбтекания", "пределУскорения");
-        bool было = SessionState.GetBool("Runity.Ветер.Дополнительно", false);
-        bool открыто = EditorGUILayout.Foldout(было, "Дополнительные настройки", true);
-        if (открыто != было) SessionState.SetBool("Runity.Ветер.Дополнительно", открыто);
-        if (!открыто) return;
+    }
+
+    protected override bool ЕстьДополнительныеНастройки => true;
+    protected override void ОтрисоватьДополнительно()
+    {
         Поле("Слои тел", x => x.слоиТел, ПолеСлоёв);
         Поле("Слои препятствий", x => x.препятствия, ПолеСлоёв);
         Поле("Дальность поиска (м)", x => x.дальностьПроверки, (t, v) => EditorGUILayout.FloatField(t, v));

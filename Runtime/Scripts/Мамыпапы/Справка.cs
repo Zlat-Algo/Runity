@@ -265,6 +265,11 @@ internal static class Справка
         ОтобразитьГруппу("Поля", раздел.поля.Where(Скрыт));
         ОтобразитьГруппу("Методы", раздел.методы.Where(Скрыт));
         ОтобразитьГруппу("События", раздел.события.Where(Скрыт));
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button(new GUIContent("Полное описание", "Все свойства, методы и события этого компонента"), EditorStyles.linkLabel))
+            ОкноСправки.ОткрытьТип(тип);
+        EditorGUILayout.EndHorizontal();
     }
 
     public static void ОтобразитьСодержимое(Раздел раздел)
@@ -318,6 +323,7 @@ internal class ОкноСправки : EditorWindow
     };
 
     string поиск = "";
+    Type выбранныйТип;
     Vector2 прокрутка;
     readonly HashSet<Type> открытые = new HashSet<Type>();
     List<Справка.Раздел> компоненты;
@@ -332,7 +338,11 @@ internal class ОкноСправки : EditorWindow
     internal static void ОткрытьТип(Type тип)
     {
         ОкноСправки окно = GetWindow<ОкноСправки>("Справка Runity");
+        окно.выбранныйТип = тип;
         окно.поиск = тип.Name;
+        окно.прокрутка = Vector2.zero;
+        окно.открытые.Add(тип);
+        окно.Repaint();
         окно.Show();
     }
 
@@ -351,7 +361,9 @@ internal class ОкноСправки : EditorWindow
     {
         if (компоненты == null) Собрать();
 
-        поиск = EditorGUILayout.TextField("Поиск", поиск);
+        string новыйПоиск = EditorGUILayout.TextField("Поиск", поиск);
+        if (новыйПоиск != поиск) выбранныйТип = null;
+        поиск = новыйПоиск;
         EditorGUILayout.Space();
 
         прокрутка = EditorGUILayout.BeginScrollView(прокрутка);
@@ -367,7 +379,7 @@ internal class ОкноСправки : EditorWindow
     {
         EditorGUILayout.LabelField(название, EditorStyles.boldLabel);
 
-        foreach (Справка.Раздел раздел in разделы.Where(р => р.Подходит(поиск)))
+        foreach (Справка.Раздел раздел in разделы.Where(р => выбранныйТип != null ? р.тип == выбранныйТип : р.Подходит(поиск)))
         {
             bool открыт = открытые.Contains(раздел.тип) || !string.IsNullOrEmpty(поиск);
             bool новое = EditorGUILayout.Foldout(открыт, раздел.тип.Name, true);
