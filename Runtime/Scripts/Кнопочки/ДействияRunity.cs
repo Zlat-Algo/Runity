@@ -111,7 +111,7 @@ public static class ДействияRunity
 
     #region Распаковка
 
-    [MenuItem("Assets/Runity/Действия/Распаковать", false, 155)]
+    [MenuItem("Assets/Runity/Распаковать", false, 155)]
     static void Распаковать()
     {
         foreach (Object выбранный in Selection.objects)
@@ -123,7 +123,7 @@ public static class ДействияRunity
         AssetDatabase.Refresh();
     }
 
-    [MenuItem("Assets/Runity/Действия/Распаковать", true)]
+    [MenuItem("Assets/Runity/Распаковать", true)]
     static bool МожноРаспаковать() => Selection.objects.Any(о =>
     {
         string путь = AssetDatabase.GetAssetPath(о);

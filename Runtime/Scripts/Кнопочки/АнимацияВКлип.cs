@@ -10,14 +10,14 @@ using UnityEngine.UI;
 /// </summary>
 public static class АнимацияВКлип
 {
-    [MenuItem("Assets/Runity/Действия/Анимация/Создать клип", false, 100)]
+    [MenuItem("Assets/Runity/Анимация/Создать клип", false, 107)]
     static void ДляСпрайтера() => ПревратитьВыбранные(typeof(SpriteRenderer));
 
-    [MenuItem("Assets/Runity/Действия/Анимация/Создать клип интерфейса", false, 100)]
+    [MenuItem("Assets/Runity/Анимация/Создать клип интерфейса", false, 108)]
     static void ДляИнтерфейса() => ПревратитьВыбранные(typeof(Image));
 
-    [MenuItem("Assets/Runity/Действия/Анимация/Создать клип", true)]
-    [MenuItem("Assets/Runity/Действия/Анимация/Создать клип интерфейса", true)]
+    [MenuItem("Assets/Runity/Анимация/Создать клип", true)]
+    [MenuItem("Assets/Runity/Анимация/Создать клип интерфейса", true)]
     static bool ВыбранаАнимация() => Selection.activeObject is КадроваяАнимация;
 
     static void ПревратитьВыбранные(System.Type дляЧего)

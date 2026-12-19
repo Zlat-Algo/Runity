@@ -297,7 +297,7 @@ public static class МанекенRunity
         return персонаж;
     }
 
-    [MenuItem("Assets/Runity/Действия/Персонажи/Поставить на сцену как персонажа", false, 133)]
+    [MenuItem("Assets/Runity/Персонажи/Поставить на сцену как персонажа", false, 115)]
     static void ПоставитьИзМеню()
     {
         GameObject персонаж = ПоставитьПерсонажа((GameObject)Selection.activeObject);
@@ -305,7 +305,7 @@ public static class МанекенRunity
         Selection.activeObject = персонаж;
     }
 
-    [MenuItem("Assets/Runity/Действия/Персонажи/Поставить на сцену как персонажа", true)]
+    [MenuItem("Assets/Runity/Персонажи/Поставить на сцену как персонажа", true)]
     static bool МожноПоставить() => Selection.activeObject is GameObject объект && AssetDatabase.Contains(объект) && объект.GetComponentInChildren<Renderer>(true) != null;
 
     static void СоздатьИзМеню(MenuCommand команда, ВидПерсонажа вид)
@@ -317,7 +317,10 @@ public static class МанекенRunity
         СвёрнутыеКомпоненты.Свернуть(персонаж);
     }
 
-    [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-мужчина", false, -400)]
+    [MenuItem("Assets/Runity/Персонажи/Создать манекен", false, 116)]
+    static void СоздатьМанекенИзProject() => СоздатьИзМеню(new MenuCommand(null), ВидПерсонажа.МанекенМужчина);
+
+    [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-мужчина", false, -27)]
     static void СоздатьМанекена2(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.МанекенМужчина);
     [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-женщина", false, -400)]
     static void СоздатьДевушку(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.МанекенЖенщина);
