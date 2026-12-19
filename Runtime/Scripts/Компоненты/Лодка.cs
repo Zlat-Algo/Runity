@@ -34,20 +34,20 @@ public class Лодка : RunityComponent
 #endif
 
     [SerializeField] bool _управляетИгрок = true;
-    /// <summary>Клавиши движения задают газ и руль. При выключении задавайте их из кода.</summary>
+    /// <summary>Если включено, игрок управляет двигателем и поворотом клавишами движения. Выключите для управления из своего скрипта.</summary>
     public Флажок управляетИгрок { get => _управляетИгрок; set => _управляетИгрок = value; }
     [SerializeField, Min(0)] float _тяга = 4000;
     /// <summary>Сила двигателя в ньютонах.</summary>
     public Дробное тяга { get => _тяга; set => _тяга = Mathf.Max(0, value); }
     [SerializeField, Min(0)] float _руль = 2;
-    /// <summary>Множитель боковой силы руля. Поворот усиливается с квадратом скорости относительно воды.</summary>
+    /// <summary>Чем больше значение, тем резче лодка поворачивает. На высокой скорости руль действует сильнее.</summary>
     public Дробное эффективностьРуля { get => _руль; set => _руль = Mathf.Max(0, value); }
     [SerializeField, Min(0.1f)] float _запасДоВоды = 1.5f;
     /// <summary>Расстояние от центра корпуса до воды, при котором работает двигатель.</summary>
     public Дробное запасДоВоды { get => _запасДоВоды; set => _запасДоВоды = Mathf.Max(0.1f, value); }
-    /// <summary>Газ из кода от -1 до 1.</summary>
+    /// <summary>Управление двигателем из скрипта: 1 — вперёд, 0 — двигатель не толкает, -1 — назад. Работает, когда выключено управление игроком.</summary>
     public float газ { get; set; }
-    /// <summary>Руль из кода от -1 до 1.</summary>
+    /// <summary>Управление поворотом из скрипта: -1 — влево, 0 — прямо, 1 — вправо. Работает, когда выключено управление игроком.</summary>
     public float руль { get; set; }
     Rigidbody тело;
     readonly List<Collider> части = new();
@@ -172,7 +172,7 @@ internal class ЛодкаEditor : RunityEditor<Лодка>
             (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Тяга (Н)", x => x.тяга,
             (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Эффективность руля", x => x.эффективностьРуля,
+        Поле("Сила поворота", x => x.эффективностьРуля,
             (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Запас до воды (м)", x => x.запасДоВоды,
             (title, value) => EditorGUILayout.FloatField(title, value));

@@ -131,6 +131,9 @@ internal static class СвязиСUnity
         // Имена соответствуют сериализованным полям Rigidbody в Unity.
         if (тип == typeof(ФизическоеТело))
         {
+            связи[nameof(ФизическоеТело.подчиняетсяФизике)] = new() { "Rigidbody|m_IsKinematic" };
+            связи[nameof(ФизическоеТело.замедлениеПриДвижении)] = new() { "Rigidbody|m_LinearDamping", "Rigidbody|m_Drag", "Rigidbody|m_LinearDrag" };
+            связи[nameof(ФизическоеТело.замедлениеПриВращении)] = new() { "Rigidbody|m_AngularDamping", "Rigidbody|m_AngularDrag" };
             связи[nameof(ФизическоеТело.масса)] = new() { "Rigidbody|m_Mass" };
             связи[nameof(ФизическоеТело.гравитация)] = new() { "Rigidbody|m_UseGravity" };
             связи[nameof(ФизическоеТело.центрТяжести)] = new() { "Rigidbody|m_CenterOfMass" };
@@ -139,6 +142,9 @@ internal static class СвязиСUnity
         }
         if (тип == typeof(ФизическоеТело2D))
         {
+            связи[nameof(ФизическоеТело2D.замедлениеПриДвижении)] = new() { "Rigidbody2D|m_LinearDamping", "Rigidbody2D|m_LinearDrag", "Rigidbody2D|m_Drag" };
+            связи[nameof(ФизическоеТело2D.замедлениеПриВращении)] = new() { "Rigidbody2D|m_AngularDamping", "Rigidbody2D|m_AngularDrag" };
+            связи[nameof(ФизическоеТело2D.материал)] = new() { "Rigidbody2D|m_Material" };
             связи[nameof(ФизическоеТело2D.масса)] = new() { "Rigidbody2D|m_Mass" };
             связи[nameof(ФизическоеТело2D.гравитация)] = new() { "Rigidbody2D|m_GravityScale" };
             связи[nameof(ФизическоеТело2D.режим)] = new() { "Rigidbody2D|m_BodyType" };

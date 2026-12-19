@@ -24,7 +24,7 @@ public class #SCRIPTNAME# : Компонент
 }";
 
     [MenuItem("Assets/Create/Runity/Скрипт", false, 10)]
-    [MenuItem("Assets/Runity/Создать скрипт", false, 11)]
+    [MenuItem("Assets/Runity/Создать скрипт", false, -989)]
     private static void CreateMyClass()
     {
         string folder = GetSelectedFolder();

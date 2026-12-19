@@ -139,7 +139,10 @@ public static class МанекенRunity
     /// <summary>
     /// Ставит персонажа Runity на сцену: манекена, гнома, великана, скелета или зомби. Анимации переключаются сами по движению
     /// </summary>
-    public static GameObject Создать(ВидПерсонажа вид, Transform родитель = null, string имя = null)
+    public static GameObject Создать(ВидПерсонажа вид, Transform родитель = null, string имя = null) =>
+        СоздатьВнутри(вид, родитель, имя, default);
+
+    static GameObject СоздатьВнутри(ВидПерсонажа вид, Transform родитель, string имя, UnityEngine.SceneManagement.Scene сцена)
     {
         GameObject образец = Модель(вид);
         if (образец == null && вид != ВидПерсонажа.Простой) { вид = ВидПерсонажа.Простой; образец = Модель(вид); }
@@ -149,7 +152,9 @@ public static class МанекенRunity
             return null;
         }
 
-        GameObject персонаж = (GameObject)PrefabUtility.InstantiatePrefab(образец);
+        GameObject персонаж = (GameObject)(сцена.IsValid()
+            ? PrefabUtility.InstantiatePrefab(образец, сцена)
+            : PrefabUtility.InstantiatePrefab(образец));
         персонаж.name = имя ?? ИмяПерсонажа(вид);
         if (родитель != null) персонаж.transform.SetParent(родитель, false);
 
@@ -297,7 +302,7 @@ public static class МанекенRunity
         return персонаж;
     }
 
-    [MenuItem("Assets/Runity/Персонажи/Поставить на сцену как персонажа", false, 115)]
+    [MenuItem("Assets/Runity/Персонажи/Поставить на сцену как персонажа", false, -885)]
     static void ПоставитьИзМеню()
     {
         GameObject персонаж = ПоставитьПерсонажа((GameObject)Selection.activeObject);
@@ -317,8 +322,24 @@ public static class МанекенRunity
         СвёрнутыеКомпоненты.Свернуть(персонаж);
     }
 
-    [MenuItem("Assets/Runity/Персонажи/Создать манекен", false, 116)]
-    static void СоздатьМанекенИзProject() => СоздатьИзМеню(new MenuCommand(null), ВидПерсонажа.МанекенМужчина);
+    [MenuItem("Assets/Runity/Персонажи/Создать манекен", false, -884)]
+    static void СоздатьМанекенИзProject()
+    {
+        string папка = AssetDatabase.GetAssetPath(Selection.activeObject);
+        if (!AssetDatabase.IsValidFolder(папка)) папка = System.IO.Path.GetDirectoryName(папка)?.Replace('\\', '/');
+        if (string.IsNullOrEmpty(папка) || !(папка == "Assets" || папка.StartsWith("Assets/")))
+            папка = "Assets";
+        string путь = AssetDatabase.GenerateUniqueAssetPath(папка + "/Манекен.prefab");
+        var сцена = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+        try
+        {
+            GameObject персонаж = СоздатьВнутри(ВидПерсонажа.МанекенМужчина, null, null, сцена);
+            if (персонаж == null) return;
+            GameObject префаб = PrefabUtility.SaveAsPrefabAsset(персонаж, путь);
+            if (префаб != null) ProjectWindowUtil.ShowCreatedAsset(префаб);
+        }
+        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(сцена); }
+    }
 
     [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-мужчина", false, -400)]
     static void СоздатьМанекена2(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.МанекенМужчина);

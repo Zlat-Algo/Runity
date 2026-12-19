@@ -50,7 +50,7 @@ public class НарезкаАнимации : EditorWindow
     [MenuItem("Runity/Редакторы/Нарезка анимации", false, 32)]
     static void Открыть() => GetWindow<НарезкаАнимации>("Нарезка анимации");
 
-    [MenuItem("Assets/Runity/Анимация/Нарезать", false, 106)]
+    [MenuItem("Assets/Runity/Анимация/Нарезать", false, -894)]
     static void ОткрытьДляВыбранного()
     {
         НарезкаАнимации окно = GetWindow<НарезкаАнимации>("Нарезка анимации");

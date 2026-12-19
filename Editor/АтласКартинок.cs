@@ -26,7 +26,7 @@ public sealed class АтласКартинок : EditorWindow
     [MenuItem("Runity/Редакторы/Атлас картинок", false, 50)]
     static void Открыть() => GetWindow<АтласКартинок>("Атлас картинок");
 
-    [MenuItem("Assets/Runity/Изображения/Создать атлас", false, 102)]
+    [MenuItem("Assets/Runity/Изображения/Создать атлас", false, -898)]
     static void ИзВыделенного()
     {
         var окно = GetWindow<АтласКартинок>("Атлас картинок");
