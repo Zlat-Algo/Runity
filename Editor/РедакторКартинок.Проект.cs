@@ -116,8 +116,8 @@ public partial class РедакторКартинок
 
     static bool РазмерПроектаДопустим(int ширина, int высота, int слоёв, int кадров) =>
         ширина > 0 && высота > 0 && слоёв > 0 && слоёв <= 32 && кадров > 0 && кадров <= 128 &&
-        (long)ширина * высота * слоёв * кадров <= пределПикселейПроекта &&
-        (long)ширина * кадров <= 8192 && (long)высота * слоёв <= 8192;
+        (long)ширина * кадров <= 8192 && (long)высота * слоёв <= 8192 &&
+        (long)ширина * кадров * высота * слоёв <= пределПикселейПроекта;
 
     bool МожноДобавить(int слоёв, int кадров) => РазмерПроектаДопустим(ш, в, слоёв, кадров);
 
@@ -342,10 +342,11 @@ public partial class РедакторКартинок
 
     static void ПроверитьРазмер(int ширина, int высота, int слоёв, int кадров)
     {
-        if (ширина < 1 || высота < 1 || слоёв < 1 || слоёв > 32 || кадров < 1 || кадров > 128 ||
-            (long)ширина * высота * слоёв * кадров > пределПикселейПроекта ||
-            (long)ширина * кадров > 8192 || (long)высота * слоёв > 8192)
-            throw new InvalidDataException("Размер проекта или атласа превышает допустимый предел.");
+        if (ширина < 1 || высота < 1 || слоёв < 1 || кадров < 1)
+            throw new InvalidDataException("В данных отсутствует размер картинки, слои или кадры.");
+        if (!РазмерПроектаДопустим(ширина, высота, слоёв, кадров))
+            throw new InvalidDataException($"Холст {ширина}×{высота}, слоёв: {слоёв}, кадров: {кадров}. " +
+                "Предел: 32 слоя, 128 кадров, 16 777 216 пикселей на весь проект и 8192 пикселя на сторону атласа.");
     }
 
     static void Вставить(Color32[] atlas, int atlasWidth, Color32[] data, int width, int height, int x, int y)
@@ -411,9 +412,43 @@ public partial class РедакторКартинок
     void ОткрытьПроект()
     {
         if (изменено && !EditorUtility.DisplayDialog("Проект картинки", "Закрыть текущие несохранённые изменения?", "Открыть", "Отмена")) return;
-        string json = EditorUtility.OpenFilePanel("Открыть проект картинки", "Assets", "json");
+        string json = EditorUtility.OpenFilePanel("Открыть проект (.runityimage.json) или экспорт кадров (.frames.json)", "Assets", "json");
         if (string.IsNullOrEmpty(json)) return;
         ПрочитатьПроект(json);
+    }
+
+    // Экспорт кадров не содержит слоёв, но его можно открыть как однослойную анимацию.
+    static ОписаниеПроекта ПрочитатьОписание(string json, out string png, out bool экспорт)
+    {
+        string текст = File.ReadAllText(json);
+        экспорт = json.EndsWith(".frames.json", StringComparison.OrdinalIgnoreCase);
+        ОписаниеПроекта описание;
+        if (экспорт)
+        {
+            var данные = JsonUtility.FromJson<ДанныеАтласа>(текст);
+            if (данные == null || данные.ширинаКадра < 1 || данные.высотаКадра < 1 ||
+                данные.длительности == null || данные.длительности.Count == 0)
+                throw new InvalidDataException("Неверные метаданные атласа кадров.");
+            описание = new ОписаниеПроекта { ширина = данные.ширинаКадра, высота = данные.высотаКадра,
+                длительности = данные.длительности };
+            описание.слои.Add(new ОписаниеСлоя { имя = "Слой 1", виден = true, прозрачность = 1 });
+            png = json.Substring(0, json.Length - ".frames.json".Length) + ".png";
+        }
+        else
+        {
+            описание = JsonUtility.FromJson<ОписаниеПроекта>(текст);
+            if (описание == null || описание.версия != 1 || описание.ширина < 1 || описание.высота < 1 ||
+                описание.слои == null || описание.слои.Count == 0 || описание.длительности == null ||
+                описание.длительности.Count == 0)
+                throw new InvalidDataException("Это не проект картинки Runity. Выберите .runityimage.json или .frames.json рядом с PNG.");
+            png = ИмяАтласа(json);
+        }
+        ПроверитьРазмер(описание.ширина, описание.высота, описание.слои.Count, описание.длительности.Count);
+        if (описание.слои.Any(с => с == null) || описание.длительности.Any(d => float.IsNaN(d) || float.IsInfinity(d)))
+            throw new InvalidDataException("Метаданные содержат повреждённый слой или длительность кадра.");
+        if (!File.Exists(png))
+            throw new InvalidDataException($"Не найден соседний файл изображения: {Path.GetFileName(png)}. Положите его рядом с JSON.");
+        return описание;
     }
 
     void ПрочитатьПроект(string json)
@@ -425,12 +460,9 @@ public partial class РедакторКартинок
         Texture2D текстура = null;
         try
         {
-            var описание = JsonUtility.FromJson<ОписаниеПроекта>(File.ReadAllText(json));
-            if (описание == null || описание.версия != 1 || описание.слои == null || описание.длительности == null)
-                throw new InvalidDataException("Неизвестный формат проекта.");
-            ПроверитьРазмер(описание.ширина, описание.высота, описание.слои.Count, описание.длительности.Count);
+            var описание = ПрочитатьОписание(json, out string png, out bool экспорт);
             текстура = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            if (!текстура.LoadImage(File.ReadAllBytes(ИмяАтласа(json))) ||
+            if (!текстура.LoadImage(File.ReadAllBytes(png)) ||
                 текстура.width != описание.ширина * описание.длительности.Count ||
                 текстура.height != описание.высота * описание.слои.Count)
                 throw new InvalidDataException("Размер PNG не соответствует метаданным.");
@@ -451,11 +483,14 @@ public partial class РедакторКартинок
                 новыеСлои.Add(с);
             }
             слои = новыеСлои; длительности = описание.длительности.Select(d => Mathf.Clamp(d, .01f, 60)).ToList();
-            слой = кадр = 0; играет = false; путьПроекта = json; путь = null; исходная = null;
-            Установить(w, h, слои[0].кадры[0]); ОчиститьИсторию(); изменено = false; ВписатьВОкно();
+            слой = кадр = 0; играет = false; путьПроекта = экспорт ? null : json; путь = null; исходная = null;
+            Установить(w, h, слои[0].кадры[0]); ОчиститьИсторию(); изменено = экспорт; ВписатьВОкно();
         }
         catch (Exception e)
-        { Debug.LogException(e); EditorUtility.DisplayDialog("Проект картинки", "Не удалось открыть проект. " + e.Message, "Закрыть"); }
+        {
+            if (!(e is InvalidDataException || e is IOException || e is ArgumentException)) Debug.LogException(e);
+            EditorUtility.DisplayDialog("Проект картинки", "Не удалось открыть проект. " + e.Message, "Закрыть");
+        }
         finally { if (текстура != null) DestroyImmediate(текстура); }
     }
 
@@ -471,7 +506,10 @@ public partial class РедакторКартинок
     {
         if (!МожноПерезаписать(куда) || куда.EndsWith(".runityimage.png", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Выберите PNG в Assets. Файл данных проекта нельзя перезаписывать.");
-        byte[] данные = КодироватьPNG(ш, в, СобратьКадр(номер, false));
+        СинхронизироватьБуфер();
+        Color32[] цвета = слои.Count == 1 && слои[0].виден && слои[0].прозрачность == 1
+            ? слои[0].кадры[номер] : СобратьКадр(номер, false);
+        byte[] данные = КодироватьPNG(ш, в, цвета);
         if (данные == null || данные.Length == 0) throw new IOException("Не удалось создать PNG.");
         bool новый = !File.Exists(куда);
         File.WriteAllBytes(куда, данные);
