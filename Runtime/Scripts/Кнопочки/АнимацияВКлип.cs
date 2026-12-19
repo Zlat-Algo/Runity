@@ -76,16 +76,18 @@ public static class АнимацияВКлип
     // Кадры-картинки становятся спрайтами, потому что анимационный клип умеет менять только спрайты
     static List<Sprite> Кадры(КадроваяАнимация анимация)
     {
-        if (анимация.спрайты.Count > 0) return new List<Sprite>(анимация.спрайты);
-
         List<Sprite> кадры = new List<Sprite>();
-        foreach (Texture2D картинка in анимация.картинки)
+        Dictionary<Texture2D, Sprite> созданные = new Dictionary<Texture2D, Sprite>();
+        foreach (КадрАнимации кадр in анимация.кадры)
         {
-            if (картинка == null) continue;
+            if (кадр?.спрайт != null) { кадры.Add(кадр.спрайт); continue; }
+            Texture2D картинка = кадр?.картинка;
+            if (картинка == null) { кадры.Add(null); continue; }
+            if (созданные.TryGetValue(картинка, out Sprite готовый)) { кадры.Add(готовый); continue; }
 
             string путь = AssetDatabase.GetAssetPath(картинка);
+            if (string.IsNullOrEmpty(путь)) { кадры.Add(null); continue; }
             Sprite спрайт = AssetDatabase.LoadAssetAtPath<Sprite>(путь);
-            if (string.IsNullOrEmpty(путь)) continue;
             // Отдельный ассет сохраняет исходные настройки импорта и ссылки на картинку.
             if (спрайт == null || спрайт.texture != картинка ||
                 спрайт.rect != new Rect(0, 0, картинка.width, картинка.height) ||
@@ -97,7 +99,8 @@ public static class АнимацияВКлип
                 string файл = AssetDatabase.GenerateUniqueAssetPath(Path.ChangeExtension(путь, null) + " (спрайт).asset");
                 AssetDatabase.CreateAsset(спрайт, файл);
             }
-            if (спрайт != null) кадры.Add(спрайт);
+            созданные[картинка] = спрайт;
+            кадры.Add(спрайт);
         }
         return кадры;
     }

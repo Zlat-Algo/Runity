@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -26,6 +27,12 @@ public partial class РедакторКартинок
 
     bool просмотрНормалейИзВысот;
 
+    void ПоменятьЦвета()
+    {
+        (основной, второй) = (второй, основной);
+        (наклонНормали, наклонВторойНормали) = (наклонВторойНормали, наклонНормали);
+    }
+
     Color32[] НормалиИзВысот(Color32[] src)
     {
         var dst = new Color32[src.Length];
@@ -48,29 +55,78 @@ public partial class РедакторКартинок
         return dst;
     }
 
-    Color ЦветДляРисования(Color color)
+    Color ЦветДляРисования(Color color, bool второйЦвет = false)
     {
         if (режимКартинки == РежимРедактораИзображений.Цвет) return color;
+        if (режимКартинки == РежимРедактораИзображений.Нормали && просмотрНормалейИзВысот)
+        {
+            float height = Яркость((Color32)color);
+            return new Color(height, height, height, color.a);
+        }
         if (режимКартинки == РежимРедактораИзображений.Нормали)
         {
-            Vector3 n = new Vector3(наклонНормали.x, наклонНормали.y, 1).normalized;
+            Vector2 tilt = второйЦвет ? наклонВторойНормали : наклонНормали;
+            Vector3 n = new Vector3(tilt.x, инверсияY ? -tilt.y : tilt.y, 1).normalized;
             return new Color(n.x * .5f + .5f, n.y * .5f + .5f, n.z * .5f + .5f, color.a);
         }
         float g = Яркость((Color32)color);
         return new Color(g, g, g, color.a);
     }
 
+    Color32[] СобратьСерыйКадр(int frame, bool allLayers)
+    {
+        СинхронизироватьБуфер();
+        if (!allLayers) return слои[слой].кадры[frame].Select(Серый).ToArray();
+        var result = new Color32[ш * в];
+        foreach (var layer in слои)
+        {
+            if (!layer.виден || layer.прозрачность <= 0) continue;
+            for (int i = 0; i < result.Length; i++)
+                result[i] = Наложить(result[i], Серый(layer.кадры[frame][i]), layer.прозрачность);
+        }
+        return result;
+    }
+
+    Color ЦветПипетки(int frame, int index, bool allLayers)
+    {
+        if (режимКартинки == РежимРедактораИзображений.Нормали && просмотрНормалейИзВысот)
+        {
+            // Кисть редактирует исходную высоту, из которой строится просмотр.
+            return Серый(allLayers ? ЦветКадраБезСоседей(frame, index) : слои[слой].кадры[frame][index]);
+        }
+        if (режимКартинки != РежимРедактораИзображений.Цвет && режимКартинки != РежимРедактораИзображений.Нормали)
+            return СобратьСерыйКадр(frame, allLayers)[index];
+        return allLayers ? ЦветКадраБезСоседей(frame, index) : слои[слой].кадры[frame][index];
+    }
+
+    Color32 ЦветКадраБезСоседей(int frame, int index)
+    {
+        СинхронизироватьБуфер();
+        Color32 result = default;
+        foreach (var layer in слои)
+            if (layer.виден && layer.прозрачность > 0)
+                result = Наложить(result, layer.кадры[frame][index], layer.прозрачность);
+        return result;
+    }
+
+    void ВзятьЦветНормали(Color color, bool второйЦвет)
+    {
+        if (режимКартинки != РежимРедактораИзображений.Нормали || просмотрНормалейИзВысот) return;
+        Vector3 n = new Vector3(color.r * 2 - 1, color.g * 2 - 1, color.b * 2 - 1);
+        float z = Mathf.Max(.01f, n.z);
+        Vector2 tilt = new Vector2(n.x / z, (инверсияY ? -n.y : n.y) / z);
+        if (второйЦвет) наклонВторойНормали = tilt; else наклонНормали = tilt;
+    }
+
     Color32[] ВидКадра(int frame)
     {
-        Color32[] result = СобратьКадр(frame);
+        bool scalar = режимКартинки != РежимРедактораИзображений.Цвет && режимКартинки != РежимРедактораИзображений.Нормали;
+        Color32[] result = scalar ? СобратьСерыйКадр(frame, true) :
+            СобратьКадр(frame, режимКартинки != РежимРедактораИзображений.Нормали);
         if (режимКартинки == РежимРедактораИзображений.Нормали && просмотрНормалейИзВысот)
             result = НормалиИзВысот(result);
         if (режимКартинки == РежимРедактораИзображений.Цвет) return result;
-        if (режимКартинки != РежимРедактораИзображений.Нормали)
-        {
-            for (int i = 0; i < result.Length; i++) result[i] = Серый(result[i]);
-            return result;
-        }
+        if (scalar) return result;
         if (!освещение) return result;
         Vector3 light = new Vector3(
             Mathf.Clamp((мышьВКартинке.x / Mathf.Max(1, ш) - .5f) * 2, -1, 1),
@@ -86,32 +142,57 @@ public partial class РедакторКартинок
         return result;
     }
 
+    Color32[] ПикселиДляЭкспорта(int frame)
+    {
+        if (режимКартинки == РежимРедактораИзображений.Нормали && просмотрНормалейИзВысот)
+            return НормалиИзВысот(СобратьКадр(frame, false));
+        if (режимКартинки != РежимРедактораИзображений.Цвет && режимКартинки != РежимРедактораИзображений.Нормали)
+            return СобратьСерыйКадр(frame, true);
+        return СобратьКадр(frame, false);
+    }
+
     void ВыбратьРежим(РежимРедактораИзображений новый)
     {
         if (новый == режимКартинки) return;
-        Запомнить(); режимКартинки = новый; просмотрНормалейИзВысот = false; изменено = true; нужноОбновитьХолст = true;
+        Запомнить(); режимКартинки = новый; просмотрНормалейИзВысот = новый == РежимРедактораИзображений.Нормали;
+        изменено = true; нужноОбновитьХолст = true;
     }
 
     void ПрименитьРежим()
     {
         if (режимКартинки == РежимРедактораИзображений.Цвет) return;
         if (!EditorUtility.DisplayDialog("Преобразовать изображение",
-            "Преобразовать все слои и кадры? Действие можно отменить.", "Преобразовать", "Отмена")) return;
+            режимКартинки == РежимРедактораИзображений.Нормали && слои.Count > 1
+                ? "Создать нормали из объединённой высоты каждого кадра? Слои будут объединены. Действие можно отменить."
+                : "Преобразовать все слои и кадры? Действие можно отменить.", "Преобразовать", "Отмена")) return;
         ПреобразоватьРежим();
+    }
+
+    bool ПодготовитьРежимКСохранению()
+    {
+        if (режимКартинки == РежимРедактораИзображений.Цвет) return true;
+        if (режимКартинки == РежимРедактораИзображений.Нормали)
+        {
+            if (!просмотрНормалейИзВысот) return true;
+            if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Сохранить нормали",
+                "Преобразовать просмотр высоты в нормали? Слои каждого кадра будут объединены.", "Преобразовать", "Отмена")) return false;
+            ПреобразоватьРежим(); return true;
+        }
+        if (слои.Any(l => l.кадры.Any(p => p.Any(c => !c.r.Equals(c.g) || c.r != c.b)))) ПреобразоватьРежим();
+        return true;
     }
 
     void ПреобразоватьРежим()
     {
         Запомнить(); СинхронизироватьБуфер();
-        foreach (var layer in слои)
-            for (int k = 0; k < layer.кадры.Count; k++)
-            {
-                Color32[] src = layer.кадры[k], dst = new Color32[src.Length];
-                if (режимКартинки != РежимРедактораИзображений.Нормали)
-                    for (int i = 0; i < src.Length; i++) dst[i] = Серый(src[i]);
-                else dst = НормалиИзВысот(src);
-                layer.кадры[k] = dst;
-            }
+        if (режимКартинки == РежимРедактораИзображений.Нормали)
+        {
+            var layer = new Слой { имя = "Нормали" };
+            for (int k = 0; k < кадрыПроекта.Count; k++) layer.кадры.Add(НормалиИзВысот(СобратьКадр(k, false)));
+            слои = new System.Collections.Generic.List<Слой> { layer }; слой = 0;
+        }
+        else foreach (var layer in слои)
+            for (int k = 0; k < layer.кадры.Count; k++) layer.кадры[k] = layer.кадры[k].Select(Серый).ToArray();
         пиксели = слои[слой].кадры[кадр];
         просмотрНормалейИзВысот = false;
         изменено = true; нужноОбновитьХолст = true; Repaint();

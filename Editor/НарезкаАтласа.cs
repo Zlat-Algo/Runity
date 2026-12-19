@@ -8,6 +8,63 @@ using UnityEngine;
 /// <summary>Настраивает нарезку нового PNG на спрайты в Unity.</summary>
 public static class НарезкаАтласа
 {
+    public sealed class ПланПолосы
+    {
+        public SpriteRect[] спрайты;
+        public int[] прежниеПлитки;
+    }
+
+    // Удалённые из анимации спрайты остаются в атласе и сохраняют свои ID.
+    public static ПланПолосы ПодготовитьПолосу(string путь, int ширинаКадра, int высота,
+        IReadOnlyList<string> раньше, IReadOnlyList<string> теперь)
+    {
+        var importer = AssetImporter.GetAtPath(путь) as TextureImporter;
+        if (importer == null || importer.spriteImportMode != SpriteImportMode.Multiple)
+            throw new InvalidOperationException("У полосы отсутствует нарезка.");
+        var factory = new SpriteDataProviderFactories(); factory.Init();
+        var provider = factory.GetSpriteEditorDataProviderFromObject(importer); provider.InitSpriteEditorDataProvider();
+        var all = provider.GetSpriteRects();
+        if (all.Length * (long)ширинаКадра > 8192) throw new InvalidOperationException("Слишком широкая полоса.");
+        var tiles = new SpriteRect[all.Length];
+        foreach (var s in all)
+        {
+            int i = Mathf.RoundToInt(s.rect.x / ширинаКадра);
+            if (i < 0 || i >= tiles.Length || tiles[i] != null ||
+                s.rect != new Rect(i * ширинаКадра, 0, ширинаКадра, высота))
+                throw new InvalidOperationException("Атлас содержит произвольные срезы. Сохраните анимацию отдельно.");
+            tiles[i] = s;
+        }
+        if (раньше.Count > tiles.Length || tiles.Any(t => t == null))
+            throw new InvalidOperationException("Не удалось сопоставить срезы полосы.");
+        var result = new List<SpriteRect>(); var sources = new List<int>();
+        foreach (string id in теперь)
+        {
+            int old = -1;
+            for (int i = 0; i < раньше.Count; i++) if (раньше[i] == id) { old = i; break; }
+            result.Add(old >= 0 ? tiles[old] : new SpriteRect { name = "Runity_" + id,
+                spriteID = GUID.Generate(), alignment = SpriteAlignment.Center, pivot = new Vector2(.5f, .5f) });
+            sources.Add(old);
+        }
+        for (int i = 0; i < tiles.Length; i++)
+            if (i >= раньше.Count || !теперь.Contains(раньше[i])) { result.Add(tiles[i]); sources.Add(i); }
+        if ((long)result.Count * ширинаКадра > 8192) throw new InvalidOperationException("Слишком широкая полоса.");
+        for (int i = 0; i < result.Count; i++) result[i].rect = new Rect(i * ширинаКадра, 0, ширинаКадра, высота);
+        return new ПланПолосы { спрайты = result.ToArray(), прежниеПлитки = sources.ToArray() };
+    }
+
+    public static void ПрименитьПолосу(string путь, ПланПолосы план, int ширина, int высота)
+    {
+        var importer = (TextureImporter)AssetImporter.GetAtPath(путь);
+        importer.maxTextureSize = Mathf.Max(importer.maxTextureSize, Mathf.NextPowerOfTwo(Mathf.Max(ширина, высота)));
+        importer.SaveAndReimport();
+        var factory = new SpriteDataProviderFactories(); factory.Init();
+        var provider = factory.GetSpriteEditorDataProviderFromObject(importer); provider.InitSpriteEditorDataProvider();
+        provider.SetSpriteRects(план.спрайты);
+        provider.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs(
+            план.спрайты.Select(s => new SpriteNameFileIdPair(s.name, s.spriteID)).ToList());
+        provider.Apply(); importer.SaveAndReimport();
+    }
+
     // Переставляет области существующих спрайтов, сохраняя их идентификаторы.
     public static void ПереставитьКадры(string путь, RectInt область, int ширинаКадра,
         IReadOnlyList<string> раньше, IReadOnlyList<string> теперь)

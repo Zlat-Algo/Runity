@@ -101,11 +101,15 @@ public static class ИмпортГифки
             кадры.Add(sprite);
         }
         Undo.RecordObject(анимация, "Импорт анимации");
-        анимация.картинки.Clear(); анимация.спрайты.Clear(); анимация.спрайты.AddRange(кадры);
+        анимация.кадры.Clear();
+        for (int i = 0; i < кадры.Count; i++)
+        {
+            string id = кадры[i].name.Substring("Runity_".Length);
+            float время = i < гифка.задержки.Count ? Mathf.Max(.01f, гифка.задержки[i] / 1000f) : 1f / гифка.кадровВСекунду;
+            анимация.кадры.Add(new КадрАнимации(id, время, кадры[i]));
+        }
         анимация.данныеРедактирования = null;
         анимация.кадровВСекунду = гифка.кадровВСекунду;
-        анимация.длительности.Clear();
-        foreach (int задержка in гифка.задержки) анимация.длительности.Add(Mathf.Max(0.01f, задержка / 1000f));
         EditorUtility.SetDirty(анимация);
         AssetDatabase.SaveAssetIfDirty(анимация);
         AssetDatabase.ImportAsset(AssetDatabase.GetAssetPath(анимация), ImportAssetOptions.ForceSynchronousImport);

@@ -144,6 +144,7 @@ public partial class РедакторКартинок : EditorWindow
     void OnDisable()
     {
         EditorApplication.update -= ОбновитьПроигрывание;
+        ОчиститьМиниатюры();
         if (холст != null) DestroyImmediate(холст);
         if (видВыделения != null) DestroyImmediate(видВыделения);
     }
@@ -173,6 +174,7 @@ public partial class РедакторКартинок : EditorWindow
 
     void Установить(int ширина, int высота, Color32[] новые)
     {
+        ОчиститьМиниатюры();
         ш = ширина;
         в = высота;
         пиксели = новые;
@@ -185,12 +187,16 @@ public partial class РедакторКартинок : EditorWindow
         размерВысота = в;
     }
 
+    bool вписатьПриРазметке;
     void ВписатьВОкно()
     {
-        if (ш == 0) return;
-        Rect место = областьХолста.width > 10 && областьХолста.height > 10
-            ? областьХолста : new Rect(0, 0, Mathf.Max(10, position.width - 100 - (показыватьПредпросмотр ? 140 : 0)),
-                Mathf.Max(10, position.height - 130 - (панельОткрыта ? 100 : 0)));
+        вписатьПриРазметке = true;
+        Repaint();
+    }
+
+    void ВписатьВОбласть(Rect место)
+    {
+        if (ш == 0 || в == 0) return;
         масштаб = Mathf.Max(0.05f, Mathf.Min(место.width / (ш * (ПовторX ? 3 : 1)), место.height / (в * (ПовторY ? 3 : 1))));
         if (масштаб > 1) масштаб = Mathf.Min(64, Mathf.Floor(масштаб));
         сдвиг = Vector2.zero;
@@ -337,6 +343,11 @@ public partial class РедакторКартинок : EditorWindow
     void Холст(Rect место)
     {
         областьХолста = место;
+        if (вписатьПриРазметке && Event.current.type == EventType.Repaint && место.width > 10 && место.height > 10)
+        {
+            ВписатьВОбласть(место);
+            вписатьПриРазметке = false;
+        }
         EditorGUI.DrawRect(место, new Color(0.17f, 0.17f, 0.17f));
         Rect картинка = new Rect(место.center.x - ш * масштаб / 2 + сдвиг.x, место.center.y - в * масштаб / 2 + сдвиг.y, ш * масштаб, в * масштаб);
 
@@ -548,7 +559,7 @@ public partial class РедакторКартинок : EditorWindow
         if ((инструмент == ИнструментКартинки.Заливка || инструмент == ИнструментКартинки.Пипетка) &&
             !КоординатыПикселя(Mathf.FloorToInt(точка.x), Mathf.FloorToInt(точка.y), out _)) return;
         bool правая = e.button == 1;
-        цветДействия = ЦветДляРисования(правая ? второй : основной);
+        цветДействия = ЦветДляРисования(правая ? второй : основной, правая);
         начало = прошлая = точка;
         режимВыделения = e.shift ? 1 : e.alt ? 2 : 0;
 
@@ -707,7 +718,7 @@ public partial class РедакторКартинок : EditorWindow
             case KeyCode.N: ВыбратьИнструмент(ИнструментКартинки.Перо); break;
             case KeyCode.V: ВыбратьИнструмент(ИнструментКартинки.Перемещение); break;
             case KeyCode.H: ВыбратьИнструмент(ИнструментКартинки.Рука); break;
-            case KeyCode.X: (основной, второй) = (второй, основной); break;
+            case KeyCode.X: ПоменятьЦвета(); break;
             case KeyCode.LeftBracket: размер = Mathf.Max(1, размер - Mathf.Max(1, размер * 0.15f)); break;
             case KeyCode.RightBracket: размер = Mathf.Min(300, размер + Mathf.Max(1, размер * 0.15f)); break;
             case KeyCode.Return: case KeyCode.KeypadEnter: if (инструмент == ИнструментКартинки.Перо && точкиКонтура.Count > 2) ЗамкнутьКонтур(); break;
@@ -861,7 +872,9 @@ public partial class РедакторКартинок : EditorWindow
     void Взять(Vector2 точка, bool второйЦвет)
     {
         if (!КоординатыПикселя(Mathf.FloorToInt(точка.x), Mathf.FloorToInt(точка.y), out int индекс)) return;
-        Color цвет = братьСоВсехСлоёв ? ЦветКадра(КадрДляПросмотра, индекс) : пиксели[индекс];
+        СинхронизироватьБуфер();
+        Color цвет = ЦветПипетки(КадрДляПросмотра, индекс, братьСоВсехСлоёв);
+        ВзятьЦветНормали(цвет, второйЦвет);
         if (второйЦвет) второй = цвет; else основной = цвет;
         Repaint();
     }
@@ -1144,7 +1157,7 @@ public partial class РедакторКартинок : EditorWindow
 
     void Преобразовать(Func<int, int, (int, int)> куда, int новаяШ, int новаяВ)
     {
-        if (!РазмерПроектаДопустим(новаяШ, новаяВ, слои.Count, длительности.Count)) return;
+        if (!РазмерПроектаДопустим(новаяШ, новаяВ, слои.Count, кадрыПроекта.Count)) return;
         Запомнить();
         ПреобразоватьДругие(старые =>
         {
@@ -1182,7 +1195,7 @@ public partial class РедакторКартинок : EditorWindow
     {
         новаяШ = Mathf.Clamp(новаяШ, 1, 8192);
         новаяВ = Mathf.Clamp(новаяВ, 1, 8192);
-        if (!РазмерПроектаДопустим(новаяШ, новаяВ, слои.Count, длительности.Count)) return;
+        if (!РазмерПроектаДопустим(новаяШ, новаяВ, слои.Count, кадрыПроекта.Count)) return;
         Запомнить();
         Color32[] Изменить(Color32[] старые)
         {
@@ -1234,7 +1247,7 @@ public partial class РедакторКартинок : EditorWindow
     {
         ОстановитьПросмотр();
         отмена.Add(СнятьСнимок());
-        long Память() => отмена.Sum(с => (long)с.ширина * с.высота * с.слои.Count * с.длительности.Count * 4);
+        long Память() => отмена.Sum(с => (long)с.ширина * с.высота * с.слои.Count * с.кадры.Count * 4);
         while (отмена.Count > 1 && (отмена.Count > глубинаОтмены || Память() > 128L * 1024 * 1024)) отмена.RemoveAt(0);
         повтор.Clear();
     }
