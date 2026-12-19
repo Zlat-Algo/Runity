@@ -45,7 +45,7 @@ public partial class РедакторКартинок : EditorWindow
     ИнструментКартинки инструмент = ИнструментКартинки.Кисть;
     Color основной = Color.black, второй = Color.white;
     float размер = 8, жёсткость = 0.8f, непрозрачность = 1, допуск = 0.1f;
-    bool залитыеФигуры, заливкаВезде;
+    bool залитыеФигуры, заливкаВезде, братьСоВсехСлоёв = true;
     float размерКарандаша = 1, размерДругих = 8;
     bool сеткаПикселей = true, пробел, двигаемВид;
     readonly List<Color> палитра = new List<Color> { Color.black, Color.white, Color.gray, Color.red, Color.yellow, Color.green, Color.cyan, Color.blue };
@@ -234,7 +234,7 @@ public partial class РедакторКартинок : EditorWindow
         EditorGUILayout.EndScrollView();
         Rect место = GUILayoutUtility.GetRect(10, 10, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
         if (играет && Event.current.type == EventType.MouseDown && место.Contains(Event.current.mousePosition))
-        { играет = false; нужноОбновитьХолст = true; Event.current.Use(); Repaint(); }
+        { ОстановитьПросмотр(); нужноОбновитьХолст = true; }
         Холст(место);
         EditorGUILayout.EndHorizontal();
         СтрокаСостояния();
@@ -429,6 +429,8 @@ public partial class РедакторКартинок : EditorWindow
             непрозрачность = EditorGUILayout.Slider(new GUIContent("Сила", "Непрозрачность заливки"), непрозрачность, 0.01f, 1);
             заливкаВезде = EditorGUILayout.ToggleLeft(new GUIContent("Везде", "Залить все пиксели такого цвета, а не только соседние"), заливкаВезде, GUILayout.Width(70));
         }
+        else if (инструментВРазметке == ИнструментКартинки.Пипетка)
+            братьСоВсехСлоёв = EditorGUILayout.ToggleLeft(new GUIContent("Все слои", "Брать цвет с объединённого изображения"), братьСоВсехСлоёв, GUILayout.Width(100));
         GUILayout.FlexibleSpace();
         EditorGUILayout.EndHorizontal();
         EditorGUIUtility.labelWidth = ширинаПодписи;
@@ -458,6 +460,7 @@ public partial class РедакторКартинок : EditorWindow
         меню.AddSeparator("");
         меню.AddItem(new GUIContent("Изменить размер..."), false, () => { показатьРазмер = true; размерШирина = ш; размерВысота = в; });
         меню.AddItem(new GUIContent("Обрезать пустые края"), false, ОбрезатьПустое);
+        меню.AddItem(new GUIContent("Экспорт текущего кадра в PNG..."), false, ЭкспортPNG);
         меню.AddSeparator("");
         меню.AddItem(new GUIContent("Убрать фон (как в окне Удаление фона)"), false, УбратьФон);
         меню.AddItem(new GUIContent("Обесцветить"), false, () => ИзменитьЦвета(c => { float g = c.grayscale; return new Color(g, g, g, c.a); }));
@@ -816,6 +819,12 @@ public partial class РедакторКартинок : EditorWindow
         { пробел = true; e.Use(); Repaint(); return; }
         if (рисуем || двигаемВид) return;
         bool ctrl = e.control || e.command;
+        if (играет && !EditorGUIUtility.editingTextField &&
+            (ctrl && (e.keyCode == KeyCode.Z || e.keyCode == KeyCode.Y || e.keyCode == KeyCode.C ||
+                      e.keyCode == KeyCode.X || e.keyCode == KeyCode.V || e.keyCode == KeyCode.A ||
+                      e.keyCode == KeyCode.D || e.keyCode == KeyCode.I) ||
+             e.keyCode == KeyCode.Delete || e.alt && e.keyCode == KeyCode.Backspace))
+            ОстановитьПросмотр();
         bool обработано = true;
         if (ctrl && e.keyCode == KeyCode.S) Сохранить(false);
         else if (EditorGUIUtility.editingTextField) обработано = false;
@@ -1000,7 +1009,8 @@ public partial class РедакторКартинок : EditorWindow
     void Взять(Vector2 точка, bool второйЦвет)
     {
         int x = Mathf.Clamp((int)точка.x, 0, ш - 1), y = Mathf.Clamp((int)точка.y, 0, в - 1);
-        Color цвет = пиксели[y * ш + x];
+        int индекс = y * ш + x;
+        Color цвет = братьСоВсехСлоёв ? ЦветКадра(КадрДляПросмотра, индекс) : пиксели[индекс];
         if (второйЦвет) второй = цвет; else основной = цвет;
         Repaint();
     }
@@ -1207,7 +1217,7 @@ public partial class РедакторКартинок : EditorWindow
 
     void ОбрезатьПустое()
     {
-        RectInt рамка = Рамка(i => пиксели[i].a > 0);
+        RectInt рамка = ГраницыСодержимого();
         if (рамка.width <= 0 || (рамка.width == ш && рамка.height == в)) return;
         Обрезать(рамка);
     }
@@ -1367,6 +1377,7 @@ public partial class РедакторКартинок : EditorWindow
 
     void Запомнить()
     {
+        ОстановитьПросмотр();
         отмена.Add(СнятьСнимок());
         long Память() => отмена.Sum(с => (long)с.ширина * с.высота * с.слои.Count * с.длительности.Count * 4);
         while (отмена.Count > 1 && (отмена.Count > глубинаОтмены || Память() > 128L * 1024 * 1024)) отмена.RemoveAt(0);
@@ -1412,22 +1423,10 @@ public partial class РедакторКартинок : EditorWindow
             Array.IndexOf(путь.Split('/'), "..") < 0;
     }
 
-    bool Сохранить(bool как) => СохранитьПроект(как);
+    bool Сохранить(bool как) => НуженПроект() ? СохранитьПроект(как) : СохранитьPNG(как);
 
-    /// <summary>
-    /// Переносит настройки импорта картинки (спрайт, пиксели на единицу, фильтр) на новую картинку
-    /// </summary>
-    internal static void ПеренестиИмпорт(string откуда, string куда)
-    {
-        if (!(AssetImporter.GetAtPath(откуда) is TextureImporter было) || !(AssetImporter.GetAtPath(куда) is TextureImporter стало)) return;
-        стало.textureType = было.textureType;
-        стало.spriteImportMode = было.spriteImportMode == SpriteImportMode.None ? SpriteImportMode.None : SpriteImportMode.Single;
-        стало.spritePixelsPerUnit = было.spritePixelsPerUnit;
-        стало.filterMode = было.filterMode;
-        стало.textureCompression = было.textureCompression;
-        стало.alphaIsTransparency = true;
-        стало.SaveAndReimport();
-    }
+    bool НуженПроект() => !string.IsNullOrEmpty(путьПроекта) || слои.Count != 1 ||
+        длительности.Count != 1 || !слои[0].виден || слои[0].прозрачность != 1;
 
     #endregion
 }

@@ -3,7 +3,8 @@ import re
 from collections import Counter
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-src = "\n".join(p.read_text(encoding="utf-8-sig") for p in (root / "Runtime/Scripts").rglob("*.cs"))
+src = "\n".join(p.read_text(encoding="utf-8-sig")
+                for folder in ("Runtime/Scripts", "Editor") for p in (root / folder).rglob("*.cs"))
 menus = re.findall(r'\[MenuItem\("([^"]+)", false, (-?\d+)\)\]', src)
 paths = Counter(p for p, _ in menus)
 assert not [p for p, n in paths.items() if n > 1], "Duplicate menu registration"

@@ -320,7 +320,7 @@ public static class МанекенRunity
     [MenuItem("Assets/Runity/Персонажи/Создать манекен", false, 116)]
     static void СоздатьМанекенИзProject() => СоздатьИзМеню(new MenuCommand(null), ВидПерсонажа.МанекенМужчина);
 
-    [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-мужчина", false, -27)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-мужчина", false, -400)]
     static void СоздатьМанекена2(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.МанекенМужчина);
     [MenuItem("GameObject/Runity/3D/Персонажи/Манекен-женщина", false, -400)]
     static void СоздатьДевушку(MenuCommand команда) => СоздатьИзМеню(команда, ВидПерсонажа.МанекенЖенщина);

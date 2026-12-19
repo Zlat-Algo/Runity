@@ -636,6 +636,7 @@ public class RunityCustomObjects
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
     [MenuItem("Assets/Create/Runity/Интерфейс/Экран загрузки", false, 66)]
+    [MenuItem("GameObject/Runity/Интерфейс/Основа/Экран загрузки", false, -330)]
     private static void СоздатьЭкранЗагрузки()
     {
         string путь = "Assets/Resources/" + ЭкранЗагрузки.имяОбразца + ".prefab";

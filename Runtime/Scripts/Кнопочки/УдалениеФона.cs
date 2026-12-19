@@ -218,7 +218,7 @@ public class УдалениеФона : EditorWindow
     /// <summary>
     /// Клетчатый фон, на котором видно прозрачность
     /// </summary>
-    internal static void Шахматка(Rect область, float клетка = 10)
+    public static void Шахматка(Rect область, float клетка = 10)
     {
         EditorGUI.DrawRect(область, Color.white);
         Color серый = new Color(0.8f, 0.8f, 0.8f);
@@ -508,8 +508,21 @@ public class УдалениеФона : EditorWindow
         DestroyImmediate(исходная);
         DestroyImmediate(итог);
         AssetDatabase.ImportAsset(путь);
-        РедакторКартинок.ПеренестиИмпорт(путьИсходной, путь);
+        ПеренестиИмпорт(путьИсходной, путь);
         return путь;
+    }
+
+    /// <summary>Переносит основные настройки импорта на новую картинку.</summary>
+    public static void ПеренестиИмпорт(string откуда, string куда)
+    {
+        if (!(AssetImporter.GetAtPath(откуда) is TextureImporter было) || !(AssetImporter.GetAtPath(куда) is TextureImporter стало)) return;
+        стало.textureType = было.textureType;
+        стало.spriteImportMode = было.spriteImportMode == SpriteImportMode.None ? SpriteImportMode.None : SpriteImportMode.Single;
+        стало.spritePixelsPerUnit = было.spritePixelsPerUnit;
+        стало.filterMode = было.filterMode;
+        стало.textureCompression = было.textureCompression;
+        стало.alphaIsTransparency = true;
+        стало.SaveAndReimport();
     }
 }
 #endif
