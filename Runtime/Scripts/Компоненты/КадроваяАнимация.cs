@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -11,31 +11,62 @@ using UnityEngine.Serialization;
 /// </summary>
 public class КадроваяАнимация : ScriptableObject
 {
-    [SerializeField, FormerlySerializedAs("frames")]
+    // Старые поля читаются при первом открытии ассета.
+    [SerializeField, HideInInspector, FormerlySerializedAs("frames")]
     List<Texture2D> _картинки = new List<Texture2D>();
-
-    [SerializeField]
-    List<Sprite> _спрайты = new List<Sprite>();
-
+    [SerializeField, HideInInspector] List<Sprite> _спрайты = new List<Sprite>();
+    [SerializeField, HideInInspector] List<float> _длительности = new List<float>();
     [SerializeField, Min(0.01f), FormerlySerializedAs("framesPerSecond")]
     float _кадровВСекунду = 12f;
-
-    [SerializeField, HideInInspector]
-    List<float> _длительности = new List<float>();
-
-    // Исходные слои принадлежат этому же ассету. В сборке они не нужны.
+    [SerializeField] List<КадрАнимации> _кадры = new List<КадрАнимации>();
+    [SerializeField, HideInInspector] bool _кадрыПеренесены;
 #if UNITY_EDITOR
     [SerializeField, HideInInspector] byte[] _данныеРедактирования;
     public byte[] данныеРедактирования { get => _данныеРедактирования; set => _данныеРедактирования = value; }
 #endif
 
-    /// <summary>Длительность кадра в секундах. Для старых анимаций используется частота кадров.</summary>
-    public float ДлительностьКадра(int номер) =>
-        _длительности != null && номер >= 0 && номер < _длительности.Count &&
-        !float.IsNaN(_длительности[номер]) && !float.IsInfinity(_длительности[номер]) && _длительности[номер] > 0
-            ? _длительности[номер] : 1f / кадровВСекунду;
+    void ПодготовитьКадры()
+    {
+        if (_кадрыПеренесены) return;
+        _кадры ??= new List<КадрАнимации>();
+        int count = _спрайты != null && _спрайты.Count > 0 ? _спрайты.Count : (_картинки?.Count ?? 0);
+        var ids = new HashSet<string>();
+        for (int i = 0; i < count; i++)
+        {
+            Sprite sprite = _спрайты != null && _спрайты.Count > 0 ? _спрайты[i] : null;
+            Texture2D texture = (_спрайты == null || _спрайты.Count == 0) && _картинки != null && i < _картинки.Count ? _картинки[i] : null;
+            string id = sprite != null && sprite.name.StartsWith("Runity_", StringComparison.Ordinal) ? sprite.name.Substring(7) : "";
+            if (!КадрАнимации.ВерныйId(id) || !ids.Add(id)) { id = Guid.NewGuid().ToString("N"); ids.Add(id); }
+            float duration = _длительности != null && i < _длительности.Count && КадрАнимации.ВернаяДлительность(_длительности[i])
+                ? _длительности[i] : 1f / кадровВСекунду;
+            _кадры.Add(new КадрАнимации(id, duration, sprite, texture));
+        }
+        _спрайты?.Clear(); _картинки?.Clear(); _длительности?.Clear();
+        _кадрыПеренесены = true;
+#if UNITY_EDITOR
+        if (count > 0 && AssetDatabase.Contains(this)) EditorUtility.SetDirty(this);
+#endif
+    }
 
-    public List<float> длительности => _длительности;
+    void OnEnable() => ПодготовитьКадры();
+    /// <summary>Кадры в порядке воспроизведения.</summary>
+    public List<КадрАнимации> кадры { get { ПодготовитьКадры(); return _кадры; } }
+    public float ДлительностьКадра(int номер) => номер >= 0 && номер < кадры.Count &&
+        кадры[номер] != null && КадрАнимации.ВернаяДлительность(кадры[номер].длительность)
+        ? кадры[номер].длительность : 1f / кадровВСекунду;
+
+    [NonSerialized] СписокСвойствКадров<Sprite> списокСпрайтов;
+    [NonSerialized] СписокСвойствКадров<Texture2D> списокКартинок;
+    [NonSerialized] СписокСвойствКадров<float> списокДлительностей;
+    public СписокСвойствКадров<Sprite> спрайты => списокСпрайтов ??= new СписокСвойствКадров<Sprite>(
+        () => кадры, f => f.спрайт, (f, v) => { f.спрайт = v; f.картинка = null; },
+        v => new КадрАнимации(Guid.NewGuid().ToString("N"), 1f / кадровВСекунду, v), false, f => f.спрайт != null);
+    public СписокСвойствКадров<Texture2D> картинки => списокКартинок ??= new СписокСвойствКадров<Texture2D>(
+        () => кадры, f => f.картинка, (f, v) => { f.картинка = v; f.спрайт = null; },
+        v => new КадрАнимации(Guid.NewGuid().ToString("N"), 1f / кадровВСекунду, null, v), false, f => f.картинка != null);
+    public СписокСвойствКадров<float> длительности => списокДлительностей ??= new СписокСвойствКадров<float>(
+        () => кадры, f => f.длительность, (f, v) => f.длительность = v,
+        v => new КадрАнимации(Guid.NewGuid().ToString("N"), v), true);
 
     [SerializeField, FormerlySerializedAs("loop")]
     bool _повторять = true;
@@ -47,24 +78,14 @@ public class КадроваяАнимация : ScriptableObject
     [NonSerialized] Texture2D[] картинкиВКэше;
 
     /// <summary>
-    /// Кадры из отдельных спрайтов. Если они есть, то Картинки не используются
-    /// </summary>
-    public List<Sprite> спрайты => _спрайты;
-
-    /// <summary>
-    /// Кадры из отдельных картинок
-    /// </summary>
-    public List<Texture2D> картинки => _картинки;
-
-    /// <summary>
     /// Сколько всего кадров в анимации
     /// </summary>
-    public int количествоКадров => _спрайты.Count > 0 ? _спрайты.Count : _картинки.Count;
+    public int количествоКадров => кадры.Count;
 
     /// <summary>
     /// Сколько кадров показывается за секунду
     /// </summary>
-    public float кадровВСекунду { get => Mathf.Max(0.01f, _кадровВСекунду); set => _кадровВСекунду = value; }
+    public float кадровВСекунду { get => КадрАнимации.ВернаяДлительность(_кадровВСекунду) ? Mathf.Max(0.01f, _кадровВСекунду) : 12f; set => _кадровВСекунду = value; }
 
     /// <summary>
     /// Начинается ли анимация заново, когда доиграла
@@ -81,17 +102,10 @@ public class КадроваяАнимация : ScriptableObject
     /// </summary>
     public Sprite ПолучитьСпрайт(int номер)
     {
-        if (_спрайты.Count > 0)
-        {
-            return номер >= 0 && номер < _спрайты.Count ? _спрайты[номер] : null;
-        }
-
-        if (номер < 0 || номер >= _картинки.Count || _картинки[номер] == null)
-        {
-            return null;
-        }
-
-        Texture2D картинка = _картинки[номер];
+        if (номер < 0 || номер >= кадры.Count || кадры[номер] == null) return null;
+        if (кадры[номер].спрайт != null) return кадры[номер].спрайт;
+        Texture2D картинка = кадры[номер].картинка;
+        if (картинка == null) return null;
 
         ПодготовитьКэш();
 
@@ -117,15 +131,15 @@ public class КадроваяАнимация : ScriptableObject
 
     void ПодготовитьКэш()
     {
-        if (спрайтыИзКартинок != null && спрайтыИзКартинок.Length == _картинки.Count)
+        if (спрайтыИзКартинок != null && спрайтыИзКартинок.Length == кадры.Count)
         {
             return;
         }
 
         ОчиститьКэш();
 
-        спрайтыИзКартинок = new Sprite[_картинки.Count];
-        картинкиВКэше = new Texture2D[_картинки.Count];
+        спрайтыИзКартинок = new Sprite[кадры.Count];
+        картинкиВКэше = new Texture2D[кадры.Count];
     }
 
     void ОчиститьКэш()
@@ -164,7 +178,7 @@ internal class КадроваяАнимацияEditor : Editor
     public override Texture2D RenderStaticPreview(string assetPath, UnityEngine.Object[] subAssets, int width, int height)
     {
         КадроваяАнимация анимация = (КадроваяАнимация)target;
-        Sprite первый = анимация.спрайты.Count > 0 || анимация.картинки.Count > 0 ? анимация.ПолучитьСпрайт(0) : null;
+        Sprite первый = анимация.количествоКадров > 0 ? анимация.ПолучитьСпрайт(0) : null;
         return ПревьюАссетов.ИзСпрайта(первый, width, height) ?? base.RenderStaticPreview(assetPath, subAssets, width, height);
     }
 
@@ -213,17 +227,51 @@ internal class КадроваяАнимацияEditor : Editor
         }
         EditorGUILayout.EndHorizontal();
 
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("_спрайты"), new GUIContent("Спрайты"), true);
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("_картинки"), new GUIContent("Картинки"), true);
-
-        if (анимация.спрайты.Count == 0)
-        {
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("_пикселейНаЕдиницу"), new GUIContent("Пикселей на единицу"));
-        }
-
         serializedObject.ApplyModifiedProperties();
-
+        for (int i = 0; i < анимация.кадры.Count; i++)
+        {
+            var кадр = анимация.кадры[i];
+            if (кадр == null) continue;
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label($"Кадр {i + 1}", EditorStyles.boldLabel);
+            using (new EditorGUI.DisabledScope(i == 0))
+                if (GUILayout.Button("Вверх", GUILayout.Width(55))) { Переместить(i, i - 1); GUIUtility.ExitGUI(); }
+            using (new EditorGUI.DisabledScope(i + 1 == анимация.кадры.Count))
+                if (GUILayout.Button("Вниз", GUILayout.Width(50))) { Переместить(i, i + 1); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button("Копия", GUILayout.Width(55)))
+            {
+                Undo.RecordObject(анимация, "Копировать кадр");
+                анимация.кадры.Insert(i + 1, new КадрАнимации(Guid.NewGuid().ToString("N"), кадр.длительность, кадр.спрайт, кадр.картинка));
+                EditorUtility.SetDirty(анимация); GUIUtility.ExitGUI();
+            }
+            if (GUILayout.Button("Удалить", GUILayout.Width(60)))
+            { Undo.RecordObject(анимация, "Удалить кадр"); анимация.кадры.RemoveAt(i); EditorUtility.SetDirty(анимация); GUIUtility.ExitGUI(); }
+            EditorGUILayout.EndHorizontal();
+            EditorGUI.BeginChangeCheck();
+            Sprite спрайт = (Sprite)EditorGUILayout.ObjectField("Спрайт", кадр.спрайт, typeof(Sprite), false);
+            Texture2D картинка = спрайт == null ? (Texture2D)EditorGUILayout.ObjectField("Текстура", кадр.картинка, typeof(Texture2D), false) : null;
+            float длительность = EditorGUILayout.FloatField("Длительность, с", анимация.ДлительностьКадра(i));
+            if (EditorGUI.EndChangeCheck())
+            {
+                Undo.RecordObject(анимация, "Изменить кадр");
+                кадр.спрайт = спрайт; кадр.картинка = картинка;
+                if (КадрАнимации.ВернаяДлительность(длительность)) кадр.длительность = длительность;
+                EditorUtility.SetDirty(анимация);
+            }
+            EditorGUILayout.EndVertical();
+        }
+        if (GUILayout.Button("Добавить кадр"))
+        { Undo.RecordObject(анимация, "Добавить кадр"); анимация.кадры.Add(new КадрАнимации()); EditorUtility.SetDirty(анимация); GUIUtility.ExitGUI(); }
         НарисоватьПросмотр();
+    }
+
+    void Переместить(int откуда, int куда)
+    {
+        Undo.RecordObject(анимация, "Переместить кадр");
+        var кадр = анимация.кадры[откуда];
+        анимация.кадры.RemoveAt(откуда); анимация.кадры.Insert(куда, кадр);
+        EditorUtility.SetDirty(анимация);
     }
 
     void ВзятьКадрыИзАтласа()
@@ -237,8 +285,10 @@ internal class КадроваяАнимацияEditor : Editor
         }
 
         Undo.RecordObject(анимация, "Взять кадры из атласа");
-        анимация.спрайты.Clear();
-        анимация.спрайты.AddRange(кадры);
+        анимация.кадры.Clear();
+        foreach (Sprite спрайт in кадры) анимация.кадры.Add(new КадрАнимации(
+            Guid.NewGuid().ToString("N"), 1f / анимация.кадровВСекунду, спрайт));
+        анимация.данныеРедактирования = null;
         EditorUtility.SetDirty(анимация);
     }
 

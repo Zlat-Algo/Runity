@@ -78,7 +78,7 @@ public static class Stage019Editor
             Call(window, "ЗаписатьИзображение", Folder + "/Export.png", true);
             window.DiscardChanges();
             Call(window, "ЗагрузитьАссет", AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "/Export.png"));
-            Check(Get<IList>(window, "длительности").Count == 2 && Get<IList>(window, "слои").Count == 1, "Открытие кадров");
+            Check(Get<IList>(window, "кадрыПроекта").Count == 2 && Get<IList>(window, "слои").Count == 1, "Открытие кадров");
             Call(window, "ВыбратьКадрИСлой", 1, 0);
             Check(Get<Color32[]>(window, "пиксели")[3].r == 255, "Пиксели кадра");
             string wrong = Folder + "/Wrong.json";

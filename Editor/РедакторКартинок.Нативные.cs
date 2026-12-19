@@ -60,7 +60,7 @@ public partial class РедакторКартинок
     {
         if (!путь.StartsWith("Assets/", StringComparison.Ordinal) || !AssetDatabase.IsOpenForEdit(texture))
             throw new IOException("Ассет доступен только для чтения. Сохраните копию в Assets.");
-        if (длительности.Count != 1 || ш != областьАссета.width || в != областьАссета.height)
+        if (кадрыПроекта.Count != 1 || ш != областьАссета.width || в != областьАссета.height)
             throw new IOException("Размер и число кадров существующей текстуры должны сохраниться. Используйте «Как…» или создайте кадровую анимацию.");
         Color32[] pixels = ПрочитатьНативную(texture);
         if (Отпечаток(БайтыПикселей(pixels)) != отпечатокФайла)

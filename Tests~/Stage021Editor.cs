@@ -50,7 +50,7 @@ public static class Stage021Editor
 
             Clean(w);
             Call(w, "ЗагрузитьАссет", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
-            Check(Get<IList>(w, "слои").Count == 2 && Get<IList>(w, "длительности").Count == 2, "Повторное открытие");
+            Check(Get<IList>(w, "слои").Count == 2 && Get<IList>(w, "кадрыПроекта").Count == 2, "Повторное открытие");
             Call(w, "ВыбратьКадрИСлой", 0, 1);
             Check(Get<Color32[]>(w, "пиксели")[1].g == 255, "Пиксели слоя");
             Call(w, "Запомнить");
@@ -197,7 +197,7 @@ public static class Stage021Editor
         try
         {
             Call(w, "ПрочитатьПроект", json);
-            Check(Get<IList>(w, "длительности").Count == 2, "Старые кадры");
+            Check(Get<IList>(w, "кадрыПроекта").Count == 2, "Старые кадры");
             Call(w, "ЗаписатьИзображение", Folder + "/Migrated.png", true);
             Check(File.ReadAllBytes(png).SequenceEqual(before) && File.Exists(json), "Оригиналы сохранены");
         }
@@ -263,7 +263,7 @@ public static class Stage021Editor
                 Call(w, "ДобавитьСлой", false);
                 Get<Color32[]>(w, "пиксели")[1] = new Color32(10, 220, 30, 128);
                 Call(w, "ДобавитьКадр");
-                Get<System.Collections.Generic.List<float>>(w, "длительности")[1] = .37f;
+                Get<System.Collections.Generic.List<КадрАнимации>>(w, "кадрыПроекта")[1].длительность = .37f;
                 Call(w, "ЗаписатьИзображение", Persist + "/Image.png", true);
                 var animation = ScriptableObject.CreateInstance<КадроваяАнимация>();
                 AssetDatabase.CreateAsset(animation, Persist + "/Animation.asset");
@@ -308,7 +308,7 @@ public static class Stage021Editor
             try
             {
                 Call(w, "ЗагрузитьАссет", AssetDatabase.LoadAssetAtPath<Texture2D>(Persist + "/Image.png"));
-                Check(Get<IList>(w, "слои").Count == 2 && Get<IList>(w, "длительности").Count == 2, "Слои после перезапуска");
+                Check(Get<IList>(w, "слои").Count == 2 && Get<IList>(w, "кадрыПроекта").Count == 2, "Слои после перезапуска");
                 Call(w, "ЗагрузитьАссет", animation);
                 Call(w, "ВыбратьКадрИСлой", 1, 1);
                 Check(Get<Color32[]>(w, "пиксели")[1].g == 220, "Пиксели анимации после перезапуска");

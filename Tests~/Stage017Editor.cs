@@ -104,7 +104,7 @@ public static class Stage017Editor
             Call(window, "ДобавитьКадр");
             var pixels = Get<Color32[]>(window, "пиксели");
             pixels[0] = new Color32(20, 40, 60, 128);
-            Get<System.Collections.Generic.List<float>>(window, "длительности")[1] = .37f;
+            Get<System.Collections.Generic.List<КадрАнимации>>(window, "кадрыПроекта")[1].длительность = .37f;
             var layers = Get<System.Collections.IList>(window, "слои");
             object layer = layers[1];
             layer.GetType().GetField("имя").SetValue(layer, "Блики");
@@ -113,13 +113,13 @@ public static class Stage017Editor
             Call(window, "ЗаписатьИзображение", Folder + "/Анимация.png", true);
             Call(window, "ДобавитьКадр");
             Call(window, "Отменить");
-            Check(Get<System.Collections.Generic.List<float>>(window, "длительности").Count == 2, "Отмена кадра");
+            Check(Get<System.Collections.Generic.List<КадрАнимации>>(window, "кадрыПроекта").Count == 2, "Отмена кадра");
             Call(window, "Повторить");
-            Check(Get<System.Collections.Generic.List<float>>(window, "длительности").Count == 3, "Повтор кадра");
+            Check(Get<System.Collections.Generic.List<КадрАнимации>>(window, "кадрыПроекта").Count == 3, "Повтор кадра");
             window.DiscardChanges();
             Call(window, "ЗагрузитьАссет", AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "/Анимация.png"));
-            Check(Get<System.Collections.Generic.List<float>>(window, "длительности").Count == 2, "Повторное открытие кадров");
-            Check(Mathf.Abs(Get<System.Collections.Generic.List<float>>(window, "длительности")[1] - .37f) < .001f, "Длительность кадра");
+            Check(Get<System.Collections.Generic.List<КадрАнимации>>(window, "кадрыПроекта").Count == 2, "Повторное открытие кадров");
+            Check(Mathf.Abs(Get<System.Collections.Generic.List<КадрАнимации>>(window, "кадрыПроекта")[1].длительность - .37f) < .001f, "Длительность кадра");
             layer = Get<System.Collections.IList>(window, "слои")[1];
             Check((string)layer.GetType().GetField("имя").GetValue(layer) == "Блики" &&
                 !(bool)layer.GetType().GetField("виден").GetValue(layer) &&

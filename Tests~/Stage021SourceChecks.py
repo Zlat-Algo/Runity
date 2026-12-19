@@ -28,5 +28,12 @@ assert names and all((editor / "ImageEditorIcons" / (name + ".png")).is_file() f
 assert all((editor / "ImageEditorIcons" / (name + ".png.meta")).is_file() for name in names)
 assert all((editor / "ImageEditorIcons" / ("d_" + name + ".png")).is_file() for name in names)
 assert '"версия":' not in read(root / "package.json")
-assert '"version": "1.13.8"' in read(root / "package.json")
+assert '"version": "1.13.9"' in read(root / "package.json")
+assert "ПроверитьЗаписи" in storage and "ПроверитьЗаписи" in save
+assert "List<КадрАнимации> _кадры" in animation
+assert "_кадрыПеренесены" in animation and "ПодготовитьКадры" in animation
+assert "ПикселиДляЭкспорта" in modes and "ЦветПипетки" in modes
+assert "МиниатюраКадра" in ui and len(names) == len(set(names))
+assert (editor / "ImageEditorIcons" / "LUCIDE-LICENSE.txt").is_file()
+assert (root / "Tests~/Stage021StabilizationEditor.cs").is_file()
 print("PASS: PNG, хранение, миграция, режимы, иконки и длительности")
