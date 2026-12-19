@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,7 +8,7 @@ using UnityEngine;
 
 /// <summary>
 /// Превращает файл .gif в Кадровую анимацию. Unity сама умеет читать только первый кадр гифки,
-/// поэтому кадры разбираются здесь и сохраняются отдельными картинками рядом с анимацией
+/// поэтому кадры разбираются здесь и сохраняются внутри кадровой анимации
 /// </summary>
 public static class ИмпортГифки
 {
@@ -81,64 +81,34 @@ public static class ИмпортГифки
         ЗаполнитьКадрами(анимация, гифка);
     }
 
-    // Сохраняет готовые кадры картинками рядом с анимацией и подключает их к ней. Так работают гифки и анимированные webp
+    // Кадры принадлежат ассету анимации. Старые вложенные объекты остаются доступными по ссылкам.
     internal static void ЗаполнитьКадрами(КадроваяАнимация анимация, ДекодерГифок.Результат гифка)
     {
-        string путьАнимации = AssetDatabase.GetAssetPath(анимация);
-        string папка = Path.GetDirectoryName(путьАнимации).Replace("\\", "/");
-        string папкаКадров = $"{папка}/{анимация.name} кадры";
-
-        if (!AssetDatabase.IsValidFolder(папкаКадров))
+        if (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(анимация)) || гифка.кадры.Count == 0)
+            throw new InvalidOperationException("Сначала сохраните ассет анимации и выберите изображение с кадрами.");
+        var кадры = new List<Sprite>();
+        foreach (Color32[] pixels in гифка.кадры)
         {
-            AssetDatabase.CreateFolder(папка, $"{анимация.name} кадры");
+            string имя = "Runity_" + Guid.NewGuid().ToString("N");
+            var texture = new Texture2D(гифка.ширина, гифка.высота, TextureFormat.RGBA32, false)
+            { name = имя, filterMode = FilterMode.Point };
+            texture.SetPixels32(pixels); texture.Apply();
+            AssetDatabase.AddObjectToAsset(texture, анимация);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, гифка.ширина, гифка.высота),
+                new Vector2(.5f, .5f), анимация.пикселейНаЕдиницу);
+            sprite.name = имя;
+            AssetDatabase.AddObjectToAsset(sprite, анимация);
+            кадры.Add(sprite);
         }
-
-        List<string> пути = new List<string>();
-
-        AssetDatabase.StartAssetEditing();
-        try
-        {
-            for (int i = 0; i < гифка.кадры.Count; i++)
-            {
-                string путь = $"{папкаКадров}/кадр_{i:000}.png";
-                СохранитьКадр(гифка, i, путь);
-                пути.Add(путь);
-                AssetDatabase.ImportAsset(путь);
-            }
-        }
-        finally
-        {
-            AssetDatabase.StopAssetEditing();
-        }
-
-        Undo.RecordObject(анимация, "Импорт гифки");
-        анимация.картинки.Clear();
-        анимация.спрайты.Clear();
-
-        foreach (string путь in пути)
-        {
-            TextureImporter импортёр = (TextureImporter)AssetImporter.GetAtPath(путь);
-            импортёр.textureType = TextureImporterType.Sprite;
-            импортёр.spriteImportMode = SpriteImportMode.Single;
-            импортёр.mipmapEnabled = false;
-            импортёр.textureCompression = TextureImporterCompression.Uncompressed;
-            импортёр.SaveAndReimport();
-
-            анимация.спрайты.Add(AssetDatabase.LoadAssetAtPath<Sprite>(путь));
-        }
-
+        Undo.RecordObject(анимация, "Импорт анимации");
+        анимация.картинки.Clear(); анимация.спрайты.Clear(); анимация.спрайты.AddRange(кадры);
+        анимация.данныеРедактирования = null;
         анимация.кадровВСекунду = гифка.кадровВСекунду;
+        анимация.длительности.Clear();
+        foreach (int задержка in гифка.задержки) анимация.длительности.Add(Mathf.Max(0.01f, задержка / 1000f));
         EditorUtility.SetDirty(анимация);
-        AssetDatabase.SaveAssets();
-    }
-
-    static void СохранитьКадр(ДекодерГифок.Результат гифка, int номер, string путь)
-    {
-        Texture2D картинка = new Texture2D(гифка.ширина, гифка.высота, TextureFormat.RGBA32, false);
-        картинка.SetPixels32(гифка.кадры[номер]);
-        картинка.Apply();
-        File.WriteAllBytes(путь, картинка.EncodeToPNG());
-        UnityEngine.Object.DestroyImmediate(картинка);
+        AssetDatabase.SaveAssetIfDirty(анимация);
+        AssetDatabase.ImportAsset(AssetDatabase.GetAssetPath(анимация), ImportAssetOptions.ForceSynchronousImport);
     }
 
     /// <summary>
