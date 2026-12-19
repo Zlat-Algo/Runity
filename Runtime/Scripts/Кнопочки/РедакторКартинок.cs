@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,7 +15,7 @@ public enum ИнструментКартинки { Кисть, Карандаш,
 /// Редактор картинок прямо в Unity: кисть, карандаш, ластик, заливка, пипетка, линии и фигуры, выделение прямоугольником, лассо и пером,
 /// перемещение выделенного, отражение, поворот, изменение размера, удаление фона. Отмена - Ctrl+Z, повтор - Ctrl+Y, сохранить - Ctrl+S
 /// </summary>
-public class РедакторКартинок : EditorWindow
+public partial class РедакторКартинок : EditorWindow
 {
     // Картинка
     Texture2D исходная;
@@ -62,8 +63,8 @@ public class РедакторКартинок : EditorWindow
     bool мышьНадХолстом;
 
     // Отмена и повтор
-    readonly List<Color32[]> отмена = new List<Color32[]>();
-    readonly List<Color32[]> повтор = new List<Color32[]>();
+    readonly List<Снимок> отмена = new List<Снимок>();
+    readonly List<Снимок> повтор = new List<Снимок>();
     const int глубинаОтмены = 40;
 
     // Текущее действие мышью
@@ -82,17 +83,17 @@ public class РедакторКартинок : EditorWindow
     bool показатьРазмер, показатьСоздание;
     int размерШирина, размерВысота;
 
-    [MenuItem("Assets/Runity/Действия/Изображения/Редактировать", false, 111)]
+    [MenuItem("Assets/Runity/Изображения/Редактировать", false, 101)]
     static void ОткрытьДляВыбранной() => Открыть(Selection.activeObject as Texture2D ?? (Selection.activeObject as Sprite)?.texture);
 
-    [MenuItem("Assets/Runity/Действия/Изображения/Редактировать", true)]
+    [MenuItem("Assets/Runity/Изображения/Редактировать", true)]
     static bool МожноОткрыть() => Selection.activeObject is Texture2D || Selection.activeObject is Sprite;
 
     [MenuItem("Runity/Редакторы/Редактор картинок", false, 49)]
     static void ОткрытьПустой() => Открыть(null);
 
     [MenuItem("Assets/Create/Runity/Изображение", false, 77)]
-    [MenuItem("Assets/Runity/Создать/Изображение", false, 77)]
+    [MenuItem("Assets/Runity/Изображения/Создать", false, 100)]
     static void СоздатьКартинку()
     {
         var окно = GetWindow<РедакторКартинок>("Редактор картинок");
@@ -122,6 +123,8 @@ public class РедакторКартинок : EditorWindow
     void OnEnable()
     {
         wantsMouseMove = true;
+        EditorApplication.update -= ОбновитьПроигрывание;
+        EditorApplication.update += ОбновитьПроигрывание;
         saveChangesMessage = "В редакторе картинок есть несохранённые изменения. Сохранить их?";
     }
 
@@ -140,6 +143,7 @@ public class РедакторКартинок : EditorWindow
 
     void OnDisable()
     {
+        EditorApplication.update -= ОбновитьПроигрывание;
         if (холст != null) DestroyImmediate(холст);
         if (видВыделения != null) DestroyImmediate(видВыделения);
     }
@@ -151,6 +155,7 @@ public class РедакторКартинок : EditorWindow
         исходная = картинка;
         путь = AssetDatabase.GetAssetPath(картинка);
         Установить(копия.width, копия.height, копия.GetPixels32());
+        СброситьПроект();
         DestroyImmediate(копия);
         ОчиститьИсторию();
         изменено = false;
@@ -162,9 +167,12 @@ public class РедакторКартинок : EditorWindow
     /// </summary>
     public void Новая(int ширина, int высота)
     {
+        if (!РазмерПроектаДопустим(ширина, высота, 1, 1))
+        { ShowNotification(new GUIContent("Слишком большой холст")); return; }
         исходная = null;
         путь = null;
         Установить(ширина, высота, new Color32[ширина * высота]);
+        СброситьПроект();
         ОчиститьИсторию();
         изменено = true;
         ВписатьВОкно();
@@ -188,7 +196,7 @@ public class РедакторКартинок : EditorWindow
     {
         if (ш == 0) return;
         Rect место = областьХолста.width > 10 && областьХолста.height > 10
-            ? областьХолста : new Rect(0, 0, Mathf.Max(10, position.width - 164), Mathf.Max(10, position.height - 130));
+            ? областьХолста : new Rect(0, 0, Mathf.Max(10, position.width - 182), Mathf.Max(10, position.height - 130));
         масштаб = Mathf.Max(0.05f, Mathf.Min(место.width / ш, место.height / в));
         if (масштаб > 1) масштаб = Mathf.Min(64, Mathf.Floor(масштаб));
         сдвиг = Vector2.zero;
@@ -197,6 +205,7 @@ public class РедакторКартинок : EditorWindow
     #region Окно
 
     bool холстВРазметке, размерВРазметке, созданиеВРазметке;
+    Vector2 прокруткаИнструментов;
     ИнструментКартинки инструментВРазметке;
 
     void OnGUI()
@@ -217,13 +226,15 @@ public class РедакторКартинок : EditorWindow
             return;
         }
         ПанельНастроек();
+        ПанельПроекта();
         EditorGUILayout.BeginHorizontal();
-        EditorGUILayout.BeginVertical(GUILayout.Width(146));
+        прокруткаИнструментов = EditorGUILayout.BeginScrollView(прокруткаИнструментов, false, true, GUILayout.Width(172), GUILayout.ExpandHeight(true));
         ПанельИнструментов();
         ПанельПалитры();
-        GUILayout.FlexibleSpace();
-        EditorGUILayout.EndVertical();
+        EditorGUILayout.EndScrollView();
         Rect место = GUILayoutUtility.GetRect(10, 10, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+        if (играет && Event.current.type == EventType.MouseDown && место.Contains(Event.current.mousePosition))
+        { играет = false; нужноОбновитьХолст = true; Event.current.Use(); Repaint(); }
         Холст(место);
         EditorGUILayout.EndHorizontal();
         СтрокаСостояния();
@@ -253,6 +264,7 @@ public class РедакторКартинок : EditorWindow
         Texture2D выбрана = (Texture2D)EditorGUILayout.ObjectField(исходная, typeof(Texture2D), false, GUILayout.Width(142));
         if (выбрана != исходная && выбрана != null) Загрузить(выбрана);
         if (GUILayout.Button("Новая", EditorStyles.toolbarButton)) ОткрытьНовую();
+        if (GUILayout.Button("Открыть проект", EditorStyles.toolbarButton)) ОткрытьПроект();
         using (new EditorGUI.DisabledScope(!холстВРазметке))
         {
             if (GUILayout.Button(new GUIContent("Сохранить", "Ctrl+S"), EditorStyles.toolbarButton)) Сохранить(false);
@@ -370,7 +382,7 @@ public class РедакторКартинок : EditorWindow
         Rect preview = GUILayoutUtility.GetRect(128, 76, GUILayout.Width(140), GUILayout.Height(76));
         if (Event.current.type == EventType.Repaint && холст != null)
         {
-            if (нужноОбновитьХолст) { холст.SetPixels32(пиксели); холст.Apply(false); нужноОбновитьХолст = false; }
+            if (нужноОбновитьХолст) { холст.SetPixels32(СобратьКадр(КадрДляПросмотра)); холст.Apply(false); нужноОбновитьХолст = false; }
             float ratio = Mathf.Min(1, Mathf.Min(preview.width / ш, preview.height / в));
             Rect r = new Rect(preview.center.x - ш * ratio / 2, preview.center.y - в * ratio / 2, ш * ratio, в * ratio);
             УдалениеФона.Шахматка(r, 4);
@@ -520,7 +532,7 @@ public class РедакторКартинок : EditorWindow
                 Repaint();
                 break;
             case EventType.Repaint:
-                if (нужноОбновитьХолст) { холст.SetPixels32(пиксели); холст.Apply(false); нужноОбновитьХолст = false; }
+                if (нужноОбновитьХолст) { холст.SetPixels32(СобратьКадр(КадрДляПросмотра)); холст.Apply(false); нужноОбновитьХолст = false; }
                 // После BeginClip координаты события уже относятся к области отсечения.
                 Vector2 мышьВОбласти = e.mousePosition - место.position;
                 GUI.BeginClip(место);
@@ -1212,6 +1224,12 @@ public class РедакторКартинок : EditorWindow
     void Обрезать(RectInt рамка)
     {
         Запомнить();
+        ПреобразоватьДругие(старые =>
+        {
+            Color32[] новые = new Color32[рамка.width * рамка.height];
+            for (int y = 0; y < рамка.height; y++) Array.Copy(старые, (y + рамка.y) * ш + рамка.x, новые, y * рамка.width, рамка.width);
+            return новые;
+        });
         Color32[] новые = new Color32[рамка.width * рамка.height];
         for (int y = 0; y < рамка.height; y++) Array.Copy(пиксели, (y + рамка.y) * ш + рамка.x, новые, y * рамка.width, рамка.width);
         Установить(рамка.width, рамка.height, новые);
@@ -1261,7 +1279,18 @@ public class РедакторКартинок : EditorWindow
 
     void Преобразовать(Func<int, int, (int, int)> куда, int новаяШ, int новаяВ)
     {
+        if (!РазмерПроектаДопустим(новаяШ, новаяВ, слои.Count, длительности.Count)) return;
         Запомнить();
+        ПреобразоватьДругие(старые =>
+        {
+            Color32[] новые = new Color32[новаяШ * новаяВ];
+            for (int y = 0; y < в; y++) for (int x = 0; x < ш; x++)
+            {
+                (int nx, int ny) = куда(x, y);
+                новые[ny * новаяШ + nx] = старые[y * ш + x];
+            }
+            return новые;
+        });
         Color32[] новые = new Color32[новаяШ * новаяВ];
         bool[] новоеВыделение = выделение != null ? new bool[новаяШ * новаяВ] : null;
         for (int y = 0; y < в; y++)
@@ -1288,38 +1317,21 @@ public class РедакторКартинок : EditorWindow
     {
         новаяШ = Mathf.Clamp(новаяШ, 1, 8192);
         новаяВ = Mathf.Clamp(новаяВ, 1, 8192);
+        if (!РазмерПроектаДопустим(новаяШ, новаяВ, слои.Count, длительности.Count)) return;
         Запомнить();
-        Color32[] новые = new Color32[новаяШ * новаяВ];
-        if (растянуть)
+        Color32[] Изменить(Color32[] старые)
         {
-            // Плавное растяжение через видеокарту, а для пиксель-арта при увеличении в целое число раз - чёткое
-            bool чётко = новаяШ % ш == 0 && новаяВ % в == 0 && новаяШ / ш == новаяВ / в;
-            холст.SetPixels32(пиксели);
-            холст.Apply(false);
-            холст.filterMode = чётко ? FilterMode.Point : FilterMode.Bilinear;
-            RenderTexture rt = RenderTexture.GetTemporary(новаяШ, новаяВ, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            Graphics.Blit(холст, rt);
-            RenderTexture было = RenderTexture.active;
-            RenderTexture.active = rt;
-            Texture2D итог = new Texture2D(новаяШ, новаяВ, TextureFormat.RGBA32, false);
-            итог.ReadPixels(new Rect(0, 0, новаяШ, новаяВ), 0, 0);
-            итог.Apply();
-            RenderTexture.active = было;
-            RenderTexture.ReleaseTemporary(rt);
-            новые = итог.GetPixels32();
-            DestroyImmediate(итог);
+            Color32[] новые = new Color32[новаяШ * новаяВ];
+            for (int y = 0; y < новаяВ; y++) for (int x = 0; x < новаяШ; x++)
+            {
+                int ox = растянуть ? Mathf.Min(ш - 1, x * ш / новаяШ) : x - (новаяШ - ш) / 2;
+                int oy = растянуть ? Mathf.Min(в - 1, y * в / новаяВ) : y - (новаяВ - в) / 2;
+                if (ox >= 0 && oy >= 0 && ox < ш && oy < в) новые[y * новаяШ + x] = старые[oy * ш + ox];
+            }
+            return новые;
         }
-        else
-        {
-            // Холст: картинка остаётся по центру, края добавляются прозрачными или обрезаются
-            int ox = (новаяШ - ш) / 2, oy = (новаяВ - в) / 2;
-            for (int y = 0; y < в; y++)
-                for (int x = 0; x < ш; x++)
-                {
-                    int nx = x + ox, ny = y + oy;
-                    if (nx >= 0 && ny >= 0 && nx < новаяШ && ny < новаяВ) новые[ny * новаяШ + nx] = пиксели[y * ш + x];
-                }
-        }
+        ПреобразоватьДругие(Изменить);
+        Color32[] новые = Изменить(пиксели);
         Установить(новаяШ, новаяВ, новые);
         изменено = true;
         ВписатьВОкно();
@@ -1355,34 +1367,16 @@ public class РедакторКартинок : EditorWindow
 
     void Запомнить()
     {
-        отмена.Add((Color32[])пиксели.Clone());
-        размерыОтмены.Add(new Vector2Int(ш, в));
-        маскиОтмены.Add(выделение != null ? (bool[])выделение.Clone() : null);
-        ревизииОтмены.Add(ревизия);
-        if (отмена.Count > глубинаОтмены) { отмена.RemoveAt(0); размерыОтмены.RemoveAt(0); маскиОтмены.RemoveAt(0); ревизииОтмены.RemoveAt(0); }
+        отмена.Add(СнятьСнимок());
+        long Память() => отмена.Sum(с => (long)с.ширина * с.высота * с.слои.Count * с.длительности.Count * 4);
+        while (отмена.Count > 1 && (отмена.Count > глубинаОтмены || Память() > 128L * 1024 * 1024)) отмена.RemoveAt(0);
         повтор.Clear();
-        размерыПовтора.Clear();
-        маскиПовтора.Clear();
-        ревизииПовтора.Clear();
     }
-
-    readonly List<Vector2Int> размерыОтмены = new List<Vector2Int>();
-    readonly List<Vector2Int> размерыПовтора = new List<Vector2Int>();
-    readonly List<bool[]> маскиОтмены = new List<bool[]>();
-    readonly List<bool[]> маскиПовтора = new List<bool[]>();
-    readonly List<long> ревизииОтмены = new List<long>();
-    readonly List<long> ревизииПовтора = new List<long>();
 
     void ОчиститьИсторию()
     {
         отмена.Clear();
         повтор.Clear();
-        размерыОтмены.Clear();
-        размерыПовтора.Clear();
-        маскиОтмены.Clear();
-        маскиПовтора.Clear();
-        ревизииОтмены.Clear();
-        ревизииПовтора.Clear();
         точкиКонтура.Clear();
         выделениеДоДействия = null;
         рисуем = false;
@@ -1393,39 +1387,22 @@ public class РедакторКартинок : EditorWindow
     void Отменить()
     {
         if (отмена.Count == 0) return;
-        повтор.Add(пиксели);
-        размерыПовтора.Add(new Vector2Int(ш, в));
-        маскиПовтора.Add(выделение != null ? (bool[])выделение.Clone() : null);
-        ревизииПовтора.Add(ревизия);
-        Вернуть(отмена, размерыОтмены, маскиОтмены, ревизииОтмены);
+        повтор.Add(СнятьСнимок());
+        Вернуть(отмена);
     }
 
     void Повторить()
     {
         if (повтор.Count == 0) return;
-        отмена.Add(пиксели);
-        размерыОтмены.Add(new Vector2Int(ш, в));
-        маскиОтмены.Add(выделение != null ? (bool[])выделение.Clone() : null);
-        ревизииОтмены.Add(ревизия);
-        Вернуть(повтор, размерыПовтора, маскиПовтора, ревизииПовтора);
+        отмена.Add(СнятьСнимок());
+        Вернуть(повтор);
     }
 
-    void Вернуть(List<Color32[]> откуда, List<Vector2Int> размеры, List<bool[]> маски, List<long> ревизии)
+    void Вернуть(List<Снимок> откуда)
     {
-        Color32[] было = откуда[откуда.Count - 1];
-        Vector2Int размерБыл = размеры[размеры.Count - 1];
-        bool[] маскаБыла = маски[маски.Count - 1];
-        ревизия = ревизии[ревизии.Count - 1];
+        Снимок снимок = откуда[откуда.Count - 1];
         откуда.RemoveAt(откуда.Count - 1);
-        размеры.RemoveAt(размеры.Count - 1);
-        маски.RemoveAt(маски.Count - 1);
-        ревизии.RemoveAt(ревизии.Count - 1);
-        if (размерБыл.x != ш || размерБыл.y != в) Установить(размерБыл.x, размерБыл.y, было);
-        else { пиксели = было; нужноОбновитьХолст = true; }
-        выделение = маскаБыла;
-        нужноОбновитьВыделение = true;
-        hasUnsavedChanges = ревизия != сохранённаяРевизия;
-        Repaint();
+        ВосстановитьСнимок(снимок);
     }
 
     internal static bool МожноПерезаписать(string путь)
@@ -1435,50 +1412,7 @@ public class РедакторКартинок : EditorWindow
             Array.IndexOf(путь.Split('/'), "..") < 0;
     }
 
-    bool Сохранить(bool как)
-    {
-        if (пиксели == null) return false;
-        string куда = путь;
-        bool можноПерезаписать = МожноПерезаписать(куда);
-        if (как || !можноПерезаписать)
-        {
-            string папка = можноПерезаписать ? Path.GetDirectoryName(путь).Replace('\\', '/') : "Assets";
-            string имя = string.IsNullOrEmpty(путь) ? "Новая картинка" : Path.GetFileNameWithoutExtension(путь) + (можноПерезаписать ? " копия" : "");
-            куда = EditorUtility.SaveFilePanelInProject("Сохранить картинку", имя, "png", "Картинка сохранится в формате PNG", папка);
-            if (!МожноПерезаписать(куда)) return false;
-        }
-
-        Texture2D итог = null;
-        try
-        {
-            bool новый = AssetImporter.GetAtPath(куда) == null;
-            итог = new Texture2D(ш, в, TextureFormat.RGBA32, false);
-            итог.SetPixels32(пиксели);
-            итог.Apply();
-            byte[] данные = итог.EncodeToPNG();
-            if (данные == null || данные.Length == 0) throw new IOException("Не удалось создать PNG.");
-            File.WriteAllBytes(куда, данные);
-            AssetDatabase.ImportAsset(куда, ImportAssetOptions.ForceUpdate);
-            if (новый && !string.IsNullOrEmpty(путь)) ПеренестиИмпорт(путь, куда);
-            Texture2D сохранённая = AssetDatabase.LoadAssetAtPath<Texture2D>(куда);
-            if (сохранённая == null) throw new IOException("Unity не смогла импортировать изображение.");
-            путь = куда;
-            исходная = сохранённая;
-            изменено = false;
-            ShowNotification(new GUIContent("Сохранено: " + Path.GetFileName(куда)));
-            return true;
-        }
-        catch (Exception ошибка)
-        {
-            Debug.LogException(ошибка);
-            EditorUtility.DisplayDialog("Редактор картинок", "Не удалось сохранить картинку. " + ошибка.Message, "Закрыть");
-            return false;
-        }
-        finally
-        {
-            if (итог != null) DestroyImmediate(итог);
-        }
-    }
+    bool Сохранить(bool как) => СохранитьПроект(как);
 
     /// <summary>
     /// Переносит настройки импорта картинки (спрайт, пиксели на единицу, фильтр) на новую картинку

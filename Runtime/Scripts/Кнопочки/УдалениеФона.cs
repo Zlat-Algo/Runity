@@ -71,10 +71,10 @@ public class УдалениеФона : EditorWindow
     bool нужноОбновить;
     Vector2 прокрутка;
 
-    [MenuItem("Assets/Runity/Действия/Изображения/Убрать фон", false, 111)]
+    [MenuItem("Assets/Runity/Изображения/Убрать фон", false, 103)]
     static void ОткрытьДляВыбранной() => Открыть(Selection.activeObject as Texture2D ?? (Selection.activeObject as Sprite)?.texture);
 
-    [MenuItem("Assets/Runity/Действия/Изображения/Убрать фон", true)]
+    [MenuItem("Assets/Runity/Изображения/Убрать фон", true)]
     static bool МожноОткрыть() => Selection.activeObject is Texture2D || Selection.activeObject is Sprite;
 
     [MenuItem("Runity/Редакторы/Удаление фона", false, 51)]

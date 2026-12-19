@@ -758,6 +758,36 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         }
     }
 
+    protected void НаправлениеПоле(string title, Expression<Func<T, Направление3D>> направление,
+        Expression<Func<T, Дробное>> скорость = null)
+    {
+        PropertyInfo свойство = GetPropertyInfo(направление);
+        Func<T, Направление3D> прочитать = направление.Compile();
+        GUIContent подпись = Подпись(title, свойство.Name);
+        PropertyInfo свойствоСкорости = скорость != null ? GetPropertyInfo(скорость) : null;
+        Func<T, Дробное> прочитатьСкорость = скорость?.Compile();
+        if (свойствоСкорости != null) Отметить(свойствоСкорости.Name);
+        EditorGUI.showMixedValue = IsChanged(прочитать);
+        Vector3 новое = РегуляторНаправления.Поле(подпись, прочитать(компонент), out bool изменено, область =>
+        {
+            if (свойствоСкорости == null) return;
+            EditorGUI.showMixedValue = IsChanged(прочитатьСкорость);
+            EditorGUI.BeginChangeCheck();
+            float значение = EditorGUI.FloatField(область, new GUIContent("", "Скорость, м/с"), (float)прочитатьСкорость(компонент));
+            if (EditorGUI.EndChangeCheck()) ИзменитьИзИнспектора("Скорость (м/с)", к => Записать(свойствоСкорости, к, (Дробное)Mathf.Max(0, значение)));
+            GUI.Label(new Rect(область.x, область.y + 18, область.width, 16), "м/с", EditorStyles.miniLabel);
+        });
+        EditorGUI.showMixedValue = false;
+        if (изменено) ИзменитьИзИнспектора(title, к =>
+        {
+            Vector3 прежнее = прочитать(к);
+            float длина = new Vector2(прежнее.x, прежнее.z).magnitude;
+            if (длина < .0001f) длина = 1;
+            Vector3 горизонт = new Vector3(новое.x, 0, новое.z).normalized * длина;
+            Записать(свойство, к, (Направление3D)new Vector3(горизонт.x, прежнее.y, горизонт.z));
+        });
+    }
+
     protected TValue Поле<TValue>(string title, Expression<Func<T, TValue>> property, Func<GUIContent, TValue, TValue> drawer)
     {
         PropertyInfo propertyInfo = GetPropertyInfo(property);

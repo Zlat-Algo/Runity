@@ -370,8 +370,7 @@ internal class ВетерEditor : RunityEditor<Ветер>
     static readonly string[] режимы = { "Свободный поток", "Ветровая тень", "Обтекание" };
     protected override void Отрисовать()
     {
-        Поле("Направление", x => x.направление, (t, v) => EditorGUILayout.Vector3Field(t, v));
-        Поле("Скорость (м/с)", x => x.скорость, (t, v) => EditorGUILayout.FloatField(t, v));
+        НаправлениеПоле("Направление ветра", x => x.направление, x => x.скорость);
         Поле("Порывы", x => x.порывы, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
         Поле("Режим потока", x => x.качество, (t, v) => (КачествоВетра)EditorGUILayout.Popup(t, (int)v, режимы));
         Поле("Ограничить зоной", x => x.ограничитьЗоной, (t, v) => EditorGUILayout.Toggle(t, v));
