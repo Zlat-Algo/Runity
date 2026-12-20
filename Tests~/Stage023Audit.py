@@ -175,54 +175,23 @@ def inspect():
 
 
 def render(records, classes, native):
-    policy = (ROOT / "Runtime/Scripts/Мамыпапы/ПолитикаИнспектора.cs").read_text(encoding="utf-8-sig")
-    extra = {name: set(fields.split()) for name, fields in re.findall(r'\["([^"]+)"\]\s*=\s*"([^"]*)"', policy)}
-    labels = {(a, b): title for a, b, title in re.findall(r'\[\("([^"]+)",\s*"([^"]+)"\)\]\s*=\s*"([^"]+)"', policy)}
-    hints = {(a, b): (title, hint) for a, b, title, hint in re.findall(r'\[\("([^"]+)",\s*"([^"]+)"\)\]\s*=\s*\("([^"]+)",\s*"([^"]+)"\)', policy)}
-    def chain(name, seen=None):
-        seen = seen if seen is not None else set()
-        if name in seen:
-            return []
-        seen.add(name)
-        return [name] + [v for base in classes.get(name, {}).get("bases", []) for v in chain(base, seen)]
-    def esc(s):
-        return str(s or "—").replace("|", "∣").replace("\n", " ")
-    lines = ["# Аудит инспекторов Runity 1.13.11", "",
-        "Оценки частоты и ясности предварительные. Основные поля показываются в подходящем режиме. "
-        "Поля, связанные с одним значением, объединяются. Условные поля могут появляться только после выбора режима.", "",
-        "Источник списка — объявления компонентов и их редакторов. Автоматический разбор может пропускать "
-        "динамически создаваемые элементы. Настройки Unity проверены отдельно в редакторе.", ""]
+    def esc(value):
+        return str(value or "—").replace("|", "∣").replace("\n", " ")
+    lines = ["# Инвентаризация Runity 1.13.11", "",
+        "Список полей и исходных подсказок этапа 023 служит отправной точкой. "
+        "Оценки удобства и решения о размещении приведены в Stage024Review.md. "
+        "Список может пропускать динамические элементы инспектора.", ""]
     grouped = collections.defaultdict(list)
     for item in records:
-        name, member = item["component"], item["member"].lstrip("_")
-        parents = chain(name)
-        hint = next((hints[(p, member)] for p in parents if (p, member) in hints), None)
-        label = hint[0] if hint else next((labels[(p, member)] for p in parents if (p, member) in labels), item["label"])
-        doc = hint[1] if hint else item["doc"]
-        advanced = item["place"] == "Прочее" or any(member in extra.get(p, set()) for p in parents)
-        event = member.startswith(("при", "когда", "пока"))
-        frequency = "Редко" if advanced else "По ситуации" if event or item.get("conditional") else "Обычно"
-        clarity = "С подсказкой" if label.lower() in {"режим", "тип", "сила", "скорость", "дальность", "значение", "угол", "источник"} else "Понятно"
-        native_links = [n for n in (native or {}).get("items", [])
-                        if name + "." + member in (n.get("representedBy") or "").split(", ")]
-        duplicate = "Настройка Unity скрыта" if native_links else "Поле хранения скрыто" if item.get("backing") else "Не выявлен"
-        grouped[name].append((member, label, frequency, clarity, "Прочее" if advanced else "Основные",
-                              duplicate, doc))
+        grouped[item["component"]].append((item["member"].lstrip("_"), item["label"], item["doc"]))
     for name, rows in grouped.items():
-        lines += ["## " + name, "", "| Поле | Подпись | Частота | Новичку | Раздел | Повтор | Подсказка |",
-                  "|---|---|---|---|---|---|---|"]
+        lines += ["## " + name, "", "| Поле | Подпись | Исходная подсказка |", "|---|---|---|"]
         lines += ["| " + " | ".join(map(esc, row)) + " |" for row in rows]
         lines.append("")
     if native:
-        lines += ["## Настройки Unity", "",
-            "Пути получены через SerializedObject. Представленные полями Runity настройки скрыты в «Прочее». "
-            "Модули частиц редактируются в штатном инспекторе Unity. Служебные поля Unity могут быть скрыты.", "",
-            "| Компонент Unity | Путь | Решение |", "|---|---|---|"]
-        for item in sorted(native["items"], key=lambda x: (x["component"], x["path"])):
-            decision = "Повтор: " + item["representedBy"] if item.get("representedBy") else (
-                "Модуль Unity" if item["component"] == "ParticleSystem" else
-                "Служебное или скрытое" if not item.get("description") else "Прочее")
-            lines.append("| " + " | ".join(map(esc, (item["component"], item["path"], decision))) + " |")
+        lines += ["## Настройки Unity", "", "| Компонент Unity | Путь |", "|---|---|"]
+        lines += ["| " + " | ".join(map(esc, (item["component"], item["path"]))) + " |"
+                  for item in sorted(native["items"], key=lambda x: (x["component"], x["path"]))]
     return "\n".join(lines) + "\n"
 
 

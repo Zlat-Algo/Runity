@@ -113,6 +113,28 @@ internal static class СвязиСUnity
             Связать(nameof(Частицы.оставлятьШлейф), "moveWithTransform");
             return связи;
         }
+        // Мотор и пределы шарнира содержат несколько независимых настроек.
+        // Связываем отдельные части, чтобы остальные оставались в «Прочем».
+        if (тип == typeof(Шарнир) || тип == typeof(Шарнир2D))
+        {
+            string оригинал = тип == typeof(Шарнир) ? "HingeJoint" : "HingeJoint2D";
+            void Связать(string поле, string путь) => связи[поле] = new() { оригинал + "|" + путь };
+            if (тип == typeof(Шарнир))
+            {
+                Связать(nameof(Шарнир.скоростьМотора), "m_Motor.targetVelocity");
+                Связать(nameof(Шарнир.силаМотора), "m_Motor.force");
+                Связать(nameof(Шарнир.минимальныйУгол), "m_Limits.min");
+                Связать(nameof(Шарнир.максимальныйУгол), "m_Limits.max");
+            }
+            else
+            {
+                Связать(nameof(Шарнир2D.скоростьМотора), "m_Motor.m_MotorSpeed");
+                Связать(nameof(Шарнир2D.силаМотора), "m_Motor.m_MaximumMotorForce");
+                Связать(nameof(Шарнир2D.минимальныйУгол), "m_AngleLimits.m_LowerAngle");
+                Связать(nameof(Шарнир2D.максимальныйУгол), "m_AngleLimits.m_UpperAngle");
+            }
+            return связи;
+        }
         if (тип == typeof(Камера))
         {
             void Связать(string поле, params string[] пути) =>
@@ -292,16 +314,19 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     readonly System.Collections.Generic.List<Action> дополнительныеПоля = new();
     bool рисуемПрочее;
 
+    void ВРежимеПрочего(Action действие)
+    {
+        bool прежнийРежим = рисуемПрочее;
+        рисуемПрочее = true;
+        try { действие(); }
+        finally { рисуемПрочее = прежнийРежим; }
+    }
+
     bool ПеренестиВПрочее(string имя, Action нарисовать)
     {
         if (рисуемПрочее || !ПолитикаИнспектора.ВПрочем(target.GetType(), имя)) return false;
         видимые.Add(имя.TrimStart('_'));
-        дополнительныеПоля.Add(() =>
-        {
-            рисуемПрочее = true;
-            try { нарисовать(); }
-            finally { рисуемПрочее = false; }
-        });
+        дополнительныеПоля.Add(() => ВРежимеПрочего(нарисовать));
         return true;
     }
 
@@ -332,8 +357,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         SerializedProperty свойство = serializedObject.GetIterator();
         for (bool есть = свойство.NextVisible(true); есть; есть = свойство.NextVisible(false))
         {
-            if (свойство.name == "m_Script" || ПолитикаИнспектора.ВПрочем(target.GetType(), свойство.name) || видимые.Any(имя =>
-                СвязиИнспектора.СвоёПоле(target.GetType(), имя, свойство.name))) continue;
+            // Настройка, для которой нет вызова редактора, всё равно доступна в «Прочее».
+            if (!ПоказыватьСвоёПоле(target.GetType(), свойство.name, видимые)) continue;
             свои.Add(свойство.Copy());
         }
 
@@ -381,14 +406,15 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             foreach (SerializedProperty поле in свои)
             {
                 string имя = поле.name.TrimStart('_');
-                видимые.Add(имя);
-                EditorGUILayout.PropertyField(поле, new GUIContent(ПереводНастроек.ИзИмени(поле.name), Справка.Описание(target.GetType(), имя)), true);
+                EditorGUILayout.PropertyField(поле, Подпись(ПереводНастроек.ИзИмени(поле.name), имя), true);
             }
             serializedObject.ApplyModifiedProperties();
         }
 
         foreach (Action нарисовать in дополнительныеПоля) нарисовать();
-        ОтрисоватьДополнительно();
+        // Этот редактор уже находится внутри «Прочее». Повторный перенос
+        // добавил бы поля в список после его обхода, и они исчезли бы.
+        ВРежимеПрочего(ОтрисоватьДополнительно);
         foreach (var оригинал in оригиналы)
         {
             Type тип = оригинал.тип;
@@ -416,6 +442,9 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         }
         EditorGUI.indentLevel--;
     }
+
+    internal static bool ПоказыватьСвоёПоле(Type тип, string поле, System.Collections.Generic.IEnumerable<string> показанные) =>
+        поле != "m_Script" && !показанные.Any(имя => СвязиИнспектора.СвоёПоле(тип, имя, поле));
 
     // Настройка компонента Unity с понятным русским названием и описанием. Составные настройки (цвета кнопки, пределы шарнира)
     // раскрываются по частям, чтобы и внутри всё было по-русски. События и списки рисуются как в Unity
@@ -479,7 +508,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     System.Collections.Generic.HashSet<string> ЗанятыеНастройки()
     {
         System.Collections.Generic.HashSet<string> занятые = new System.Collections.Generic.HashSet<string>();
-        foreach (var связь in СвязиСUnity.Связи(target.GetType()))
+        var связи = СвязиСUnity.Связи(target.GetType());
+        foreach (var связь in связи)
             if (видимые.Contains(связь.Key)) занятые.UnionWith(связь.Value);
 
         foreach (Type тип in ТипыОригиналов())
@@ -492,7 +522,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
                 SerializedProperty поле = данные.GetIterator();
                 for (bool есть = поле.NextVisible(true); есть; есть = поле.NextVisible(
                     !поле.isArray && поле.propertyType == SerializedPropertyType.Generic && поле.hasVisibleChildren))
-                    if (видимые.Any(имя => СвязиИнспектора.НастройкаUnity(target.GetType(), имя, тип, поле.propertyPath)))
+                    if (видимые.Any(имя => !связи.ContainsKey(имя) &&
+                        СвязиИнспектора.НастройкаUnity(target.GetType(), имя, тип, поле.propertyPath)))
                         занятые.Add(тип.Name + "|" + поле.propertyPath);
             }
         }

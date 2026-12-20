@@ -324,7 +324,11 @@ internal class ПрыжокEditor : RunityEditor<Прыжок>
             (title, value) => EditorGUILayout.IntField(title, value));
 
         Поле("Прыжков в воздухе осталось", x => x.прыжковВВоздухеОсталось,
-            (title, value) => EditorGUILayout.IntField(title, value));
+            (title, value) =>
+            {
+                using (new EditorGUI.DisabledScope(true)) EditorGUILayout.IntField(title, value);
+                return value;
+            });
 
         Пробел();
 
