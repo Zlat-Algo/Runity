@@ -45,6 +45,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     [SerializeField] HumanBodyBones костьПредмета = HumanBodyBones.RightHand;
     [SerializeField] bool сохранитьМир = true;
     [SerializeField] string поиск = "";
+    [SerializeField] string копияId;
     РедактированиеКлипа документ;
     РедактированиеКлипа.БуферКадра буферКлюча;
     ПредпросмотрПозы preview;
@@ -56,19 +57,94 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     double стартВоспроизведения, стартКадра;
     Vector2 шкала, прокрутка, прокруткаОкна;
     string сообщение = "";
+    string ошибкаКопии = "";
+    int версияКопии = -1;
 
     [MenuItem("Window/Runity/Редактор анимаций гуманоидов")]
     public static void Открыть() => GetWindow<РедакторАнимацийГуманоидов>("Анимации гуманоидов");
 
+    [MenuItem("Window/Runity/Восстановить анимацию")]
+    static void ВыбратьКопию()
+    {
+        var menu = new GenericMenu();
+        var records = ВосстановлениеАнимаций.Список().OrderByDescending(r => r.время).ToArray();
+        if (records.Length == 0) { EditorUtility.DisplayDialog("Восстановление анимаций", "Рабочих копий нет.", "ОК"); return; }
+        foreach (var r in records)
+        {
+            var record = r;
+            menu.AddItem(new GUIContent((r.имя ?? "Анимация").Replace("/", "∕") + " · " + r.id.Substring(0, 8)), false, () =>
+            {
+                var existing = Resources.FindObjectsOfTypeAll<РедакторАнимацийГуманоидов>().FirstOrDefault(w => w.копияId == record.id);
+                if (existing != null) { existing.Show(); existing.Focus(); return; }
+                var window = CreateWindow<РедакторАнимацийГуманоидов>("Анимации гуманоидов");
+                window.ВосстановитьКопию(record);
+            });
+        }
+        menu.ShowAsContext();
+    }
+
+    void ВосстановитьКопию(ВосстановлениеАнимаций.Запись record)
+    {
+        try
+        {
+            var restored = ВосстановлениеАнимаций.Восстановить(record);
+            ЗакрытьПросмотр(); документ?.Dispose(); документ = restored;
+            копияId = record.id; источник = документ.Исходный; кадр = Mathf.Max(0, record.кадр);
+            выбранный = буфер = -1; буферКлюча = null; версияКопии = документ.Версия;
+            ОбновитьСписок();
+        }
+        catch (Exception e)
+        {
+            ошибкаКопии = "Не удалось восстановить рабочую копию. " + e.Message;
+            копияId = ""; // Повреждённая запись остаётся на диске для диагностики.
+            Debug.LogWarning("Runity: " + ошибкаКопии);
+        }
+    }
+
+    void СохранитьКопию()
+    {
+        if (документ == null || !документ.Изменён || версияКопии == документ.Версия) return;
+        if (string.IsNullOrEmpty(копияId)) копияId = ВосстановлениеАнимаций.НовыйId();
+        try
+        {
+            ВосстановлениеАнимаций.Записать(копияId, документ, кадр);
+            версияКопии = документ.Версия; ошибкаКопии = "";
+        }
+        catch (Exception e)
+        {
+            ошибкаКопии = "Не удалось обновить рабочую копию. Сохраните клип вручную. " + e.Message;
+            Debug.LogWarning("Runity: " + ошибкаКопии);
+        }
+    }
+
+    void УдалитьКопию()
+    {
+        try { ВосстановлениеАнимаций.Удалить(копияId); }
+        catch (Exception e) { Debug.LogWarning("Runity: " + e.Message); }
+        копияId = ""; версияКопии = -1; ошибкаКопии = "";
+    }
+
+    void ПередПерезагрузкой() { СохранитьКопию(); ЗакрытьПросмотр(); }
+
     protected virtual void OnEnable()
     {
         saveChangesMessage = "В редакторе анимаций есть несохранённые изменения.";
+        if (документ == null && !string.IsNullOrEmpty(копияId))
+        {
+            try
+            {
+                var record = ВосстановлениеАнимаций.Прочитать(копияId);
+                if (record != null) ВосстановитьКопию(record);
+                else копияId = "";
+            }
+            catch (Exception e) { копияId = ""; ошибкаКопии = e.Message; Debug.LogWarning("Runity: " + e.Message); }
+        }
         if (документ == null && источник != null) ОткрытьКлип(источник);
         SceneView.duringSceneGui += ВесьСцены;
         EditorApplication.update += ОбновитьВремя;
         EditorApplication.playModeStateChanged += РежимИгры;
         EditorSceneManager.sceneSaving += ПередСохранениемСцены;
-        AssemblyReloadEvents.beforeAssemblyReload += ЗакрытьПросмотр;
+        AssemblyReloadEvents.beforeAssemblyReload += ПередПерезагрузкой;
     }
 
     protected virtual void OnDisable()
@@ -77,7 +153,8 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         EditorApplication.update -= ОбновитьВремя;
         EditorApplication.playModeStateChanged -= РежимИгры;
         EditorSceneManager.sceneSaving -= ПередСохранениемСцены;
-        AssemblyReloadEvents.beforeAssemblyReload -= ЗакрытьПросмотр;
+        AssemblyReloadEvents.beforeAssemblyReload -= ПередПерезагрузкой;
+        СохранитьКопию();
         играет = false;
         ЗакрытьПросмотр();
         документ?.Dispose(); документ = null;
@@ -111,6 +188,8 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         ключи = документ?.КлючевыеКадры() ?? Array.Empty<int>();
         события = документ != null ? AnimationUtility.GetAnimationEvents(документ.Клип).Select(e => документ.Кадр(e.time)).Distinct().ToArray() : Array.Empty<int>();
         hasUnsavedChanges = документ != null && документ.Изменён;
+        if (hasUnsavedChanges) СохранитьКопию();
+        else if (!string.IsNullOrEmpty(копияId)) УдалитьКопию();
         пересобрать = обновить = true; цельГотова = false;
         Repaint(); SceneView.RepaintAll();
     }
@@ -120,7 +199,8 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         if (документ == null || !документ.Изменён) return true;
         int answer = EditorUtility.DisplayDialogComplex("Несохранённая анимация", "Сохранить изменения перед сменой клипа?",
             "Сохранить как", "Отбросить", "Отмена");
-        return answer == 1 || (answer == 0 && СохранитьКак());
+        if (answer == 1) { УдалитьКопию(); return true; }
+        return answer == 0 && СохранитьКак();
     }
 
     bool СохранитьКак()
@@ -128,7 +208,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         if (документ == null) return false;
         string path = EditorUtility.SaveFilePanelInProject("Сохранить анимацию", документ.Клип.name, "anim", "Выберите новый клип в Assets.");
         if (string.IsNullOrEmpty(path)) return false;
-        try { источник = документ.СохранитьКак(path); ОбновитьСписок(); Selection.activeObject = источник; return true; }
+        try { источник = документ.СохранитьКак(path); УдалитьКопию(); ОбновитьСписок(); Selection.activeObject = источник; return true; }
         catch (Exception e) { EditorUtility.DisplayDialog("Не удалось сохранить", e.Message, "ОК"); return false; }
     }
 
@@ -139,6 +219,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     }
     public override void DiscardChanges()
     {
+        УдалитьКопию();
         ОткрытьКлип(источник);
         base.DiscardChanges();
     }
@@ -147,7 +228,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     {
         if (документ == null || !документ.МожноЗаписатьВИсходный) return;
         if (!EditorUtility.DisplayDialog("Сохранить в исходный клип?", "Изменения будут записаны в выбранный файл .anim.", "Сохранить", "Отмена")) return;
-        try { документ.СохранитьВИсходный(); источник = документ.Исходный; ОбновитьСписок(); }
+        try { документ.СохранитьВИсходный(); источник = документ.Исходный; УдалитьКопию(); ОбновитьСписок(); }
         catch (Exception e) { EditorUtility.DisplayDialog("Не удалось сохранить", e.Message, "ОК"); }
     }
 
@@ -524,6 +605,8 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         }
         EditorGUILayout.EndHorizontal();
         if (!Подходит) EditorGUILayout.HelpBox("Выберите Animator с действительным Humanoid Avatar в сцене.", MessageType.Info);
+        if (!string.IsNullOrEmpty(ошибкаКопии)) EditorGUILayout.HelpBox(ошибкаКопии, MessageType.Warning);
+        if (GUILayout.Button("Восстановить рабочую копию…")) ВыбратьКопию();
         if (документ == null) return;
         if (источник != null && !источник.humanMotion)
         {
