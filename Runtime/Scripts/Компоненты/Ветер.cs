@@ -170,6 +170,17 @@ public class Ветер : RunityComponent
     bool Преграда(Collider c, Rigidbody исключить) =>
         c != null && c.enabled && (исключить == null || c.attachedRigidbody != исключить) && !c.transform.IsChildOf(transform);
 
+    /// <summary>Сумма скоростей активных источников в указанной физической сцене, в м/с.</summary>
+    public static Vector3 СуммарнаяСкоростьВоздуха(Vector3 точка, PhysicsScene сцена, Rigidbody исключить = null)
+    {
+        Vector3 скорость = Vector3.zero;
+        foreach (Ветер источник in источники)
+            if (источник != null && источник.isActiveAndEnabled &&
+                источник.gameObject.scene.GetPhysicsScene().Equals(сцена))
+                скорость += источник.СкоростьВоздуха(точка, исключить);
+        return скорость;
+    }
+
     // Запрос поля скорости отделён от расчёта силы на теле.
     public Vector3 СкоростьВоздуха(Vector3 точка, Rigidbody исключить = null)
     {
@@ -177,7 +188,7 @@ public class Ветер : RunityComponent
         Vector3 dir = (Vector3)направление;
         float шум = _порывы > 0 ? Mathf.PerlinNoise(точка.x * 0.07f + Time.fixedTime * 0.3f, точка.z * 0.07f) * 2 - 1 : 0;
         float скорость = _скорость * (1 + шум * _порывы);
-        if (_качество == КачествоВетра.СвободныйПоток || _дальностьПроверки <= 0) return dir * скорость;
+        if (скорость <= 0 || _качество == КачествоВетра.СвободныйПоток || _дальностьПроверки <= 0) return dir * скорость;
         PhysicsScene сцена = gameObject.scene.GetPhysicsScene();
         if (!сцена.IsValid()) return dir * скорость;
 
@@ -306,13 +317,17 @@ public class Ветер : RunityComponent
             if (!есть) continue;
             Vector3 исходный = Vector3.zero;
             int источников = 0;
-            bool края = false;
+            bool края = false, границаЗоны = false;
+            float малыйРазмер = 0.25f;
             foreach (Ветер ветер in источники)
             {
                 if (ветер == null || !ветер.ДействуетНа(тело) || !ветер.МожетКоснуться(bounds)) continue;
                 исходный += (Vector3)ветер.направление * (float)ветер.скорость;
                 источников++;
                 края |= ветер._качество != КачествоВетра.СвободныйПоток || ветер._ограничитьЗоной;
+                границаЗоны |= ветер._ограничитьЗоной;
+                if (ветер._качество == КачествоВетра.Обтекание)
+                    малыйРазмер = Mathf.Min(малыйРазмер, ветер._радиусОбтекания * 0.25f);
             }
             if (источников == 0) continue;
             Vector3 axis = исходный.sqrMagnitude > 0.0001f ? исходный.normalized : Vector3.forward;
@@ -320,7 +335,11 @@ public class Ветер : RunityComponent
             if (side.sqrMagnitude < 0.0001f) side = Vector3.right;
             side.Normalize();
             Vector3 up = Vector3.Cross(axis, side).normalized;
-            int samples = края ? 5 : 1;
+            // Для мелких тел пять почти совпадающих запросов дают мало новой
+            // информации. Крупные тела и границы зон сохраняют пять проб.
+            Vector3 size = bounds.size;
+            bool малоеТело = !границаЗоны && Mathf.Max(size.x, Mathf.Max(size.y, size.z)) <= малыйРазмер;
+            int samples = края && !малоеТело ? 5 : 1;
             for (int i = 0; i < samples; i++)
             {
                 Vector3 p = bounds.center;
