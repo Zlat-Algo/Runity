@@ -911,37 +911,69 @@ public class Вода : RunityComponent, ISerializationCallbackReceiver
     // Число вершин ограничено независимо от площади водоёма.
     static float[] ОсьСетки(float min, float max, float focus, float scale)
     {
-        float span = (max - min) * scale;
-        if (span <= 64)
+        if (max <= min) return new[] { min };
+        double s = System.Math.Max(0.000001, System.Math.Abs((double)scale));
+        double span = ((double)max - min) * s;
+        float[] Равномерно(int n)
         {
-            int n = Mathf.Clamp(Mathf.CeilToInt(span / 0.5f), 8, 128);
-            float[] a = new float[n + 1];
-            for (int i = 0; i <= n; i++) a[i] = Mathf.Lerp(min, max, (float)i / n);
-            return a;
+            // Проверка представимости нужна при очень больших координатах Unity.
+            while (true)
+            {
+                float[] a = new float[n + 1];
+                a[0] = min; a[n] = max;
+                bool порядок = true;
+                for (int i = 1; i < n; i++) a[i] = (float)(min + ((double)max - min) * i / n);
+                for (int i = 1; i <= n; i++) if (a[i] <= a[i - 1]) { порядок = false; break; }
+                if (порядок || n == 1) return a;
+                n = System.Math.Max(1, n / 2);
+            }
         }
-        focus = Mathf.Clamp(focus, min + 16 / scale, max - 16 / scale);
+        if (span <= 64) return Равномерно(Mathf.Clamp(Mathf.CeilToInt((float)(span / 0.5)), 8, 128));
+
+        double f = float.IsNaN(focus) || float.IsInfinity(focus) ? ((double)min + max) * 0.5 : focus;
+        f = System.Math.Max(min + 16 / s, System.Math.Min(max - 16 / s, f));
         float[] result = new float[129];
-        result[64] = focus;
+        result[64] = (float)f;
         void Сторона(int sign, float edge)
         {
-            for (int i = 1; i <= 32; i++) result[64 + sign * i] = focus + sign * (i * 0.5f / scale);
-            float remaining = Mathf.Abs(edge - focus) * scale - 16;
-            float lo = 1, hi = 2;
-            for (int j = 0; j < 20; j++)
+            double length = System.Math.Abs(((double)edge - f) * s);
+            // Если до края меньше 32 м, все 64 сегмента должны поместиться в эту длину.
+            if (length <= 32)
             {
-                float q = (lo + hi) * 0.5f, sum = 0, step = 0.5f;
-                for (int k = 0; k < 32; k++) { sum += step; step *= q; }
-                if (sum < remaining) lo = q; else hi = q;
+                for (int i = 1; i <= 64; i++)
+                    result[64 + sign * i] = (float)(f + sign * length * i / (64 * s));
             }
-            float offset = 16, шаг = 0.5f, ratio = (lo + hi) * 0.5f;
-            for (int i = 1; i <= 32; i++)
+            else
             {
-                offset += шаг; шаг *= ratio;
-                result[64 + sign * (32 + i)] = focus + sign * offset / scale;
+                for (int i = 1; i <= 32; i++)
+                    result[64 + sign * i] = (float)(f + sign * i * 0.5 / s);
+                double remaining = length - 16;
+                double Sum(double q)
+                {
+                    double sum = 0, step = 0.5;
+                    for (int k = 0; k < 32; k++) { sum += step; step *= q; }
+                    return sum;
+                }
+                double lo = 1, hi = 2;
+                while (Sum(hi) < remaining) hi *= 2;
+                for (int j = 0; j < 48; j++)
+                {
+                    double q = (lo + hi) * 0.5;
+                    if (Sum(q) < remaining) lo = q; else hi = q;
+                }
+                double ratio = (lo + hi) * 0.5, offset = 16, step = 0.5;
+                for (int i = 1; i <= 32; i++)
+                {
+                    offset += step; step *= ratio;
+                    result[64 + sign * (32 + i)] = (float)(f + sign * offset / s);
+                }
             }
             result[64 + sign * 64] = edge;
         }
         Сторона(-1, min); Сторона(1, max);
+        for (int i = 1; i < result.Length; i++)
+            if (result[i] <= result[i - 1] || result[i] < min || result[i] > max)
+                return Равномерно(128);
         return result;
     }
 
