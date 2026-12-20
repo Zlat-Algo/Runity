@@ -34,12 +34,14 @@ public sealed class РедактированиеКлипа : IDisposable
     public AnimationClip Клип { get; private set; }
     public НастройкиИКАнимации ИК { get; private set; }
     public bool Изменён => версия != сохранённая;
+    public int Версия => версия;
     public bool МожноОтменить => назад.Count > 0;
     public bool МожноПовторить => вперёд.Count > 0;
     public float Частота => Mathf.Max(1, Клип != null ? Клип.frameRate : 30);
     public int Кадр(float время) => Mathf.Max(0, Mathf.RoundToInt(время * Частота));
     public float Время(int кадр) => Mathf.Max(0, кадр) / Частота;
-    public int ПоследнийКадр => Клип != null ? Кадр(Клип.length) : 0;
+    public int ПоследнийКадр => Mathf.Max(Клип != null ? Кадр(Клип.length) : 0,
+        ИК != null && ИК.ключи.Count > 0 ? ИК.ключи.Max(k => k.кадр) : 0);
 
     static T Копия<T>(T obj) where T : Object
     {
@@ -57,6 +59,17 @@ public sealed class РедактированиеКлипа : IDisposable
             : null;
         ИК = stored != null ? Копия(stored) : ScriptableObject.CreateInstance<НастройкиИКАнимации>();
         ИК.hideFlags = HideFlags.HideAndDontSave;
+    }
+
+    // Восстановленная рабочая копия остаётся изменённой до явного сохранения.
+    public static РедактированиеКлипа ВосстановитьКопию(AnimationClip source, AnimationClip clip, НастройкиИКАнимации ik)
+    {
+        if (clip == null || ik == null) throw new ArgumentNullException();
+        var doc = new РедактированиеКлипа(null);
+        Object.DestroyImmediate(doc.Клип); Object.DestroyImmediate(doc.ИК);
+        doc.Исходный = source; doc.Клип = Копия(clip); doc.ИК = Копия(ik);
+        doc.версия = doc.следующая = 1;
+        return doc;
     }
 
     Снимок Снять() => new() { клип = Копия(Клип), ик = Копия(ИК), версия = версия };
@@ -103,6 +116,7 @@ public sealed class РедактированиеКлипа : IDisposable
         }
         foreach (var b in AnimationUtility.GetObjectReferenceCurveBindings(Клип))
             foreach (var k in AnimationUtility.GetObjectReferenceCurve(Клип, b)) frames.Add(Кадр(k.time));
+        foreach (var k in ИК.ключи) if (k.кадр >= 0) frames.Add(k.кадр);
         return frames.ToArray();
     }
 
