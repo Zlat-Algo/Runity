@@ -13,6 +13,7 @@ public sealed class РедактированиеКлипа : IDisposable
     {
         internal int кадр;
         internal НастройкиИКАнимации.Ключ ик;
+        internal bool безЗапекания;
         internal readonly Dictionary<EditorCurveBinding, Keyframe[]> числа = new();
         internal readonly Dictionary<EditorCurveBinding, ObjectReferenceKeyframe[]> объекты = new();
     }
@@ -142,7 +143,11 @@ public sealed class РедактированиеКлипа : IDisposable
             if (keys.Length > 0) buffer.объекты.Add(b, keys);
         }
         var meta = ИК.ключи.Find(k => k.кадр == кадр);
-        if (meta != null) buffer.ик = КопияКлюча(meta);
+        if (meta != null)
+        {
+            buffer.ик = КопияКлюча(meta);
+            buffer.безЗапекания = КлючиБезЗапекания().Contains(кадр);
+        }
         return buffer;
     }
 
@@ -284,10 +289,13 @@ public sealed class РедактированиеКлипа : IDisposable
         new() { кадр = k.кадр, цели = new List<НастройкиИКАнимации.Цель>(k.цели) };
 
     // Меняет только выбранные мышцы. Корень, события и остальные кривые остаются в рабочем клипе.
-    public void ЗаписатьПозу(int кадр, float[] muscles, float[] before = null, НастройкиИКАнимации.Цель? цель = null)
+    public void ЗаписатьПозу(int кадр, float[] muscles, float[] before = null, НастройкиИКАнимации.Цель? цель = null) =>
+        ЗаписатьПозу(кадр, muscles, before, цель, true);
+
+    internal void ЗаписатьПозу(int кадр, float[] muscles, float[] before, НастройкиИКАнимации.Цель? цель, bool начать)
     {
         if (muscles == null || muscles.Length != HumanTrait.MuscleCount) throw new ArgumentException("Неверная поза.");
-        НачатьИзменение();
+        if (начать) НачатьИзменение();
         var bs = new List<EditorCurveBinding>(); var cs = new List<AnimationCurve>();
         for (int i = 0; i < muscles.Length; i++)
         {
@@ -299,6 +307,28 @@ public sealed class РедактированиеКлипа : IDisposable
         }
         if (bs.Count > 0) AnimationUtility.SetEditorCurves(Клип, bs.ToArray(), cs.ToArray());
         if (цель.HasValue) ЗаписатьЦель(кадр, цель.Value);
+    }
+
+    // Старые копии могут содержать цель без запечённой мышечной кривой.
+    public int[] КлючиБезЗапекания()
+    {
+        var frames = new Dictionary<int, HashSet<string>>();
+        var muscles = new HashSet<string>(Enumerable.Range(0, HumanTrait.MuscleCount)
+            .Select(ГуманоидныеКости.ИмяКривойМышцы));
+        foreach (var b in AnimationUtility.GetCurveBindings(Клип))
+            if (b.type == typeof(Animator) && muscles.Contains(b.propertyName))
+            {
+                var c = AnimationUtility.GetEditorCurve(Клип, b);
+                if (c != null) foreach (var k in c.keys)
+                {
+                    int frame = Кадр(k.time);
+                    if (!frames.TryGetValue(frame, out var names)) frames.Add(frame, names = new HashSet<string>());
+                    names.Add(b.propertyName);
+                }
+            }
+        return ИК.ключи.Where(k => k != null && k.цели != null && k.цели.Any(g => g.вес > 0) &&
+            (!frames.TryGetValue(k.кадр, out var names) || names.Count < muscles.Count))
+            .Select(k => k.кадр).Distinct().OrderBy(k => k).ToArray();
     }
 
     void Вставить(AnimationCurve curve, int кадр, float value)
