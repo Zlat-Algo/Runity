@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -168,6 +168,7 @@ public class Персонаж : Передвижение
 
     // Опора - то, на чём стоит персонаж. Если она движется (лифт, платформа), персонаж едет вместе с ней
     Transform опора, новаяОпора;
+    Rigidbody телоОпоры;
     Vector3 точкаНаОпоре;
     float уголОпоры;
 
@@ -204,14 +205,17 @@ public class Персонаж : Передвижение
 
         Vector3 сдвиг = опора.TransformPoint(точкаНаОпоре) - transform.position;
         float поворот = Mathf.DeltaAngle(уголОпоры, опора.eulerAngles.y);
-        if (сдвиг.sqrMagnitude > 0.000001f && сдвиг.sqrMagnitude < 4) оригинал.Move(сдвиг);
-        if (Mathf.Abs(поворот) > 0.001f && Mathf.Abs(поворот) < 45) transform.Rotate(0, поворот, 0);
+        // На длинной вращающейся палубе точка опоры за кадр может пройти
+        // больше двух метров. Для Rigidbody учитываем её полное перемещение.
+        if (сдвиг.sqrMagnitude > 0.000001f && (телоОпоры != null || сдвиг.sqrMagnitude < 4)) оригинал.Move(сдвиг);
+        if (Mathf.Abs(поворот) > 0.001f && (телоОпоры != null || Mathf.Abs(поворот) < 45)) transform.Rotate(0, поворот, 0);
     }
 
     void ЗапомнитьОпору()
     {
         опора = оригинал.isGrounded ? новаяОпора : null;
         новаяОпора = null;
+        телоОпоры = опора != null ? опора.GetComponentInParent<Rigidbody>() : null;
         if (опора == null) return;
         точкаНаОпоре = опора.InverseTransformPoint(transform.position);
         уголОпоры = опора.eulerAngles.y;
