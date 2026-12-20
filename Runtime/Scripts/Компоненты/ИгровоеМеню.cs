@@ -54,6 +54,7 @@ public class ИгровоеМеню : RunityComponent
     /// </summary>
     public Строка слотНовойИгры { get => _слотНовойИгры; set => _слотНовойИгры = value; }
 
+    /// <summary>Ключи старых сохранений, которые нужно удалить при начале новой игры.</summary>
     [SerializeField] List<string> _ключиПрогрессаНовойИгры = new List<string>();
 
     [SerializeField] События _приПаузе;

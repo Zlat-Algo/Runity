@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -96,6 +96,21 @@ internal static class СвязиСUnity
             Связать(nameof(Спрайтер.режим), "m_DrawMode");
             Связать(nameof(Спрайтер.размер), "m_Size");
             Связать(nameof(Спрайтер.целыеКусочкиПлитки), "m_TileMode");
+            return связи;
+        }
+        if (тип == typeof(Частицы))
+        {
+            void Связать(string поле, params string[] пути) =>
+                связи[поле] = new System.Collections.Generic.HashSet<string>(пути.Select(п => "ParticleSystem|" + п));
+            Связать(nameof(Частицы.цвет), "InitialModule.startColor");
+            Связать(nameof(Частицы.размер), "InitialModule.startSize");
+            Связать(nameof(Частицы.скорость), "InitialModule.startSpeed");
+            Связать(nameof(Частицы.времяЖизни), "InitialModule.startLifetime");
+            Связать(nameof(Частицы.количествоВСекунду), "EmissionModule.rateOverTime");
+            Связать(nameof(Частицы.гравитация), "InitialModule.gravityModifier");
+            Связать(nameof(Частицы.повторять), "looping");
+            Связать(nameof(Частицы.играетНаСтарте), "playOnAwake");
+            Связать(nameof(Частицы.оставлятьШлейф), "moveWithTransform");
             return связи;
         }
         if (тип == typeof(Камера))
@@ -274,10 +289,26 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
     // Поля, события и кнопки, которые уже нарисованы в инспекторе. Их не нужно повторять в "Скрытом"
     readonly System.Collections.Generic.HashSet<string> видимые = new System.Collections.Generic.HashSet<string>();
+    readonly System.Collections.Generic.List<Action> дополнительныеПоля = new();
+    bool рисуемПрочее;
+
+    bool ПеренестиВПрочее(string имя, Action нарисовать)
+    {
+        if (рисуемПрочее || !ПолитикаИнспектора.ВПрочем(target.GetType(), имя)) return false;
+        видимые.Add(имя.TrimStart('_'));
+        дополнительныеПоля.Add(() =>
+        {
+            рисуемПрочее = true;
+            try { нарисовать(); }
+            finally { рисуемПрочее = false; }
+        });
+        return true;
+    }
 
     public sealed override void OnInspectorGUI()
     {
         видимые.Clear();
+        дополнительныеПоля.Clear();
         Отрисовать();
         Пробел();
         ОтрисоватьПрочее();
@@ -301,10 +332,9 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         SerializedProperty свойство = serializedObject.GetIterator();
         for (bool есть = свойство.NextVisible(true); есть; есть = свойство.NextVisible(false))
         {
-            string имя = свойство.name.TrimStart('_');
-            if (свойство.name == "m_Script" || видимые.Contains(имя)) continue;
+            if (свойство.name == "m_Script" || ПолитикаИнспектора.ВПрочем(target.GetType(), свойство.name) || видимые.Any(имя =>
+                СвязиИнспектора.СвоёПоле(target.GetType(), имя, свойство.name))) continue;
             свои.Add(свойство.Copy());
-            видимые.Add(имя);
         }
 
         var занятые = ЗанятыеНастройки();
@@ -315,7 +345,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
                 (тип.IsInstanceOfType(к.оригинальныйКомпонент) ? к.оригинальныйКомпонент : к.GetComponent(тип)))
                 .Where(к => к != null).ToArray();
             if (части.Length == 0) continue;
-            if (сложные.Contains(тип.Name))
+            if (тип != typeof(ParticleSystem) && сложные.Contains(тип.Name) && !занятые.Any(ключ => ключ.StartsWith(тип.Name + "|", StringComparison.Ordinal)))
             {
                 оригиналы.Add((тип, части, null, null));
                 continue;
@@ -333,7 +363,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             if (поля.Count > 0) оригиналы.Add((тип, части, данные, поля));
             else данные.Dispose();
         }
-        if (свои.Count == 0 && оригиналы.Count == 0 && !ЕстьДополнительныеНастройки) return;
+        if (свои.Count == 0 && оригиналы.Count == 0 && дополнительныеПоля.Count == 0 && !ЕстьДополнительныеНастройки) return;
 
         string ключ = "Runity.Прочее." + target.GetType().Name;
         bool открыто = SessionState.GetBool(ключ, false);
@@ -351,11 +381,13 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             foreach (SerializedProperty поле in свои)
             {
                 string имя = поле.name.TrimStart('_');
+                видимые.Add(имя);
                 EditorGUILayout.PropertyField(поле, new GUIContent(ПереводНастроек.ИзИмени(поле.name), Справка.Описание(target.GetType(), имя)), true);
             }
             serializedObject.ApplyModifiedProperties();
         }
 
+        foreach (Action нарисовать in дополнительныеПоля) нарисовать();
         ОтрисоватьДополнительно();
         foreach (var оригинал in оригиналы)
         {
@@ -366,7 +398,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             string русское = ОписаниеНастроек.Компонент(тип.Name) ?? (АналогиRunity.Аналог(тип) is Type аналог ? ObjectNames.NicifyVariableName(аналог.Name) : ObjectNames.NicifyVariableName(тип.Name));
             EditorGUILayout.LabelField(new GUIContent(русское, $"Настройки компонента Unity {тип.Name}, на котором построен этот компонент"), EditorStyles.boldLabel);
 
-            if (сложные.Contains(тип.Name))
+            if (оригинал.данные == null)
             {
                 встроенные.TryGetValue(тип, out Editor редактор);
                 Editor.CreateCachedEditor(части, null, ref редактор);
@@ -377,6 +409,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
             foreach (var настройка in оригинал.поля)
                 НастройкаUnity(настройка, тип.Name, занятые);
+            if (тип == typeof(ParticleSystem))
+                EditorGUILayout.HelpBox("Остальные модули доступны в компоненте Particle System Unity на этом объекте.", MessageType.Info);
             оригинал.данные.ApplyModifiedProperties();
             оригинал.данные.Dispose();
         }
@@ -388,6 +422,9 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     // Проверяем те же условия, что при рисовании, до создания заголовка.
     static bool ЕстьНастройкаUnity(SerializedProperty настройка, string компонент, System.Collections.Generic.HashSet<string> занятые)
     {
+        // Модули частиц редактируются специализированным инспектором Unity.
+        // Здесь показываем только простые общие настройки без повторения полей Runity.
+        if (компонент == nameof(ParticleSystem) && !настройкиЧастиц.Contains(настройка.propertyPath)) return false;
         if (настройка.name == "m_Script" || настройка.name == "m_ObjectHideFlags" ||
             (компонент == "AudioListener" && настройка.name == "m_Enabled")) return false;
         string ключ = компонент + "|" + настройка.propertyPath;
@@ -399,6 +436,12 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             if (ЕстьНастройкаUnity(часть, компонент, занятые)) return true;
         return false;
     }
+
+    static readonly System.Collections.Generic.HashSet<string> настройкиЧастиц = new()
+    {
+        "lengthInSec", "simulationSpeed", "stopAction", "cullingMode", "prewarm",
+        "useUnscaledTime", "autoRandomSeed", "randomSeed", "scalingMode"
+    };
 
     static bool СоставнаяНастройка(SerializedProperty настройка) =>
         настройка.propertyType == SerializedPropertyType.Generic && !настройка.isArray && настройка.hasVisibleChildren
@@ -438,6 +481,21 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         System.Collections.Generic.HashSet<string> занятые = new System.Collections.Generic.HashSet<string>();
         foreach (var связь in СвязиСUnity.Связи(target.GetType()))
             if (видимые.Contains(связь.Key)) занятые.UnionWith(связь.Value);
+
+        foreach (Type тип in ТипыОригиналов())
+        {
+            Component оригинал = тип.IsInstanceOfType(компонент.оригинальныйКомпонент)
+                ? компонент.оригинальныйКомпонент : компонент.GetComponent(тип);
+            if (оригинал == null) continue;
+            using (var данные = new SerializedObject(оригинал))
+            {
+                SerializedProperty поле = данные.GetIterator();
+                for (bool есть = поле.NextVisible(true); есть; есть = поле.NextVisible(
+                    !поле.isArray && поле.propertyType == SerializedPropertyType.Generic && поле.hasVisibleChildren))
+                    if (видимые.Any(имя => СвязиИнспектора.НастройкаUnity(target.GetType(), имя, тип, поле.propertyPath)))
+                        занятые.Add(тип.Name + "|" + поле.propertyPath);
+            }
+        }
         return занятые;
     }
 
@@ -474,7 +532,9 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     protected GUIContent Подпись(string title, string имяЧлена)
     {
         видимые.Add(имяЧлена);
-        return new GUIContent(title, Справка.Описание(target.GetType(), имяЧлена));
+        Type тип = target.GetType();
+        return new GUIContent(ПолитикаИнспектора.Название(тип, имяЧлена, title),
+            ПолитикаИнспектора.Подсказка(тип, имяЧлена, Справка.Описание(тип, имяЧлена)));
     }
 
     /// <summary>
@@ -613,7 +673,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
     protected void ОтобразитьСобытие(string отображаемоеНазвание, string названиеСобытия)
     {
-        EditorGUILayout.PropertyField(serializedObject.FindProperty(названиеСобытия), Подпись(отображаемоеНазвание, названиеСобытия.TrimStart('_')));
+        ОтобразитьСвойство(отображаемоеНазвание, названиеСобытия);
     }
 
     /// <summary>
@@ -621,6 +681,13 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     /// </summary>
     protected void ОтобразитьСвойство(string отображаемоеНазвание, string названиеПоля)
     {
+        if (ПеренестиВПрочее(названиеПоля, () =>
+        {
+            serializedObject.Update();
+            ОтобразитьСвойство(отображаемоеНазвание, названиеПоля);
+            serializedObject.ApplyModifiedProperties();
+        })) return;
+        видимые.Add(названиеПоля.TrimStart('_'));
         EditorGUILayout.PropertyField(serializedObject.FindProperty(названиеПоля), Подпись(отображаемоеНазвание, названиеПоля.TrimStart('_')), true);
     }
 
@@ -768,6 +835,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         Expression<Func<T, Дробное>> скорость = null)
     {
         PropertyInfo свойство = GetPropertyInfo(направление);
+        if (ПеренестиВПрочее(свойство.Name, () => НаправлениеПоле(title, направление, скорость))) return;
         Func<T, Направление3D> прочитать = направление.Compile();
         GUIContent подпись = Подпись(title, свойство.Name);
         PropertyInfo свойствоСкорости = скорость != null ? GetPropertyInfo(скорость) : null;
@@ -797,6 +865,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     protected TValue Поле<TValue>(string title, Expression<Func<T, TValue>> property, Func<GUIContent, TValue, TValue> drawer)
     {
         PropertyInfo propertyInfo = GetPropertyInfo(property);
+        if (ПеренестиВПрочее(propertyInfo.Name, () => Поле(title, property, drawer)))
+            return (TValue)Привести(propertyInfo.GetValue(компонент), typeof(TValue));
 
         TValue Get(T component)
         {
@@ -1024,6 +1094,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     protected TValue Синхрополе<TValue>(string title, Expression<Func<T, TValue>> property, Func<GUIContent, TValue, TValue> drawer, bool записатьОбёртку = false)
     {
         PropertyInfo propertyInfo = GetPropertyInfo(property);
+        if (ПеренестиВПрочее(propertyInfo.Name, () => Синхрополе(title, property, drawer, записатьОбёртку)))
+            return (TValue)Привести(propertyInfo.GetValue(компонент), typeof(TValue));
 
         TValue Get(T component)
         {
@@ -1055,6 +1127,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     protected TEnum EnumField<TEnum>(string title, Expression<Func<T, TEnum>> property, Action<T, TEnum> setter) where TEnum : Enum
     {
         Func<T, TEnum> getter = property.Compile();
+        if (ПеренестиВПрочее(GetPropertyInfo(property).Name, () => EnumField(title, property, setter)))
+            return getter(компонент);
         GUIContent подпись = Подпись(title, GetPropertyInfo(property).Name);
 
         EditorGUI.showMixedValue =

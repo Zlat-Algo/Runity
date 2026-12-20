@@ -224,15 +224,9 @@ public partial struct Событие
             yield return вариант;
 
         // Одинаковые компоненты различаются номером: «Спавнер», «Спавнер 2», «Спавнер 3»
-        Dictionary<Type, int> сколькоТакихБыло = new Dictionary<Type, int>();
-        foreach (Component компонент in объект.GetComponents<Component>())
+        foreach (var (компонент, раздел) in КомпонентыСНазваниями(объект))
         {
-            if (компонент == null) continue;
-
             Type тип = компонент.GetType();
-            сколькоТакихБыло.TryGetValue(тип, out int номер);
-            сколькоТакихБыло[тип] = ++номер;
-            string раздел = номер == 1 ? тип.Name : $"{тип.Name} {номер}";
 
             foreach (Вариант вариант in ВариантыТипа(раздел, компонент, тип, компонент, тип))
                 yield return вариант;
@@ -244,6 +238,56 @@ public partial struct Событие
             }
         }
     }
+
+    static IEnumerable<(Component компонент, string раздел)> КомпонентыСНазваниями(GameObject объект)
+    {
+        if (объект == null) yield break;
+        var количество = new Dictionary<Type, int>();
+        foreach (Component компонент in объект.GetComponents<Component>())
+        {
+            if (компонент == null) continue;
+            Type тип = компонент.GetType();
+            количество.TryGetValue(тип, out int номер);
+            количество[тип] = ++номер;
+            yield return (компонент, номер == 1 ? тип.Name : $"{тип.Name} {номер}");
+        }
+    }
+
+    // Тот же каталог компонентов и подписей, что у событий. Для чтения доступны
+    // свойства без сеттера и поля, открытые пользователю.
+    internal static IEnumerable<Вариант> ВариантыЧтения(GameObject объект)
+    {
+        foreach (var (компонент, раздел) in КомпонентыСНазваниями(объект))
+        {
+            Type тип = компонент.GetType();
+            for (Type текущий = тип; текущий != null && текущий != typeof(RunityComponent)
+                && текущий != typeof(Компонент) && текущий != typeof(MonoBehaviour)
+                && текущий != typeof(Behaviour) && текущий != typeof(Component)
+                && текущий != typeof(UnityEngine.Object); текущий = текущий.BaseType)
+            {
+                const BindingFlags флаги = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+                foreach (PropertyInfo свойство in текущий.GetProperties(флаги))
+                    if (свойство.GetGetMethod(false) != null && свойство.GetIndexParameters().Length == 0
+                        && !свойство.IsDefined(typeof(ObsoleteAttribute), true) && МожноЧитать(свойство.PropertyType))
+                        yield return new Вариант { название = раздел + "/" + свойство.Name, цель = компонент,
+                            член = свойство, владелец = компонент, типЦели = тип };
+                foreach (FieldInfo поле in текущий.GetFields(флаги))
+                    if (!поле.IsStatic && !поле.IsDefined(typeof(HideInInspector), true)
+                        && (поле.IsPublic || !текущий.Assembly.GetName().Name.StartsWith("Unity", StringComparison.Ordinal)
+                        && поле.IsDefined(typeof(SerializeField), true))
+                        && (поле.IsPublic || !текущий.GetProperties(флаги).Any(п => п.GetGetMethod(false) != null
+                            && string.Equals(п.Name, поле.Name.TrimStart('_'), StringComparison.OrdinalIgnoreCase)))
+                        && !поле.IsDefined(typeof(ObsoleteAttribute), true) && МожноЧитать(поле.FieldType))
+                        yield return new Вариант { название = раздел + "/" + поле.Name.TrimStart('_'), цель = компонент,
+                            член = поле, владелец = компонент, типЦели = тип };
+            }
+        }
+    }
+
+    // Для произвольных пользовательских значений вывод использует ToString().
+    // Ссылки на стек, указатели и делегаты читать для отображения нельзя.
+    static bool МожноЧитать(Type тип) => тип != typeof(void) && !тип.IsByRef && !тип.IsPointer
+        && !тип.ContainsGenericParameters && !typeof(Delegate).IsAssignableFrom(тип);
 
     // Кэш различает конкретные компоненты и режимы выбора, но не удерживает
     // все созданные за долгую сцену объекты. Периодически освобождаем уничтоженные.

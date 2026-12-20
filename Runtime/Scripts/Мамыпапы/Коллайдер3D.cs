@@ -1,9 +1,14 @@
 ﻿using UnityEngine;
 
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
 /// <summary>
 /// Заготовка для всех 3D-коллайдеров
 /// </summary>
 [RequireComponent(typeof(Collider))]
+[AddComponentMenu("")]
 public class Коллайдер3D : RunityComponent
 {
     [SerializeField, HideInInspector] Collider _свойКоллайдер;
@@ -82,6 +87,18 @@ public class Коллайдер3D : RunityComponent
 }
 
 #if UNITY_EDITOR
+[CustomEditor(typeof(Коллайдер3D))]
+[CanEditMultipleObjects]
+internal class Коллайдер3DBaseEditor : ИнспекторКоллайдера3D<Коллайдер3D>
+{
+    protected override void Отрисовать()
+    {
+        Синхрополе("Твёрдый", x => x.твёрдый, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Трение", x => x.трение, (title, value) => EditorGUILayout.FloatField(title, value));
+    }
+}
+
 internal abstract class ИнспекторКоллайдера3D<T> : RunityEditor<T> where T : Коллайдер3D
 {
     protected override bool ЕстьДополнительныеНастройки => true;

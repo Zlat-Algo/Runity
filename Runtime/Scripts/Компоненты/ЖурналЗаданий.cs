@@ -78,6 +78,7 @@ public class ЖурналЗаданий : RunityComponent
     readonly List<Задание> взятые = new List<Задание>();
     readonly Dictionary<Задание, int[]> прогресс = new Dictionary<Задание, int[]>();
 
+    /// <summary>Задания, которые могут выдать из кода и которые нужно сохранить вместе с журналом.</summary>
     [SerializeField] List<Задание> _доступныеЗадания = new List<Задание>();
     readonly HashSet<Задание> известные = new HashSet<Задание>();
     readonly HashSet<string> отказанные = new HashSet<string>();

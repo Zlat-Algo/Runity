@@ -1,6 +1,11 @@
 ﻿using UnityEngine;
 
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
 [RequireComponent(typeof(Collider2D))]
+[AddComponentMenu("")]
 //[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер круг 2D", 0)]
 /// <summary>
 /// Заготовка для всех 2D-коллайдеров
@@ -97,6 +102,18 @@ public class Коллайдер2DEditor : ИнспекторКоллайдера
 }*/
 
 #if UNITY_EDITOR
+[CustomEditor(typeof(Коллайдер2D))]
+[CanEditMultipleObjects]
+internal class Коллайдер2DBaseEditor : ИнспекторКоллайдера2D<Коллайдер2D>
+{
+    protected override void Отрисовать()
+    {
+        Синхрополе("Твёрдый", x => x.твёрдый, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Трение", x => x.трение, (title, value) => EditorGUILayout.FloatField(title, value));
+    }
+}
+
 internal abstract class ИнспекторКоллайдера2D<T> : RunityEditor<T> where T : Коллайдер2D
 {
     protected override bool ЕстьДополнительныеНастройки => true;

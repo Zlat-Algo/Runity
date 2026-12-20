@@ -264,6 +264,7 @@ internal class ПолеЗренияEditor : RunityEditor<ПолеЗрения>
 {
     protected override void Отрисовать()
     {
+        Отметить(nameof(ПолеЗрения.взгляд2D), nameof(ПолеЗрения.учитыватьОтзеркаливание), nameof(ПолеЗрения.слоиПрепятствий));
 
         Поле("Режим 2D", x => x.режим2D,
             (title, value) => EditorGUILayout.Toggle(title, value));
