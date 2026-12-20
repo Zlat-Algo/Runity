@@ -1,0 +1,2409 @@
+{
+  "entries": [
+    {
+      "old": "Giant@Damage01",
+      "name": "Получение урона 01 (великан)",
+      "guid": "9e1f842087da323428a4eee9a0354c69"
+    },
+    {
+      "old": "Giant@UnarmedAttack01",
+      "name": "Атака без оружия 01 (великан)",
+      "guid": "356696f54662f1d45b94dd2e4385f3cc"
+    },
+    {
+      "old": "Giant@Idle01 - Action01",
+      "name": "Покой 01 — действие 01 (великан)",
+      "guid": "59e0a37abf1d846409687bd99864352d"
+    },
+    {
+      "old": "Giant@Idle01 - Action02_A",
+      "name": "Покой 01 — действие 02 вариант А (великан)",
+      "guid": "22257d63a507bf844b97a1c27e82a2e7"
+    },
+    {
+      "old": "Giant@Idle01 - Action02_B",
+      "name": "Покой 01 — действие 02 вариант Б (великан)",
+      "guid": "c9b9f8df3736b6d41a914c26a550e65d"
+    },
+    {
+      "old": "Giant@Idle01",
+      "name": "Покой 01 (великан)",
+      "guid": "e21c6f9836e822348acf4225d694e894"
+    },
+    {
+      "old": "Giant@Run01 - Forward",
+      "name": "Бег 01 — вперёд (великан)",
+      "guid": "24513ea5901b7524cb0326b99c3eb963"
+    },
+    {
+      "old": "Giant@Run01 - ForwardLeft",
+      "name": "Бег 01 — вперёд влево (великан)",
+      "guid": "212fc26508658d7479d95b74185ede4f"
+    },
+    {
+      "old": "Giant@Run01 - ForwardRight",
+      "name": "Бег 01 — вперёд вправо (великан)",
+      "guid": "5e8772b1dacd5db4a9514e00e8ff7a43"
+    },
+    {
+      "old": "Giant@Run01 - Left",
+      "name": "Бег 01 — влево (великан)",
+      "guid": "0817d9599ee5bbc4bb89f0ae4e3a3cef"
+    },
+    {
+      "old": "Giant@Run01 - Right",
+      "name": "Бег 01 — вправо (великан)",
+      "guid": "602a6e6cd659a1b4e954efb9eeb4b497"
+    },
+    {
+      "old": "Giant@Walk01 - Backward",
+      "name": "Ходьба 01 — назад (великан)",
+      "guid": "2a056ec8b4b9090409525dd14cc74d1e"
+    },
+    {
+      "old": "Giant@Walk01 - BackwardLeft",
+      "name": "Ходьба 01 — назад влево (великан)",
+      "guid": "5480dc943349ba941999c48ab63b54fc"
+    },
+    {
+      "old": "Giant@Walk01 - BackwardRight",
+      "name": "Ходьба 01 — назад вправо (великан)",
+      "guid": "94d5e10576f7a7542a48507f7e3cea42"
+    },
+    {
+      "old": "Giant@Walk01 - Forward",
+      "name": "Ходьба 01 — вперёд (великан)",
+      "guid": "af4ce74558813c345a8a03a089abd51b"
+    },
+    {
+      "old": "Giant@Walk01 - ForwardLeft",
+      "name": "Ходьба 01 — вперёд влево (великан)",
+      "guid": "ee7f6bfc2693a654da1e2f5b49e0990f"
+    },
+    {
+      "old": "Giant@Walk01 - ForwardRight",
+      "name": "Ходьба 01 — вперёд вправо (великан)",
+      "guid": "09b72b9f611614f4bb9cded95789194c"
+    },
+    {
+      "old": "Giant@Walk01 - Left",
+      "name": "Ходьба 01 — влево (великан)",
+      "guid": "cb7c38e12cff5ad459121871c3b01957"
+    },
+    {
+      "old": "Giant@Walk01 - Right",
+      "name": "Ходьба 01 — вправо (великан)",
+      "guid": "1a6c47c91c447ab4085934af41a0392a"
+    },
+    {
+      "old": "DwarfF@Attack1H01_L",
+      "name": "Атака 01 1 рука слева (гном, женщина)",
+      "guid": "d2b23503970097e439a62e500520575a"
+    },
+    {
+      "old": "DwarfF@Attack1H01_R",
+      "name": "Атака 01 1 рука справа (гном, женщина)",
+      "guid": "aa9ecdd0b7f01b347933f96bc07485dd"
+    },
+    {
+      "old": "DwarfF@Attack1H02_R",
+      "name": "Атака 02 1 рука справа (гном, женщина)",
+      "guid": "a31b0ecc5972c0743a25a35cc012674f"
+    },
+    {
+      "old": "DwarfF@CombatIdle1H01",
+      "name": "Боевая стойка 01 1 рука (гном, женщина)",
+      "guid": "d80879c53575b654dbf68ce1608236b2"
+    },
+    {
+      "old": "DwarfF@Attack2H01",
+      "name": "Атака 01 2 руки (гном, женщина)",
+      "guid": "d1692bac8391f6e489b9333eccd3fb98"
+    },
+    {
+      "old": "DwarfF@CombatIdle2H01",
+      "name": "Боевая стойка 01 2 руки (гном, женщина)",
+      "guid": "fe2bd8f8490598f4db072f094cef6055"
+    },
+    {
+      "old": "DwarfF@CombatDamage01",
+      "name": "Получение урона в бою 01 (гном, женщина)",
+      "guid": "28a7525fe8126b847b22631c7f68e218"
+    },
+    {
+      "old": "DwarfF@CombatIdle01",
+      "name": "Боевая стойка 01 (гном, женщина)",
+      "guid": "9a8297d029c922c4cba99d9a1f82cd16"
+    },
+    {
+      "old": "DwarfF@Death01",
+      "name": "Смерть 01 (гном, женщина)",
+      "guid": "441fe8603426b35409373bb073b27287"
+    },
+    {
+      "old": "DwarfF@AttackPolearm01",
+      "name": "Атака древковым снаряжением 01 (гном, женщина)",
+      "guid": "e51b58ac6a1609b46b9e748b43b38e27"
+    },
+    {
+      "old": "DwarfF@CombatIdlePolearm01",
+      "name": "Стойка с древковым снаряжением 01 (гном, женщина)",
+      "guid": "0b3caae36132205498d9f5a71721ef48"
+    },
+    {
+      "old": "DwarfF@AttackShield01",
+      "name": "Атака со щитом 01 (гном, женщина)",
+      "guid": "fef69d4c0b7c5b34c84e96e01a3136b5"
+    },
+    {
+      "old": "DwarfF@Idle01-Idle02",
+      "name": "Покой 01 — Покой 02 (гном, женщина)",
+      "guid": "a359beb5c3515da4eb10e23b83aa344f"
+    },
+    {
+      "old": "DwarfF@Idle01",
+      "name": "Покой 01 (гном, женщина)",
+      "guid": "e61229adfd060bf4d8d30db15bad981b"
+    },
+    {
+      "old": "DwarfF@Idle02-Idle01",
+      "name": "Покой 02 — Покой 01 (гном, женщина)",
+      "guid": "68f1c85fe1942f649b805ab5a550368d"
+    },
+    {
+      "old": "DwarfF@Idle02",
+      "name": "Покой 02 (гном, женщина)",
+      "guid": "bfd3cd694964d4c46ac48e8770344f49"
+    },
+    {
+      "old": "DwarfF@Fall01",
+      "name": "Падение 01 (гном, женщина)",
+      "guid": "793d45b14237a864a9e46fc584186844"
+    },
+    {
+      "old": "DwarfF@Jump01 - Begin",
+      "name": "Прыжок 01 — начало (гном, женщина)",
+      "guid": "d399508f8ac107d459e4a7104599ce08"
+    },
+    {
+      "old": "DwarfF@Jump01 - Land",
+      "name": "Прыжок 01 — приземление (гном, женщина)",
+      "guid": "17857f59ce4276942a831043cf5ea7f2"
+    },
+    {
+      "old": "DwarfF@Jump01",
+      "name": "Прыжок 01 (гном, женщина)",
+      "guid": "97e6d4f90f00bd94f9926f1253d9a3aa"
+    },
+    {
+      "old": "DwarfF@Run01_Backward",
+      "name": "Бег 01 назад (гном, женщина)",
+      "guid": "b4e827835c317b741a2d244d96713879"
+    },
+    {
+      "old": "DwarfF@Run01_BackwardLeft",
+      "name": "Бег 01 назад влево (гном, женщина)",
+      "guid": "90dca753cfba07242a2cdf83edc89e0e"
+    },
+    {
+      "old": "DwarfF@Run01_BackwardRight",
+      "name": "Бег 01 назад вправо (гном, женщина)",
+      "guid": "5c85a430d9fffdd448c6a78dc53510d6"
+    },
+    {
+      "old": "DwarfF@Run01_Forward",
+      "name": "Бег 01 вперёд (гном, женщина)",
+      "guid": "010b2a4e9e3790f43a381b91c1d0b9a8"
+    },
+    {
+      "old": "DwarfF@Run01_ForwardLeft",
+      "name": "Бег 01 вперёд влево (гном, женщина)",
+      "guid": "fe3889e73590fcc459bb3fc3d8e58f5f"
+    },
+    {
+      "old": "DwarfF@Run01_ForwardRight",
+      "name": "Бег 01 вперёд вправо (гном, женщина)",
+      "guid": "eb63357fd22e8ca4093f9e94daf62197"
+    },
+    {
+      "old": "DwarfF@Run01_Left",
+      "name": "Бег 01 влево (гном, женщина)",
+      "guid": "46b159a977c31b04ab8d842cd98fdcb0"
+    },
+    {
+      "old": "DwarfF@Run01_Right",
+      "name": "Бег 01 вправо (гном, женщина)",
+      "guid": "05c7629a83e84f04aa2e55e0c9583b3c"
+    },
+    {
+      "old": "DwarfF@Sprint01_Forward",
+      "name": "Спринт 01 вперёд (гном, женщина)",
+      "guid": "aa3ac365cb9607449b2bf84f314861be"
+    },
+    {
+      "old": "DwarfF@Sprint01_ForwardLeft",
+      "name": "Спринт 01 вперёд влево (гном, женщина)",
+      "guid": "68115205bf32fe3448d66286fc22e7e4"
+    },
+    {
+      "old": "DwarfF@Sprint01_ForwardRight",
+      "name": "Спринт 01 вперёд вправо (гном, женщина)",
+      "guid": "acef50793cbc4814197b7247f0609d70"
+    },
+    {
+      "old": "DwarfF@Sprint01_Left",
+      "name": "Спринт 01 влево (гном, женщина)",
+      "guid": "017f7a7286b451d4b9651ad1dc12fc43"
+    },
+    {
+      "old": "DwarfF@Sprint01_Right",
+      "name": "Спринт 01 вправо (гном, женщина)",
+      "guid": "d491c97e4a1fd0d4dbef271e303c256b"
+    },
+    {
+      "old": "DwarfF@StrafeRun01_BackwardLeft",
+      "name": "Боковой бег 01 назад влево (гном, женщина)",
+      "guid": "a59dd514ce8ebd946a682ea2a0ed476d"
+    },
+    {
+      "old": "DwarfF@StrafeRun01_BackwardRight",
+      "name": "Боковой бег 01 назад вправо (гном, женщина)",
+      "guid": "cfcb7287164e6714480b3332b1330391"
+    },
+    {
+      "old": "DwarfF@StrafeRun01_ForwardLeft",
+      "name": "Боковой бег 01 вперёд влево (гном, женщина)",
+      "guid": "88a0e96a2031bc94ca82099725022da9"
+    },
+    {
+      "old": "DwarfF@StrafeRun01_ForwardRight",
+      "name": "Боковой бег 01 вперёд вправо (гном, женщина)",
+      "guid": "085b1593c14594947968b916bbdab5ce"
+    },
+    {
+      "old": "DwarfF@StrafeRun01_Left",
+      "name": "Боковой бег 01 влево (гном, женщина)",
+      "guid": "7100472a8d7a5cd4eae0597c58c0a08b"
+    },
+    {
+      "old": "DwarfF@StrafeRun01_Right",
+      "name": "Боковой бег 01 вправо (гном, женщина)",
+      "guid": "6aa9df3989e72af4a86121b298b130ea"
+    },
+    {
+      "old": "DwarfF@Turn01_Left",
+      "name": "Поворот 01 влево (гном, женщина)",
+      "guid": "139a95405f47acf4584c225674ef2a84"
+    },
+    {
+      "old": "DwarfF@Turn01_Right",
+      "name": "Поворот 01 вправо (гном, женщина)",
+      "guid": "30dfadb89dd23bd40abc4537c9cf1de9"
+    },
+    {
+      "old": "DwarfF@Walk01_Backward",
+      "name": "Ходьба 01 назад (гном, женщина)",
+      "guid": "362ea8db7b72e1545bcb0d1402088840"
+    },
+    {
+      "old": "DwarfF@Walk01_BackwardLeft",
+      "name": "Ходьба 01 назад влево (гном, женщина)",
+      "guid": "c5b639e71aee74943a10a3eb3490b349"
+    },
+    {
+      "old": "DwarfF@Walk01_BackwardRight",
+      "name": "Ходьба 01 назад вправо (гном, женщина)",
+      "guid": "074cc01306a03ac45a6292136ae89aa3"
+    },
+    {
+      "old": "DwarfF@Walk01_Forward",
+      "name": "Ходьба 01 вперёд (гном, женщина)",
+      "guid": "3c4604dd43b44e84eb1c89a7b5f1cc6a"
+    },
+    {
+      "old": "DwarfF@Walk01_ForwardLeft",
+      "name": "Ходьба 01 вперёд влево (гном, женщина)",
+      "guid": "6285167d8d217544787cdd117c2f9e6e"
+    },
+    {
+      "old": "DwarfF@Walk01_ForwardRight",
+      "name": "Ходьба 01 вперёд вправо (гном, женщина)",
+      "guid": "865f7c94a125ffe4a9b93a6a617971aa"
+    },
+    {
+      "old": "DwarfF@Walk01_Left",
+      "name": "Ходьба 01 влево (гном, женщина)",
+      "guid": "4d93cfd47a3386a469532c360cc4b092"
+    },
+    {
+      "old": "DwarfF@Walk01_Right",
+      "name": "Ходьба 01 вправо (гном, женщина)",
+      "guid": "fd4f544a41324d8468e92f3979ffe582"
+    },
+    {
+      "old": "DwarfF@Talk01",
+      "name": "Разговор 01 (гном, женщина)",
+      "guid": "0420de94253c8b44ba47bf8fd4f2e98d"
+    },
+    {
+      "old": "DwarfM@Attack1H01_L",
+      "name": "Атака 01 1 рука слева (гном, мужчина)",
+      "guid": "009436ecd9c4d7a40b657c6623197d0d"
+    },
+    {
+      "old": "DwarfM@Attack1H01_R",
+      "name": "Атака 01 1 рука справа (гном, мужчина)",
+      "guid": "c2bb3c41bc23a344b8f5a1af0a39a2e0"
+    },
+    {
+      "old": "DwarfM@Attack1H02_R",
+      "name": "Атака 02 1 рука справа (гном, мужчина)",
+      "guid": "36f1d281b4a6df04bbccbe596f2307fd"
+    },
+    {
+      "old": "DwarfM@CombatIdle1H01",
+      "name": "Боевая стойка 01 1 рука (гном, мужчина)",
+      "guid": "aa7ca469c977ee1468852b346de8ea2f"
+    },
+    {
+      "old": "DwarfM@Attack2H01",
+      "name": "Атака 01 2 руки (гном, мужчина)",
+      "guid": "531e23d227495cd468e360a6f3a2245a"
+    },
+    {
+      "old": "DwarfM@CombatIdle2H01",
+      "name": "Боевая стойка 01 2 руки (гном, мужчина)",
+      "guid": "723bdb7640235e843a42170f1ac07307"
+    },
+    {
+      "old": "DwarfM@CombatDamage01",
+      "name": "Получение урона в бою 01 (гном, мужчина)",
+      "guid": "8039709e3b1ae9b4da02b3bda56b4fcc"
+    },
+    {
+      "old": "DwarfM@CombatIdle01",
+      "name": "Боевая стойка 01 (гном, мужчина)",
+      "guid": "a39a1610fbf72ec4b93fc156d7219c88"
+    },
+    {
+      "old": "DwarfM@Death01",
+      "name": "Смерть 01 (гном, мужчина)",
+      "guid": "345123d36ae6b1f4baf250b4d8276302"
+    },
+    {
+      "old": "DwarfM@AttackPolearm01",
+      "name": "Атака древковым снаряжением 01 (гном, мужчина)",
+      "guid": "7653ac1fa95d9c84ea344c5b6017ba93"
+    },
+    {
+      "old": "DwarfM@CombatIdlePolearm01",
+      "name": "Стойка с древковым снаряжением 01 (гном, мужчина)",
+      "guid": "49c097623daecff43a7e9b46f581b953"
+    },
+    {
+      "old": "DwarfM@AttackShield01",
+      "name": "Атака со щитом 01 (гном, мужчина)",
+      "guid": "bf8dd84923d9c984c9befb790859ee01"
+    },
+    {
+      "old": "DwarfM@Idle01-Idle02",
+      "name": "Покой 01 — Покой 02 (гном, мужчина)",
+      "guid": "c69ed6c90651fdc428967ea7f6a2fb8c"
+    },
+    {
+      "old": "DwarfM@Idle01",
+      "name": "Покой 01 (гном, мужчина)",
+      "guid": "296ccf3226e053f4489986ccd9299723"
+    },
+    {
+      "old": "DwarfM@Idle02-Idle01",
+      "name": "Покой 02 — Покой 01 (гном, мужчина)",
+      "guid": "7b242452983b4d24f96397faa8fe11fc"
+    },
+    {
+      "old": "DwarfM@Idle02",
+      "name": "Покой 02 (гном, мужчина)",
+      "guid": "e4fb458f3a5ada94ea66761ab8cf2d46"
+    },
+    {
+      "old": "DwarfM@Fall01",
+      "name": "Падение 01 (гном, мужчина)",
+      "guid": "c0c04cd679b5dcf469d4a637bc6a15f2"
+    },
+    {
+      "old": "DwarfM@Jump01 - Begin",
+      "name": "Прыжок 01 — начало (гном, мужчина)",
+      "guid": "9290ba36f30f83644ac68136e8cd979e"
+    },
+    {
+      "old": "DwarfM@Jump01 - Land",
+      "name": "Прыжок 01 — приземление (гном, мужчина)",
+      "guid": "4b443d891bd6eae47ab4ee6c234095a5"
+    },
+    {
+      "old": "DwarfM@Jump01",
+      "name": "Прыжок 01 (гном, мужчина)",
+      "guid": "ef1b93b59b8d1ed49aaa31aa43c19623"
+    },
+    {
+      "old": "DwarfM@Run01_Backward",
+      "name": "Бег 01 назад (гном, мужчина)",
+      "guid": "5c5fc06ee3262a94795af1dc7d91c016"
+    },
+    {
+      "old": "DwarfM@Run01_BackwardLeft",
+      "name": "Бег 01 назад влево (гном, мужчина)",
+      "guid": "e6aec080d83e9ad4cabf7998427e4bbc"
+    },
+    {
+      "old": "DwarfM@Run01_BackwardRight",
+      "name": "Бег 01 назад вправо (гном, мужчина)",
+      "guid": "9561ce3122338c641b25d44654ccd46b"
+    },
+    {
+      "old": "DwarfM@Run01_Forward",
+      "name": "Бег 01 вперёд (гном, мужчина)",
+      "guid": "df9eb8a6d9e3dc04bb5a0635e875ec39"
+    },
+    {
+      "old": "DwarfM@Run01_ForwardLeft",
+      "name": "Бег 01 вперёд влево (гном, мужчина)",
+      "guid": "a3c336253f2a9fd4b92540716265b938"
+    },
+    {
+      "old": "DwarfM@Run01_ForwardRight",
+      "name": "Бег 01 вперёд вправо (гном, мужчина)",
+      "guid": "cc441730a8e49624d8f767a4147b9b76"
+    },
+    {
+      "old": "DwarfM@Run01_Left",
+      "name": "Бег 01 влево (гном, мужчина)",
+      "guid": "9f2c54d1ec54f2f42b52fd10e5a10969"
+    },
+    {
+      "old": "DwarfM@Run01_Right",
+      "name": "Бег 01 вправо (гном, мужчина)",
+      "guid": "813518d246db0964f9984df47724eca9"
+    },
+    {
+      "old": "DwarfM@Sprint01_Forward",
+      "name": "Спринт 01 вперёд (гном, мужчина)",
+      "guid": "1ae3cf98b868dea4d8d320c47d683f30"
+    },
+    {
+      "old": "DwarfM@Sprint01_ForwardLeft",
+      "name": "Спринт 01 вперёд влево (гном, мужчина)",
+      "guid": "f883634f705d6bd43a4e249f42678037"
+    },
+    {
+      "old": "DwarfM@Sprint01_ForwardRight",
+      "name": "Спринт 01 вперёд вправо (гном, мужчина)",
+      "guid": "01597f6479c415748ac74a4e7c9f8dc5"
+    },
+    {
+      "old": "DwarfM@Sprint01_Left",
+      "name": "Спринт 01 влево (гном, мужчина)",
+      "guid": "6fce7d15ec69fbf428a14b89c25b141a"
+    },
+    {
+      "old": "DwarfM@Sprint01_Right",
+      "name": "Спринт 01 вправо (гном, мужчина)",
+      "guid": "2a523705e9b693d47b36de733bdb3ccf"
+    },
+    {
+      "old": "DwarfM@StrafeRun01_BackwardLeft",
+      "name": "Боковой бег 01 назад влево (гном, мужчина)",
+      "guid": "737ab979327ef014d87d98cb69dfa0c0"
+    },
+    {
+      "old": "DwarfM@StrafeRun01_BackwardRight",
+      "name": "Боковой бег 01 назад вправо (гном, мужчина)",
+      "guid": "b77cd6f52b1fd6849b1ac1a96b10246d"
+    },
+    {
+      "old": "DwarfM@StrafeRun01_ForwardLeft",
+      "name": "Боковой бег 01 вперёд влево (гном, мужчина)",
+      "guid": "25e2670e7d024bf4da246662de6e3a31"
+    },
+    {
+      "old": "DwarfM@StrafeRun01_ForwardRight",
+      "name": "Боковой бег 01 вперёд вправо (гном, мужчина)",
+      "guid": "67d6611582520524ca1696d227884571"
+    },
+    {
+      "old": "DwarfM@StrafeRun01_Left",
+      "name": "Боковой бег 01 влево (гном, мужчина)",
+      "guid": "421f806b79d4cf2489b68b04c46a9041"
+    },
+    {
+      "old": "DwarfM@StrafeRun01_Right",
+      "name": "Боковой бег 01 вправо (гном, мужчина)",
+      "guid": "e3f1cd0873181084bbbb160a9317e9cd"
+    },
+    {
+      "old": "DwarfM@Turn01_Left",
+      "name": "Поворот 01 влево (гном, мужчина)",
+      "guid": "104be82f8cdee3d4e8eb71dee8ab8e65"
+    },
+    {
+      "old": "DwarfM@Turn01_Right",
+      "name": "Поворот 01 вправо (гном, мужчина)",
+      "guid": "6fdbf597590c5d64ab15bc126900770b"
+    },
+    {
+      "old": "DwarfM@Walk01_Backward",
+      "name": "Ходьба 01 назад (гном, мужчина)",
+      "guid": "2d9542c17dc6a144b840de7d5da2af67"
+    },
+    {
+      "old": "DwarfM@Walk01_BackwardLeft",
+      "name": "Ходьба 01 назад влево (гном, мужчина)",
+      "guid": "560c94fedd37b4f4a8fc76dc339c8759"
+    },
+    {
+      "old": "DwarfM@Walk01_BackwardRight",
+      "name": "Ходьба 01 назад вправо (гном, мужчина)",
+      "guid": "9b67ccdd61887f34a96a5770302943df"
+    },
+    {
+      "old": "DwarfM@Walk01_Forward",
+      "name": "Ходьба 01 вперёд (гном, мужчина)",
+      "guid": "a049c8aaa5674eb4b9d3c5fff7278d64"
+    },
+    {
+      "old": "DwarfM@Walk01_ForwardLeft",
+      "name": "Ходьба 01 вперёд влево (гном, мужчина)",
+      "guid": "41464bd42f7037345abcbabb6ce0ea7c"
+    },
+    {
+      "old": "DwarfM@Walk01_ForwardRight",
+      "name": "Ходьба 01 вперёд вправо (гном, мужчина)",
+      "guid": "dfd71cf4c1df340498055031c3c745af"
+    },
+    {
+      "old": "DwarfM@Walk01_Left",
+      "name": "Ходьба 01 влево (гном, мужчина)",
+      "guid": "54f6bb3195a518d4b84f8c5ff4a4afba"
+    },
+    {
+      "old": "DwarfM@Walk01_Right",
+      "name": "Ходьба 01 вправо (гном, мужчина)",
+      "guid": "30ae0736169d9464398c9b8ecf995737"
+    },
+    {
+      "old": "DwarfM@Talk01",
+      "name": "Разговор 01 (гном, мужчина)",
+      "guid": "130666710cfa320449e233cad03c0836"
+    },
+    {
+      "old": "Dwarf@HandsClosed01",
+      "name": "Сжатые кисти 01 (гном)",
+      "guid": "c467db42298a2414fb8cd35d97f0cbd5"
+    },
+    {
+      "old": "Dwarf@ObjectGripHands01",
+      "name": "Удержание предмета двумя руками 01 (гном)",
+      "guid": "3f784c38f796cb34a9346872d3901670"
+    },
+    {
+      "old": "DwarfF@ObjectGripShoulder01_L",
+      "name": "Удержание предмета у плеча 01 слева (гном, женщина)",
+      "guid": "78917e7f1d101c742aec76194302df2d"
+    },
+    {
+      "old": "DwarfF@ObjectGripShoulder01_R",
+      "name": "Удержание предмета у плеча 01 справа (гном, женщина)",
+      "guid": "6189fa6eaa26dd34aa7a0fbd3513257e"
+    },
+    {
+      "old": "DwarfF@ObjectGripShoulder02_L",
+      "name": "Удержание предмета у плеча 02 слева (гном, женщина)",
+      "guid": "cb59f770052d7854580a1a546df4e7b1"
+    },
+    {
+      "old": "DwarfF@ObjectGripShoulder02_R",
+      "name": "Удержание предмета у плеча 02 справа (гном, женщина)",
+      "guid": "a8288f99d5169da4998c7a6ea0d6fb0b"
+    },
+    {
+      "old": "DwarfF@WeaponHold2H01",
+      "name": "Удержание снаряжения 01 2 руки (гном, женщина)",
+      "guid": "508bce94c013b104f8c9eed9687f8aa5"
+    },
+    {
+      "old": "DwarfF@WeaponHoldPolearm01",
+      "name": "Удержание древкового снаряжения 01 (гном, женщина)",
+      "guid": "0a2d0598d9b2cda4b9f6342d43ad4bf2"
+    },
+    {
+      "old": "DwarfM@ObjectGripShoulder01_L",
+      "name": "Удержание предмета у плеча 01 слева (гном, мужчина)",
+      "guid": "7d43b0a1812e3104583f637a0daad962"
+    },
+    {
+      "old": "DwarfM@ObjectGripShoulder01_R",
+      "name": "Удержание предмета у плеча 01 справа (гном, мужчина)",
+      "guid": "1a73c8e6eb954be4da7029a0c545c921"
+    },
+    {
+      "old": "DwarfM@ObjectGripShoulder02_L",
+      "name": "Удержание предмета у плеча 02 слева (гном, мужчина)",
+      "guid": "6d4f68c7b6c1f9148b57ee0964f2ee37"
+    },
+    {
+      "old": "DwarfM@ObjectGripShoulder02_R",
+      "name": "Удержание предмета у плеча 02 справа (гном, мужчина)",
+      "guid": "6d2a89ee1550c7346ad5475cd35833ee"
+    },
+    {
+      "old": "DwarfM@WeaponHold2H01",
+      "name": "Удержание снаряжения 01 2 руки (гном, мужчина)",
+      "guid": "fa37f6612aef0ff4c8b89f1b567fc229"
+    },
+    {
+      "old": "DwarfM@WeaponHoldPolearm01",
+      "name": "Удержание древкового снаряжения 01 (гном, мужчина)",
+      "guid": "4991a902827fc5b41be4ad0c8ee4ce7d"
+    },
+    {
+      "old": "Zombie@Attack01",
+      "name": "Атака 01 (зомби)",
+      "guid": "33673806602f05b4c893e7ef7e15be24"
+    },
+    {
+      "old": "Zombie@Damage01",
+      "name": "Получение урона 01 (зомби)",
+      "guid": "76adc7b27d9ee094cae548534da77a8e"
+    },
+    {
+      "old": "Zombie@Death01_A",
+      "name": "Смерть 01 вариант А (зомби)",
+      "guid": "ab4c3b3f0854b3848ba54325fe9404ec"
+    },
+    {
+      "old": "Zombie@Death01_B",
+      "name": "Смерть 01 вариант Б (зомби)",
+      "guid": "f0ddb0790aa9aa948815210c1af3dcf8"
+    },
+    {
+      "old": "Zombie@Idle01",
+      "name": "Покой 01 (зомби)",
+      "guid": "3e5b69477a92837439129fec3fa14aec"
+    },
+    {
+      "old": "Zombie@Idle01_Action01",
+      "name": "Действие в покое 01 01 (зомби)",
+      "guid": "c8b50b4c695711a44b4ce962a833da2e"
+    },
+    {
+      "old": "Zombie@Walk01 [RM]",
+      "name": "Ходьба 01 справа вариант М (зомби)",
+      "guid": "bfaf066a05aa28e4390b6c9a7039a408"
+    },
+    {
+      "old": "Zombie@Walk01",
+      "name": "Ходьба 01 (зомби)",
+      "guid": "5fbe1b287a2ed9449807baf137fd9889"
+    },
+    {
+      "old": "Skeleton@Attack01",
+      "name": "Атака 01 (скелет)",
+      "guid": "eb7dcd4d805cef8409eaed29acf637b6"
+    },
+    {
+      "old": "Skeleton@Damage01",
+      "name": "Получение урона 01 (скелет)",
+      "guid": "2b092b745675e174e9a52c04878b9983"
+    },
+    {
+      "old": "Skeleton@Death01_A",
+      "name": "Смерть 01 вариант А (скелет)",
+      "guid": "6f78a298311291b47b0a8794a5eaa319"
+    },
+    {
+      "old": "Skeleton@Death01_B",
+      "name": "Смерть 01 вариант Б (скелет)",
+      "guid": "b18eb0eb40439f844aa4fadeace1723f"
+    },
+    {
+      "old": "Skeleton@Death01_C",
+      "name": "Смерть 01 вариант В (скелет)",
+      "guid": "36e446b7074712445a345b979b356aca"
+    },
+    {
+      "old": "Skeleton@Walk01 - Forward",
+      "name": "Ходьба 01 — вперёд (скелет)",
+      "guid": "7d555281ed603f9409b279084415e957"
+    },
+    {
+      "old": "Skeleton@Idle01",
+      "name": "Покой 01 (скелет)",
+      "guid": "5230c5a4c8cadc840aa6fa29e8c1475d"
+    },
+    {
+      "old": "Skeleton@Idle01_Action01",
+      "name": "Действие в покое 01 01 (скелет)",
+      "guid": "ef1b271a45fe0f0498330fb3e8500b6a"
+    },
+    {
+      "old": "Skeleton@Idle01_Action02",
+      "name": "Действие в покое 01 02 (скелет)",
+      "guid": "ec37412de86c6c547a53dda2d185c3c5"
+    },
+    {
+      "old": "HumanF@AssaultRifle_Aim01",
+      "name": "Прицеливание из автоматической винтовки 01 (человек, женщина)",
+      "guid": "3dfc40d42c8e64d419dca361ef5dce1f"
+    },
+    {
+      "old": "HumanF@AssaultRifle_Aim01_Shoot01",
+      "name": "Выстрел из автоматической винтовки 01 01 (человек, женщина)",
+      "guid": "0d0cb5629ae7e9448846ff1ef07f7f67"
+    },
+    {
+      "old": "HumanF@AssaultRifle_Reload01",
+      "name": "Перезарядка автоматической винтовки 01 (человек, женщина)",
+      "guid": "1876636682bb76e4e9607e3be4d7f6c4"
+    },
+    {
+      "old": "HumanF@Bazooka_Aim01",
+      "name": "Прицеливание из пускового снаряжения 01 (человек, женщина)",
+      "guid": "b15a42d403d831c4e85f7b4f1aeb4be7"
+    },
+    {
+      "old": "HumanF@Bazooka_Aim01_Shoot01",
+      "name": "Выстрел из пускового снаряжения 01 01 (человек, женщина)",
+      "guid": "a4ee210d0e6679342a07569fa235c310"
+    },
+    {
+      "old": "HumanF@Bazooka_Reload01",
+      "name": "Перезарядка пускового снаряжения 01 (человек, женщина)",
+      "guid": "6a32b603c5cb19744a5995d72e4faae2"
+    },
+    {
+      "old": "HumanF@BowIdle01",
+      "name": "Покой с луком 01 (человек, женщина)",
+      "guid": "a2003e5b8a2a59b419b4657f7829fa0f"
+    },
+    {
+      "old": "HumanF@BowIdle02",
+      "name": "Покой с луком 02 (человек, женщина)",
+      "guid": "7007818bdd24d5940a639ed71ff6a7c0"
+    },
+    {
+      "old": "HumanF@BowShot01 - Hold",
+      "name": "Выстрел из лука 01 — удержание (человек, женщина)",
+      "guid": "b3f89673e97d99c489211734adb8b5aa"
+    },
+    {
+      "old": "HumanF@BowShot01 - Load",
+      "name": "Выстрел из лука 01 — подготовка (человек, женщина)",
+      "guid": "7ed37997fdf3ac04d9d5fdc156b123c1"
+    },
+    {
+      "old": "HumanF@BowShot01 - Release",
+      "name": "Выстрел из лука 01 — выпуск (человек, женщина)",
+      "guid": "54c66a7fca46ad7499afd9dcb9af37b9"
+    },
+    {
+      "old": "HumanF@ThrowGrenade01_L",
+      "name": "Бросок гранаты 01 слева (человек, женщина)",
+      "guid": "41344d4ec00ca3d48b01fe95d5ee7cb3"
+    },
+    {
+      "old": "HumanF@DualGun_Aim01",
+      "name": "Прицеливание из двух пистолетов 01 (человек, женщина)",
+      "guid": "50a13aeeeb37e884697c6dd49326bfac"
+    },
+    {
+      "old": "HumanF@DualGun_Aim01_Shoot01",
+      "name": "Выстрел из двух пистолетов 01 01 (человек, женщина)",
+      "guid": "af25f8c78387b7d47af6da81c693b7a2"
+    },
+    {
+      "old": "HumanF@DualGun_Reload01",
+      "name": "Перезарядка двух пистолетов 01 (человек, женщина)",
+      "guid": "62e83cf2f6297f44396d0462f962f878"
+    },
+    {
+      "old": "HumanF@Gun_Aim01",
+      "name": "Прицеливание из пистолета 01 (человек, женщина)",
+      "guid": "a942892782c96d84f810412dabcae5f8"
+    },
+    {
+      "old": "HumanF@Gun_Aim01_Shoot01",
+      "name": "Выстрел из пистолета 01 01 (человек, женщина)",
+      "guid": "65fc7bb1156423e4cbffee0797c3e528"
+    },
+    {
+      "old": "HumanF@Gun_Aim02",
+      "name": "Прицеливание из пистолета 02 (человек, женщина)",
+      "guid": "793dd67ee3167154793026bba555d8a4"
+    },
+    {
+      "old": "HumanF@Gun_Aim02_Shoot01",
+      "name": "Выстрел из пистолета 02 01 (человек, женщина)",
+      "guid": "dcbb9b25afc1adb40b26048fcdf70c47"
+    },
+    {
+      "old": "HumanF@Gun_Reload01",
+      "name": "Перезарядка пистолета 01 (человек, женщина)",
+      "guid": "73065b127d74db342b85224f79c25eee"
+    },
+    {
+      "old": "HumanF@Gun_Reload02",
+      "name": "Перезарядка пистолета 02 (человек, женщина)",
+      "guid": "ece139c4fe02f224f89260393eb34de8"
+    },
+    {
+      "old": "HumanF@CombatDamage01",
+      "name": "Получение урона в бою 01 (человек, женщина)",
+      "guid": "51d31cdb68bc10a45acd112ef9f76157"
+    },
+    {
+      "old": "HumanF@CombatDeath01",
+      "name": "Смерть в бою 01 (человек, женщина)",
+      "guid": "ec26662b7afc3954db65930a1c14b77d"
+    },
+    {
+      "old": "HumanF@CombatIdle01",
+      "name": "Боевая стойка 01 (человек, женщина)",
+      "guid": "9cac53f3c976f3040a99e54609c59a64"
+    },
+    {
+      "old": "HumanF@Damage01",
+      "name": "Получение урона 01 (человек, женщина)",
+      "guid": "54346f61ce20c4042bbe7847d87492a6"
+    },
+    {
+      "old": "HumanF@Damage02",
+      "name": "Получение урона 02 (человек, женщина)",
+      "guid": "265c4405cbf6ced46a514d852a243dd9"
+    },
+    {
+      "old": "HumanF@Death01",
+      "name": "Смерть 01 (человек, женщина)",
+      "guid": "550d29ec92362434da6d13007c546ce7"
+    },
+    {
+      "old": "HumanF@Death02",
+      "name": "Смерть 02 (человек, женщина)",
+      "guid": "45ea2b11f1e92fb4b8466aca2935a66a"
+    },
+    {
+      "old": "HumanF@Death03",
+      "name": "Смерть 03 (человек, женщина)",
+      "guid": "26fc74253aef96f4e8a6d66a8ef9e3d4"
+    },
+    {
+      "old": "HumanF@Rifle_Aim01",
+      "name": "Прицеливание из винтовки 01 (человек, женщина)",
+      "guid": "fa6c813818fefd545b22e750920ba1cc"
+    },
+    {
+      "old": "HumanF@Rifle_Aim01_Shoot01",
+      "name": "Выстрел из винтовки 01 01 (человек, женщина)",
+      "guid": "36dc7a51fc6d8a443955d2fa697d72cb"
+    },
+    {
+      "old": "HumanF@Rifle_Reload01",
+      "name": "Перезарядка винтовки 01 (человек, женщина)",
+      "guid": "0431c49703c6e3245bca90f1e43a8cfa"
+    },
+    {
+      "old": "HumanF@CastingDamage01",
+      "name": "Получение урона при заклинании 01 (человек, женщина)",
+      "guid": "8f024c68dac7575449c1a3260522184b"
+    },
+    {
+      "old": "HumanF@CastingEnter01",
+      "name": "Произнесение заклинания 01 вход (человек, женщина)",
+      "guid": "349e72b198a91ba4c86dea78c14b47f5"
+    },
+    {
+      "old": "HumanF@CastingExit01",
+      "name": "Произнесение заклинания 01 выход (человек, женщина)",
+      "guid": "586adb7af636e0c4d9e1ad6856228680"
+    },
+    {
+      "old": "HumanF@CastingIdle01",
+      "name": "Стойка заклинателя 01 (человек, женщина)",
+      "guid": "91570ca2fedaaf844864abd6b124542b"
+    },
+    {
+      "old": "HumanF@MagicAttackCall1H01_L - Cast",
+      "name": "Призыв 01 1 рука слева — произнесение (человек, женщина)",
+      "guid": "39c0093f780e4744c9beec92f3c5630f"
+    },
+    {
+      "old": "HumanF@MagicAttackCall1H01_L - Load",
+      "name": "Призыв 01 1 рука слева — подготовка (человек, женщина)",
+      "guid": "bc2cd1b667eb99e499f789a17ef1bcfb"
+    },
+    {
+      "old": "HumanF@MagicAttackCall1H01_L",
+      "name": "Призыв 01 1 рука слева (человек, женщина)",
+      "guid": "5625269dd1b322d48852e50b98ef9868"
+    },
+    {
+      "old": "HumanF@MagicAttackDirect1H01_L - Cast",
+      "name": "Магическая атака 01 прямо 1 рука слева — произнесение (человек, женщина)",
+      "guid": "491f53435734f1549913dfaef35337ee"
+    },
+    {
+      "old": "HumanF@MagicAttackDirect1H01_L - Load",
+      "name": "Магическая атака 01 прямо 1 рука слева — подготовка (человек, женщина)",
+      "guid": "0e132017d48849d4c9b48f0e6cffbbba"
+    },
+    {
+      "old": "HumanF@MagicAttackDirect1H01_L",
+      "name": "Магическая атака 01 прямо 1 рука слева (человек, женщина)",
+      "guid": "fcc6171bd9fea7a4db652d39868e6759"
+    },
+    {
+      "old": "HumanF@MagicAttackDirect1H01_R - Cast",
+      "name": "Магическая атака 01 прямо 1 рука справа — произнесение (человек, женщина)",
+      "guid": "d082bdbdeda92f34bb6a09d13f7be850"
+    },
+    {
+      "old": "HumanF@MagicAttackDirect1H01_R - Load",
+      "name": "Магическая атака 01 прямо 1 рука справа — подготовка (человек, женщина)",
+      "guid": "18222633953003d4b95b7e042722d7f8"
+    },
+    {
+      "old": "HumanF@MagicAttackDirect1H01_R",
+      "name": "Магическая атака 01 прямо 1 рука справа (человек, женщина)",
+      "guid": "5870f7e3352309d47ba5ad9d9c12b624"
+    },
+    {
+      "old": "HumanF@MagicAttackDirect2H01 - Cast",
+      "name": "Магическая атака 01 прямо 2 руки — произнесение (человек, женщина)",
+      "guid": "07074c443532a7a428c5ef7693734c67"
+    },
+    {
+      "old": "HumanF@MagicAttackDirect2H01 - Load",
+      "name": "Магическая атака 01 прямо 2 руки — подготовка (человек, женщина)",
+      "guid": "a9868cf65f20b7b438a8f9aa55b0384a"
+    },
+    {
+      "old": "HumanF@MagicAttackDirect2H01",
+      "name": "Магическая атака 01 прямо 2 руки (человек, женщина)",
+      "guid": "f2acb3a7fc2c30049baaa36d6a30049c"
+    },
+    {
+      "old": "HumanF@MagicAttackOmni01 - Cast",
+      "name": "Круговая магическая атака 01 — произнесение (человек, женщина)",
+      "guid": "24786bddf0a44dc4d806b99468cb889c"
+    },
+    {
+      "old": "HumanF@MagicAttackOmni01 - Load",
+      "name": "Круговая магическая атака 01 — подготовка (человек, женщина)",
+      "guid": "dc2f68038850b6243a4abcc77fd0f166"
+    },
+    {
+      "old": "HumanF@MagicAttackOmni01",
+      "name": "Круговая магическая атака 01 (человек, женщина)",
+      "guid": "5e021964a700f8d4bb998cfc81cf7a2f"
+    },
+    {
+      "old": "HumanF@ThrowBall01_R - Hold",
+      "name": "Бросок мяча 01 справа — удержание (человек, женщина)",
+      "guid": "dde5611d16201964ca35be68fda2e27e"
+    },
+    {
+      "old": "HumanF@ThrowBall01_R",
+      "name": "Бросок мяча 01 справа (человек, женщина)",
+      "guid": "f11a85272073f4e4cb64ad313d2b38db"
+    },
+    {
+      "old": "HumanF@ThrowBoomerang01_R - Catch",
+      "name": "Бросок бумеранга 01 справа — ловля (человек, женщина)",
+      "guid": "538f11a6d2b3aea4c87713db19f7b139"
+    },
+    {
+      "old": "HumanF@ThrowBoomerang01_R - Hold",
+      "name": "Бросок бумеранга 01 справа — удержание (человек, женщина)",
+      "guid": "62db4a2ebbb903e4eb8a107fe994eb62"
+    },
+    {
+      "old": "HumanF@ThrowBoomerang01_R - Wait",
+      "name": "Бросок бумеранга 01 справа — ожидание (человек, женщина)",
+      "guid": "590ea2ecdf41e6548a9eb675abacaecb"
+    },
+    {
+      "old": "HumanF@ThrowBoomerang01_R",
+      "name": "Бросок бумеранга 01 справа (человек, женщина)",
+      "guid": "58c37d45684e0b54283a9aa74839994c"
+    },
+    {
+      "old": "HumanF@ThrowWeapon01_R - Hold",
+      "name": "Бросок снаряжения 01 справа — удержание (человек, женщина)",
+      "guid": "5a9f15d783b266b449dc6e5d60ed84b9"
+    },
+    {
+      "old": "HumanF@ThrowWeapon01_R",
+      "name": "Бросок снаряжения 01 справа (человек, женщина)",
+      "guid": "7fa49f23f94e98c4aa463b5c3f1d434d"
+    },
+    {
+      "old": "HumanF@ThrowSpear01_R - Hold",
+      "name": "Бросок копья 01 справа — удержание (человек, женщина)",
+      "guid": "ff40a62522e417048b505d457d764528"
+    },
+    {
+      "old": "HumanF@ThrowSpear01_R",
+      "name": "Бросок копья 01 справа (человек, женщина)",
+      "guid": "52994dddbbd10f44ab8e753fe4af476c"
+    },
+    {
+      "old": "HumanF@Idle01-Idle02",
+      "name": "Покой 01 — Покой 02 (человек, женщина)",
+      "guid": "e00be3be85ffd174c9094a001a8e3cdc"
+    },
+    {
+      "old": "HumanF@Idle01-Idle03",
+      "name": "Покой 01 — Покой 03 (человек, женщина)",
+      "guid": "e3dd9074cadb1fa4d93ed8a24765a271"
+    },
+    {
+      "old": "HumanF@Idle01-Idle04",
+      "name": "Покой 01 — Покой 04 (человек, женщина)",
+      "guid": "fb296aa399538aa48b65e17eb339020f"
+    },
+    {
+      "old": "HumanF@Idle01-MilitaryIdle01",
+      "name": "Покой 01 — Военная стойка 01 (человек, женщина)",
+      "guid": "1d84a93c2bfa3a048bb4ce37b6561920"
+    },
+    {
+      "old": "HumanF@Idle01",
+      "name": "Покой 01 (человек, женщина)",
+      "guid": "73fc9b217bbc54542879308c9bf26d71"
+    },
+    {
+      "old": "HumanF@Idle02-Idle01",
+      "name": "Покой 02 — Покой 01 (человек, женщина)",
+      "guid": "aa1f3dc3c4521b4469820db994320fa0"
+    },
+    {
+      "old": "HumanF@Idle02",
+      "name": "Покой 02 (человек, женщина)",
+      "guid": "8861d7487486a5245b6f7f5d172cef1e"
+    },
+    {
+      "old": "HumanF@Idle03-Idle01",
+      "name": "Покой 03 — Покой 01 (человек, женщина)",
+      "guid": "9478e7f879af74942830bb48396455b9"
+    },
+    {
+      "old": "HumanF@Idle03",
+      "name": "Покой 03 (человек, женщина)",
+      "guid": "f8986c3d46f6cba439546cb3a4877c9d"
+    },
+    {
+      "old": "HumanF@Idle04-Idle01",
+      "name": "Покой 04 — Покой 01 (человек, женщина)",
+      "guid": "6c10efe9dd16fa94dabddcf13fea9c4d"
+    },
+    {
+      "old": "HumanF@Idle04",
+      "name": "Покой 04 (человек, женщина)",
+      "guid": "0fa03de2d5367ad44b42e3b03d29375b"
+    },
+    {
+      "old": "HumanF@MilitaryIdle01-Idle01",
+      "name": "Военная стойка 01 — Покой 01 (человек, женщина)",
+      "guid": "04c1b689a2122a944bf32ddbf1a66265"
+    },
+    {
+      "old": "HumanF@MilitaryIdle01",
+      "name": "Военная стойка 01 (человек, женщина)",
+      "guid": "b4169ad385cd5ae43957718d537ca880"
+    },
+    {
+      "old": "HumanF@SheatheBack01_L",
+      "name": "Убирание снаряжения 01 сзади слева (человек, женщина)",
+      "guid": "083c860bd3833a446946781ec8cada0b"
+    },
+    {
+      "old": "HumanF@SheatheBack01_R",
+      "name": "Убирание снаряжения 01 сзади справа (человек, женщина)",
+      "guid": "c31e2e630a219864398a69c0823edf0c"
+    },
+    {
+      "old": "HumanF@SheatheBack02_L",
+      "name": "Убирание снаряжения 02 сзади слева (человек, женщина)",
+      "guid": "99101135b2db6d847a959e75aa4f521f"
+    },
+    {
+      "old": "HumanF@SheatheBack02_R",
+      "name": "Убирание снаряжения 02 сзади справа (человек, женщина)",
+      "guid": "55ab1b6d656cbb7408177bdfe069c364"
+    },
+    {
+      "old": "HumanF@SheatheHips01_R",
+      "name": "Убирание снаряжения у пояса 01 справа (человек, женщина)",
+      "guid": "94c038c7fa6de7241ac54ba476e19b11"
+    },
+    {
+      "old": "HumanF@UnsheatheBack01_L",
+      "name": "Извлечение снаряжения 01 сзади слева (человек, женщина)",
+      "guid": "c952fdd4105ffa34d982bd524bd89b68"
+    },
+    {
+      "old": "HumanF@UnsheatheBack01_R",
+      "name": "Извлечение снаряжения 01 сзади справа (человек, женщина)",
+      "guid": "ad96dfbdb8feadb4ebd1739a1ef73bf7"
+    },
+    {
+      "old": "HumanF@UnsheatheBack02_L",
+      "name": "Извлечение снаряжения 02 сзади слева (человек, женщина)",
+      "guid": "b52f4d35c8260f046b791b5326b7329f"
+    },
+    {
+      "old": "HumanF@UnsheatheBack02_R",
+      "name": "Извлечение снаряжения 02 сзади справа (человек, женщина)",
+      "guid": "ca40bf72df95e0a438bf43327a3b544f"
+    },
+    {
+      "old": "HumanF@UnsheatheHips01_R",
+      "name": "Извлечение снаряжения у пояса 01 справа (человек, женщина)",
+      "guid": "43a11b8964ece354aaf5d11201025291"
+    },
+    {
+      "old": "HumanF@Fall01",
+      "name": "Падение 01 (человек, женщина)",
+      "guid": "92044f52afa96c54db3dc7d65237cd21"
+    },
+    {
+      "old": "HumanF@Jump01 - Begin",
+      "name": "Прыжок 01 — начало (человек, женщина)",
+      "guid": "dd60d230a869ad9478e547e2951cd666"
+    },
+    {
+      "old": "HumanF@Jump01 - Land",
+      "name": "Прыжок 01 — приземление (человек, женщина)",
+      "guid": "ee2d2d77a312e2c458bd37d3e3669c3f"
+    },
+    {
+      "old": "HumanF@Jump01",
+      "name": "Прыжок 01 (человек, женщина)",
+      "guid": "27e12ad2e17900a45a9a456c7a936bc2"
+    },
+    {
+      "old": "HumanF@Run01_Backward",
+      "name": "Бег 01 назад (человек, женщина)",
+      "guid": "dc3326c3344cb0241b42c7e1a15aa9d3"
+    },
+    {
+      "old": "HumanF@Run01_BackwardLeft",
+      "name": "Бег 01 назад влево (человек, женщина)",
+      "guid": "2cc5b44226ab76944b2127d6d644d7b1"
+    },
+    {
+      "old": "HumanF@Run01_BackwardRight",
+      "name": "Бег 01 назад вправо (человек, женщина)",
+      "guid": "592db94f1e1b4e34f94b91596a0b1eae"
+    },
+    {
+      "old": "HumanF@Run01_Forward",
+      "name": "Бег 01 вперёд (человек, женщина)",
+      "guid": "efc06ca07fe080b4da4161b017c270ac"
+    },
+    {
+      "old": "HumanF@Run01_ForwardLeft",
+      "name": "Бег 01 вперёд влево (человек, женщина)",
+      "guid": "bae344b9d99f0a84ab99da0e688480d5"
+    },
+    {
+      "old": "HumanF@Run01_ForwardRight",
+      "name": "Бег 01 вперёд вправо (человек, женщина)",
+      "guid": "a8c7d82ed7ad195469fa42ad0cf94091"
+    },
+    {
+      "old": "HumanF@Run01_Left",
+      "name": "Бег 01 влево (человек, женщина)",
+      "guid": "b379b942da37a4040a8c28bc4975d037"
+    },
+    {
+      "old": "HumanF@Run01_Right",
+      "name": "Бег 01 вправо (человек, женщина)",
+      "guid": "4c62daca250d61d44a741e7c2b8d4c00"
+    },
+    {
+      "old": "HumanF@Sprint01_Forward",
+      "name": "Спринт 01 вперёд (человек, женщина)",
+      "guid": "b52bd7e1e181bfe48ab67fa624060a1e"
+    },
+    {
+      "old": "HumanF@Sprint01_ForwardLeft",
+      "name": "Спринт 01 вперёд влево (человек, женщина)",
+      "guid": "35cb5f445784d1f46aaed887afcd72e2"
+    },
+    {
+      "old": "HumanF@Sprint01_ForwardRight",
+      "name": "Спринт 01 вперёд вправо (человек, женщина)",
+      "guid": "e777dc116a437f24cb33f981cc09d8a2"
+    },
+    {
+      "old": "HumanF@Sprint01_Left",
+      "name": "Спринт 01 влево (человек, женщина)",
+      "guid": "6910768a115f97c4ab3da21111f9d872"
+    },
+    {
+      "old": "HumanF@Sprint01_Right",
+      "name": "Спринт 01 вправо (человек, женщина)",
+      "guid": "b5e22c0adddff9e438277e232c886d71"
+    },
+    {
+      "old": "HumanF@StrafeRun01_BackwardLeft",
+      "name": "Боковой бег 01 назад влево (человек, женщина)",
+      "guid": "4c08fb5146a6a7041a152c32aee48e71"
+    },
+    {
+      "old": "HumanF@StrafeRun01_BackwardRight",
+      "name": "Боковой бег 01 назад вправо (человек, женщина)",
+      "guid": "bc919023eb5dcd74b87ce11e8aca1f25"
+    },
+    {
+      "old": "HumanF@StrafeRun01_ForwardLeft",
+      "name": "Боковой бег 01 вперёд влево (человек, женщина)",
+      "guid": "30541fe53ac9d1d40b6963db9d826d87"
+    },
+    {
+      "old": "HumanF@StrafeRun01_ForwardRight",
+      "name": "Боковой бег 01 вперёд вправо (человек, женщина)",
+      "guid": "925ec3c0d73574140b606da3e8d9f849"
+    },
+    {
+      "old": "HumanF@StrafeRun01_Left",
+      "name": "Боковой бег 01 влево (человек, женщина)",
+      "guid": "3642e7a9eaf10a94eb85577673b39189"
+    },
+    {
+      "old": "HumanF@StrafeRun01_Right",
+      "name": "Боковой бег 01 вправо (человек, женщина)",
+      "guid": "a0fc565bca383e84d9235c6b28f8ba94"
+    },
+    {
+      "old": "HumanF@Turn01_Left",
+      "name": "Поворот 01 влево (человек, женщина)",
+      "guid": "ec80a865e46008048a8b4fad1306a154"
+    },
+    {
+      "old": "HumanF@Turn01_Right",
+      "name": "Поворот 01 вправо (человек, женщина)",
+      "guid": "307ec870529748541b6e976ffcf4d1b3"
+    },
+    {
+      "old": "HumanF@Walk01_Backward",
+      "name": "Ходьба 01 назад (человек, женщина)",
+      "guid": "0d9c984ec07e49a46991ea6ba74a28c5"
+    },
+    {
+      "old": "HumanF@Walk01_BackwardLeft",
+      "name": "Ходьба 01 назад влево (человек, женщина)",
+      "guid": "a31f003bf20fa5f428431b5b72cf7cf4"
+    },
+    {
+      "old": "HumanF@Walk01_BackwardRight",
+      "name": "Ходьба 01 назад вправо (человек, женщина)",
+      "guid": "ab378c393306c7341b073f56a3f540c9"
+    },
+    {
+      "old": "HumanF@Walk01_Forward",
+      "name": "Ходьба 01 вперёд (человек, женщина)",
+      "guid": "0ef522cd904acf847b8a875700a0a55e"
+    },
+    {
+      "old": "HumanF@Walk01_ForwardLeft",
+      "name": "Ходьба 01 вперёд влево (человек, женщина)",
+      "guid": "50eecc14771577a43a564a33d7811740"
+    },
+    {
+      "old": "HumanF@Walk01_ForwardRight",
+      "name": "Ходьба 01 вперёд вправо (человек, женщина)",
+      "guid": "2f872b345b8843540b4666ccc5bdfc11"
+    },
+    {
+      "old": "HumanF@Walk01_Left",
+      "name": "Ходьба 01 влево (человек, женщина)",
+      "guid": "82da3608a448432419479d9cc44f9b24"
+    },
+    {
+      "old": "HumanF@Walk01_Right",
+      "name": "Ходьба 01 вправо (человек, женщина)",
+      "guid": "2d55b62f8a0a0394f94800547332e754"
+    },
+    {
+      "old": "HumanF@Talk01",
+      "name": "Разговор 01 (человек, женщина)",
+      "guid": "5bcdea6f0344de64c8a19dbabe4e3c87"
+    },
+    {
+      "old": "HumanF@DancePose01 - Begin",
+      "name": "Танцевальная поза 01 — начало (человек, женщина)",
+      "guid": "e01ecca92e7213a438f0492f404b1091"
+    },
+    {
+      "old": "HumanF@DancePose01 - Loop",
+      "name": "Танцевальная поза 01 — цикл (человек, женщина)",
+      "guid": "754907153d2b9f147a28c89ae69ea170"
+    },
+    {
+      "old": "HumanF@DancePose01 - Stop",
+      "name": "Танцевальная поза 01 — завершение (человек, женщина)",
+      "guid": "6a77e6ba3dee4234e95787fdc2373fbf"
+    },
+    {
+      "old": "HumanF@DancePose02 - Begin",
+      "name": "Танцевальная поза 02 — начало (человек, женщина)",
+      "guid": "afc97e4c9d54bf4438f73ce94ef5fd3d"
+    },
+    {
+      "old": "HumanF@DancePose02 - Loop",
+      "name": "Танцевальная поза 02 — цикл (человек, женщина)",
+      "guid": "ffd6eb6d85d19c74da4c9b1b2887bc25"
+    },
+    {
+      "old": "HumanF@DancePose02 - Stop",
+      "name": "Танцевальная поза 02 — завершение (человек, женщина)",
+      "guid": "bd5b6be62cc98f84eb29380712507a98"
+    },
+    {
+      "old": "HumanF@Dance01 - Loop",
+      "name": "Танец 01 — цикл (человек, женщина)",
+      "guid": "e5930a375a622f0468e33f9b365a1593"
+    },
+    {
+      "old": "HumanF@Dance02 - Loop",
+      "name": "Танец 02 — цикл (человек, женщина)",
+      "guid": "db97f49e98c3e1e40a9ada3dbc26c1f3"
+    },
+    {
+      "old": "HumanF@Dance03 - Loop",
+      "name": "Танец 03 — цикл (человек, женщина)",
+      "guid": "105f36e054c96034ca10ed95c025ca7b"
+    },
+    {
+      "old": "HumanF@Dance04 - Loop",
+      "name": "Танец 04 — цикл (человек, женщина)",
+      "guid": "5cddee0ca7d6eeb4c813a23bb53e4148"
+    },
+    {
+      "old": "HumanF@Dance05 - Loop",
+      "name": "Танец 05 — цикл (человек, женщина)",
+      "guid": "1bf7ea843b00b3f42bd46bc185b768c5"
+    },
+    {
+      "old": "HumanF@Dance06 - Loop",
+      "name": "Танец 06 — цикл (человек, женщина)",
+      "guid": "774c882744c2e394a833ba63464847de"
+    },
+    {
+      "old": "HumanF@FarmingWithPlow01_R - Begin",
+      "name": "Пахота 01 справа — начало (человек, женщина)",
+      "guid": "3af71122d0ee0eb4bbd87b6252d2d16e"
+    },
+    {
+      "old": "HumanF@FarmingWithPlow01_R - Loop",
+      "name": "Пахота 01 справа — цикл (человек, женщина)",
+      "guid": "15fa8b208bb21dc46a4488c7a83df97a"
+    },
+    {
+      "old": "HumanF@FarmingWithPlow01_R - Stop",
+      "name": "Пахота 01 справа — завершение (человек, женщина)",
+      "guid": "b8a553f52b25f6545b8ba1df9b870a76"
+    },
+    {
+      "old": "HumanF@Fishing01 - Begin",
+      "name": "Рыбалка 01 — начало (человек, женщина)",
+      "guid": "f9eb5d34b6d8c3e439ebccd7fd747e06"
+    },
+    {
+      "old": "HumanF@Fishing01 - Loop",
+      "name": "Рыбалка 01 — цикл (человек, женщина)",
+      "guid": "8c9f989736336244a8c0d5308d843870"
+    },
+    {
+      "old": "HumanF@Fishing01 - Stop",
+      "name": "Рыбалка 01 — завершение (человек, женщина)",
+      "guid": "c577f45561a1c5340ab8b3530f700b82"
+    },
+    {
+      "old": "HumanF@FishingFighting01",
+      "name": "Вываживание рыбы 01 (человек, женщина)",
+      "guid": "4c2b5eb974e55a94b90dccd5eabc0d59"
+    },
+    {
+      "old": "HumanF@FishingPullOut01",
+      "name": "Вытягивание при рыбалке 01 (человек, женщина)",
+      "guid": "b2373fc446901a747bd6846633ed5b78"
+    },
+    {
+      "old": "HumanF@FishingPullOut02 - Begin",
+      "name": "Вытягивание при рыбалке 02 — начало (человек, женщина)",
+      "guid": "85b225de15b2af2439ce4b3a6eaf7713"
+    },
+    {
+      "old": "HumanF@FishingPullOut02 - Loop",
+      "name": "Вытягивание при рыбалке 02 — цикл (человек, женщина)",
+      "guid": "22318d26a57823f459a0cff224f14185"
+    },
+    {
+      "old": "HumanF@FishingPullOut02 - Stop",
+      "name": "Вытягивание при рыбалке 02 — завершение (человек, женщина)",
+      "guid": "8217bbfed6944754a9a455c31ad8c14c"
+    },
+    {
+      "old": "HumanF@FishingThrow01",
+      "name": "Заброс удочки 01 (человек, женщина)",
+      "guid": "d8d91839e23afa74b9347a726e81d102"
+    },
+    {
+      "old": "HumanF@Gathering01",
+      "name": "Сбор 01 (человек, женщина)",
+      "guid": "12ef94af249682443b9ff7f0e399d40c"
+    },
+    {
+      "old": "HumanF@Gathering02",
+      "name": "Сбор 02 (человек, женщина)",
+      "guid": "605a4f125464abf42a063d224cf57dbb"
+    },
+    {
+      "old": "HumanF@Gathering03",
+      "name": "Сбор 03 (человек, женщина)",
+      "guid": "5c3ffc9b228f80b47a8344b78535884a"
+    },
+    {
+      "old": "HumanF@HammeringGround01_L - Begin",
+      "name": "Работа молотом по земле 01 слева — начало (человек, женщина)",
+      "guid": "63f1591b31ba5e043aa88e93f520d402"
+    },
+    {
+      "old": "HumanF@HammeringGround01_L - Loop",
+      "name": "Работа молотом по земле 01 слева — цикл (человек, женщина)",
+      "guid": "2026f005d444461478e4e21cd2b6b542"
+    },
+    {
+      "old": "HumanF@HammeringGround01_L - Stop",
+      "name": "Работа молотом по земле 01 слева — завершение (человек, женщина)",
+      "guid": "2ff7c35977e480f4c9859393d0abccaa"
+    },
+    {
+      "old": "HumanF@HammeringGround01_R - Begin",
+      "name": "Работа молотом по земле 01 справа — начало (человек, женщина)",
+      "guid": "6bd8d7b38b26f27448560114f1db76eb"
+    },
+    {
+      "old": "HumanF@HammeringGround01_R - Loop",
+      "name": "Работа молотом по земле 01 справа — цикл (человек, женщина)",
+      "guid": "79c7d28c75632554fadf40d61f222784"
+    },
+    {
+      "old": "HumanF@HammeringGround01_R - Stop",
+      "name": "Работа молотом по земле 01 справа — завершение (человек, женщина)",
+      "guid": "8c9ab12a01d332042a116d468336770d"
+    },
+    {
+      "old": "HumanF@MiningOneHand01_L - Ground",
+      "name": "Добыча одной рукой 01 слева — у земли (человек, женщина)",
+      "guid": "3dbd5a8980b3cac499ebf315f91a4d95"
+    },
+    {
+      "old": "HumanF@MiningOneHand01_L - Wall",
+      "name": "Добыча одной рукой 01 слева — у стены (человек, женщина)",
+      "guid": "263e7af49ee213a4695a92029de26ffe"
+    },
+    {
+      "old": "HumanF@MiningOneHand01_R - Ground",
+      "name": "Добыча одной рукой 01 справа — у земли (человек, женщина)",
+      "guid": "7adec9da31cb21c41b963009376c0044"
+    },
+    {
+      "old": "HumanF@MiningOneHand01_R - Wall",
+      "name": "Добыча одной рукой 01 справа — у стены (человек, женщина)",
+      "guid": "e904974f410f9a544910356ac2eaed14"
+    },
+    {
+      "old": "HumanM@AssaultRifle_Aim01",
+      "name": "Прицеливание из автоматической винтовки 01 (человек, мужчина)",
+      "guid": "20decd15992b7324cbb08dd71bc7102c"
+    },
+    {
+      "old": "HumanM@AssaultRifle_Aim01_Shoot01",
+      "name": "Выстрел из автоматической винтовки 01 01 (человек, мужчина)",
+      "guid": "fc352ccc980e5ff49b10b89fb0b16a41"
+    },
+    {
+      "old": "HumanM@AssaultRifle_Reload01",
+      "name": "Перезарядка автоматической винтовки 01 (человек, мужчина)",
+      "guid": "d62ce1e6cdba14a499106874ee0e72b2"
+    },
+    {
+      "old": "HumanM@Bazooka_Aim01",
+      "name": "Прицеливание из пускового снаряжения 01 (человек, мужчина)",
+      "guid": "38cd3369efd27ff4bb1b3f88fa2878a5"
+    },
+    {
+      "old": "HumanM@Bazooka_Aim01_Shoot01",
+      "name": "Выстрел из пускового снаряжения 01 01 (человек, мужчина)",
+      "guid": "b54d09115f6e2b947909e3f08b5790f9"
+    },
+    {
+      "old": "HumanM@Bazooka_Reload01",
+      "name": "Перезарядка пускового снаряжения 01 (человек, мужчина)",
+      "guid": "7f024d58178b7114f909173885adf5a4"
+    },
+    {
+      "old": "HumanM@BowIdle01",
+      "name": "Покой с луком 01 (человек, мужчина)",
+      "guid": "663022cf9c447df41a4eb39e64fe9a54"
+    },
+    {
+      "old": "HumanM@BowIdle02",
+      "name": "Покой с луком 02 (человек, мужчина)",
+      "guid": "71571d84620ae5c46821eb51de02d11c"
+    },
+    {
+      "old": "HumanM@BowShot01 - Hold",
+      "name": "Выстрел из лука 01 — удержание (человек, мужчина)",
+      "guid": "22ea478145821b041a17ef8a9c553554"
+    },
+    {
+      "old": "HumanM@BowShot01 - Load",
+      "name": "Выстрел из лука 01 — подготовка (человек, мужчина)",
+      "guid": "ce75340e09c9cb949b3edc687bcab68f"
+    },
+    {
+      "old": "HumanM@BowShot01 - Release",
+      "name": "Выстрел из лука 01 — выпуск (человек, мужчина)",
+      "guid": "7e7c5b8d790b53e4aad4fb12c2e8cfc1"
+    },
+    {
+      "old": "HumanM@ThrowGrenade01_L",
+      "name": "Бросок гранаты 01 слева (человек, мужчина)",
+      "guid": "431a5352bd3ef5b459ac987f4554ae49"
+    },
+    {
+      "old": "HumanM@DualGun_Aim01",
+      "name": "Прицеливание из двух пистолетов 01 (человек, мужчина)",
+      "guid": "4ff831de1946a684c9fdd809fcc6c3fb"
+    },
+    {
+      "old": "HumanM@DualGun_Aim01_Shoot01",
+      "name": "Выстрел из двух пистолетов 01 01 (человек, мужчина)",
+      "guid": "f901a6f8e298ec340914df52aa65a32e"
+    },
+    {
+      "old": "HumanM@DualGun_Reload01",
+      "name": "Перезарядка двух пистолетов 01 (человек, мужчина)",
+      "guid": "d9f6f694a62137c46ad380c8e5e4779e"
+    },
+    {
+      "old": "HumanM@Gun_Aim01",
+      "name": "Прицеливание из пистолета 01 (человек, мужчина)",
+      "guid": "d87b5e9f64edf86418738551e36293f6"
+    },
+    {
+      "old": "HumanM@Gun_Aim01_Shoot01",
+      "name": "Выстрел из пистолета 01 01 (человек, мужчина)",
+      "guid": "dbecab8307376fc4fa79b10d954e09a7"
+    },
+    {
+      "old": "HumanM@Gun_Aim02",
+      "name": "Прицеливание из пистолета 02 (человек, мужчина)",
+      "guid": "195e9ffa2bd2ed74ebe823ef5e6dc7be"
+    },
+    {
+      "old": "HumanM@Gun_Aim02_Shoot01",
+      "name": "Выстрел из пистолета 02 01 (человек, мужчина)",
+      "guid": "aabc485c4e192f24a9f5ebc5cce5f9aa"
+    },
+    {
+      "old": "HumanM@Gun_Reload01",
+      "name": "Перезарядка пистолета 01 (человек, мужчина)",
+      "guid": "b16205fe882567d4395ffe640ca10ff3"
+    },
+    {
+      "old": "HumanM@Gun_Reload02",
+      "name": "Перезарядка пистолета 02 (человек, мужчина)",
+      "guid": "0964f91744f7fa9418a2a56bbcc48efb"
+    },
+    {
+      "old": "HumanM@CombatDamage01",
+      "name": "Получение урона в бою 01 (человек, мужчина)",
+      "guid": "41528c63b8d475747916bf052c330056"
+    },
+    {
+      "old": "HumanM@CombatDeath01",
+      "name": "Смерть в бою 01 (человек, мужчина)",
+      "guid": "ebe39432c84b0a044ae38fb1cd06b856"
+    },
+    {
+      "old": "HumanM@CombatIdle01",
+      "name": "Боевая стойка 01 (человек, мужчина)",
+      "guid": "3c37f5a4bbbb34d4aaf6fab3f9b7b493"
+    },
+    {
+      "old": "HumanM@Damage01",
+      "name": "Получение урона 01 (человек, мужчина)",
+      "guid": "6ec3ba589b378cb4c9c53ba12ee9770d"
+    },
+    {
+      "old": "HumanM@Damage02",
+      "name": "Получение урона 02 (человек, мужчина)",
+      "guid": "bec87583ccac81744a10dca46985ce65"
+    },
+    {
+      "old": "HumanM@Death01",
+      "name": "Смерть 01 (человек, мужчина)",
+      "guid": "924f5af6fdae98045b45788049be7604"
+    },
+    {
+      "old": "HumanM@Death02",
+      "name": "Смерть 02 (человек, мужчина)",
+      "guid": "0aad132a120eda844aa747f28d3a48e0"
+    },
+    {
+      "old": "HumanM@Death03",
+      "name": "Смерть 03 (человек, мужчина)",
+      "guid": "d5ae96981a0c29144aad71df9d8318ba"
+    },
+    {
+      "old": "HumanM@Rifle_Aim01",
+      "name": "Прицеливание из винтовки 01 (человек, мужчина)",
+      "guid": "1166176239f5cf4489c75161db84ad7a"
+    },
+    {
+      "old": "HumanM@Rifle_Aim01_Shoot01",
+      "name": "Выстрел из винтовки 01 01 (человек, мужчина)",
+      "guid": "98fce4f984be1294d98cfc1e77463d3e"
+    },
+    {
+      "old": "HumanM@Rifle_Reload01",
+      "name": "Перезарядка винтовки 01 (человек, мужчина)",
+      "guid": "a73e11230b100d04580c4534c441b60a"
+    },
+    {
+      "old": "HumanM@CastingDamage01",
+      "name": "Получение урона при заклинании 01 (человек, мужчина)",
+      "guid": "1f8832a86c73fd7428edded79ff7b77e"
+    },
+    {
+      "old": "HumanM@CastingEnter01",
+      "name": "Произнесение заклинания 01 вход (человек, мужчина)",
+      "guid": "e0131306245b0844b8b81585345da1d6"
+    },
+    {
+      "old": "HumanM@CastingExit01",
+      "name": "Произнесение заклинания 01 выход (человек, мужчина)",
+      "guid": "02983c8a39e774d41992c6257dd1c527"
+    },
+    {
+      "old": "HumanM@CastingIdle01",
+      "name": "Стойка заклинателя 01 (человек, мужчина)",
+      "guid": "5213d6131f3ac1a4f990ecf16857cbe1"
+    },
+    {
+      "old": "HumanM@MagicAttackCall1H01_L - Cast",
+      "name": "Призыв 01 1 рука слева — произнесение (человек, мужчина)",
+      "guid": "c91347a7b7b48fe40bdcd4fcf7976aff"
+    },
+    {
+      "old": "HumanM@MagicAttackCall1H01_L - Load",
+      "name": "Призыв 01 1 рука слева — подготовка (человек, мужчина)",
+      "guid": "b192845836df04041a898b61537985ac"
+    },
+    {
+      "old": "HumanM@MagicAttackCall1H01_L",
+      "name": "Призыв 01 1 рука слева (человек, мужчина)",
+      "guid": "24276d06682d8894ca99edb903ebac46"
+    },
+    {
+      "old": "HumanM@MagicAttackDirect1H01_L - Cast",
+      "name": "Магическая атака 01 прямо 1 рука слева — произнесение (человек, мужчина)",
+      "guid": "d537bb89d93c256498eac9896a89e9ef"
+    },
+    {
+      "old": "HumanM@MagicAttackDirect1H01_L - Load",
+      "name": "Магическая атака 01 прямо 1 рука слева — подготовка (человек, мужчина)",
+      "guid": "6612457304678ae4cb514fd98f2d39b9"
+    },
+    {
+      "old": "HumanM@MagicAttackDirect1H01_L",
+      "name": "Магическая атака 01 прямо 1 рука слева (человек, мужчина)",
+      "guid": "bb83bcdeaff59b447818655af966370d"
+    },
+    {
+      "old": "HumanM@MagicAttackDirect1H01_R - Cast",
+      "name": "Магическая атака 01 прямо 1 рука справа — произнесение (человек, мужчина)",
+      "guid": "5eb19f0b4d7e31a49978b09a95ecc846"
+    },
+    {
+      "old": "HumanM@MagicAttackDirect1H01_R - Load",
+      "name": "Магическая атака 01 прямо 1 рука справа — подготовка (человек, мужчина)",
+      "guid": "4ec5dd9b4d2c8284d8e6a9548907456d"
+    },
+    {
+      "old": "HumanM@MagicAttackDirect1H01_R",
+      "name": "Магическая атака 01 прямо 1 рука справа (человек, мужчина)",
+      "guid": "ecb91c6b38c682941af3a61c6d0397cb"
+    },
+    {
+      "old": "HumanM@MagicAttackDirect2H01 - Cast",
+      "name": "Магическая атака 01 прямо 2 руки — произнесение (человек, мужчина)",
+      "guid": "6eb3d4180b7604f4abc99c20bc6b94f2"
+    },
+    {
+      "old": "HumanM@MagicAttackDirect2H01 - Load",
+      "name": "Магическая атака 01 прямо 2 руки — подготовка (человек, мужчина)",
+      "guid": "581d1f547aacbb1419c7c2a10feced89"
+    },
+    {
+      "old": "HumanM@MagicAttackDirect2H01",
+      "name": "Магическая атака 01 прямо 2 руки (человек, мужчина)",
+      "guid": "c81d7d8cbc9c4bb4b9fc25fdc0addbe7"
+    },
+    {
+      "old": "HumanM@MagicAttackOmni01 - Cast",
+      "name": "Круговая магическая атака 01 — произнесение (человек, мужчина)",
+      "guid": "714d46a640208be49a6f544742d741fe"
+    },
+    {
+      "old": "HumanM@MagicAttackOmni01 - Load",
+      "name": "Круговая магическая атака 01 — подготовка (человек, мужчина)",
+      "guid": "64d007a778a634e4881a71638e0de701"
+    },
+    {
+      "old": "HumanM@MagicAttackOmni01",
+      "name": "Круговая магическая атака 01 (человек, мужчина)",
+      "guid": "76bd232fdb7ee5b4a98db5aae00b3902"
+    },
+    {
+      "old": "HumanM@ThrowBall01_R - Hold",
+      "name": "Бросок мяча 01 справа — удержание (человек, мужчина)",
+      "guid": "eeed901cbcf89f343b0b514a7e66e072"
+    },
+    {
+      "old": "HumanM@ThrowBall01_R",
+      "name": "Бросок мяча 01 справа (человек, мужчина)",
+      "guid": "432294bc020bd1045a9efc14a0340f1f"
+    },
+    {
+      "old": "HumanM@ThrowBoomerang01_R - Catch",
+      "name": "Бросок бумеранга 01 справа — ловля (человек, мужчина)",
+      "guid": "aeabc26571ab301448eb78d68c082380"
+    },
+    {
+      "old": "HumanM@ThrowBoomerang01_R - Hold",
+      "name": "Бросок бумеранга 01 справа — удержание (человек, мужчина)",
+      "guid": "3c5310e0602dea94696a654ffafa12d0"
+    },
+    {
+      "old": "HumanM@ThrowBoomerang01_R - Wait",
+      "name": "Бросок бумеранга 01 справа — ожидание (человек, мужчина)",
+      "guid": "2933f405157840f4eba17a2f179603f3"
+    },
+    {
+      "old": "HumanM@ThrowBoomerang01_R",
+      "name": "Бросок бумеранга 01 справа (человек, мужчина)",
+      "guid": "afe476557a2df7a468b97b56432ffca3"
+    },
+    {
+      "old": "HumanM@ThrowWeapon01_R - Hold",
+      "name": "Бросок снаряжения 01 справа — удержание (человек, мужчина)",
+      "guid": "9e367b1703935a143acfb5a337d19d1f"
+    },
+    {
+      "old": "HumanM@ThrowWeapon01_R",
+      "name": "Бросок снаряжения 01 справа (человек, мужчина)",
+      "guid": "fb3c21dd8e5215f46b8b47af1caab622"
+    },
+    {
+      "old": "HumanM@ThrowSpear01_R - Hold",
+      "name": "Бросок копья 01 справа — удержание (человек, мужчина)",
+      "guid": "573cc50a704409b499cabd42922d3637"
+    },
+    {
+      "old": "HumanM@ThrowSpear01_R",
+      "name": "Бросок копья 01 справа (человек, мужчина)",
+      "guid": "0a1f95cecf9601c418a8bf2f581f9527"
+    },
+    {
+      "old": "HumanM@Idle01-Idle02",
+      "name": "Покой 01 — Покой 02 (человек, мужчина)",
+      "guid": "c62a0992f724abd4798a9f7a697f23aa"
+    },
+    {
+      "old": "HumanM@Idle01-Idle03",
+      "name": "Покой 01 — Покой 03 (человек, мужчина)",
+      "guid": "1feff28fa37f16645a337a9385153522"
+    },
+    {
+      "old": "HumanM@Idle01-Idle04",
+      "name": "Покой 01 — Покой 04 (человек, мужчина)",
+      "guid": "75bbced1f1da2b64a8e75c9ab11e839b"
+    },
+    {
+      "old": "HumanM@Idle01-MilitaryIdle01",
+      "name": "Покой 01 — Военная стойка 01 (человек, мужчина)",
+      "guid": "75e16a26ac2dd81468b39b296f9c9e22"
+    },
+    {
+      "old": "HumanM@Idle01",
+      "name": "Покой 01 (человек, мужчина)",
+      "guid": "48e12aae36732fb48b270871dc305265"
+    },
+    {
+      "old": "HumanM@Idle02-Idle01",
+      "name": "Покой 02 — Покой 01 (человек, мужчина)",
+      "guid": "5cd974497dbde5b44a397fea62a9c62c"
+    },
+    {
+      "old": "HumanM@Idle02",
+      "name": "Покой 02 (человек, мужчина)",
+      "guid": "d906827f9c48f4a449d63ad012cc11a0"
+    },
+    {
+      "old": "HumanM@Idle03-Idle01",
+      "name": "Покой 03 — Покой 01 (человек, мужчина)",
+      "guid": "097e506dad2981244a967ed95e412d14"
+    },
+    {
+      "old": "HumanM@Idle03",
+      "name": "Покой 03 (человек, мужчина)",
+      "guid": "c4b66d1336816b84d9b56efd15aa294b"
+    },
+    {
+      "old": "HumanM@Idle04-Idle01",
+      "name": "Покой 04 — Покой 01 (человек, мужчина)",
+      "guid": "c5083f5cb8ec1cb41b90101392bd154d"
+    },
+    {
+      "old": "HumanM@Idle04",
+      "name": "Покой 04 (человек, мужчина)",
+      "guid": "321d0d7ceb20b014e824ad4b071bfd11"
+    },
+    {
+      "old": "HumanM@MilitaryIdle01-Idle01",
+      "name": "Военная стойка 01 — Покой 01 (человек, мужчина)",
+      "guid": "1b5ef7b09abd313418251efa1eaf6266"
+    },
+    {
+      "old": "HumanM@MilitaryIdle01",
+      "name": "Военная стойка 01 (человек, мужчина)",
+      "guid": "4efd53fae9376724aa836ba27cd947fb"
+    },
+    {
+      "old": "HumanM@SheatheBack01_L",
+      "name": "Убирание снаряжения 01 сзади слева (человек, мужчина)",
+      "guid": "73b3f047d2966ac4a992b4b3b4841d91"
+    },
+    {
+      "old": "HumanM@SheatheBack01_R",
+      "name": "Убирание снаряжения 01 сзади справа (человек, мужчина)",
+      "guid": "7c1ea8d9e05a13544aa2abf6f8f4f379"
+    },
+    {
+      "old": "HumanM@SheatheBack02_L",
+      "name": "Убирание снаряжения 02 сзади слева (человек, мужчина)",
+      "guid": "b1427b7e7fe621843a726123f6a831b3"
+    },
+    {
+      "old": "HumanM@SheatheBack02_R",
+      "name": "Убирание снаряжения 02 сзади справа (человек, мужчина)",
+      "guid": "cfcd397f4624288478af553a000eddd7"
+    },
+    {
+      "old": "HumanM@SheatheHips01_R",
+      "name": "Убирание снаряжения у пояса 01 справа (человек, мужчина)",
+      "guid": "91501a0f513f23242800bfe13eabb219"
+    },
+    {
+      "old": "HumanM@UnsheatheBack01_L",
+      "name": "Извлечение снаряжения 01 сзади слева (человек, мужчина)",
+      "guid": "e49747dda1d2f384cb7820cf9b118fb2"
+    },
+    {
+      "old": "HumanM@UnsheatheBack01_R",
+      "name": "Извлечение снаряжения 01 сзади справа (человек, мужчина)",
+      "guid": "77b310e58be7b404484c74b784d2f128"
+    },
+    {
+      "old": "HumanM@UnsheatheBack02_L",
+      "name": "Извлечение снаряжения 02 сзади слева (человек, мужчина)",
+      "guid": "1a239c3200190bb44879e1152d2d4a4e"
+    },
+    {
+      "old": "HumanM@UnsheatheBack02_R",
+      "name": "Извлечение снаряжения 02 сзади справа (человек, мужчина)",
+      "guid": "1940e0d98069be745b5f901d410c9186"
+    },
+    {
+      "old": "HumanM@UnsheatheHips01_R",
+      "name": "Извлечение снаряжения у пояса 01 справа (человек, мужчина)",
+      "guid": "758b0c3b5b8878a49991dfc182a1cc8c"
+    },
+    {
+      "old": "HumanM@Fall01",
+      "name": "Падение 01 (человек, мужчина)",
+      "guid": "e0d77c4998a11334aad4237165987ec7"
+    },
+    {
+      "old": "HumanM@Jump01 - Begin",
+      "name": "Прыжок 01 — начало (человек, мужчина)",
+      "guid": "b8b679dd90b4d184fa7cd62ea8ebc9da"
+    },
+    {
+      "old": "HumanM@Jump01 - Land",
+      "name": "Прыжок 01 — приземление (человек, мужчина)",
+      "guid": "36dc25d12af8cfb428f308720b07c986"
+    },
+    {
+      "old": "HumanM@Jump01",
+      "name": "Прыжок 01 (человек, мужчина)",
+      "guid": "c46b19454da96534781796b925eb6180"
+    },
+    {
+      "old": "HumanM@Run01_Backward",
+      "name": "Бег 01 назад (человек, мужчина)",
+      "guid": "757e0f1032a81fa48a76da0aa1f7b8fb"
+    },
+    {
+      "old": "HumanM@Run01_BackwardLeft",
+      "name": "Бег 01 назад влево (человек, мужчина)",
+      "guid": "3140d5adaee8b004aabaa94c82aac7c8"
+    },
+    {
+      "old": "HumanM@Run01_BackwardRight",
+      "name": "Бег 01 назад вправо (человек, мужчина)",
+      "guid": "5d3dc9c495eaa1a4885b89e5cba6fb76"
+    },
+    {
+      "old": "HumanM@Run01_Forward",
+      "name": "Бег 01 вперёд (человек, мужчина)",
+      "guid": "f95b495dc83fc92459258e958b9c6a3c"
+    },
+    {
+      "old": "HumanM@Run01_ForwardLeft",
+      "name": "Бег 01 вперёд влево (человек, мужчина)",
+      "guid": "1b5ede7fac5f73d479948ecdf587f808"
+    },
+    {
+      "old": "HumanM@Run01_ForwardRight",
+      "name": "Бег 01 вперёд вправо (человек, мужчина)",
+      "guid": "24cc69c3fa16a9b468402f64c0ffbf1c"
+    },
+    {
+      "old": "HumanM@Run01_Left",
+      "name": "Бег 01 влево (человек, мужчина)",
+      "guid": "b70a1751b901ac742bad2e52128053d5"
+    },
+    {
+      "old": "HumanM@Run01_Right",
+      "name": "Бег 01 вправо (человек, мужчина)",
+      "guid": "fca2b08615e539242afcd75904776805"
+    },
+    {
+      "old": "HumanM@Sprint01_Forward",
+      "name": "Спринт 01 вперёд (человек, мужчина)",
+      "guid": "f499cf1654393fb47a41013be7c1255c"
+    },
+    {
+      "old": "HumanM@Sprint01_ForwardLeft",
+      "name": "Спринт 01 вперёд влево (человек, мужчина)",
+      "guid": "88798eb6205b4a84b9ae64664911a38f"
+    },
+    {
+      "old": "HumanM@Sprint01_ForwardRight",
+      "name": "Спринт 01 вперёд вправо (человек, мужчина)",
+      "guid": "47762c76217061041989de85435ad7cc"
+    },
+    {
+      "old": "HumanM@Sprint01_Left",
+      "name": "Спринт 01 влево (человек, мужчина)",
+      "guid": "f87bce0723acb5c49a887beeb59af431"
+    },
+    {
+      "old": "HumanM@Sprint01_Right",
+      "name": "Спринт 01 вправо (человек, мужчина)",
+      "guid": "72cdbf38e14a2f545aaae79296f384ef"
+    },
+    {
+      "old": "HumanM@StrafeRun01_BackwardLeft",
+      "name": "Боковой бег 01 назад влево (человек, мужчина)",
+      "guid": "72f05c01cb4fb554eb9e69a2f9cd1ecc"
+    },
+    {
+      "old": "HumanM@StrafeRun01_BackwardRight",
+      "name": "Боковой бег 01 назад вправо (человек, мужчина)",
+      "guid": "4869ab9564b08454fb7e0fbdee4b9cf5"
+    },
+    {
+      "old": "HumanM@StrafeRun01_ForwardLeft",
+      "name": "Боковой бег 01 вперёд влево (человек, мужчина)",
+      "guid": "5b5840aeeda2e694cb053049d6e16f2b"
+    },
+    {
+      "old": "HumanM@StrafeRun01_ForwardRight",
+      "name": "Боковой бег 01 вперёд вправо (человек, мужчина)",
+      "guid": "e54ea38555acc234f83473fb39c0e902"
+    },
+    {
+      "old": "HumanM@StrafeRun01_Left",
+      "name": "Боковой бег 01 влево (человек, мужчина)",
+      "guid": "7292a58a744593944beb73a8e8296c27"
+    },
+    {
+      "old": "HumanM@StrafeRun01_Right",
+      "name": "Боковой бег 01 вправо (человек, мужчина)",
+      "guid": "5bb8007cf634e97429c8c23321905607"
+    },
+    {
+      "old": "HumanM@Turn01_Left",
+      "name": "Поворот 01 влево (человек, мужчина)",
+      "guid": "d212f36f82beae44c94579ecb033e755"
+    },
+    {
+      "old": "HumanM@Turn01_Right",
+      "name": "Поворот 01 вправо (человек, мужчина)",
+      "guid": "4d93980119948eb4fb02a536212acf1f"
+    },
+    {
+      "old": "HumanM@Walk01_Backward",
+      "name": "Ходьба 01 назад (человек, мужчина)",
+      "guid": "90bd1c585626f6d41882006280ed2762"
+    },
+    {
+      "old": "HumanM@Walk01_BackwardLeft",
+      "name": "Ходьба 01 назад влево (человек, мужчина)",
+      "guid": "17a417e04df34824daf654f0ad69636f"
+    },
+    {
+      "old": "HumanM@Walk01_BackwardRight",
+      "name": "Ходьба 01 назад вправо (человек, мужчина)",
+      "guid": "0d6939719ab3a0b40b7cb0f7b5794532"
+    },
+    {
+      "old": "HumanM@Walk01_Forward",
+      "name": "Ходьба 01 вперёд (человек, мужчина)",
+      "guid": "ffb733ec320a8454090c2ac67474b99c"
+    },
+    {
+      "old": "HumanM@Walk01_ForwardLeft",
+      "name": "Ходьба 01 вперёд влево (человек, мужчина)",
+      "guid": "0679a0677c43ba64c99e0c5c411c28e5"
+    },
+    {
+      "old": "HumanM@Walk01_ForwardRight",
+      "name": "Ходьба 01 вперёд вправо (человек, мужчина)",
+      "guid": "cefebe832d23b5346b0f0d54dd5802a4"
+    },
+    {
+      "old": "HumanM@Walk01_Left",
+      "name": "Ходьба 01 влево (человек, мужчина)",
+      "guid": "b19724731afc3fb4aaaaf4029518dde0"
+    },
+    {
+      "old": "HumanM@Walk01_Right",
+      "name": "Ходьба 01 вправо (человек, мужчина)",
+      "guid": "d40dabb83dc10bd4db0bfa512e0c71af"
+    },
+    {
+      "old": "HumanM@Talk01",
+      "name": "Разговор 01 (человек, мужчина)",
+      "guid": "23aa1abc797a5a1468cbc6a9d921b6aa"
+    },
+    {
+      "old": "HumanM@DancePose01 - Begin",
+      "name": "Танцевальная поза 01 — начало (человек, мужчина)",
+      "guid": "e187c132842080b47a3761caf65d0e6a"
+    },
+    {
+      "old": "HumanM@DancePose01 - Loop",
+      "name": "Танцевальная поза 01 — цикл (человек, мужчина)",
+      "guid": "06c8a7459373aa544b6249fe03955216"
+    },
+    {
+      "old": "HumanM@DancePose01 - Stop",
+      "name": "Танцевальная поза 01 — завершение (человек, мужчина)",
+      "guid": "b6009f1ff46c8694c9a94f1d72f71420"
+    },
+    {
+      "old": "HumanM@DancePose02 - Begin",
+      "name": "Танцевальная поза 02 — начало (человек, мужчина)",
+      "guid": "28635912b92c16d4fbdde4300f36afe7"
+    },
+    {
+      "old": "HumanM@DancePose02 - Loop",
+      "name": "Танцевальная поза 02 — цикл (человек, мужчина)",
+      "guid": "467fd960ae5c2d64b94bbd16e9df4d84"
+    },
+    {
+      "old": "HumanM@DancePose02 - Stop",
+      "name": "Танцевальная поза 02 — завершение (человек, мужчина)",
+      "guid": "2e63abe3d64c6b949a3c44ec4800958d"
+    },
+    {
+      "old": "HumanM@Dance01 - Loop",
+      "name": "Танец 01 — цикл (человек, мужчина)",
+      "guid": "0962b7e261da99f4f866158d16e39e28"
+    },
+    {
+      "old": "HumanM@Dance02 - Loop",
+      "name": "Танец 02 — цикл (человек, мужчина)",
+      "guid": "24b9b5acf5a48264db52cc9b6fd22353"
+    },
+    {
+      "old": "HumanM@Dance03 - Loop",
+      "name": "Танец 03 — цикл (человек, мужчина)",
+      "guid": "3ba50b0315ad1eb44808d1f98d8cb6ff"
+    },
+    {
+      "old": "HumanM@Dance04 - Loop",
+      "name": "Танец 04 — цикл (человек, мужчина)",
+      "guid": "1e3b7c5a929f8f04ca73eeb666d8aac4"
+    },
+    {
+      "old": "HumanM@Dance05 - Loop",
+      "name": "Танец 05 — цикл (человек, мужчина)",
+      "guid": "ce2c7780aaf8d484eb090b1f0f2229cd"
+    },
+    {
+      "old": "HumanM@Dance06 - Loop",
+      "name": "Танец 06 — цикл (человек, мужчина)",
+      "guid": "e0340e365fb43c84a8d5d6443b9b718f"
+    },
+    {
+      "old": "HumanM@FarmingWithPlow01_R - Begin",
+      "name": "Пахота 01 справа — начало (человек, мужчина)",
+      "guid": "aef4eecdfd7820d4096655037ad062e1"
+    },
+    {
+      "old": "HumanM@FarmingWithPlow01_R - Loop",
+      "name": "Пахота 01 справа — цикл (человек, мужчина)",
+      "guid": "7b7b81a387f51064ba2a1a256307d66c"
+    },
+    {
+      "old": "HumanM@FarmingWithPlow01_R - Stop",
+      "name": "Пахота 01 справа — завершение (человек, мужчина)",
+      "guid": "4d078f1b9ee86024e881d6d01a512650"
+    },
+    {
+      "old": "HumanM@Fishing01 - Begin",
+      "name": "Рыбалка 01 — начало (человек, мужчина)",
+      "guid": "9fb536def5c678345be2f55ea08ba9fb"
+    },
+    {
+      "old": "HumanM@Fishing01 - Loop",
+      "name": "Рыбалка 01 — цикл (человек, мужчина)",
+      "guid": "618832195ed79da43bab8c48dc60e928"
+    },
+    {
+      "old": "HumanM@Fishing01 - Stop",
+      "name": "Рыбалка 01 — завершение (человек, мужчина)",
+      "guid": "6ba425662ed43fd4bba0f1e2b1d8433e"
+    },
+    {
+      "old": "HumanM@FishingFighting01",
+      "name": "Вываживание рыбы 01 (человек, мужчина)",
+      "guid": "5ff9d0fa9fe107f4aa1e0843578c678c"
+    },
+    {
+      "old": "HumanM@FishingPullOut01",
+      "name": "Вытягивание при рыбалке 01 (человек, мужчина)",
+      "guid": "c8a9b42194edd4c4a85abdf5e0a85381"
+    },
+    {
+      "old": "HumanM@FishingPullOut02 - Begin",
+      "name": "Вытягивание при рыбалке 02 — начало (человек, мужчина)",
+      "guid": "feaf49be05a6c4b4c8c8a540fd801863"
+    },
+    {
+      "old": "HumanM@FishingPullOut02 - Loop",
+      "name": "Вытягивание при рыбалке 02 — цикл (человек, мужчина)",
+      "guid": "567303159d16ad7498b14b4e13088805"
+    },
+    {
+      "old": "HumanM@FishingPullOut02 - Stop",
+      "name": "Вытягивание при рыбалке 02 — завершение (человек, мужчина)",
+      "guid": "0d0841590a3fca1408ed5ac84a87219a"
+    },
+    {
+      "old": "HumanM@FishingThrow01",
+      "name": "Заброс удочки 01 (человек, мужчина)",
+      "guid": "611028f4d91284948a56813b46e7700b"
+    },
+    {
+      "old": "HumanM@Gathering01",
+      "name": "Сбор 01 (человек, мужчина)",
+      "guid": "42b9b9f9409e6f740a833b707ce8c566"
+    },
+    {
+      "old": "HumanM@Gathering02",
+      "name": "Сбор 02 (человек, мужчина)",
+      "guid": "80ec703de9bb0bb47b74e75699c0df09"
+    },
+    {
+      "old": "HumanM@Gathering03",
+      "name": "Сбор 03 (человек, мужчина)",
+      "guid": "723c96fbf24b7fd41be737c07853d735"
+    },
+    {
+      "old": "HumanM@HammeringGround01_L - Begin",
+      "name": "Работа молотом по земле 01 слева — начало (человек, мужчина)",
+      "guid": "d555ee234509f0148a5ecaaa48078040"
+    },
+    {
+      "old": "HumanM@HammeringGround01_L - Loop",
+      "name": "Работа молотом по земле 01 слева — цикл (человек, мужчина)",
+      "guid": "968e6d79a2c18064f85cfe62e4997a71"
+    },
+    {
+      "old": "HumanM@HammeringGround01_L - Stop",
+      "name": "Работа молотом по земле 01 слева — завершение (человек, мужчина)",
+      "guid": "b4a09852abc4bfc4dbcf94ef5f39d41f"
+    },
+    {
+      "old": "HumanM@HammeringGround01_R - Begin",
+      "name": "Работа молотом по земле 01 справа — начало (человек, мужчина)",
+      "guid": "5c59449a66eeae2409f656897c6b0f19"
+    },
+    {
+      "old": "HumanM@HammeringGround01_R - Loop",
+      "name": "Работа молотом по земле 01 справа — цикл (человек, мужчина)",
+      "guid": "927dbf2871373fa46b889b8b2f02f300"
+    },
+    {
+      "old": "HumanM@HammeringGround01_R - Stop",
+      "name": "Работа молотом по земле 01 справа — завершение (человек, мужчина)",
+      "guid": "b77aca9a1b945a0469a72cdf3673be73"
+    },
+    {
+      "old": "HumanM@MiningOneHand01_L - Ground",
+      "name": "Добыча одной рукой 01 слева — у земли (человек, мужчина)",
+      "guid": "91e9f9ba65c29bd488f42d0ccdb4b26d"
+    },
+    {
+      "old": "HumanM@MiningOneHand01_L - Wall",
+      "name": "Добыча одной рукой 01 слева — у стены (человек, мужчина)",
+      "guid": "5064e2fff7d81014a8cca8fd0eb7fb68"
+    },
+    {
+      "old": "HumanM@MiningOneHand01_R - Ground",
+      "name": "Добыча одной рукой 01 справа — у земли (человек, мужчина)",
+      "guid": "a8fd11a156065414b9d1017fbfda9583"
+    },
+    {
+      "old": "HumanM@MiningOneHand01_R - Wall",
+      "name": "Добыча одной рукой 01 справа — у стены (человек, мужчина)",
+      "guid": "15849dc1cd129eb42abf30d8ba71096a"
+    },
+    {
+      "old": "Human@HandsClosed01",
+      "name": "Сжатые кисти 01 (человек)",
+      "guid": "76560a28a1683d540afc0d020b827948"
+    },
+    {
+      "old": "Human@ObjectGripHands01",
+      "name": "Удержание предмета двумя руками 01 (человек)",
+      "guid": "d57a581f69238d94d8e3165a4ebd06b6"
+    },
+    {
+      "old": "Human@ObjectGripHands02",
+      "name": "Удержание предмета двумя руками 02 (человек)",
+      "guid": "a45b24f580e5e3741838303073076ac1"
+    },
+    {
+      "old": "HumanF@ObjectBook01_L",
+      "name": "Удержание книги 01 слева (человек, женщина)",
+      "guid": "2ee61fdc0a8dc284eac178590438a712"
+    },
+    {
+      "old": "HumanF@ObjectBook01_R",
+      "name": "Удержание книги 01 справа (человек, женщина)",
+      "guid": "c9bb03673c5ef7b41b37e8c4e8f55bd0"
+    },
+    {
+      "old": "HumanF@ObjectGripShoulder01_L",
+      "name": "Удержание предмета у плеча 01 слева (человек, женщина)",
+      "guid": "6f1750ae7e4705443aed7b2d3a96b5d4"
+    },
+    {
+      "old": "HumanF@ObjectGripShoulder01_R",
+      "name": "Удержание предмета у плеча 01 справа (человек, женщина)",
+      "guid": "d50d793cfd06620438533f76bdeedfa0"
+    },
+    {
+      "old": "HumanF@ObjectGripShoulder02_L",
+      "name": "Удержание предмета у плеча 02 слева (человек, женщина)",
+      "guid": "b35193f831007da459a2a6b2d799190d"
+    },
+    {
+      "old": "HumanF@ObjectGripShoulder02_R",
+      "name": "Удержание предмета у плеча 02 справа (человек, женщина)",
+      "guid": "fa631211b58bbcb4ab36ffa7f2c8fc5c"
+    },
+    {
+      "old": "HumanF@WeaponHold_AssaultRifle01",
+      "name": "Удержание автоматической винтовки 01 (человек, женщина)",
+      "guid": "d07e0dae3282d9042a1e356278b9cc9a"
+    },
+    {
+      "old": "HumanF@WeaponHold_Bazooka01",
+      "name": "Удержание пускового снаряжения 01 (человек, женщина)",
+      "guid": "ef415ccb7c87c43429914bbfe9f767c1"
+    },
+    {
+      "old": "HumanF@WeaponHold_Rifle01",
+      "name": "Удержание винтовки 01 (человек, женщина)",
+      "guid": "757610c87049d074bb29dfb2bd1a71f5"
+    },
+    {
+      "old": "HumanM@ObjectBook01_L",
+      "name": "Удержание книги 01 слева (человек, мужчина)",
+      "guid": "6e81db6d90ce6ed459cf1bde9f245180"
+    },
+    {
+      "old": "HumanM@ObjectBook01_R",
+      "name": "Удержание книги 01 справа (человек, мужчина)",
+      "guid": "7ead2d27c39b4dd4ca259541d1cc52df"
+    },
+    {
+      "old": "HumanM@ObjectGripShoulder01_L",
+      "name": "Удержание предмета у плеча 01 слева (человек, мужчина)",
+      "guid": "5ae7c0a872b88514f8e22bd180683267"
+    },
+    {
+      "old": "HumanM@ObjectGripShoulder01_R",
+      "name": "Удержание предмета у плеча 01 справа (человек, мужчина)",
+      "guid": "ef80a7c187a67da46a72175d7922c7fe"
+    },
+    {
+      "old": "HumanM@ObjectGripShoulder02_L",
+      "name": "Удержание предмета у плеча 02 слева (человек, мужчина)",
+      "guid": "c6ad918451ed0114695eb2648872d302"
+    },
+    {
+      "old": "HumanM@ObjectGripShoulder02_R",
+      "name": "Удержание предмета у плеча 02 справа (человек, мужчина)",
+      "guid": "19b30333bb2264b4db709d39b7ff2914"
+    },
+    {
+      "old": "HumanM@WeaponHold_AssaultRifle01",
+      "name": "Удержание автоматической винтовки 01 (человек, мужчина)",
+      "guid": "1710273d13e1a57419ecd0f31c2f49e0"
+    },
+    {
+      "old": "HumanM@WeaponHold_Bazooka01",
+      "name": "Удержание пускового снаряжения 01 (человек, мужчина)",
+      "guid": "479a6c34f2f03aa4b9d502c5cbddf7ea"
+    },
+    {
+      "old": "HumanM@WeaponHold_Rifle01",
+      "name": "Удержание винтовки 01 (человек, мужчина)",
+      "guid": "14304f3c412e3dd45bdb503d96a7beb9"
+    }
+  ]
+}

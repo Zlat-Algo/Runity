@@ -120,6 +120,7 @@ public static class МанекенRunity
         if (папка != null)
         {
             string имя = названия.TryGetValue(название, out string своё) ? своё : название;
+            имя = НазванияАнимаций.РусскоеИмя(имя);
             string путь = AssetDatabase.FindAssets("t:AnimationClip", new[] { папка + "/Человек" })
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .FirstOrDefault(п => System.IO.Path.GetFileNameWithoutExtension(п) == имя);
@@ -219,7 +220,7 @@ public static class МанекенRunity
 
     static int Оценка(string имя, string[] слова, string состояние)
     {
-        string н = имя.ToLowerInvariant();
+        string н = НазванияАнимаций.ИсходноеИмя(имя).ToLowerInvariant();
         if (!слова.Any(н.Contains)) return int.MinValue;
         // «Прыжок - приземление» - это приземление, а не прыжок; «Бег» не должен находить «Breath»
         if (состояние == "прыгает" && (н.Contains("land") || н.Contains("fall"))) return int.MinValue;

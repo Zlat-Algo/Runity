@@ -157,7 +157,7 @@ public static class СкелетЧеловека
 
             AnimationClip человеческий = new AnimationClip { name = клип.name, frameRate = частота };
             for (int m = 0; m < мышц; m++)
-                AnimationUtility.SetEditorCurve(человеческий, EditorCurveBinding.FloatCurve("", typeof(Animator), HumanTrait.MuscleName[m]), Гладкая(мышцы[m]));
+                AnimationUtility.SetEditorCurve(человеческий, EditorCurveBinding.FloatCurve("", typeof(Animator), ГуманоидныеКости.ИмяКривойМышцы(m)), Гладкая(мышцы[m]));
             string[] корни = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
             for (int k = 0; k < 7; k++)
                 AnimationUtility.SetEditorCurve(человеческий, EditorCurveBinding.FloatCurve("", typeof(Animator), корни[k]), Гладкая(тело[k]));
