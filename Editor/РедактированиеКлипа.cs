@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -286,7 +288,8 @@ public sealed class РедактированиеКлипа : IDisposable
     }
 
     static НастройкиИКАнимации.Ключ КопияКлюча(НастройкиИКАнимации.Ключ k) =>
-        new() { кадр = k.кадр, цели = new List<НастройкиИКАнимации.Цель>(k.цели) };
+        new() { кадр = k.кадр, цели = new List<НастройкиИКАнимации.Цель>(k.цели),
+            отпечатокЗапекания = k.отпечатокЗапекания };
 
     // Меняет только выбранные мышцы. Корень, события и остальные кривые остаются в рабочем клипе.
     public void ЗаписатьПозу(int кадр, float[] muscles, float[] before = null, НастройкиИКАнимации.Цель? цель = null) =>
@@ -309,25 +312,57 @@ public sealed class РедактированиеКлипа : IDisposable
         if (цель.HasValue) ЗаписатьЦель(кадр, цель.Value);
     }
 
-    // Старые копии могут содержать цель без запечённой мышечной кривой.
+    // Отметка подтверждает результат операции запекания. Изменения целей или
+    // вычисленной позы делают её недействительной, включая правки отдельных мышц.
+    string Отпечаток(НастройкиИКАнимации.Ключ key)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new BinaryWriter(buffer, System.Text.Encoding.UTF8, true))
+        {
+            void Number(float value)
+            {
+                if (float.IsNaN(value) || float.IsInfinity(value)) throw new ArgumentException("Некорректная поза IK.");
+                writer.Write((long)Math.Round((double)value * 100000));
+            }
+            void Vector(Vector3 v) { Number(v.x); Number(v.y); Number(v.z); }
+            void Rotation(Quaternion q) { Number(q.x); Number(q.y); Number(q.z); Number(q.w); }
+            writer.Write(key.кадр); Number(Частота);
+            var settings = AnimationUtility.GetAnimationClipSettings(Клип);
+            writer.Write(settings.mirror); writer.Write(settings.loopTime);
+            writer.Write(settings.loopBlendOrientation); writer.Write(settings.loopBlendPositionY);
+            writer.Write(settings.loopBlendPositionXZ); writer.Write(settings.keepOriginalOrientation);
+            writer.Write(settings.keepOriginalPositionY); writer.Write(settings.keepOriginalPositionXZ);
+            Number(settings.cycleOffset);
+            writer.Write(key.цели.Count);
+            foreach (var g in key.цели.OrderBy(g => (int)g.конец))
+            {
+                writer.Write((int)g.конец); Vector(g.положение); Vector(g.подсказка); Rotation(g.поворот); Number(g.вес);
+            }
+            var bindings = AnimationUtility.GetCurveBindings(Клип)
+                .Where(b => b.type == typeof(Animator) && b.path == "")
+                .OrderBy(b => b.propertyName, StringComparer.Ordinal);
+            foreach (var b in bindings)
+            {
+                var curve = AnimationUtility.GetEditorCurve(Клип, b);
+                if (curve == null) continue;
+                writer.Write(b.propertyName); Number(curve.Evaluate(Время(key.кадр)));
+            }
+        }
+        buffer.Position = 0;
+        using var sha = SHA256.Create();
+        return "v1:" + Convert.ToBase64String(sha.ComputeHash(buffer));
+    }
+
+    internal void ОтметитьЗапечённым(int frame)
+    {
+        var key = ИК.ключи.Find(k => k != null && k.кадр == frame);
+        if (key != null && key.цели != null) key.отпечатокЗапекания = Отпечаток(key);
+    }
+
     public int[] КлючиБезЗапекания()
     {
-        var frames = new Dictionary<int, HashSet<string>>();
-        var muscles = new HashSet<string>(Enumerable.Range(0, HumanTrait.MuscleCount)
-            .Select(ГуманоидныеКости.ИмяКривойМышцы));
-        foreach (var b in AnimationUtility.GetCurveBindings(Клип))
-            if (b.type == typeof(Animator) && muscles.Contains(b.propertyName))
-            {
-                var c = AnimationUtility.GetEditorCurve(Клип, b);
-                if (c != null) foreach (var k in c.keys)
-                {
-                    int frame = Кадр(k.time);
-                    if (!frames.TryGetValue(frame, out var names)) frames.Add(frame, names = new HashSet<string>());
-                    names.Add(b.propertyName);
-                }
-            }
         return ИК.ключи.Where(k => k != null && k.цели != null && k.цели.Any(g => g.вес > 0) &&
-            (!frames.TryGetValue(k.кадр, out var names) || names.Count < muscles.Count))
+            (string.IsNullOrEmpty(k.отпечатокЗапекания) || k.отпечатокЗапекания != Отпечаток(k)))
             .Select(k => k.кадр).Distinct().OrderBy(k => k).ToArray();
     }
 

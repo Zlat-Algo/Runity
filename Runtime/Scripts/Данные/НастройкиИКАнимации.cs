@@ -19,6 +19,8 @@ public sealed class НастройкиИКАнимации : ScriptableObject
     {
         public int кадр;
         public List<Цель> цели = new();
+        // Пустая отметка у старых ключей означает неизвестное состояние запекания.
+        public string отпечатокЗапекания;
     }
 
     public int формат = 1;
