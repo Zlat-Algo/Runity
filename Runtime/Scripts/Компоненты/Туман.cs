@@ -43,7 +43,7 @@ internal class ТуманEditor : RunityEditor<Туман>
         Поле("Цвет", x => Туман.цвет,
             (title, value) => EditorGUILayout.ColorField(title, value));
 
-        Поле("Cила", x => Туман.сила,
+        Поле("Сила", x => Туман.сила,
             (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
     }
 }

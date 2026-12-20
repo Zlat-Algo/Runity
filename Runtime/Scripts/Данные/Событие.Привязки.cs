@@ -47,6 +47,7 @@ public partial struct Событие
         MemberInfo член = вариант.член;
         string начало = ИмяТипа(член.DeclaringType) + "|" + член.Name + "|";
         if (член is PropertyInfo свойство) return начало + "P|" + ИмяТипа(свойство.PropertyType);
+        if (член is FieldInfo поле) return начало + "F|" + ИмяТипа(поле.FieldType);
         if (член is MethodInfo метод)
             return начало + "M|" + string.Join("|", метод.GetParameters().Select(п => ИмяТипа(п.ParameterType)));
         return "";

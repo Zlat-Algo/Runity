@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using System.Linq;
+using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -210,11 +211,14 @@ public class Картинка : RunityComponent, IMeshModifier
         }
     }
 
-    [SerializeField] Здоровье _источник;
+    [SerializeField, HideInInspector] Здоровье _источник;
+    [SerializeField] ИсточникЗначения _значениеИз = new(true);
+    /// <summary>Число, по которому заполняется картинка. Максимум задаёт полное заполнение.</summary>
+    public ИсточникЗначения значениеИз => _значениеИз;
     /// <summary>
     /// Если указать Здоровье, то картинка будет заполняться по нему сама
     /// </summary>
-    public Здоровье источник { get => _источник; set { _источник = value; if (!Application.isPlaying) ПоказатьСразу(); } }
+    public Здоровье источник { get => _источник; set { _источник = value; _значениеИз?.Очистить(); if (!Application.isPlaying) ПоказатьСразу(); } }
 
     [SerializeField] НаправлениеЗаполнения _направление;
     /// <summary>
@@ -288,6 +292,15 @@ public class Картинка : RunityComponent, IMeshModifier
 
     void ВзятьИзИсточника()
     {
+        if (_значениеИз != null && _значениеИз.выбран)
+        {
+            object значениеИзИсточника = _значениеИз.значение;
+            float число = значениеИзИсточника == null ? 0 : ИсточникЗначения.ЧислоИз(значениеИзИсточника);
+            if (!float.IsFinite(число)) число = 0;
+            if (Application.isPlaying) значение = число;
+            else _значение = Математика.Ограничить(число, 0, _максимум);
+            return;
+        }
         if (источник == null) return;
         _максимум = источник.максимальное;
         if (Application.isPlaying) значение = источник.текущее;
@@ -536,6 +549,10 @@ internal class КартинкаEditor : RunityEditor<Картинка>
 
     protected override void Отрисовать()
     {
+        // Настройки других режимов не появляются повторно в «Прочее».
+        Отметить(nameof(Картинка.цвет), nameof(Картинка.градиент), nameof(Картинка.направлениеГрадиента),
+            nameof(Картинка.цветПоЗаполненности), nameof(Картинка.значениеИз), nameof(Картинка.значение),
+            nameof(Картинка.максимум), nameof(Картинка.направление), nameof(Картинка.плавность));
 
         Синхрополе("Спрайт", x => x.спрайт,
             (title, value) => ПолеОбъекта<Sprite>(title, value));
@@ -580,22 +597,39 @@ internal class КартинкаEditor : RunityEditor<Картинка>
         {
             Пробел();
 
-            Поле("Показывать здоровье", x => x.источник,
-                (title, value) => ПолеОбъекта<Здоровье>(title, value, true));
+            НачатьСобытия();
+            ОтобразитьСвойство("Источник числа", "_значениеИз");
+            ЗакончитьСобытия();
 
-            // Пока картинка берёт значения у Здоровья, вручную их менять бесполезно
-            if (компонент.источник == null)
+            if (компонент.источник != null && !компонент.значениеИз.выбран)
             {
+                Текст("Используется старая привязка к здоровью. Она продолжает работать.", MessageType.Info);
+                if (GUILayout.Button("Перенести на долю здоровья"))
+                {
+                    foreach (Картинка картинка in components)
+                    {
+                        if (картинка.источник == null) continue;
+                        var варианты = Событие.ВариантыЧтения(картинка.источник.gameObject)
+                            .Where(в => в.владелец == картинка.источник && в.член.Name == nameof(Здоровье.доля)).ToList();
+                        if (варианты.Count != 1) continue;
+                        Undo.RecordObject(картинка, "Перенести источник здоровья");
+                        картинка.источник = null;
+                        картинка.значениеИз.Выбрать(варианты[0]);
+                        картинка.максимум = 1;
+                        EditorUtility.SetDirty(картинка);
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(картинка);
+                    }
+                }
+            }
+            if (компонент.источник == null && !компонент.значениеИз.выбран)
                 Поле("Значение", x => x.значение,
                     (title, value) => EditorGUILayout.Slider(title, value, 0, компонент.максимум));
+            else Отметить(nameof(Картинка.значение));
 
-                Поле("Максимум", x => x.максимум,
+            if (компонент.источник == null)
+                Поле("Полное заполнение", x => x.максимум,
                     (title, value) => EditorGUILayout.FloatField(title, value));
-            }
-            else
-            {
-                Отметить(nameof(Картинка.значение), nameof(Картинка.максимум));
-            }
+            else Отметить(nameof(Картинка.максимум));
 
             Поле("Направление", x => x.направление,
                 (title, value) => (НаправлениеЗаполнения)EditorGUILayout.EnumPopup(title, value));

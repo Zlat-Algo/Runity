@@ -377,6 +377,10 @@ internal class ЛучEditor : RunityEditor<Луч>
 {
     protected override void Отрисовать()
     {
+        Отметить(nameof(Луч.конец), nameof(Луч.взгляд2D), nameof(Луч.дальность), nameof(Луч.урон),
+            nameof(Луч.перезарядка), nameof(Луч.стрелятьПоКлавише), nameof(Луч.клавиша), nameof(Луч.стрелятьПриУдержании),
+            nameof(Луч.цветЛуча), nameof(Луч.приВыстреле), nameof(Луч.приПопаданииВЦель),
+            nameof(Луч.приПопаданииВПрепятствие), nameof(Луч.приПромахе), nameof(Луч.когдаЦельПоявилась), nameof(Луч.когдаЦельПропала));
 
         Поле("Режим", x => x.режим,
             (title, value) => (РежимЛуча)EditorGUILayout.EnumPopup(title, value));

@@ -2,13 +2,14 @@ using UnityEngine;
 using System.Collections.Generic;
 
 [ExecuteAlways]
+[AddComponentMenu("")]
 public class ComponentKiller : Компонент
 {
     protected void OnEnable() { }
     protected void OnDisable() { }
 
-    public Component pretargetComponent;
-    public Component targetComponent;
+    [HideInInspector] public Component pretargetComponent;
+    [HideInInspector] public Component targetComponent;
 
     public void SetTargets((Component, Component) targets)
     {

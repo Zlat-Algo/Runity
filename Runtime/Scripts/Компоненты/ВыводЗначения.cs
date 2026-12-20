@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -8,27 +8,46 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Как показывать число в тексте.</summary>
+public enum ФорматВыводаЗначения { Значение, Проценты, ДваЗначения }
+
 /// <summary>
 /// Показывает в тексте значение любого поля любого компонента: здоровье, количество монет, скорость и так далее
 /// </summary>
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Вывод Значения", 0)]
+[AddComponentMenu("")]
 public class ВыводЗначения : RunityComponent
 {
     protected override void OnEnable() { }
     protected override void OnDisable() { }
 
-    [SerializeField] GameObject _объект;
+    [SerializeField, HideInInspector] GameObject _объект;
     /// <summary>
     /// У какого объекта брать значение
     /// </summary>
     [Обязательное]
-    public GameObject объект { get => _объект; set { _объект = value; найдено = false; } }
+    public GameObject объект { get => _объект; set { _объект = value; найдено = false; _источникЗначения?.Очистить(); } }
 
-    [SerializeField] string _поле;
+    [SerializeField, HideInInspector] string _поле;
     /// <summary>
     /// Какое поле показывать. Записывается как «Компонент/поле»
     /// </summary>
-    public Строка поле { get => _поле; set { _поле = value; найдено = false; } }
+    public Строка поле { get => _поле; set { _поле = value; найдено = false; _источникЗначения?.Очистить(); } }
+
+    /// <summary>Объект и поле или свойство, которое показывается в тексте.</summary>
+    [SerializeField] ИсточникЗначения _источникЗначения = new();
+    public ИсточникЗначения источник => _источникЗначения;
+
+    [SerializeField] ФорматВыводаЗначения _формат;
+    /// <summary>Показывать число как есть, долю в процентах или пару чисел.</summary>
+    public ФорматВыводаЗначения формат { get => _формат; set => _формат = value; }
+
+    [SerializeField] ИсточникЗначения _второйИсточник = new(true);
+    /// <summary>Второе число в паре, например максимальное здоровье.</summary>
+    public ИсточникЗначения второйИсточник => _второйИсточник;
+
+    [SerializeField] Строка _разделитель = " / ";
+    /// <summary>Текст между двумя числами.</summary>
+    public Строка разделитель { get => _разделитель; set => _разделитель = value; }
 
     [SerializeField] Graphic _текст;
     /// <summary>
@@ -71,6 +90,7 @@ public class ВыводЗначения : RunityComponent
     /// </summary>
     public Строка выведено { get; private set; } = "";
 
+    Graphic последнийТекст;
     bool найдено;
     object цель;
     MemberInfo член;
@@ -132,6 +152,7 @@ public class ВыводЗначения : RunityComponent
     {
         get
         {
+            if (_источникЗначения != null && _источникЗначения.выбран) return _источникЗначения.значение;
             if (!найдено) Найти();
             if (член == null || цель is UnityEngine.Object o && o == null) return null;
 
@@ -153,9 +174,23 @@ public class ВыводЗначения : RunityComponent
 
     void LateUpdate()
     {
-        выведено = (string)текстДо + ВСтроку(значение) + (string)текстПосле;
+        object исходное = значение;
+        string содержимое = ВСтроку(исходное);
+        if (формат == ФорматВыводаЗначения.Проценты && Числовое(исходное))
+            содержимое = (ИсточникЗначения.ЧислоИз(исходное) * 100).ToString("F" + Mathf.Clamp(знаковПослеЗапятой, 0, 5)) + "%";
+        else if (формат == ФорматВыводаЗначения.ДваЗначения)
+            содержимое += (string)разделитель + ВСтроку(второйИсточник?.значение);
+        string новое = (string)текстДо + содержимое + (string)текстПосле;
+        if (выведено == новое && последнийТекст == текст) return;
+        последнийТекст = текст;
+        выведено = новое;
         if (текст != null) ЗаписьТекста.Записать(текст, выведено);
     }
+
+    static bool Числовое(object значение) => значение is Число || значение is Дробное ||
+        значение is byte || значение is sbyte || значение is short || значение is ushort ||
+        значение is int || значение is uint || значение is long || значение is ulong ||
+        значение is float || значение is double || значение is decimal;
 
     string ВСтроку(object значение)
     {
@@ -168,17 +203,20 @@ public class ВыводЗначения : RunityComponent
             case Дробное дробное: return ((float)дробное).ToString(формат);
             case float дробное: return дробное.ToString(формат);
             case double дробное: return дробное.ToString(формат);
+            case decimal дробное: return дробное.ToString(формат);
             case Vector2 v: return $"({v.x.ToString(формат)}; {v.y.ToString(формат)})";
             case Vector3 v: return $"({v.x.ToString(формат)}; {v.y.ToString(формат)}; {v.z.ToString(формат)})";
             case UnityEngine.Object объект: return объект != null ? объект.name : "";
-            default: return значение.ToString();
+            default:
+                try { return значение.ToString(); }
+                catch (Exception) { return ""; }
         }
     }
 }
 
 #if UNITY_EDITOR
 [CanEditMultipleObjects]
-[CustomEditor(typeof(ВыводЗначения))]
+[CustomEditor(typeof(ВыводЗначения), true)]
 internal class ВыводЗначенияEditor : RunityEditor<ВыводЗначения>
 {
     public override bool RequiresConstantRepaint() => Application.isPlaying;
@@ -186,52 +224,62 @@ internal class ВыводЗначенияEditor : RunityEditor<ВыводЗна�
     protected override void Отрисовать()
     {
 
-        Поле("Объект", x => x.объект,
-            (title, value) => ПолеОбъекта<GameObject>(title, value, true));
-
-        if (компонент.объект != null)
+        НачатьСобытия();
+        ОтобразитьСвойство("Источник", "_источникЗначения");
+        ЗакончитьСобытия();
+        if (компонент.источник != null && !компонент.источник.выбран && компонент.объект != null && !string.IsNullOrEmpty(компонент.поле))
         {
-            List<string> списком = ВыводЗначения.Варианты(компонент.объект, true).Select(в => в.название).ToList();
-            string уже = компонент.поле;
-            // Выбранное раньше поле не стирается, даже если его нет в списке (унаследованное или пропавшее)
-            if (!string.IsNullOrEmpty(уже) && !списком.Contains(уже)) списком.Add(уже);
-            string[] варианты = списком.ToArray();
-            int выбранный = Array.IndexOf(варианты, (string)компонент.поле);
-
-            if (варианты.Length == 0)
+            Текст("Используется старая привязка. Выберите источник заново или перенесите её.", MessageType.Info);
+            var варианты = Событие.ВариантыЧтения(компонент.объект).Where(в => в.название == (string)компонент.поле).ToList();
+            if (варианты.Count == 1 && GUILayout.Button("Перенести старую привязку"))
             {
-                Текст("У этого объекта нет полей, которые можно показать", MessageType.Warning);
-            }
-            else
-            {
-                GUIContent[] пункты = new[] { new GUIContent("Не выбрано") }.Concat(варианты.Select(в => new GUIContent(в))).ToArray();
-                Поле("Поле", x => x.поле, (title, value) =>
+                foreach (var выбранный in components)
                 {
-                    int новый = EditorGUILayout.Popup(title, выбранный + 1, пункты);
-                    return новый == 0 ? "" : варианты[новый - 1];
-                });
-
-                if (выбранный < 0)
-                {
-                    Текст("Выберите, какое поле показывать", MessageType.Warning);
+                    if (выбранный.объект == null) continue;
+                    var совпадения = Событие.ВариантыЧтения(выбранный.объект).Where(в => в.название == (string)выбранный.поле).ToList();
+                    if (совпадения.Count != 1) continue;
+                    Undo.RecordObject(выбранный, "Перенести источник");
+                    выбранный.источник?.Выбрать(совпадения[0]);
+                    EditorUtility.SetDirty(выбранный);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(выбранный);
                 }
             }
         }
-        else
-        {
-            Отметить(nameof(ВыводЗначения.поле));
-        }
 
         Пробел();
+        MemberInfo член = компонент.источник?.НайтиЧлен();
+        Type тип = член is PropertyInfo п ? п.PropertyType : (член as FieldInfo)?.FieldType;
+        if (ИсточникЗначения.ЧисловойТип(член))
+        {
+            Поле("Формат числа", x => x.формат, (title, value) => (ФорматВыводаЗначения)EditorGUILayout.EnumPopup(title, value));
+            if (компонент.формат == ФорматВыводаЗначения.ДваЗначения)
+            {
+                ОтобразитьСвойство("Второе число", "_второйИсточник");
+                Поле("Разделитель", x => x.разделитель, (title, value) => EditorGUILayout.TextField(title, value));
+            }
+            else Отметить(nameof(ВыводЗначения.второйИсточник), nameof(ВыводЗначения.разделитель));
+        }
+        else Отметить(nameof(ВыводЗначения.формат), nameof(ВыводЗначения.второйИсточник), nameof(ВыводЗначения.разделитель));
+        Поле("Текст", x => x.текст, (title, value) =>
+        {
+            Graphic новый = ПолеОбъекта<Graphic>(title, value, true);
+            return новый == null || ЗаписьТекста.Подходит(новый) ? новый : value;
+        });
+        Поле("Перед значением", x => x.текстДо, (title, value) => EditorGUILayout.TextField(title, value));
+        Поле("После значения", x => x.текстПосле, (title, value) => EditorGUILayout.TextField(title, value));
 
-        Поле("Текст", x => x.текст,
-            (title, value) => ПолеОбъекта<Graphic>(title, value, true));
-
-        Поле("Текст до", x => x.текстДо, (title, value) => EditorGUILayout.TextField(title, value));
-        Поле("Текст после", x => x.текстПосле, (title, value) => EditorGUILayout.TextField(title, value));
-        Поле("Знаков после запятой", x => x.знаковПослеЗапятой, (title, value) => EditorGUILayout.IntSlider(title, value, 0, 5));
-        Поле("Текст для «да»", x => x.текстДа, (title, value) => EditorGUILayout.TextField(title, value));
-        Поле("Текст для «нет»", x => x.текстНет, (title, value) => EditorGUILayout.TextField(title, value));
+        if (тип == typeof(bool) || тип == typeof(Флажок))
+        {
+            Поле("Когда да", x => x.текстДа, (title, value) => EditorGUILayout.TextField(title, value));
+            Поле("Когда нет", x => x.текстНет, (title, value) => EditorGUILayout.TextField(title, value));
+        }
+        else Отметить(nameof(ВыводЗначения.текстДа), nameof(ВыводЗначения.текстНет));
+        if (тип == typeof(float) || тип == typeof(double) || тип == typeof(Дробное) || тип == typeof(Vector2) || тип == typeof(Vector3)
+            || компонент.формат == ФорматВыводаЗначения.Проценты)
+            Поле("Знаков после запятой", x => x.знаковПослеЗапятой, (title, value) => EditorGUILayout.IntSlider(title, value, 0, 5));
+        else Отметить(nameof(ВыводЗначения.знаковПослеЗапятой));
+        if (компонент.текст != null && !ЗаписьТекста.Подходит(компонент.текст))
+            Текст("Выберите текст Unity или TextMeshPro.", MessageType.Warning);
 
         if (Application.isPlaying)
         {

@@ -1,5 +1,9 @@
 ﻿using UnityEngine;
 
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
 /// <summary>
 /// Тело персонажа для вида от первого лица: голова прячется, чтобы камера не смотрела изнутри неё, а остальное тело видно,
 /// если посмотреть вниз. Ставится на модель человека (Humanoid) внутри Игрока
@@ -36,3 +40,18 @@ public class ТелоОтПервогоЛица : Компонент
         if (голова != null) голова.localScale = исходныйРазмер;
     }
 }
+
+#if UNITY_EDITOR
+[CustomEditor(typeof(ТелоОтПервогоЛица))]
+[CanEditMultipleObjects]
+internal class ТелоОтПервогоЛицаEditor : Editor
+{
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("_прятатьГолову"),
+            new GUIContent("Прятать голову", "Скрывает голову и волосы, чтобы они не закрывали вид от первого лица."));
+        serializedObject.ApplyModifiedProperties();
+    }
+}
+#endif
