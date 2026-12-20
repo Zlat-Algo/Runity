@@ -1,11 +1,13 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -36,6 +38,7 @@ public static class ГуманоидныеКлипы
 internal sealed class ПредпросмотрПозы : IDisposable
 {
     readonly Dictionary<Transform, Transform> кости = new();
+    readonly Dictionary<Material, Material> материалы = new();
     readonly List<(Transform кость, Vector3 pos, Quaternion rot, Vector3 scale)> покой = new();
     readonly Animator источник;
     readonly Animator аниматор;
@@ -44,6 +47,7 @@ internal sealed class ПредпросмотрПозы : IDisposable
     readonly Vector3 масштаб;
     PlayableGraph граф;
     AnimationClipPlayable клип;
+    AnimationClip копияКлипа;
     HumanPoseHandler поза;
     public Transform Корень => аниматор.transform;
     public Transform Кость(HumanBodyBones часть)
@@ -75,7 +79,7 @@ internal sealed class ПредпросмотрПозы : IDisposable
             {
                 var r = copy.gameObject.AddComponent<SkinnedMeshRenderer>();
                 r.sharedMesh = skin.sharedMesh;
-                r.sharedMaterials = skin.sharedMaterials;
+                r.sharedMaterials = МатериалыПросмотра(skin.sharedMaterials);
                 Transform[] sourceBones = skin.bones, bones = new Transform[sourceBones.Length];
                 for (int i = 0; i < bones.Length; i++)
                     if (sourceBones[i] != null && кости.TryGetValue(sourceBones[i], out Transform b)) bones[i] = b;
@@ -91,13 +95,67 @@ internal sealed class ПредпросмотрПозы : IDisposable
             {
                 copy.gameObject.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
                 var r = copy.gameObject.AddComponent<MeshRenderer>();
-                r.sharedMaterials = meshRenderer.sharedMaterials;
+                r.sharedMaterials = МатериалыПросмотра(meshRenderer.sharedMaterials);
                 r.enabled = meshRenderer.enabled;
             }
         }
         foreach (Transform copy in кости.Values)
             if (copy != root) покой.Add((copy, copy.localPosition, copy.localRotation, copy.localScale));
         поза = new HumanPoseHandler(источник.avatar, root);
+    }
+
+    // Материалы копии адаптируются к активному рендереру. Ассеты материалов остаются неизменными.
+    Material[] МатериалыПросмотра(Material[] source)
+    {
+        bool srp = GraphicsSettings.currentRenderPipeline != null;
+        var result = new Material[source.Length];
+        for (int i = 0; i < source.Length; i++)
+        {
+            Material m = source[i]; result[i] = m;
+            if (m == null || m.shader == null) continue;
+            string shader = m.shader.name;
+            bool convert = !srp && shader.StartsWith("Universal Render Pipeline/", StringComparison.Ordinal) ||
+                srp && shader == "Standard" && GraphicsSettings.currentRenderPipeline.GetType().Name.Contains("Universal");
+            if (!материалы.TryGetValue(m, out Material copy))
+            {
+                Shader target = convert ? Shader.Find(srp ? "Universal Render Pipeline/Lit" : "Standard") : null;
+                copy = new Material(m);
+                copy.hideFlags = HideFlags.HideAndDontSave; copy.name = m.name + " (просмотр)";
+                материалы.Add(m, copy);
+                result[i] = copy;
+                if (target == null) continue;
+                // HasProperty и чтение параметров могут запускать проверку материала Unity.
+                // Выполняем их на копии, чтобы Unity не меняла сериализованный исходник.
+                string from = copy.HasProperty("_BaseMap") ? "_BaseMap" : "_MainTex";
+                string to = srp ? "_BaseMap" : "_MainTex";
+                bool hasTexture = copy.HasProperty(from);
+                Texture texture = hasTexture ? copy.GetTexture(from) : null;
+                Vector2 scale = hasTexture ? copy.GetTextureScale(from) : Vector2.one;
+                Vector2 offset = hasTexture ? copy.GetTextureOffset(from) : Vector2.zero;
+                string color = copy.HasProperty("_BaseColor") ? "_BaseColor" : "_Color";
+                bool hasColor = copy.HasProperty(color), hasMetal = copy.HasProperty("_Metallic");
+                Color tint = hasColor ? copy.GetColor(color) : Color.white;
+                float metal = hasMetal ? copy.GetFloat("_Metallic") : 0;
+                string smooth = copy.HasProperty("_Smoothness") ? "_Smoothness" : "_Glossiness";
+                bool hasSmooth = copy.HasProperty(smooth);
+                float gloss = hasSmooth ? copy.GetFloat(smooth) : 0;
+                Texture normal = copy.HasProperty("_BumpMap") ? copy.GetTexture("_BumpMap") : null;
+                copy.shader = target;
+                if (hasTexture && copy.HasProperty(to))
+                {
+                    copy.SetTexture(to, texture); copy.SetTextureScale(to, scale); copy.SetTextureOffset(to, offset);
+                }
+                if (hasColor) copy.SetColor(srp ? "_BaseColor" : "_Color", tint);
+                if (hasMetal) copy.SetFloat("_Metallic", metal);
+                if (hasSmooth) copy.SetFloat(srp ? "_Smoothness" : "_Glossiness", gloss);
+                if (normal != null)
+                {
+                    copy.SetTexture("_BumpMap", normal); copy.EnableKeyword("_NORMALMAP");
+                }
+            }
+            result[i] = copy;
+        }
+        return result;
     }
 
     Transform Копировать(Transform original, Transform parent)
@@ -119,10 +177,23 @@ internal sealed class ПредпросмотрПозы : IDisposable
     public void УстановитьКлип(AnimationClip source)
     {
         if (граф.IsValid()) граф.Destroy();
+        if (копияКлипа != null) { Object.DestroyImmediate(копияКлипа); копияКлипа = null; }
         if (source == null) return;
+        // В предпросмотре оставляем траекторию в позе, чтобы видеть движение относительно неподвижной копии.
+        копияКлипа = Object.Instantiate(source);
+        копияКлипа.hideFlags = HideFlags.HideAndDontSave;
+        var settings = AnimationUtility.GetAnimationClipSettings(копияКлипа);
+        settings.loopTime = false;
+        settings.loopBlendOrientation = true;
+        settings.loopBlendPositionY = true;
+        settings.loopBlendPositionXZ = true;
+        settings.keepOriginalOrientation = true;
+        settings.keepOriginalPositionY = true;
+        settings.keepOriginalPositionXZ = true;
+        AnimationUtility.SetAnimationClipSettings(копияКлипа, settings);
         граф = PlayableGraph.Create("Runity: предпросмотр позы");
         граф.SetTimeUpdateMode(DirectorUpdateMode.Manual);
-        клип = AnimationClipPlayable.Create(граф, source);
+        клип = AnimationClipPlayable.Create(граф, копияКлипа);
         клип.SetApplyFootIK(false);
         клип.SetApplyPlayableIK(false);
         клип.SetSpeed(0);
@@ -152,283 +223,83 @@ internal sealed class ПредпросмотрПозы : IDisposable
 
     public float[] Мышцы()
     {
+        HumanPose p = ПолнаяПоза();
+        return (float[])p.muscles.Clone();
+    }
+
+    public HumanPose ПолнаяПоза()
+    {
         HumanPose p = new HumanPose();
         поза.GetHumanPose(ref p);
-        return (float[])p.muscles.Clone();
+        return p;
+    }
+
+    public void Применить(ref HumanPose p) => поза.SetHumanPose(ref p);
+    public float МасштабЧеловека => аниматор.humanScale;
+
+    static Vector3 ОшибкаПоворота(Quaternion q)
+    {
+        q.ToAngleAxis(out float angle, out Vector3 axis);
+        if (angle > 180) angle -= 360;
+        return Mathf.Abs(angle) < .00001f ? Vector3.zero : axis * (angle * Mathf.Deg2Rad);
+    }
+
+    // Подбираем мышцы выбранной кости по её повороту. Прямой поворот Transform
+    // частично меняет центр массы при чтении HumanPose и даёт другой результат после запекания.
+    public void ПовернутьКость(HumanBodyBones bone, Quaternion target)
+    {
+        Transform t = Кость(bone), root = Корень;
+        if (t == null) return;
+        int[] muscles = Enumerable.Range(0, 3).Select(i => HumanTrait.MuscleFromBone((int)bone, i)).Where(i => i >= 0).ToArray();
+        if (muscles.Length == 0) return;
+        HumanPose p = ПолнаяПоза();
+        p.bodyPosition = Quaternion.Inverse(root.rotation) * (p.bodyPosition - root.position / Mathf.Max(.00001f, МасштабЧеловека));
+        p.bodyRotation = Quaternion.Inverse(root.rotation) * p.bodyRotation;
+        const float h = .01f;
+        var jacobian = new Vector3[muscles.Length];
+        for (int iteration = 0; iteration < 8; iteration++)
+        {
+            поза.SetHumanPose(ref p);
+            Quaternion current = t.rotation;
+            Vector3 error = ОшибкаПоворота(target * Quaternion.Inverse(current));
+            if (error.sqrMagnitude < .000001f) break;
+            Vector3 c0 = Vector3.right * .002f, c1 = Vector3.up * .002f, c2 = Vector3.forward * .002f;
+            for (int i = 0; i < muscles.Length; i++)
+            {
+                int m = muscles[i]; float value = p.muscles[m];
+                p.muscles[m] = value + h; поза.SetHumanPose(ref p);
+                Vector3 j = ОшибкаПоворота(t.rotation * Quaternion.Inverse(current)) / h;
+                p.muscles[m] = value; jacobian[i] = j;
+                c0 += j * j.x; c1 += j * j.y; c2 += j * j.z;
+            }
+            float det = Vector3.Dot(c0, Vector3.Cross(c1, c2));
+            if (Mathf.Abs(det) < .00000001f) break;
+            Vector3 y = new Vector3(Vector3.Dot(error, Vector3.Cross(c1,c2)),
+                Vector3.Dot(c0, Vector3.Cross(error,c2)), Vector3.Dot(c0, Vector3.Cross(c1,error))) / det;
+            for (int i = 0; i < muscles.Length; i++)
+            {
+                int m = muscles[i];
+                p.muscles[m] = Mathf.Clamp(p.muscles[m] + Mathf.Clamp(Vector3.Dot(jacobian[i], y), -.5f, .5f), -1.5f, 1.5f);
+            }
+        }
+        поза.SetHumanPose(ref p);
     }
 
     public void Dispose()
     {
         if (граф.IsValid()) граф.Destroy();
+        if (копияКлипа != null) Object.DestroyImmediate(копияКлипа);
         поза?.Dispose();
         if (аниматор != null) Object.DestroyImmediate(аниматор.gameObject);
+        foreach (Material m in материалы.Values) if (m != null) Object.DestroyImmediate(m);
+        материалы.Clear();
     }
 }
 
-public sealed class РедакторПозГуманоидов : EditorWindow
+// Старое имя окна сохранено для вызовов из пользовательского кода.
+public sealed class РедакторПозГуманоидов : РедакторАнимацийГуманоидов
 {
-    struct Цель
-    {
-        public bool включена;
-        public Vector3 позиция, подсказка;
-        public Quaternion поворот;
-    }
-    sealed class Ключ
-    {
-        public float время;
-        public float[] мышцы;
-    }
-    static readonly (HumanBodyBones начало, HumanBodyBones середина, HumanBodyBones конец, string имя)[] конечности =
-    {
-        (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, "Левая кисть"),
-        (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, "Правая кисть"),
-        (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, "Левая стопа"),
-        (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, "Правая стопа")
-    };
-    [SerializeField] Animator гуманоид;
-    [SerializeField] AnimationClip исходный;
-    [SerializeField] GameObject предмет;
-    [SerializeField] HumanBodyBones часть = HumanBodyBones.RightHand;
-    [SerializeField] float время, отступ = 1.5f;
-    [SerializeField] int выбранная;
-    [SerializeField] bool показыватьКости, показыватьПодсказку = true, вращать = true, сохранитьМир = true;
-    [SerializeField] string поиск = "";
-    readonly Цель[] цели = new Цель[4];
-    readonly List<Ключ> ключи = new();
-    ПредпросмотрПозы preview;
-    Vector2 прокрутка;
-    bool обновить;
-
     [MenuItem("Window/Runity/Редактор поз гуманоидов")]
-    public static void Открыть() => GetWindow<РедакторПозГуманоидов>("Позы гуманоидов");
-
-    void OnEnable()
-    {
-        SceneView.duringSceneGui += ВесьСцены;
-        AssemblyReloadEvents.beforeAssemblyReload += ЗакрытьПредпросмотр;
-        EditorSceneManager.sceneSaving += ПередСохранением;
-        EditorApplication.playModeStateChanged += РежимИгры;
-        обновить = true;
-    }
-
-    void OnDisable()
-    {
-        SceneView.duringSceneGui -= ВесьСцены;
-        AssemblyReloadEvents.beforeAssemblyReload -= ЗакрытьПредпросмотр;
-        EditorSceneManager.sceneSaving -= ПередСохранением;
-        EditorApplication.playModeStateChanged -= РежимИгры;
-        ЗакрытьПредпросмотр();
-    }
-
-    void ПередСохранением(Scene _, string __) => ЗакрытьПредпросмотр();
-    void РежимИгры(PlayModeStateChange _) { ЗакрытьПредпросмотр(); Repaint(); }
-    void ЗакрытьПредпросмотр() { preview?.Dispose(); preview = null; обновить = true; SceneView.RepaintAll(); }
-    bool Подходит => гуманоид != null && !EditorUtility.IsPersistent(гуманоид) &&
-        гуманоид.gameObject.scene.IsValid() && гуманоид.avatar != null && гуманоид.avatar.isValid && гуманоид.avatar.isHuman;
-
-    void Сбросить()
-    {
-        ЗакрытьПредпросмотр();
-        Array.Clear(цели, 0, цели.Length);
-        ключи.Clear();
-        время = 0;
-    }
-
-    void ОбеспечитьПредпросмотр()
-    {
-        if (!Подходит || EditorApplication.isPlayingOrWillChangePlaymode)
-        {
-            if (preview != null) ЗакрытьПредпросмотр();
-            return;
-        }
-        if (preview == null)
-        {
-            preview = new ПредпросмотрПозы(гуманоид, отступ);
-            preview.УстановитьКлип(исходный);
-            обновить = true;
-        }
-        if (!обновить) return;
-        preview.Сэмплировать(время);
-        Transform root = preview.Корень;
-        foreach (int i in new[] { 0, 1, 2, 3 })
-        {
-            if (!цели[i].включена) continue;
-            var limb = конечности[i];
-            ГуманоиднаяИК.Решить(preview.Кость(limb.начало), preview.Кость(limb.середина), preview.Кость(limb.конец),
-                root.TransformPoint(цели[i].позиция), root.TransformPoint(цели[i].подсказка), root.rotation * цели[i].поворот);
-        }
-        обновить = false;
-        SceneView.RepaintAll();
-    }
-
-    void УстановитьЦель(int i)
-    {
-        if (preview == null) return;
-        // Берём исходную позу, чтобы повторное включение не накапливало решение.
-        preview.Сэмплировать(время);
-        var limb = конечности[i];
-        Transform a = preview.Кость(limb.начало), b = preview.Кость(limb.середина), c = preview.Кость(limb.конец);
-        if (a == null || b == null || c == null) { цели[i] = default; обновить = true; return; }
-        Transform root = preview.Корень;
-        Vector3 axis = (c.position - a.position).normalized;
-        Vector3 side = Vector3.ProjectOnPlane(b.position - a.position, axis);
-        if (side.sqrMagnitude < 0.000001f) side = root.forward;
-        цели[i] = new Цель { включена = true, позиция = root.InverseTransformPoint(c.position),
-            подсказка = root.InverseTransformPoint(b.position + side.normalized * Vector3.Distance(a.position, b.position)),
-            поворот = Quaternion.Inverse(root.rotation) * c.rotation };
-        обновить = true;
-    }
-
-    void OnGUI()
-    {
-        EditorGUILayout.LabelField("Предпросмотр позы", EditorStyles.boldLabel);
-        EditorGUI.BeginChangeCheck();
-        Animator новый = (Animator)EditorGUILayout.ObjectField("Гуманоид", гуманоид, typeof(Animator), true);
-        AnimationClip новыйКлип = (AnimationClip)EditorGUILayout.ObjectField("Исходный клип", исходный, typeof(AnimationClip), false);
-        if (EditorGUI.EndChangeCheck())
-        {
-            if (ключи.Count == 0 || EditorUtility.DisplayDialog("Сменить источник", "Ключи текущей сессии будут очищены.", "Сменить", "Отмена"))
-            { Сбросить(); гуманоид = новый; исходный = новыйКлип; }
-        }
-        if (GUILayout.Button("Взять Animator из выделения"))
-        {
-            Animator найден = Selection.activeGameObject != null ? Selection.activeGameObject.GetComponentInParent<Animator>() : null;
-            if (найден != null && (ключи.Count == 0 || EditorUtility.DisplayDialog("Сменить гуманоид", "Ключи сессии будут очищены.", "Сменить", "Отмена")))
-            { Сбросить(); гуманоид = найден; }
-        }
-        if (!Подходит) EditorGUILayout.HelpBox("Выберите Animator с действительным Humanoid Avatar в сцене.", MessageType.Info);
-        if (исходный != null && !исходный.humanMotion)
-            EditorGUILayout.HelpBox("Для точного предпросмотра выберите Humanoid-клип.", MessageType.Warning);
-        if (Подходит && !EditorApplication.isPlayingOrWillChangePlaymode)
-        {
-            float новыйОтступ = EditorGUILayout.FloatField("Отступ копии", отступ);
-            if (!Mathf.Approximately(новыйОтступ, отступ)) { отступ = новыйОтступ; ЗакрытьПредпросмотр(); }
-            float max = исходный != null ? Mathf.Max(0.001f, исходный.length) : 1;
-            float t = EditorGUILayout.Slider("Время (с)", время, 0, max);
-            if (t != время) { время = t; обновить = true; }
-            ОбеспечитьПредпросмотр();
-            string[] имена = Array.ConvertAll(конечности, x => x.имя);
-            выбранная = EditorGUILayout.Popup("Конечность", Mathf.Clamp(выбранная, 0, 3), имена);
-            bool on = EditorGUILayout.Toggle("Использовать цель", цели[выбранная].включена);
-            if (on != цели[выбранная].включена)
-            {
-                if (on) УстановитьЦель(выбранная);
-                else { цели[выбранная].включена = false; обновить = true; }
-            }
-            using (new EditorGUI.DisabledScope(!цели[выбранная].включена))
-            {
-                if (GUILayout.Button("Вернуть цель к исходной позе")) УстановитьЦель(выбранная);
-                показыватьПодсказку = EditorGUILayout.Toggle("Перемещать локоть / колено", показыватьПодсказку);
-                вращать = EditorGUILayout.Toggle("Поворачивать кисть / стопу", вращать);
-            }
-            EditorGUILayout.HelpBox("В окне Scene перемещайте ручки на копии персонажа. Жёлтая ручка задаёт направление локтя или колена.", MessageType.Info);
-            if (GUILayout.Button("Записать позу в ключ") && preview != null)
-            {
-                обновить = true; ОбеспечитьПредпросмотр();
-                float[] muscles = preview.Мышцы();
-                Ключ key = ключи.Find(k => Mathf.Abs(k.время - время) < 0.0001f);
-                if (key == null) { key = new Ключ(); ключи.Add(key); }
-                key.время = время; key.мышцы = muscles;
-                ключи.Sort((a, b) => a.время.CompareTo(b.время));
-            }
-            for (int i = 0; i < ключи.Count; i++)
-            {
-                EditorGUILayout.BeginHorizontal();
-                if (GUILayout.Button("Ключ " + ключи[i].время.ToString("0.000") + " с")) { время = ключи[i].время; обновить = true; }
-                if (GUILayout.Button("Удалить", GUILayout.Width(70))) { ключи.RemoveAt(i); i--; }
-                EditorGUILayout.EndHorizontal();
-            }
-            using (new EditorGUI.DisabledScope(ключи.Count == 0))
-                if (GUILayout.Button("Сохранить новый Humanoid-клип")) СохранитьКлип();
-            EditorGUILayout.HelpBox("Прототип сохраняет ключи мышц в новый клип. Исходные события, перемещение корня и дополнительные кривые в экспорт не входят.", MessageType.None);
-        }
-        показыватьКости = EditorGUILayout.Foldout(показыватьКости, "Кости и крепления", true);
-        if (показыватьКости) НарисоватьКости();
-    }
-
-    void НарисоватьКости()
-    {
-        if (!Подходит) { EditorGUILayout.HelpBox("Сначала выберите гуманоид в сцене.", MessageType.Info); return; }
-        предмет = (GameObject)EditorGUILayout.ObjectField("Предмет", предмет, typeof(GameObject), true);
-        сохранитьМир = EditorGUILayout.Toggle("Сохранить мировое положение", сохранитьМир);
-        поиск = EditorGUILayout.TextField("Поиск части тела", поиск);
-        прокрутка = EditorGUILayout.BeginScrollView(прокрутка, GUILayout.MaxHeight(180));
-        foreach (HumanBodyBones bone in ГуманоидныеКости.Все)
-        {
-            string имя = ГуманоидныеКости.Название(bone);
-            if (поиск.Length > 0 && имя.IndexOf(поиск, StringComparison.OrdinalIgnoreCase) < 0) continue;
-            Transform t = ГуманоидныеКости.Найти(гуманоид, bone);
-            if (t == null) continue;
-            EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Toggle(часть == bone, имя, "Button")) часть = bone;
-            if (GUILayout.Button("Выбрать", GUILayout.Width(70))) Selection.activeTransform = t;
-            EditorGUILayout.EndHorizontal();
-        }
-        EditorGUILayout.EndScrollView();
-        Transform цель = ГуманоидныеКости.Найти(гуманоид, часть);
-        using (new EditorGUI.DisabledScope(предмет == null || EditorUtility.IsPersistent(предмет) || цель == null ||
-            цель == (предмет != null ? предмет.transform : null) || (предмет != null && цель != null && цель.IsChildOf(предмет.transform))))
-        {
-            if (GUILayout.Button("Прикрепить предмет к выбранной части"))
-            {
-                Transform item = предмет.transform;
-                Vector3 pos = сохранитьМир ? цель.InverseTransformPoint(item.position) : Vector3.zero;
-                Quaternion rot = сохранитьМир ? Quaternion.Inverse(цель.rotation) * item.rotation : Quaternion.identity;
-                var binding = предмет.GetComponent<КреплениеКГуманоиду>();
-                if (binding == null) binding = Undo.AddComponent<КреплениеКГуманоиду>(предмет);
-                Undo.RecordObject(binding, "Крепление к гуманоиду");
-                binding.гуманоид = гуманоид; binding.часть = часть; binding.смещение = pos; binding.поворот = rot.eulerAngles;
-                Undo.SetTransformParent(item, цель, "Крепление к гуманоиду");
-                Undo.RecordObject(item, "Смещение крепления");
-                binding.Прикрепить();
-                PrefabUtility.RecordPrefabInstancePropertyModifications(binding);
-                PrefabUtility.RecordPrefabInstancePropertyModifications(item);
-            }
-        }
-    }
-
-    void ВесьСцены(SceneView view)
-    {
-        if (preview == null || !Подходит || EditorApplication.isPlayingOrWillChangePlaymode) return;
-        ОбеспечитьПредпросмотр();
-        if (!цели[выбранная].включена) return;
-        Transform root = preview.Корень;
-        Цель goal = цели[выбранная];
-        Vector3 p = root.TransformPoint(goal.позиция);
-        Quaternion q = root.rotation * goal.поворот;
-        EditorGUI.BeginChangeCheck();
-        p = Handles.PositionHandle(p, Tools.pivotRotation == PivotRotation.Local ? q : Quaternion.identity);
-        if (вращать) q = Handles.RotationHandle(q, p);
-        Vector3 pole = root.TransformPoint(goal.подсказка);
-        if (показыватьПодсказку)
-        {
-            Handles.color = Color.yellow;
-            pole = Handles.PositionHandle(pole, root.rotation);
-        }
-        if (EditorGUI.EndChangeCheck())
-        {
-            goal.позиция = root.InverseTransformPoint(p);
-            goal.поворот = Quaternion.Inverse(root.rotation) * q;
-            goal.подсказка = root.InverseTransformPoint(pole);
-            цели[выбранная] = goal;
-            обновить = true; Repaint(); SceneView.RepaintAll();
-        }
-    }
-
-    void СохранитьКлип()
-    {
-        string path = EditorUtility.SaveFilePanelInProject("Сохранить клип поз", "Поза гуманоидов", "anim", "Выберите новый файл");
-        if (string.IsNullOrEmpty(path)) return;
-        if (AssetDatabase.LoadMainAssetAtPath(path) != null)
-        { EditorUtility.DisplayDialog("Файл существует", "Выберите новое имя, чтобы сохранить исходные данные.", "ОК"); return; }
-        var times = new float[ключи.Count];
-        var poses = new float[ключи.Count][];
-        for (int i = 0; i < ключи.Count; i++) { times[i] = ключи[i].время; poses[i] = ключи[i].мышцы; }
-        var result = ГуманоидныеКлипы.СоздатьИзМышц(System.IO.Path.GetFileNameWithoutExtension(path),
-            исходный != null ? исходный.frameRate : 30, times, poses);
-        AssetDatabase.CreateAsset(result, path);
-        AssetDatabase.SaveAssets();
-        Selection.activeObject = result;
-    }
+    public new static void Открыть() => РедакторАнимацийГуманоидов.Открыть();
 }
 #endif
