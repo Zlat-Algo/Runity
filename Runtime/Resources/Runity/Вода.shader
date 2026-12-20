@@ -12,6 +12,10 @@ Shader "Runity/Вода"
         [HideInInspector] _WaveSpeed ("Скорость волн", Float) = 1
         [HideInInspector] _BoatCount ("Число лодок", Float) = 0
         [HideInInspector] _PreviewTime ("Время предпросмотра", Float) = -1
+        [HideInInspector] _SurfaceTime ("Время поверхности", Float) = -1
+        [HideInInspector] _SurfaceY ("Уровень воды", Float) = 0
+        [HideInInspector] _GpuWaves ("Деформация поверхности", Float) = 0
+        [HideInInspector] _WaveCount ("Число волн", Float) = 0
     }
     SubShader
     {
@@ -41,9 +45,16 @@ Shader "Runity/Вода"
                 float _WaveSpeed;
                 float _BoatCount;
                 float _PreviewTime;
+                float _SurfaceTime;
+                float _SurfaceY;
+                float _GpuWaves;
+                float _WaveCount;
             CBUFFER_END
             float4x4 _BoatMatrices[8];
             float4 _BoatBounds[8];
+            float4 _BoatMaskTypes[8];
+            float4 _WaveData[7];
+            float4 _WaveMotion[7];
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct Varyings
             {
@@ -52,12 +63,39 @@ Shader "Runity/Вода"
                 half3 normalWS : TEXCOORD1;
                 half fog : TEXCOORD2;
             };
+            float SurfaceTime()
+            {
+                return _SurfaceTime >= 0 ? _SurfaceTime : (_PreviewTime >= 0 ? _PreviewTime : _Time.y);
+            }
+
+            float WavePhase(int i, float2 p, float time)
+            {
+                float4 w = _WaveData[i];
+                return dot(w.xy, p) * w.z - time * _WaveMotion[i].x + _WaveMotion[i].y;
+            }
+
             Varyings vert(Attributes input)
             {
                 Varyings output;
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                if (_GpuWaves > 0.5)
+                {
+                    float time = SurfaceTime();
+                    float2 p = output.positionWS.xz - _Flow.xy * time;
+                    float dist = distance(output.positionWS.xz, _WorldSpaceCameraPos.xz);
+                    float height = 0;
+                    [unroll] for (int i = 0; i < 7; i++)
+                    {
+                        if (i >= (int)_WaveCount) break;
+                        float4 w = _WaveData[i];
+                        // На дальних участках крупные ячейки сетки используют плавное затухание.
+                        float fade = 1 - smoothstep(18, 50, dist * w.z);
+                        height += w.w * cos(WavePhase(i, p, time)) * fade;
+                    }
+                    output.positionWS.y = _SurfaceY + height;
+                }
                 output.positionCS = TransformWorldToHClip(output.positionWS);
-                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                output.normalWS = _GpuWaves > 0.5 ? half3(0, 1, 0) : TransformObjectToWorldNormal(input.normalOS);
                 output.fog = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
@@ -77,6 +115,28 @@ Shader "Runity/Вода"
                             lerp(HashWater(cell + float2(0, 1)), HashWater(cell + 1), f.x), f.y);
             }
 
+            // Значение шума и его производные по двум координатам.
+            float3 NoiseGradient(float2 p)
+            {
+                float2 cell = floor(p);
+                float2 f = frac(p);
+                float2 u = f * f * (3 - 2 * f);
+                float2 du = 6 * f * (1 - f);
+                float a = HashWater(cell);
+                float b = HashWater(cell + float2(1, 0));
+                float c = HashWater(cell + float2(0, 1));
+                float d = HashWater(cell + 1);
+                float value = lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+                return float3(value, lerp(b - a, d - c, u.y) * du.x,
+                    (lerp(c, d, u.x) - lerp(a, b, u.x)) * du.y);
+            }
+
+            float FilterNoise(float2 p)
+            {
+                float2 footprint = fwidth(p);
+                return 1 - smoothstep(0.35, 1.3, max(footprint.x, footprint.y));
+            }
+
             // Сечение стандартного корпуса в локальных координатах лодки.
             float3 BoatSection(float z)
             {
@@ -93,6 +153,11 @@ Shader "Runity/Вода"
                     float2 delta = positionWS.xz - _BoatBounds[i].xz;
                     if (dot(delta, delta) > _BoatBounds[i].w) continue;
                     float3 p = mul(_BoatMatrices[i], float4(positionWS, 1)).xyz;
+                    if (_BoatMaskTypes[i].x > 0.5)
+                    {
+                        if (all(abs(p) < 0.5)) clip(-1);
+                        continue;
+                    }
                     if (p.z < -2.4 || p.z > 2.55) continue;
                     float3 section = BoatSection(p.z);
                     if (p.y < section.z || p.y > section.y) continue;
@@ -105,26 +170,38 @@ Shader "Runity/Вода"
             half4 frag(Varyings input, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 ClipBoats(input.positionWS);
-                float time = _PreviewTime >= 0 ? _PreviewTime : _Time.y;
-                float t = time * _WaveSpeed;
+                float time = SurfaceTime();
                 float2 direction = _WaveDirection.xy;
                 direction = dot(direction, direction) > 0.0001 ? normalize(direction) : float2(1, 0);
                 float2 across = float2(-direction.y, direction.x);
                 float2 world = input.positionWS.xz - _Flow.xy * time;
                 float2 p = float2(dot(world, direction), dot(world, across));
-                float broad = NoiseWater(p * 0.19 + float2(0.08, -0.05) * t);
-                float middle = NoiseWater(p.yx * 0.63 + float2(-0.16, 0.09) * t);
-                float fine = NoiseWater(p * 1.91 + float2(0.22, 0.14) * t);
-                p += float2(broad - 0.5, middle - 0.5) * (0.3 + _Detail * 0.7);
-                float a = dot(p, float2(2.7, 1.4)) + t * 0.8;
-                float b = dot(p, float2(-1.6, 4.1)) - t * 1.1 + sin(a * 0.37);
-                float c = dot(p, float2(5.3, -3.2)) + t * 1.5;
-                float2 ripple = float2(2.7, 1.4) * cos(a) * 0.10
-                              + float2(-1.6, 4.1) * cos(b) * 0.045
-                              + float2(5.3, -3.2) * cos(c) * 0.025;
-                float2 worldRipple = direction * ripple.x + across * ripple.y;
-                half detail = _Detail * _WaveStrength * saturate(abs(input.normalWS.y));
-                half3 normal = normalize(input.normalWS + half3(-worldRipple.x, 0, -worldRipple.y) * detail);
+                float2 slope = 0;
+                [unroll] for (int i = 0; i < 7; i++)
+                {
+                    if (i >= (int)_WaveCount) break;
+                    float4 w = _WaveData[i];
+                    float phase = WavePhase(i, world, time);
+                    float filtered = 1 - smoothstep(0.35, 1.3, fwidth(phase));
+                    slope -= w.xy * (w.w * w.z * sin(phase) * filtered);
+                }
+
+                // Независимые масштабы шума дают нерегулярную рябь. Фильтр
+                // подавляет детали меньше пикселя при взгляде вдаль.
+                float3 broad = NoiseGradient(p * 0.043 + float2(0.013, -0.009) * time);
+                float2 warped = p + (broad.x - 0.5) * 2.4;
+                float2 q1 = warped * float2(0.52, 0.87) + float2(0.09, -0.07) * time;
+                float2 q2 = float2(0.8 * warped.x - 0.6 * warped.y,
+                    0.6 * warped.x + 0.8 * warped.y) * 1.71 + float2(-0.15, 0.11) * time;
+                float2 q3 = warped.yx * 3.87 + float2(0.18, 0.13) * time;
+                float3 n1 = NoiseGradient(q1), n2 = NoiseGradient(q2), n3 = NoiseGradient(q3);
+                float2 g1 = n1.yz * float2(0.52, 0.87) * FilterNoise(q1);
+                float2 g2 = float2(0.8 * n2.y + 0.6 * n2.z, -0.6 * n2.y + 0.8 * n2.z)
+                    * 1.71 * FilterNoise(q2);
+                float2 g3 = n3.zy * 3.87 * FilterNoise(q3);
+                float2 detailSlope = (g1 * 0.23 + g2 * 0.065 + g3 * 0.021) * _Detail * _WaveStrength;
+                slope += direction * detailSlope.x + across * detailSlope.y;
+                half3 normal = normalize(input.normalWS + half3(-slope.x, 0, -slope.y) * saturate(input.normalWS.y));
                 normal *= IS_FRONT_VFACE(face, 1.0, -1.0);
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half fresnel = 0.02 + 0.98 * pow(1 - saturate(dot(normal, view)), 5);
@@ -132,13 +209,8 @@ Shader "Runity/Вода"
                 half3 halfway = SafeNormalize(light.direction + view);
                 half specular = pow(saturate(dot(normal, halfway)), lerp(12, 180, _Smoothness));
                 half3 color = lerp(_Color.rgb, _ShallowColor.rgb, fresnel * 0.75);
-                // Мягкие полосы ряби остаются видимыми и без прямого блика от солнца.
-                float phase = a + 0.85 * sin(b * 0.43) + 0.35 * sin(c * 0.27);
-                half rippleValue = 0.65 * sin(phase) + 0.25 * sin(b) + 0.10 * sin(c);
-                half crests = pow(saturate(0.5 + 0.5 * sin(phase)), 8)
-                            * (0.65 + 0.35 * sin(b * 0.72));
-                color *= 1 + (rippleValue * 0.28 + (fine - 0.5) * 0.12) * detail;
-                color = lerp(color, _ShallowColor.rgb, crests * detail * 0.55);
+                float broadFilter = FilterNoise(p * 0.043);
+                color *= 1 + (broad.x - 0.5) * 0.12 * broadFilter;
                 color += light.color * specular * (0.2 + _Smoothness * 0.8);
                 half3 reflection = GlossyEnvironmentReflection(reflect(-view, normal), input.positionWS, 1 - _Smoothness, 1);
                 color = lerp(color, reflection, fresnel * 0.65);
