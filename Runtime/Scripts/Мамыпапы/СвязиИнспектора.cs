@@ -15,6 +15,7 @@ internal static class СвязиИнспектора
         .Where(п => п.FieldType == typeof(OpCode))
         .Select(п => (OpCode)п.GetValue(null)).ToDictionary(к => unchecked((ushort)к.Value));
     static readonly Dictionary<(Type, string), MemberInfo[]> доступы = new();
+    static readonly Dictionary<(Type, string), FieldInfo[]> чтенияПолей = new();
     static readonly Dictionary<(Type, string, Type, string), bool> совпадения = new();
 
     internal static MemberInfo[] Доступы(Type тип, string имя)
@@ -68,12 +69,26 @@ internal static class СвязиИнспектора
 
     internal static bool СвоёПоле(Type тип, string видимое, string поле)
     {
-        if (Нормализовать(видимое) == Нормализовать(поле)) return true;
-        FieldInfo[] поля = Доступы(тип, видимое).OfType<FieldInfo>()
-            .Where(ф => ф.DeclaringType != null && ф.DeclaringType.IsAssignableFrom(тип)
-                && (ф.IsPublic || ф.IsDefined(typeof(SerializeField), true)) && !ф.IsNotSerialized).ToArray();
+        var ключ = (тип, видимое);
+        if (!чтенияПолей.TryGetValue(ключ, out FieldInfo[] поля))
+        {
+            var найденные = new List<MemberInfo>();
+            var свойство = тип.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+                .FirstOrDefault(п => п.Name == видимое && п.GetIndexParameters().Length == 0);
+            Прочитать(свойство?.GetGetMethod(true), найденные);
+            // Изменения в сеттере могут затрагивать другие настройки, как при задании массы.
+            поля = найденные.OfType<FieldInfo>()
+                .Where(ф => !ф.IsStatic && ф.DeclaringType != null && ф.DeclaringType.IsAssignableFrom(тип)
+                    && (ф.IsPublic || ф.IsDefined(typeof(SerializeField), true)) && !ф.IsNotSerialized).Distinct().ToArray();
+            чтенияПолей[ключ] = поля;
+        }
         // Если свойство использует несколько полей, их видимость задаёт сам инспектор.
-        return поля.Length == 1 && Нормализовать(поля[0].Name) == Нормализовать(поле);
+        if (поля.Length == 1) return Нормализовать(поля[0].Name) == Нормализовать(поле);
+        // Прямое сериализованное поле может быть показано без свойства-обёртки.
+        // При нескольких полях связь неоднозначна, поэтому ничего не скрываем.
+        bool естьСвойство = тип.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
+            .Any(п => Нормализовать(п.Name) == Нормализовать(видимое));
+        return поля.Length == 0 && !естьСвойство && Нормализовать(видимое) == Нормализовать(поле);
     }
 
     internal static bool НастройкаUnity(Type тип, string видимое, Type оригинал, string путь)

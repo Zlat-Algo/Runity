@@ -6,6 +6,9 @@ using UnityEditor;
 #endif
 using UnityEngine;
 
+/// <summary>Результат чтения источника значения.</summary>
+public enum СостояниеИсточника { НеВыбран, Недоступен, ОшибкаЧтения, ПустоеЗначение, Доступен }
+
 /// <summary>Поле или свойство конкретного компонента, значение которого можно читать.</summary>
 [Serializable]
 public sealed class ИсточникЗначения
@@ -22,6 +25,31 @@ public sealed class ИсточникЗначения
     public GameObject объект => _объект;
     public Component компонент => _компонент;
     public bool выбран => !string.IsNullOrEmpty(_сигнатура);
+    /// <summary>Разрешено ли выбирать только числовые значения.</summary>
+    public bool толькоЧисло => _толькоЧисло;
+
+    /// <summary>Выбирает читаемое поле или свойство конкретного компонента. При ошибке прежний выбор сохраняется.</summary>
+    public void Назначить(Component компонент, MemberInfo член)
+    {
+        if (компонент == null) throw new ArgumentNullException(nameof(компонент));
+        if (член == null) throw new ArgumentNullException(nameof(член));
+        var варианты = Событие.ВариантыЧтения(компонент.gameObject)
+            .Where(в => в.владелец == компонент && Equals(в.член, член)).ToArray();
+        if (варианты.Length != 1 || (_толькоЧисло && !ЧисловойТип(член)))
+            throw new ArgumentException("Член недоступен для чтения или имеет неподходящий тип.", nameof(член));
+        Выбрать(варианты[0]);
+    }
+
+    /// <summary>Выбирает поле или свойство по точному имени в коде. При неоднозначности передайте MemberInfo.</summary>
+    public void Назначить(Component компонент, string имя)
+    {
+        if (компонент == null) throw new ArgumentNullException(nameof(компонент));
+        var варианты = Событие.ВариантыЧтения(компонент.gameObject)
+            .Where(в => в.владелец == компонент && в.член.Name == имя).ToArray();
+        if (варианты.Length != 1)
+            throw new ArgumentException("Поле или свойство не найдено либо имя неоднозначно.", nameof(имя));
+        Назначить(компонент, варианты[0].член);
+    }
 
     public ИсточникЗначения() { }
     internal ИсточникЗначения(bool толькоЧисло) => _толькоЧисло = толькоЧисло;
@@ -51,7 +79,8 @@ public sealed class ИсточникЗначения
         проверенный = null;
     }
 
-    internal void Очистить()
+    /// <summary>Удаляет выбранную привязку.</summary>
+    public void Очистить()
     {
         _объект = null;
         _компонент = null;
@@ -72,24 +101,29 @@ public sealed class ИсточникЗначения
         return член;
     }
 
-    /// <summary>Текущее значение или null, если источник удалён или недоступен.</summary>
-    public object значение
+    /// <summary>Читает значение и сообщает, почему оно недоступно. Null из существующего свойства считается пустым значением.</summary>
+    public СостояниеИсточника Прочитать(out object результат)
     {
-        get
+        результат = null;
+        if (!выбран) return СостояниеИсточника.НеВыбран;
+        if (читается) return СостояниеИсточника.ОшибкаЧтения;
+        MemberInfo найденное = НайтиЧлен();
+        if (найденное == null) return СостояниеИсточника.Недоступен;
+        читается = true;
+        try
         {
-            if (читается) return null;
-            MemberInfo найденное = НайтиЧлен();
-            читается = true;
-            try
-            {
-                if (найденное is PropertyInfo свойство) return свойство.GetValue(_компонент);
-                if (найденное is FieldInfo поле) return поле.GetValue(_компонент);
-            }
-            catch (Exception) { }
-            finally { читается = false; }
-            return null;
+            if (найденное is PropertyInfo свойство) результат = свойство.GetValue(_компонент);
+            else if (найденное is FieldInfo поле) результат = поле.GetValue(_компонент);
+            if (результат == null || результат is UnityEngine.Object объект && объект == null)
+            { результат = null; return СостояниеИсточника.ПустоеЗначение; }
+            return СостояниеИсточника.Доступен;
         }
+        catch (Exception) { return СостояниеИсточника.ОшибкаЧтения; }
+        finally { читается = false; }
     }
+
+    /// <summary>Текущее значение или null при отсутствии значения. Для уточнения причины используйте Прочитать.</summary>
+    public object значение { get { Прочитать(out object результат); return результат; } }
 }
 
 #if UNITY_EDITOR
@@ -98,6 +132,14 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
 {
     const float Отступ = 2;
     static readonly System.Collections.Generic.Dictionary<GameObject, (double время, System.Collections.Generic.List<Событие.Вариант> список)> кэш = new();
+
+    static string Подпись(Событие.Вариант вариант)
+    {
+        string раздел = вариант.название.Substring(0, вариант.название.LastIndexOf('/'));
+        string имя = вариант.член.Name.TrimStart('_');
+        string название = ПолитикаИнспектора.Название(вариант.типЦели, имя, ObjectNames.NicifyVariableName(имя));
+        return раздел + "/" + название;
+    }
 
     static System.Collections.Generic.List<Событие.Вариант> Варианты(GameObject объект)
     {
@@ -120,7 +162,8 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         EditorGUI.BeginProperty(position, label, property);
         Rect строка = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
         EditorGUI.BeginChangeCheck();
-        var выбранный = (GameObject)EditorGUI.ObjectField(строка, label, объект.objectReferenceValue, typeof(GameObject), true);
+        var выбранный = (GameObject)EditorGUI.ObjectField(строка,
+            new GUIContent(label.text, "Объект, на котором находится нужный компонент."), объект.objectReferenceValue, typeof(GameObject), true);
         if (EditorGUI.EndChangeCheck())
         {
             объект.objectReferenceValue = выбранный;
@@ -136,11 +179,12 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
             .Where(в => в.владелец != property.serializedObject.targetObject
                 && (!толькоЧисло || ИсточникЗначения.ЧисловойТип(в.член))).ToList() : new System.Collections.Generic.List<Событие.Вариант>();
         int индекс = варианты.FindIndex(в => в.владелец == компонент.objectReferenceValue && Событие.Подпись(в) == сигнатура.stringValue);
-        string подпись = смешано ? "Разные значения" : индекс >= 0 ? варианты[индекс].название :
-            string.IsNullOrEmpty(сигнатура.stringValue) ? "Выберите поле или свойство" : "Источник недоступен";
+        string подпись = смешано ? "Разные значения" : индекс >= 0 ? Подпись(варианты[индекс]) :
+            string.IsNullOrEmpty(сигнатура.stringValue) ? (толькоЧисло ? "Выберите числовое поле" : "Выберите поле или свойство") : "Источник недоступен";
         using (new EditorGUI.DisabledScope(цель == null || смешано))
         {
-            if (EditorGUI.DropdownButton(строка, new GUIContent(подпись, "Поле или свойство выбранного компонента"), FocusType.Keyboard))
+            if (EditorGUI.DropdownButton(строка, new GUIContent(подпись, индекс >= 0 ? варианты[индекс].член.Name :
+                "Выберите значение на указанном объекте. Если список пуст, проверьте компоненты объекта."), FocusType.Keyboard))
             {
                 UnityEngine.Object[] цели = property.serializedObject.targetObjects;
                 string путь = property.propertyPath;
@@ -149,7 +193,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
                 foreach (var вариант in варианты)
                 {
                     var выбор = вариант;
-                    меню.AddItem(new GUIContent(выбор.название.Replace("/", " / ")), индекс >= 0 &&
+                    меню.AddItem(new GUIContent(Подпись(выбор), выбор.член.Name), индекс >= 0 &&
                         варианты[индекс].владелец == выбор.владелец && Событие.Подпись(варианты[индекс]) == Событие.Подпись(выбор),
                         () => Записать(цели, путь, выбор));
                 }
