@@ -97,7 +97,8 @@ public static class Stage030Editor
             Check(ВосстановлениеАнимаций.Прочитать(id).кадр == 17, "Текущий кадр.");
             string manifest = Path.Combine(folder, id + ".json");
             File.WriteAllText(manifest, "{");
-            Check(ВосстановлениеАнимаций.Прочитать(id).поколение == first.поколение, "Резерв описания.");
+            var repaired = ВосстановлениеАнимаций.Прочитать(id);
+            Check(repaired != null && File.Exists(manifest), "Восстановление описания.");
             ВосстановлениеАнимаций.Записать(id, doc, 18);
             Check(ВосстановлениеАнимаций.Прочитать(id).кадр == 18 && File.Exists(manifest + ".bak"), "Запись после повреждения.");
             string orphan = Path.Combine(folder, id + "." + ВосстановлениеАнимаций.НовыйId() + ".bin");

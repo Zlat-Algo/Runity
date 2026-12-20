@@ -387,6 +387,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     void ЗаписатьЦель()
     {
         if (preview == null || !цельГотова) return;
+        bool priorReady = !документ.КлючиБезЗапекания().Contains(кадр);
         тянем = false;
         preview.Сэмплировать(документ.Время(кадр));
         HumanPose beforePose = preview.ПолнаяПоза();
@@ -395,13 +396,19 @@ public class РедакторАнимацийГуманоидов : EditorWindow
             preview.ПовернутьКость(цель.конец, preview.Корень.rotation * цель.поворот);
         else ПрименитьЦель();
         HumanPose after = preview.ПолнаяПоза();
-        // Полная поза фиксирует результат IK на ключе, в том числе неизменившиеся мышцы.
-        документ.ЗаписатьПозу(кадр, after.muscles, null, цель);
+        // Записываем изменённые мышцы, сохраняя независимые кривые частичной позы.
+        документ.ЗаписатьПозу(кадр, after.muscles, beforePose.muscles, цель);
         if (цель.конец == HumanBodyBones.Hips)
         {
             var root = КореньИзПозы(after);
             документ.ЗаписатьКорень(кадр, root.pos, root.rot, режим == Режим.Положение, режим == Режим.Поворот,
                 beforeRoot.pos, beforeRoot.rot);
+        }
+        // Остальные цели кадра могли зависеть от изменённого таза или корпуса.
+        if (priorReady && МожноЗапечь(new[] { кадр }))
+        {
+            try { ЗапечьКадры(new[] { кадр }, Array.Empty<int>()); }
+            catch (Exception e) { сообщение = "Не удалось запечь IK. " + e.Message; }
         }
         выбранный = кадр; ИзменитьСписок();
     }
@@ -436,7 +443,9 @@ public class РедакторАнимацийГуманоидов : EditorWindow
 
     void ЗапечьКадры(int[] frames, int[] дробныеБезЗапекания = null)
     {
-        foreach (int frame in frames.OrderBy(f => f))
+        var poses = new List<(int frame, float[] muscles, Vector3 pos, Quaternion rot, Vector3 basePos, Quaternion baseRot, bool hips)>();
+        var changed = new bool[HumanTrait.MuscleCount];
+        foreach (int frame in frames.Distinct().OrderBy(f => f))
         {
             var key = документ.ИК.ключи.Find(k => k.кадр == frame);
             if (key == null || !key.цели.Any(g => g.вес > 0)) continue;
@@ -455,8 +464,11 @@ public class РедакторАнимацийГуманоидов : EditorWindow
                 Vector3 pos = Наружу(g.положение);
                 Quaternion rot = root.rotation * g.поворот;
                 if (part.конечность)
-                    ГуманоиднаяИК.Решить(preview.Кость(part.начало), preview.Кость(part.середина),
-                        bone, pos, Наружу(g.подсказка), rot, g.вес);
+                {
+                    if (!ГуманоиднаяИК.Решить(preview.Кость(part.начало), preview.Кость(part.середина),
+                        bone, pos, Наружу(g.подсказка), rot, g.вес))
+                        throw new InvalidOperationException("Не удалось решить цепочку IK.");
+                }
                 else if (g.конец == HumanBodyBones.Hips)
                 {
                     hips = true;
@@ -466,14 +478,46 @@ public class РедакторАнимацийГуманоидов : EditorWindow
                 else preview.ПовернутьКость(g.конец, Quaternion.Slerp(bone.rotation, rot, g.вес));
             }
             HumanPose after = preview.ПолнаяПоза();
-            документ.ЗаписатьПозу(frame, after.muscles, null, null, false);
-            if (hips)
-            {
-                var root = КореньИзПозы(after);
-                документ.ЗаписатьКорень(frame, root.pos, root.rot, true, true, beforeRoot.pos, beforeRoot.rot);
-            }
+            for (int i = 0; i < changed.Length; i++)
+                changed[i] |= Mathf.Abs(after.muscles[i] - before.muscles[i]) >= .0005f;
+            var rootPose = hips ? КореньИзПозы(after) : beforeRoot;
+            poses.Add((frame, after.muscles, rootPose.pos, rootPose.rot, beforeRoot.pos, beforeRoot.rot, hips));
         }
+        // Все позы вычислены на одной исходной версии. Ключи изменённых мышц
+        // закрепляют результат каждого кадра при последующей интерполяции.
+        bool rootChanged = poses.Any(p => p.hips);
+        foreach (var p in poses)
+        {
+            var filter = (float[])p.muscles.Clone();
+            for (int i = 0; i < filter.Length; i++) if (changed[i]) filter[i] += 1;
+            документ.ЗаписатьПозу(p.frame, p.muscles, filter, null, false);
+            if (rootChanged)
+                документ.ЗаписатьКорень(p.frame, p.pos, p.rot, true, true, p.basePos, p.baseRot);
+        }
+        foreach (int frame in frames.Distinct())
+            документ.ОтметитьЗапечённым(frame);
         пересобрать = обновить = true;
+    }
+
+    // У старых дробных целей исходная поза для смешивания неизвестна.
+    bool ВыбратьДолю(bool unknown, out bool apply)
+    {
+        apply = false;
+        if (!unknown) return true;
+        int answer = EditorUtility.DisplayDialogComplex("Дробный вес IK",
+            "Для целей без отметки запекания неизвестно, учтён ли вес в текущей позе.",
+            "Запечь заново", "Сохранить текущую долю", "Отмена");
+        apply = answer == 0;
+        return answer != 2;
+    }
+
+    bool ВыбратьДоли(int[] frames, out int[] apply)
+    {
+        var fractional = документ.ИК.ключи.Where(k => frames.Contains(k.кадр) &&
+            k.цели.Any(g => g.вес > 0 && g.вес < 1)).Select(k => k.кадр).Distinct().ToArray();
+        if (!ВыбратьДолю(fractional.Length > 0, out bool bake)) { apply = Array.Empty<int>(); return false; }
+        apply = bake ? fractional : Array.Empty<int>();
+        return true;
     }
 
     bool ПодготовитьКСохранению()
@@ -485,8 +529,9 @@ public class РедакторАнимацийГуманоидов : EditorWindow
             EditorUtility.DisplayDialog("Цели IK не запечены", сообщение, "ОК");
             return false;
         }
+        if (!ВыбратьДоли(frames, out int[] fractional)) return false;
         документ.НачатьИзменение();
-        try { ЗапечьКадры(frames); ИзменитьСписок(); return true; }
+        try { ЗапечьКадры(frames, fractional); ИзменитьСписок(); return true; }
         catch
         {
             документ.Отменить(); ИзменитьСписок(); throw;
@@ -527,12 +572,14 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         if (from != to && ключи.Contains(to) && !EditorUtility.DisplayDialog("Кадр занят",
             copy ? "Заменить ключи целевого кадра копией?" : "Поменять местами ключи двух кадров?",
             copy ? "Заменить" : "Поменять", "Отмена")) return;
-        int[] goals = КадрыЦелей(from, to);
+        int[] goals = КадрыЦелей(copy ? new[] { from } : new[] { from, to });
         if (!МожноЗапечь(goals)) return;
         var unbaked = new HashSet<int>(документ.КлючиБезЗапекания());
+        int[] affected = (copy ? new[] { from } : new[] { from, to }).Where(unbaked.Contains).ToArray();
+        if (!ВыбратьДоли(affected, out int[] apply)) return;
         var fractional = new List<int>();
-        if (unbaked.Contains(from)) fractional.Add(to);
-        if (!copy && unbaked.Contains(to)) fractional.Add(from);
+        if (apply.Contains(from)) fractional.Add(to);
+        if (!copy && apply.Contains(to)) fractional.Add(from);
         if (документ.ПеренестиКадр(from, to, copy))
         {
             try { if (goals.Length > 0) ЗапечьКадры(copy ? new[] { to } : new[] { from, to }, fractional.ToArray()); }
@@ -560,10 +607,13 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         if (документ == null || буферКлюча == null) return;
         if (ключи.Contains(кадр) && !EditorUtility.DisplayDialog("Кадр занят", "Заменить ключи кадра копией?", "Заменить", "Отмена")) return;
         if (буферКлюча.ик != null && !МожноЗапечьЦели(буферКлюча.ик.цели)) return;
+        bool unknownFraction = буферКлюча.безЗапекания && буферКлюча.ик != null &&
+            буферКлюча.ик.цели.Any(g => g.вес > 0 && g.вес < 1);
+        if (!ВыбратьДолю(unknownFraction, out bool applyFraction)) return;
         играет = false;
         if (документ.ВставитьКадр(буферКлюча, кадр))
         {
-            try { if (буферКлюча.ик != null) ЗапечьКадры(new[] { кадр }, буферКлюча.безЗапекания ? new[] { кадр } : Array.Empty<int>()); }
+            try { if (буферКлюча.ик != null) ЗапечьКадры(new[] { кадр }, applyFraction ? new[] { кадр } : Array.Empty<int>()); }
             catch (Exception e) { документ.Отменить(); ИзменитьСписок(); сообщение = "Не удалось запечь IK. " + e.Message; return; }
             выбранный = кадр; кадрНазначения = кадр; ИзменитьСписок();
         }
