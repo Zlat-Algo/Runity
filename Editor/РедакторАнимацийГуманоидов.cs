@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -58,7 +59,8 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     Vector2 шкала, прокрутка, прокруткаОкна;
     string сообщение = "";
     string ошибкаКопии = "";
-    int версияКопии = -1;
+    int версияКопии = -1, кадрКопии = -1;
+    double сохранитьКадрПосле;
 
     [MenuItem("Window/Runity/Редактор анимаций гуманоидов")]
     public static void Открыть() => GetWindow<РедакторАнимацийГуманоидов>("Анимации гуманоидов");
@@ -90,7 +92,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
             var restored = ВосстановлениеАнимаций.Восстановить(record);
             ЗакрытьПросмотр(); документ?.Dispose(); документ = restored;
             копияId = record.id; источник = документ.Исходный; кадр = Mathf.Max(0, record.кадр);
-            выбранный = буфер = -1; буферКлюча = null; версияКопии = документ.Версия;
+            выбранный = буфер = -1; буферКлюча = null; версияКопии = документ.Версия; кадрКопии = кадр;
             ОбновитьСписок();
         }
         catch (Exception e)
@@ -103,12 +105,15 @@ public class РедакторАнимацийГуманоидов : EditorWindow
 
     void СохранитьКопию()
     {
-        if (документ == null || !документ.Изменён || версияКопии == документ.Версия) return;
+        if (документ == null || !документ.Изменён) return;
+        if (версияКопии == документ.Версия && кадрКопии == кадр) return;
         if (string.IsNullOrEmpty(копияId)) копияId = ВосстановлениеАнимаций.НовыйId();
         try
         {
-            ВосстановлениеАнимаций.Записать(копияId, документ, кадр);
-            версияКопии = документ.Версия; ошибкаКопии = "";
+            if (версияКопии == документ.Версия)
+                ВосстановлениеАнимаций.ОбновитьКадр(копияId, кадр);
+            else ВосстановлениеАнимаций.Записать(копияId, документ, кадр);
+            версияКопии = документ.Версия; кадрКопии = кадр; ошибкаКопии = "";
         }
         catch (Exception e)
         {
@@ -121,7 +126,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     {
         try { ВосстановлениеАнимаций.Удалить(копияId); }
         catch (Exception e) { Debug.LogWarning("Runity: " + e.Message); }
-        копияId = ""; версияКопии = -1; ошибкаКопии = "";
+        копияId = ""; версияКопии = кадрКопии = -1; ошибкаКопии = "";
     }
 
     void ПередПерезагрузкой() { СохранитьКопию(); ЗакрытьПросмотр(); }
@@ -208,7 +213,10 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         if (документ == null) return false;
         string path = EditorUtility.SaveFilePanelInProject("Сохранить анимацию", документ.Клип.name, "anim", "Выберите новый клип в Assets.");
         if (string.IsNullOrEmpty(path)) return false;
-        try { источник = документ.СохранитьКак(path); УдалитьКопию(); ОбновитьСписок(); Selection.activeObject = источник; return true; }
+        try {
+            if (!ПодготовитьКСохранению()) return false;
+            источник = документ.СохранитьКак(path); УдалитьКопию(); ОбновитьСписок(); Selection.activeObject = источник; return true;
+        }
         catch (Exception e) { EditorUtility.DisplayDialog("Не удалось сохранить", e.Message, "ОК"); return false; }
     }
 
@@ -228,7 +236,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     {
         if (документ == null || !документ.МожноЗаписатьВИсходный) return;
         if (!EditorUtility.DisplayDialog("Сохранить в исходный клип?", "Изменения будут записаны в выбранный файл .anim.", "Сохранить", "Отмена")) return;
-        try { документ.СохранитьВИсходный(); источник = документ.Исходный; УдалитьКопию(); ОбновитьСписок(); }
+        try { if (!ПодготовитьКСохранению()) return; документ.СохранитьВИсходный(); источник = документ.Исходный; УдалитьКопию(); ОбновитьСписок(); }
         catch (Exception e) { EditorUtility.DisplayDialog("Не удалось сохранить", e.Message, "ОК"); }
     }
 
@@ -256,6 +264,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     void Перейти(int frame)
     {
         кадр = Mathf.Max(0, frame); обновить = true; цельГотова = тянем = false;
+        сохранитьКадрПосле = EditorApplication.timeSinceStartup + .4;
         Repaint(); SceneView.RepaintAll();
     }
 
@@ -276,6 +285,12 @@ public class РедакторАнимацийГуманоидов : EditorWindow
 
     void ОбновитьВремя()
     {
+        if (!играет && документ != null && документ.Изменён && кадрКопии != кадр &&
+            EditorApplication.timeSinceStartup >= сохранитьКадрПосле)
+        {
+            сохранитьКадрПосле = EditorApplication.timeSinceStartup + 2;
+            СохранитьКопию();
+        }
         if (!играет || документ == null) return;
         double frame = стартКадра + (EditorApplication.timeSinceStartup - стартВоспроизведения) * документ.Частота;
         int end = Mathf.Max(1, документ.ПоследнийКадр);
@@ -376,12 +391,12 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         preview.Сэмплировать(документ.Время(кадр));
         HumanPose beforePose = preview.ПолнаяПоза();
         var beforeRoot = КореньИзПозы(beforePose);
-        float[] before = beforePose.muscles;
         if (цель.конец == HumanBodyBones.Spine || цель.конец == HumanBodyBones.Head)
             preview.ПовернутьКость(цель.конец, preview.Корень.rotation * цель.поворот);
         else ПрименитьЦель();
         HumanPose after = preview.ПолнаяПоза();
-        документ.ЗаписатьПозу(кадр, after.muscles, before, цель);
+        // Полная поза фиксирует результат IK на ключе, в том числе неизменившиеся мышцы.
+        документ.ЗаписатьПозу(кадр, after.muscles, null, цель);
         if (цель.конец == HumanBodyBones.Hips)
         {
             var root = КореньИзПозы(after);
@@ -391,12 +406,101 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         выбранный = кадр; ИзменитьСписок();
     }
 
+    // После переноса цель задана относительно корня уже в новом кадре.
+    // Запекаем её в обычные кривые, которые воспроизводит Animator.
+    bool МожноЗапечь(int[] frames)
+    {
+        if (frames.Length == 0) return true;
+        return МожноЗапечьЦели(документ.ИК.ключи.Where(k => frames.Contains(k.кадр)).SelectMany(k => k.цели));
+    }
+
+    bool МожноЗапечьЦели(IEnumerable<НастройкиИКАнимации.Цель> goals)
+    {
+        var list = goals.Where(g => g.вес > 0).ToArray();
+        if (list.Length == 0) return true;
+        if (!Подходит) { сообщение = "Выберите Humanoid Animator для запекания целей IK."; return false; }
+        ПодготовитьПросмотр();
+        if (preview == null) return false;
+        foreach (var g in list)
+        {
+            int index = Array.FindIndex(части, p => p.конец == g.конец);
+            if (index < 0 || preview.Кость(g.конец) == null ||
+                части[index].конечность && (preview.Кость(части[index].начало) == null || preview.Кость(части[index].середина) == null))
+            { сообщение = "Для одной из целей IK недоступна цепочка костей."; return false; }
+        }
+        return true;
+    }
+
+    int[] КадрыЦелей(params int[] frames) => документ.ИК.ключи
+        .Where(k => frames.Contains(k.кадр) && k.цели.Count > 0).Select(k => k.кадр).Distinct().ToArray();
+
+    void ЗапечьКадры(int[] frames, int[] дробныеБезЗапекания = null)
+    {
+        foreach (int frame in frames.OrderBy(f => f))
+        {
+            var key = документ.ИК.ключи.Find(k => k.кадр == frame);
+            if (key == null || !key.цели.Any(g => g.вес > 0)) continue;
+            preview.УстановитьКлип(документ.Клип);
+            preview.Сэмплировать(документ.Время(frame));
+            HumanPose before = preview.ПолнаяПоза();
+            var beforeRoot = КореньИзПозы(before);
+            bool hips = false;
+            foreach (var g in key.цели.OrderBy(g => Array.FindIndex(части, p => p.конец == g.конец)))
+            {
+                if (g.вес <= 0) continue;
+                // Дробный вес уже учтён в перенесённой позе. Повторное смешивание изменило бы её.
+                if (g.вес < 1 && дробныеБезЗапекания != null && !дробныеБезЗапекания.Contains(frame)) continue;
+                Часть part = части.First(p => p.конец == g.конец);
+                Transform root = preview.Корень, bone = preview.Кость(g.конец);
+                Vector3 pos = Наружу(g.положение);
+                Quaternion rot = root.rotation * g.поворот;
+                if (part.конечность)
+                    ГуманоиднаяИК.Решить(preview.Кость(part.начало), preview.Кость(part.середина),
+                        bone, pos, Наружу(g.подсказка), rot, g.вес);
+                else if (g.конец == HumanBodyBones.Hips)
+                {
+                    hips = true;
+                    bone.position = Vector3.Lerp(bone.position, pos, g.вес);
+                    bone.rotation = Quaternion.Slerp(bone.rotation, rot, g.вес);
+                }
+                else preview.ПовернутьКость(g.конец, Quaternion.Slerp(bone.rotation, rot, g.вес));
+            }
+            HumanPose after = preview.ПолнаяПоза();
+            документ.ЗаписатьПозу(frame, after.muscles, null, null, false);
+            if (hips)
+            {
+                var root = КореньИзПозы(after);
+                документ.ЗаписатьКорень(frame, root.pos, root.rot, true, true, beforeRoot.pos, beforeRoot.rot);
+            }
+        }
+        пересобрать = обновить = true;
+    }
+
+    bool ПодготовитьКСохранению()
+    {
+        int[] frames = документ.КлючиБезЗапекания();
+        if (frames.Length == 0) return true;
+        if (!МожноЗапечь(frames))
+        {
+            EditorUtility.DisplayDialog("Цели IK не запечены", сообщение, "ОК");
+            return false;
+        }
+        документ.НачатьИзменение();
+        try { ЗапечьКадры(frames); ИзменитьСписок(); return true; }
+        catch
+        {
+            документ.Отменить(); ИзменитьСписок(); throw;
+        }
+    }
+
     void ЗаписатьКлюч()
     {
         ПодготовитьПросмотр();
         if (preview == null) return;
         HumanPose p = preview.ПолнаяПоза();
         документ.ЗаписатьПозу(кадр, p.muscles);
+        // Полная ручная поза заменяет прежние цели этого кадра.
+        документ.ИК.ключи.RemoveAll(k => k.кадр == кадр);
         выбранный = кадр; ИзменитьСписок();
     }
 
@@ -423,8 +527,16 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         if (from != to && ключи.Contains(to) && !EditorUtility.DisplayDialog("Кадр занят",
             copy ? "Заменить ключи целевого кадра копией?" : "Поменять местами ключи двух кадров?",
             copy ? "Заменить" : "Поменять", "Отмена")) return;
+        int[] goals = КадрыЦелей(from, to);
+        if (!МожноЗапечь(goals)) return;
+        var unbaked = new HashSet<int>(документ.КлючиБезЗапекания());
+        var fractional = new List<int>();
+        if (unbaked.Contains(from)) fractional.Add(to);
+        if (!copy && unbaked.Contains(to)) fractional.Add(from);
         if (документ.ПеренестиКадр(from, to, copy))
         {
+            try { if (goals.Length > 0) ЗапечьКадры(copy ? new[] { to } : new[] { from, to }, fractional.ToArray()); }
+            catch (Exception e) { документ.Отменить(); ИзменитьСписок(); сообщение = "Не удалось запечь IK. " + e.Message; return; }
             выбранный = to; кадрНазначения = to; Перейти(to); ИзменитьСписок(); сообщение = "";
         }
         else сообщение = "Выберите свободный кадр и существующий ключ.";
@@ -447,8 +559,14 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     {
         if (документ == null || буферКлюча == null) return;
         if (ключи.Contains(кадр) && !EditorUtility.DisplayDialog("Кадр занят", "Заменить ключи кадра копией?", "Заменить", "Отмена")) return;
+        if (буферКлюча.ик != null && !МожноЗапечьЦели(буферКлюча.ик.цели)) return;
         играет = false;
-        if (документ.ВставитьКадр(буферКлюча, кадр)) { выбранный = кадр; кадрНазначения = кадр; ИзменитьСписок(); }
+        if (документ.ВставитьКадр(буферКлюча, кадр))
+        {
+            try { if (буферКлюча.ик != null) ЗапечьКадры(new[] { кадр }, буферКлюча.безЗапекания ? new[] { кадр } : Array.Empty<int>()); }
+            catch (Exception e) { документ.Отменить(); ИзменитьСписок(); сообщение = "Не удалось запечь IK. " + e.Message; return; }
+            выбранный = кадр; кадрНазначения = кадр; ИзменитьСписок();
+        }
     }
 
     void ГорячиеКлавиши()
