@@ -20,6 +20,7 @@ public partial class РедакторКартинок
         public RectInt область;
         public bool полосой;
         public int ширина, высота;
+        public float частота = 12f;
         public List<Слой> слои = new();
         public List<КадрАнимации> кадры = new();
         public РежимРедактораИзображений режим;
@@ -82,7 +83,7 @@ public partial class РедакторКартинок
             if (z.слои == null || z.кадры == null) throw new InvalidDataException("Нет слоёв или кадров.");
             ПроверитьРазмер(z.ширина, z.высота, z.слои.Count, z.кадры.Count);
             total += (long)z.ширина * z.высота * z.слои.Count * z.кадры.Count;
-            if (total > пределПикселейПроекта * 4 || !Enum.IsDefined(typeof(РежимРедактораИзображений), z.режим))
+            if (total > пределПикселейПроекта * 4 || !КадрАнимации.ВернаяДлительность(z.частота) || !Enum.IsDefined(typeof(РежимРедактораИзображений), z.режим))
                 throw new InvalidDataException("Некорректный объём или режим изображения.");
             long width = (long)z.ширина * (z.полосой ? z.кадры.Count : 1);
             if (z.область.x < 0 || z.область.y < 0 || z.область.width != width || z.область.height != z.высота ||
@@ -91,7 +92,7 @@ public partial class РедакторКартинок
             var ids = new HashSet<string>();
             foreach (var frame in z.кадры)
                 if (frame == null || !КадрАнимации.ВерныйId(frame.идентификатор) ||
-                    !ids.Add(frame.идентификатор) || !КадрАнимации.ВернаяДлительность(frame.длительность))
+                    !ids.Add(frame.идентификатор) || (frame.индивидуальнаяДлительность && !КадрАнимации.ВернаяДлительность(frame.длительность)))
                     throw new InvalidDataException("Некорректный кадр или его длительность.");
             foreach (var layer in z.слои)
                 if (layer == null || Encoding.UTF8.GetByteCount(layer.имя ?? "") > 1024 ||
@@ -112,12 +113,12 @@ public partial class РедакторКартинок
         using (var zip = new DeflateStream(output, System.IO.Compression.CompressionLevel.Optimal, true))
         using (var w = new BinaryWriter(zip, Encoding.UTF8, true))
         {
-            w.Write(0x52554e49); w.Write(3); w.Write(записи.Count);
+            w.Write(0x52554e49); w.Write(4); w.Write(записи.Count);
             foreach (Запись з in записи)
             {
                 ПроверитьРазмер(з.ширина, з.высота, з.слои.Count, з.кадры.Count);
                 w.Write(з.область.x); w.Write(з.область.y); w.Write(з.область.width); w.Write(з.область.height);
-                w.Write(з.полосой); w.Write(з.ширина); w.Write(з.высота); w.Write((int)з.режим);
+                w.Write(з.полосой); w.Write(з.ширина); w.Write(з.высота); w.Write((int)з.режим); w.Write(з.частота);
                 Строка(w, з.отпечаток);
                 w.Write(з.кадры.Count);
                 foreach (var frame in з.кадры) { w.Write(frame.длительность); Строка(w, frame.идентификатор); }
@@ -141,7 +142,7 @@ public partial class РедакторКартинок
         using var r = new BinaryReader(zip, Encoding.UTF8);
         if (r.ReadInt32() != 0x52554e49) throw new InvalidDataException("Неизвестный формат Runity.");
         int version = r.ReadInt32();
-        if (version != 2 && version != 3) throw new InvalidDataException("Версия данных Runity не поддерживается.");
+        if (version != 2 && version != 3 && version != 4) throw new InvalidDataException("Версия данных Runity не поддерживается.");
         int count = r.ReadInt32();
         if (count < 1 || count > 256) throw new InvalidDataException("Некорректное число областей.");
         long total = 0;
@@ -149,6 +150,7 @@ public partial class РедакторКартинок
         {
             var з = new Запись { область = new RectInt(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32()),
                 полосой = r.ReadBoolean(), ширина = r.ReadInt32(), высота = r.ReadInt32(), режим = (РежимРедактораИзображений)r.ReadInt32() };
+            if (version >= 4) з.частота = r.ReadSingle();
             з.отпечаток = Строка(r);
             int frames = r.ReadInt32();
             if (frames < 1 || frames > 128 || !Enum.IsDefined(typeof(РежимРедактораИзображений), з.режим))
@@ -157,7 +159,7 @@ public partial class РедакторКартинок
             {
                 float d = r.ReadSingle();
                 string id = Строка(r);
-                if (!КадрАнимации.ВернаяДлительность(d) || !КадрАнимации.ВерныйId(id) ||
+                if ((!КадрАнимации.ВернаяДлительность(d) && !(version >= 4 && d == 0)) || !КадрАнимации.ВерныйId(id) ||
                     з.кадры.Any(f => f.идентификатор == id)) throw new InvalidDataException("Некорректный кадр.");
                 з.кадры.Add(new КадрАнимации(id, d));
             }
@@ -195,12 +197,13 @@ public partial class РедакторКартинок
     {
         СинхронизироватьБуфер();
         return new Запись { область = область, полосой = полосой, ширина = ш, высота = в,
-            слои = слои, кадры = кадрыПроекта, режим = режимКартинки };
+            слои = слои, кадры = кадрыПроекта, режим = режимКартинки, частота = частотаПроекта };
     }
 
     void ПрименитьЗапись(Запись з)
     {
         слои = з.слои; кадрыПроекта = з.кадры; режимКартинки = з.режим;
+        частотаПроекта = з.частота;
         просмотрНормалейИзВысот = false;
         панельОткрыта = слои.Count > 1 || кадрыПроекта.Count > 1;
         слой = кадр = 0; играет = false;
@@ -407,8 +410,6 @@ public partial class РедакторКартинок
                             : l == target ? images[frame.идентификатор] : new Color32[record.ширина * record.высота]);
                 record.слои = layers;
                 record.кадры = animation.кадры.Select(f => f.Копия()).ToList();
-                foreach (var f in record.кадры)
-                    if (!КадрАнимации.ВернаяДлительность(f.длительность)) f.длительность = 1f / animation.кадровВСекунду;
             }
         }
         if (record == null)
@@ -428,6 +429,7 @@ public partial class РедакторКартинок
             }
         }
         СброситьЦель(); ПрименитьЗапись(record);
+        частотаПроекта = animation.кадровВСекунду;
         целевойАссет = открытыйОбъект = animation; путь = AssetDatabase.GetAssetPath(animation); исходная = null; путьПроекта = null;
         ОчиститьИсторию(); изменено = false; ВписатьВОкно();
     }

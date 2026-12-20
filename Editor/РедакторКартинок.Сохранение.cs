@@ -272,6 +272,7 @@ public partial class РедакторКартинок
             result.Add(new КадрАнимации(frame.идентификатор, frame.длительность, sprite, texture));
         }
         Undo.RecordObject(animation, "Изменить кадровую анимацию");
+        animation.кадровВСекунду = частотаПроекта;
         animation.кадры.Clear(); animation.кадры.AddRange(result);
         animation.данныеРедактирования = packed;
         for (int i = 0; i < result.Count; i++)
