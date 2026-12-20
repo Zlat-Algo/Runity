@@ -311,6 +311,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
     // Поля, события и кнопки, которые уже нарисованы в инспекторе. Их не нужно повторять в "Скрытом"
     readonly System.Collections.Generic.HashSet<string> видимые = new System.Collections.Generic.HashSet<string>();
+    readonly System.Collections.Generic.HashSet<string> отрисованныеПоля = new();
     readonly System.Collections.Generic.List<Action> дополнительныеПоля = new();
     bool рисуемПрочее;
 
@@ -333,6 +334,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     public sealed override void OnInspectorGUI()
     {
         видимые.Clear();
+        отрисованныеПоля.Clear();
         дополнительныеПоля.Clear();
         Отрисовать();
         Пробел();
@@ -363,6 +365,66 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         }
 
         var занятые = ЗанятыеНастройки();
+        var оригиналы = СобратьОригиналы(занятые);
+        if (свои.Count == 0 && оригиналы.Count == 0 && дополнительныеПоля.Count == 0 && !ЕстьДополнительныеНастройки) return;
+
+        string ключ = "Runity.Прочее." + target.GetType().Name;
+        bool открыто = SessionState.GetBool(ключ, false);
+        bool новое = EditorGUILayout.Foldout(открыто, new GUIContent("Прочее", "Остальные настройки компонента и его основы Unity"), true);
+        if (новое != открыто) SessionState.SetBool(ключ, новое);
+        if (!новое)
+        {
+            foreach (var оригинал in оригиналы) оригинал.данные?.Dispose();
+            return;
+        }
+
+        EditorGUI.indentLevel++;
+        // Сначала рисуем явно заданные настройки. Только после этого известно,
+        // какие сериализованные поля и настройки Unity ещё нужно показать.
+        foreach (Action нарисовать in дополнительныеПоля) нарисовать();
+        ВРежимеПрочего(ОтрисоватьДополнительно);
+        if (дополнительныеПоля.Count > 0 || ЕстьДополнительныеНастройки)
+        {
+            foreach (var оригинал in оригиналы) оригинал.данные?.Dispose();
+            занятые = ЗанятыеНастройки();
+            оригиналы = СобратьОригиналы(занятые);
+        }
+        serializedObject.Update();
+        foreach (SerializedProperty поле in свои)
+        {
+            if (!ПоказыватьСвоёПоле(target.GetType(), поле.name, видимые) ||
+                !отрисованныеПоля.Add(поле.propertyPath)) continue;
+            string имя = поле.name.TrimStart('_');
+            EditorGUILayout.PropertyField(поле, Подпись(ПереводНастроек.ИзИмени(поле.name), имя), true);
+        }
+        serializedObject.ApplyModifiedProperties();
+        foreach (var оригинал in оригиналы)
+        {
+            Type тип = оригинал.тип;
+            var части = оригинал.части;
+            Пробел();
+            string русское = ОписаниеНастроек.Компонент(тип.Name) ?? (АналогиRunity.Аналог(тип) is Type аналог ? ObjectNames.NicifyVariableName(аналог.Name) : ObjectNames.NicifyVariableName(тип.Name));
+            EditorGUILayout.LabelField(new GUIContent(русское, $"Настройки компонента Unity {тип.Name}, на котором построен этот компонент"), EditorStyles.boldLabel);
+            if (оригинал.данные == null)
+            {
+                встроенные.TryGetValue(тип, out Editor редактор);
+                Editor.CreateCachedEditor(части, null, ref редактор);
+                встроенные[тип] = редактор;
+                редактор.OnInspectorGUI();
+                continue;
+            }
+            foreach (var настройка in оригинал.поля)
+                НастройкаUnity(настройка, тип.Name, занятые);
+            if (тип == typeof(ParticleSystem))
+                EditorGUILayout.HelpBox("Остальные модули доступны в компоненте Particle System Unity на этом объекте.", MessageType.Info);
+            оригинал.данные.ApplyModifiedProperties();
+            оригинал.данные.Dispose();
+        }
+        EditorGUI.indentLevel--;
+    }
+
+    System.Collections.Generic.List<(Type тип, UnityEngine.Object[] части, SerializedObject данные, System.Collections.Generic.List<SerializedProperty> поля)> СобратьОригиналы(System.Collections.Generic.HashSet<string> занятые)
+    {
         var оригиналы = new System.Collections.Generic.List<(Type тип, UnityEngine.Object[] части, SerializedObject данные, System.Collections.Generic.List<SerializedProperty> поля)>();
         foreach (Type тип in ТипыОригиналов())
         {
@@ -388,59 +450,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             if (поля.Count > 0) оригиналы.Add((тип, части, данные, поля));
             else данные.Dispose();
         }
-        if (свои.Count == 0 && оригиналы.Count == 0 && дополнительныеПоля.Count == 0 && !ЕстьДополнительныеНастройки) return;
-
-        string ключ = "Runity.Прочее." + target.GetType().Name;
-        bool открыто = SessionState.GetBool(ключ, false);
-        bool новое = EditorGUILayout.Foldout(открыто, new GUIContent("Прочее", "Все остальные настройки: этого компонента и компонентов Unity, на которых он построен"), true);
-        if (новое != открыто) SessionState.SetBool(ключ, новое);
-        if (!новое)
-        {
-            foreach (var оригинал in оригиналы) оригинал.данные?.Dispose();
-            return;
-        }
-
-        EditorGUI.indentLevel++;
-        if (свои.Count > 0)
-        {
-            foreach (SerializedProperty поле in свои)
-            {
-                string имя = поле.name.TrimStart('_');
-                EditorGUILayout.PropertyField(поле, Подпись(ПереводНастроек.ИзИмени(поле.name), имя), true);
-            }
-            serializedObject.ApplyModifiedProperties();
-        }
-
-        foreach (Action нарисовать in дополнительныеПоля) нарисовать();
-        // Этот редактор уже находится внутри «Прочее». Повторный перенос
-        // добавил бы поля в список после его обхода, и они исчезли бы.
-        ВРежимеПрочего(ОтрисоватьДополнительно);
-        foreach (var оригинал in оригиналы)
-        {
-            Type тип = оригинал.тип;
-            var части = оригинал.части;
-
-            Пробел();
-            string русское = ОписаниеНастроек.Компонент(тип.Name) ?? (АналогиRunity.Аналог(тип) is Type аналог ? ObjectNames.NicifyVariableName(аналог.Name) : ObjectNames.NicifyVariableName(тип.Name));
-            EditorGUILayout.LabelField(new GUIContent(русское, $"Настройки компонента Unity {тип.Name}, на котором построен этот компонент"), EditorStyles.boldLabel);
-
-            if (оригинал.данные == null)
-            {
-                встроенные.TryGetValue(тип, out Editor редактор);
-                Editor.CreateCachedEditor(части, null, ref редактор);
-                встроенные[тип] = редактор;
-                редактор.OnInspectorGUI();
-                continue;
-            }
-
-            foreach (var настройка in оригинал.поля)
-                НастройкаUnity(настройка, тип.Name, занятые);
-            if (тип == typeof(ParticleSystem))
-                EditorGUILayout.HelpBox("Остальные модули доступны в компоненте Particle System Unity на этом объекте.", MessageType.Info);
-            оригинал.данные.ApplyModifiedProperties();
-            оригинал.данные.Dispose();
-        }
-        EditorGUI.indentLevel--;
+        return оригиналы;
     }
 
     internal static bool ПоказыватьСвоёПоле(Type тип, string поле, System.Collections.Generic.IEnumerable<string> показанные) =>
@@ -718,6 +728,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             ОтобразитьСвойство(отображаемоеНазвание, названиеПоля);
             serializedObject.ApplyModifiedProperties();
         })) return;
+        if (!отрисованныеПоля.Add(названиеПоля)) return;
         видимые.Add(названиеПоля.TrimStart('_'));
         EditorGUILayout.PropertyField(serializedObject.FindProperty(названиеПоля), Подпись(отображаемоеНазвание, названиеПоля.TrimStart('_')), true);
     }

@@ -228,32 +228,40 @@ public class Ткань : RunityComponent
         return закреплено;
     }
 
-    void СоздатьСетку(SkinnedMeshRenderer renderer)
+    void СоздатьГеометрию(out Vector3[] vertices, out Vector2[] uv, out int[] triangles)
     {
         float w = Mathf.Max(0.05f, _размер.x), h = Mathf.Max(0.05f, _размер.y);
         int nx = Mathf.Clamp(_сегментовПоШирине, 4, 64);
         int ny = Mathf.Clamp(Mathf.RoundToInt(nx * h / w), 4, 64);
         int count = (nx + 1) * (ny + 1);
-        var vertices = new Vector3[count]; var uv = new Vector2[count];
-        var weights = new BoneWeight[count]; var triangles = new int[nx * ny * 6];
-        var bones = new List<Transform> { renderer.transform };
+        vertices = new Vector3[count]; uv = new Vector2[count]; triangles = new int[nx * ny * 6];
         for (int y = 0, k = 0; y <= ny; y++)
         for (int x = 0; x <= nx; x++, k++)
         {
             Vector2 p = new Vector2((float)x / nx, (float)y / ny);
             uv[k] = p;
             vertices[k] = ПоложениеПолотна(p, w, h);
+            if (x == nx || y == ny) continue;
+            int t = (y * nx + x) * 6, next = k + nx + 1;
+            triangles[t] = k; triangles[t + 1] = next; triangles[t + 2] = k + 1;
+            triangles[t + 3] = k + 1; triangles[t + 4] = next; triangles[t + 5] = next + 1;
+        }
+    }
+
+    void СоздатьСетку(SkinnedMeshRenderer renderer)
+    {
+        СоздатьГеометрию(out Vector3[] vertices, out Vector2[] uv, out int[] triangles);
+        var weights = new BoneWeight[vertices.Length];
+        var bones = new List<Transform> { renderer.transform };
+        for (int k = 0; k < vertices.Length; k++)
+        {
             int bone = 0;
-            if (НаОпоре(p, out Transform опора) && опора != null && опора != renderer.transform)
+            if (НаОпоре(uv[k], out Transform опора) && опора != null && опора != renderer.transform)
             {
                 bone = bones.IndexOf(опора);
                 if (bone < 0) { bone = bones.Count; bones.Add(опора); }
             }
             weights[k] = new BoneWeight { boneIndex0 = bone, weight0 = 1 };
-            if (x == nx || y == ny) continue;
-            int t = (y * nx + x) * 6, next = k + nx + 1;
-            triangles[t] = k; triangles[t + 1] = next; triangles[t + 2] = k + 1;
-            triangles[t + 3] = k + 1; triangles[t + 4] = next; triangles[t + 5] = next + 1;
         }
         var poses = new Matrix4x4[bones.Count];
         for (int i = 0; i < poses.Length; i++)
@@ -271,9 +279,23 @@ public class Ткань : RunityComponent
         сетка.RecalculateNormals(); сетка.RecalculateBounds();
         renderer.bones = bones.ToArray(); renderer.rootBone = renderer.transform;
         renderer.sharedMesh = сетка;
-        Bounds bounds = сетка.bounds; bounds.Expand(Mathf.Max(Mathf.Max(w, h), _свобода) * 2);
+        Bounds bounds = сетка.bounds; bounds.Expand(Mathf.Max(Mathf.Max(_размер.x, _размер.y), _свобода) * 2);
         renderer.localBounds = bounds;
     }
+
+#if UNITY_EDITOR
+    internal Mesh СоздатьПредпросмотр()
+    {
+        СоздатьГеометрию(out Vector3[] vertices, out Vector2[] uv, out int[] triangles);
+        var mesh = new Mesh { name = "Предпросмотр ткани", hideFlags = HideFlags.HideAndDontSave };
+        mesh.vertices = vertices; mesh.uv = uv; mesh.triangles = triangles;
+        mesh.RecalculateNormals(); mesh.RecalculateBounds();
+        return mesh;
+    }
+    internal bool НуженПредпросмотр => _вид != ВидТкани.Одежда;
+    internal int ОтпечатокПолотна => HashCode.Combine(_вид, _размер, _сегментовПоШирине);
+    internal Material МатериалПолотна => _материал != null ? _материал : Resources.Load<Material>("Runity/Ткань");
+#endif
 
     Vector3 ПоложениеПолотна(Vector2 p, float w, float h)
     {
@@ -504,6 +526,7 @@ internal class ТканьEditor : RunityEditor<Ткань>
         ОтобразитьСвойство("Назначение", "_вид");
         if (компонент.вид == ВидТкани.Одежда)
         {
+            Отметить("размер", "сегментовПоШирине", "материал");
             ОтобразитьСвойство("Модель одежды", "_модель");
             if (компонент.модель == null && компонент.TryGetComponent(out SkinnedMeshRenderer модель) &&
                 GUILayout.Button("Взять модель с объекта"))
@@ -512,6 +535,7 @@ internal class ТканьEditor : RunityEditor<Ткань>
         }
         else
         {
+            Отметить("модель");
             ОтобразитьСвойство("Размер", "_размер");
             ОтобразитьСвойство("Сегментов по ширине", "_сегментовПоШирине");
             ОтобразитьСвойство("Материал", "_материал");
@@ -532,7 +556,7 @@ internal class ТканьEditor : RunityEditor<Ткань>
         ОтобразитьСвойство("Свобода вершин (м)", "_свобода");
         ОтобразитьСвойство("Учитывать тяжесть", "_тяжесть");
         ОтобразитьСвойство("Считать вне кадра", "_считатьВнеКадра");
-        ОтобразитьСвойство("Кто исключён из преград ветра", "_исключитьИзВетра");
+        ОтобразитьСвойство("Игнорировать тело", "_исключитьИзВетра");
         ОтобразитьСвойство("Капсулы столкновений", "_капсулы");
         ОтобразитьСвойство("Сферы столкновений", "_сферы");
         ЗакончитьСобытия();
