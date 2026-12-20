@@ -319,7 +319,7 @@ public partial class РедакторКартинок
         if (GUILayout.Button(играет ? "Стоп" : "▶", EditorStyles.toolbarButton, GUILayout.Width(38)))
         {
             if (играет) ОстановитьПросмотр();
-            else { играет = true; кадрПросмотра = кадр; следующийКадр = EditorApplication.timeSinceStartup + кадрыПроекта[кадр].длительность; }
+            else { играет = true; кадрПросмотра = кадр; следующийКадр = EditorApplication.timeSinceStartup + ВремяКадраПроекта(кадр); }
             нужноОбновитьХолст = true;
         }
         if (GUILayout.Button("+ слой", EditorStyles.toolbarButton)) ДобавитьСлой(false);
@@ -348,11 +348,27 @@ public partial class РедакторКартинок
         }
         соседниеКадры = GUILayout.Toggle(соседниеКадры, new GUIContent("Соседние", "Показать соседние кадры"), EditorStyles.toolbarButton);
         GUILayout.FlexibleSpace();
-        GUILayout.Label("Длительность, с", EditorStyles.miniLabel, GUILayout.Width(95));
+        GUILayout.Label("Кадр/с", EditorStyles.miniLabel);
         EditorGUI.BeginChangeCheck();
-        float d = EditorGUILayout.DelayedFloatField(кадрыПроекта[кадр].длительность, GUILayout.Width(48));
+        float fps = EditorGUILayout.DelayedFloatField(частотаПроекта, GUILayout.Width(42));
+        if (EditorGUI.EndChangeCheck() && КадрАнимации.ВернаяДлительность(fps))
+            ИзменитьСтруктуру(() => частотаПроекта = Mathf.Max(.01f, fps));
+        bool авто = !кадрыПроекта[кадр].индивидуальнаяДлительность;
+        EditorGUI.BeginChangeCheck();
+        авто = GUILayout.Toggle(авто, new GUIContent("Авто", "Длительность по частоте кадров"), EditorStyles.toolbarButton);
+        if (EditorGUI.EndChangeCheck())
+        {
+            float время = ВремяКадраПроекта(кадр);
+            ИзменитьСтруктуру(() => кадрыПроекта[кадр].длительность = авто ? 0f : время);
+        }
+        GUILayout.Label("с", EditorStyles.miniLabel);
+        using (new EditorGUI.DisabledScope(авто))
+        {
+        EditorGUI.BeginChangeCheck();
+        float d = EditorGUILayout.DelayedFloatField(ВремяКадраПроекта(кадр), GUILayout.Width(48));
         if (EditorGUI.EndChangeCheck() && !float.IsNaN(d) && !float.IsInfinity(d))
             ИзменитьСтруктуру(() => кадрыПроекта[кадр].длительность = Mathf.Clamp(d, .01f, 60));
+        }
         EditorGUILayout.EndHorizontal();
         if (свойстваСлоя)
         {
@@ -374,7 +390,7 @@ public partial class РедакторКартинок
             Rect r = GUILayoutUtility.GetRect(48, 52, GUILayout.Width(48), GUILayout.Height(52));
             if (Event.current.type == EventType.Repaint)
             {
-                GUI.skin.button.Draw(r, new GUIContent("", $"Кадр {k + 1}, {кадрыПроекта[k].длительность:0.###} с"), false, false, кадр == k, false);
+                GUI.skin.button.Draw(r, new GUIContent("", $"Кадр {k + 1}, {ВремяКадраПроекта(k):0.###} с"), false, false, кадр == k, false);
                 if (r.xMax >= прокруткаСлоёв.x && r.x <= прокруткаСлоёв.x + position.width)
                 {
                     var thumbnail = МиниатюраКадра(k);

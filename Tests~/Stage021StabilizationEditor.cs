@@ -41,7 +41,8 @@ public static class Stage021StabilizationEditor
         {
             w.Новая(2, 2);
             string path = Folder + "/Invalid.png";
-            Frames(w)[0].длительность = float.NaN;
+            typeof(КадрАнимации).GetField("_длительность", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Frames(w)[0], float.NaN);
+            typeof(КадрАнимации).GetField("_индивидуальнаяДлительность", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Frames(w)[0], true);
             Bad(() => Call(w, "ЗаписатьИзображение", path, true));
             Check(!File.Exists(path), "Некорректный PNG записан");
             Frames(w)[0].длительность = .2f;
@@ -112,19 +113,21 @@ public static class Stage021StabilizationEditor
         try
         {
             w.Новая(2, 2);
+            Frames(w)[0].длительность = .1f;
             var type = typeof(РедакторКартинок);
             object record = Call(w, "ТекущаяЗапись", new RectInt(0, 0, 2, 2), false);
             var list = (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(record.GetType()));
             list.Add(record);
             byte[] packed = (byte[])type.GetMethod("Упаковать", Static).Invoke(null, new object[] { list });
             byte[] raw = Inflate(packed);
-            Check(BitConverter.ToInt32(raw, 4) == 3, "Версия записи");
+            Check(BitConverter.ToInt32(raw, 4) == 4, "Версия записи");
+            raw = raw.Take(41).Concat(raw.Skip(45)).ToArray();
             Array.Copy(BitConverter.GetBytes(2), 0, raw, 4, 4);
             var read = type.GetMethod("Распаковать", Static);
             var migrated = (System.Collections.IList)read.Invoke(null, new object[] { Deflate(raw) });
             Check(migrated.Count == 1, "Чтение версии 2");
             byte[] upgraded = (byte[])type.GetMethod("Упаковать", Static).Invoke(null, new object[] { migrated });
-            Check(BitConverter.ToInt32(Inflate(upgraded), 4) == 3, "Миграция версии 2");
+            Check(BitConverter.ToInt32(Inflate(upgraded), 4) == 4, "Миграция версии 2");
             using var stream = new MemoryStream(raw);
             using var reader = new BinaryReader(stream);
             stream.Position = 12 + 16 + 1 + 8 + 4;

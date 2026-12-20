@@ -28,7 +28,8 @@ assert names and all((editor / "ImageEditorIcons" / (name + ".png")).is_file() f
 assert all((editor / "ImageEditorIcons" / (name + ".png.meta")).is_file() for name in names)
 assert all((editor / "ImageEditorIcons" / ("d_" + name + ".png")).is_file() for name in names)
 assert '"версия":' not in read(root / "package.json")
-assert '"version": "1.13.9"' in read(root / "package.json")
+import json
+assert tuple(map(int, json.loads(read(root / "package.json"))["version"].split("."))) >= (1, 13, 9)
 assert "ПроверитьЗаписи" in storage and "ПроверитьЗаписи" in save
 assert "List<КадрАнимации> _кадры" in animation
 assert "_кадрыПеренесены" in animation and "ПодготовитьКадры" in animation

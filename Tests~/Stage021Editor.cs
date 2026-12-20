@@ -75,7 +75,7 @@ public static class Stage021Editor
             string animPath = Folder + "/Animation.asset";
             AssetDatabase.CreateAsset(animation, animPath);
             Call(w, "ЗаписатьАнимацию", animation);
-            Check(animation.количествоКадров == 2 && animation.длительности.Count == 2, "Кадровая анимация");
+            Check(animation.количествоКадров == 2 && !animation.кадры[0].индивидуальнаяДлительность, "Кадровая анимация");
             var animId = Id(animation.спрайты[0]);
             Clean(w); Call(w, "ЗагрузитьАссет", animation);
             Call(w, "Запомнить");
@@ -84,7 +84,7 @@ public static class Stage021Editor
             Check(Id(animation.спрайты[0]) == animId, "ID вложенного спрайта");
             Clean(w); Call(w, "ЗагрузитьАссет", animation);
             Check(Get<Color32[]>(w, "пиксели")[0].r == 13, "Слои внутри анимации");
-            animation.длительности[0] = .37f;
+            animation.длительности.Add(.37f);
             Check(Mathf.Approximately(animation.ДлительностьКадра(0), .37f), "Длительность кадра");
             animation.длительности.Clear();
             Check(Mathf.Approximately(animation.ДлительностьКадра(0), 1 / animation.кадровВСекунду), "Старый FPS");

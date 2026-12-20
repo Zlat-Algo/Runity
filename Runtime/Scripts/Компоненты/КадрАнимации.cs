@@ -9,21 +9,40 @@ using UnityEngine;
 public sealed class КадрАнимации
 {
     [SerializeField] string _идентификатор;
-    [SerializeField, Min(0.000001f)] float _длительность = .1f;
+    [SerializeField] float _длительность = .1f;
+    [SerializeField] bool _индивидуальнаяДлительность;
+    [SerializeField, HideInInspector] int _видПустогоИсточника;
     [SerializeField] Sprite _спрайт;
     [SerializeField] Texture2D _картинка;
 
     public string идентификатор => _идентификатор;
-    public float длительность { get => _длительность; set => _длительность = value; }
-    public Sprite спрайт { get => _спрайт; set => _спрайт = value; }
-    public Texture2D картинка { get => _картинка; set => _картинка = value; }
+    /// <summary>Ноль означает автоматическую длительность по частоте анимации.</summary>
+    public float длительность
+    {
+        get => _индивидуальнаяДлительность ? _длительность : 0f;
+        set { _индивидуальнаяДлительность = ВернаяДлительность(value); _длительность = _индивидуальнаяДлительность ? value : 0f; }
+    }
+    public bool индивидуальнаяДлительность => _индивидуальнаяДлительность;
+    public float ДлительностьИли(float кадровВСекунду) => индивидуальнаяДлительность && ВернаяДлительность(_длительность) ? _длительность :
+        1f / (ВернаяДлительность(кадровВСекунду) ? Mathf.Max(.01f, кадровВСекунду) : 12f);
+    internal void ПеренестиСтаруюДлительность() => длительность = _длительность;
+    public Sprite спрайт { get => _спрайт; set { _спрайт = value; if (!ReferenceEquals(value, null)) _видПустогоИсточника = 1; } }
+    public Texture2D картинка { get => _картинка; set { _картинка = value; if (!ReferenceEquals(value, null)) _видПустогоИсточника = 2; } }
+    internal int ВидИсточника => !ReferenceEquals(_спрайт, null) ? 1 : !ReferenceEquals(_картинка, null) ? 2 : _видПустогоИсточника;
+    internal void УказатьВидИсточника(bool texture) => _видПустогоИсточника = texture ? 2 : 1;
 
-    public КадрАнимации() : this(Guid.NewGuid().ToString("N"), .1f) { }
+    public КадрАнимации() : this(Guid.NewGuid().ToString("N"), 0f) { }
     public КадрАнимации(string id, float seconds, Sprite sprite = null, Texture2D texture = null)
     {
-        _идентификатор = id; _длительность = seconds; _спрайт = sprite; _картинка = texture;
+        _идентификатор = id; длительность = seconds; _спрайт = sprite; _картинка = texture;
+        _видПустогоИсточника = !ReferenceEquals(sprite, null) ? 1 : !ReferenceEquals(texture, null) ? 2 : 0;
     }
-    public КадрАнимации Копия() => new КадрАнимации(идентификатор, длительность, спрайт, картинка);
+    public КадрАнимации Копия()
+    {
+        var copy = new КадрАнимации(идентификатор, длительность, спрайт, картинка);
+        copy._видПустогоИсточника = _видПустогоИсточника;
+        return copy;
+    }
     public static bool ВернаяДлительность(float value) => value > 0 && !float.IsNaN(value) && !float.IsInfinity(value);
     public static bool ВерныйId(string id) => Guid.TryParseExact(id, "N", out _);
 }
