@@ -74,6 +74,21 @@ public static partial class ДиагностикаRunity
 
     static ДиагностикаRunity()
     {
+        Регистрировать<МашинаСостояний>((c, d) =>
+        {
+            string ошибка = c.ОшибкаКонфигурации();
+            if (ошибка != null)
+                d.Сообщить("_состояния", ошибка, "Машина не запустится с этой настройкой.",
+                    "Проверьте состояния, начальное состояние и переходы.", MessageType.Error);
+        });
+        РегистрироватьАктивность<МашинаСостояний>((s, p) =>
+        {
+            const string конец = ".условие";
+            if (!p.StartsWith("_переходы.", StringComparison.Ordinal) || !p.EndsWith(конец, StringComparison.Ordinal))
+                return true;
+            SerializedProperty проверка = s.FindProperty(p.Substring(0, p.Length - конец.Length) + ".проверятьУсловие");
+            return проверка == null || проверка.boolValue;
+        });
         РегистрироватьАктивность<Наведение>((s, p) => p != "_цель" ||
             (ЦельНаведения)s.FindProperty("_наЧто").intValue == ЦельНаведения.Объект);
         РегистрироватьАктивность<БлокИнвентаря>((s, p) => p != "_инвентарь");
