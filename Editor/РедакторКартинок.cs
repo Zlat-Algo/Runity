@@ -1165,6 +1165,7 @@ public partial class РедакторКартинок : EditorWindow
 
     void Обрезать(RectInt рамка)
     {
+        if (!МожноИзменитьГеометрию(рамка.width, рамка.height, true)) return;
         Запомнить();
         ПреобразоватьДругие(старые =>
         {
@@ -1222,6 +1223,7 @@ public partial class РедакторКартинок : EditorWindow
     void Преобразовать(Func<int, int, (int, int)> куда, int новаяШ, int новаяВ)
     {
         if (!РазмерПроектаДопустим(новаяШ, новаяВ, слои.Count, кадрыПроекта.Count)) return;
+        if (!МожноИзменитьГеометрию(новаяШ, новаяВ, true)) return;
         Запомнить();
         ПреобразоватьДругие(старые =>
         {
@@ -1255,11 +1257,34 @@ public partial class РедакторКартинок : EditorWindow
         else Преобразовать((x, y) => (старВ - 1 - y, x), старВ, старШ);
     }
 
+    bool МожноИзменитьГеометрию(int новаяШ, int новаяВ, bool меняетсяРисунок)
+    {
+        if (!(целевойАссет is КадроваяАнимация) && !черноваяАнимация) return true;
+        foreach (var frame in кадрыПроекта)
+        {
+            if (ЭтоЧерновик(frame)) continue;
+            var source = ИсточникКадра(frame);
+            if (source.texture == null) continue;
+            int dx = новаяШ - ш, dy = новаяВ - в;
+            bool shifted = ((ш - source.area.width) % 2 != 0 && dx % 2 != 0) ||
+                           ((в - source.area.height) % 2 != 0 && dy % 2 != 0);
+            bool transformsPadding = меняетсяРисунок &&
+                (dx != 0 || dy != 0 || source.area.width != ш || source.area.height != в);
+            if (transformsPadding || dx < 0 || dy < 0 || shifted)
+            {
+                ShowNotification(new GUIContent("Сначала отделите исходные кадры от спрайтов, затем измените геометрию."));
+                return false;
+            }
+        }
+        return true;
+    }
+
     void ИзменитьРазмер(int новаяШ, int новаяВ, bool растянуть)
     {
         новаяШ = Mathf.Clamp(новаяШ, 1, 8192);
         новаяВ = Mathf.Clamp(новаяВ, 1, 8192);
         if (!РазмерПроектаДопустим(новаяШ, новаяВ, слои.Count, кадрыПроекта.Count)) return;
+        if (!МожноИзменитьГеометрию(новаяШ, новаяВ, растянуть && (новаяШ != ш || новаяВ != в))) return;
         Запомнить();
         Color32[] Изменить(Color32[] старые)
         {
