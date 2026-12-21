@@ -15,6 +15,7 @@ public sealed class Stage032Visual : EditorWindow
     static readonly int[] heights = { 520, 700, 780 };
     const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     РедакторКартинок image;
+    КадроваяАнимация animation;
     RenderTexture targetTexture;
     bool captured, failed;
     static T Get<T>(object o, string name) => (T)o.GetType().GetField(name, Hidden).GetValue(o);
@@ -30,6 +31,8 @@ public sealed class Stage032Visual : EditorWindow
         host.titleContent = new GUIContent("Проверка редактора Runity");
         host.image = CreateInstance<РедакторКартинок>();
         host.image.Новая(32, 32);
+        host.animation = CreateInstance<КадроваяАнимация>();
+        Set(host.image, "целевойАссет", host.animation);
         var pixels = Get<Color32[]>(host.image, "пиксели");
         for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++)
         {
@@ -117,6 +120,7 @@ public sealed class Stage032Visual : EditorWindow
     void OnDestroy()
     {
         if (image != null) DestroyImmediate(image);
+        if (animation != null) DestroyImmediate(animation);
         if (targetTexture != null) { targetTexture.Release(); DestroyImmediate(targetTexture); }
     }
 }

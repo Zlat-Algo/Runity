@@ -7,7 +7,7 @@ using UnityEngine;
 
 public partial class РедакторКартинок
 {
-    Texture2D кругЦветов;
+    Texture2D кругЦветов, кругНормалей;
     bool второйАктивен, показыватьИсторию, режимПравкиПалитры;
     int редактируемыйОбразец = -1, числоЦветовИзКартинки = 16;
     Color цветОбразца;
@@ -33,13 +33,54 @@ public partial class РедакторКартинок
         if (историяЦветов.Count > 32) историяЦветов.RemoveAt(историяЦветов.Count - 1);
         СохранитьРабочееМесто();
     }
-    Color АктивныйЦвет { get => второйАктивен ? второй : основной; set { if (второйАктивен) второй = value; else основной = value; } }
+    bool ЦветовойРежим => режимКартинки == РежимРедактораИзображений.Цвет;
+    bool НаправлениеНормали => режимКартинки == РежимРедактораИзображений.Нормали && !просмотрНормалейИзВысот;
+    Color ПривестиЦвет(Color c)
+    {
+        if (ЦветовойРежим) return c;
+        if (НаправлениеНормали)
+        {
+            Vector3 n = new Vector3(c.r * 2 - 1, c.g * 2 - 1, Mathf.Max(0, c.b * 2 - 1));
+            if (n.sqrMagnitude < .0001f) n = Vector3.forward;
+            n.Normalize();
+            return new Color(n.x * .5f + .5f, n.y * .5f + .5f, n.z * .5f + .5f, c.a);
+        }
+        float g = Яркость((Color32)c);
+        return new Color(g, g, g, c.a);
+    }
+    Color ОсновнойЦвет { get => ПривестиЦвет(основной); set => основной = ПривестиЦвет(value); }
+    Color ВторойЦвет { get => ПривестиЦвет(второй); set => второй = ПривестиЦвет(value); }
+    Color АктивныйЦвет { get => второйАктивен ? ВторойЦвет : ОсновнойЦвет; set { if (второйАктивен) ВторойЦвет = value; else ОсновнойЦвет = value; } }
     static string Hex(Color c) => "#" + ColorUtility.ToHtmlStringRGBA(c);
+    static bool ПопробоватьHex(string text, out Color color)
+    {
+        color = default;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        text = text.Trim();
+        return ColorUtility.TryParseHtmlString(text.StartsWith("#", StringComparison.Ordinal) ? text : "#" + text, out color);
+    }
 
     void ОсвободитьЦвета()
     {
         if (кругЦветов != null) DestroyImmediate(кругЦветов);
-        кругЦветов = null;
+        if (кругНормалей != null) DestroyImmediate(кругНормалей);
+        кругЦветов = кругНормалей = null;
+    }
+    Texture2D КругНормалей()
+    {
+        if (кругНормалей != null) return кругНормалей;
+        const int n = 128;
+        var pixels = new Color32[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+        {
+            float dx = (x + .5f - n / 2f) / (n / 2f), dy = (y + .5f - n / 2f) / (n / 2f);
+            float z2 = 1 - dx * dx - dy * dy;
+            if (z2 < 0) continue;
+            pixels[y * n + x] = new Color(dx * .5f + .5f, dy * .5f + .5f, Mathf.Sqrt(z2) * .5f + .5f);
+        }
+        кругНормалей = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear };
+        кругНормалей.SetPixels32(pixels); кругНормалей.Apply(false, true);
+        return кругНормалей;
     }
     Texture2D КругЦветов()
     {
@@ -65,23 +106,35 @@ public partial class РедакторКартинок
         Vector2 d = (e.mousePosition - r.center) / (r.width / 2);
         if (e.type == EventType.Repaint)
         {
-            GUI.DrawTexture(r, КругЦветов(), ScaleMode.StretchToFill, true);
-            Color.RGBToHSV(АктивныйЦвет, out float h, out float s, out _);
+            GUI.DrawTexture(r, НаправлениеНормали ? КругНормалей() : КругЦветов(), ScaleMode.StretchToFill, true);
+            Color c = АктивныйЦвет;
+            Color.RGBToHSV(c, out float h, out float s, out _);
             float a = h * 2 * Mathf.PI;
-            Vector2 p = r.center + new Vector2(Mathf.Cos(a), -Mathf.Sin(a)) * (s * r.width / 2);
+            Vector2 pos = НаправлениеНормали ? new Vector2(c.r * 2 - 1, 1 - c.g * 2) : new Vector2(Mathf.Cos(a), -Mathf.Sin(a)) * s;
+            Vector2 p = r.center + pos * (r.width / 2);
             EditorGUI.DrawRect(new Rect(p.x - 4, p.y - 4, 8, 8), Color.black);
             EditorGUI.DrawRect(new Rect(p.x - 2, p.y - 2, 4, 4), Color.white);
         }
         if (e.type == EventType.MouseDown && r.Contains(e.mousePosition) && d.sqrMagnitude <= 1 && (e.button == 0 || e.button == 1))
         { второйАктивен = e.button == 1; GUIUtility.hotControl = id; e.Use(); }
         else if (GUIUtility.hotControl == id && e.type == EventType.MouseUp)
-        { GUIUtility.hotControl = 0; ЗапомнитьЦвет(АктивныйЦвет); e.Use(); }
+        { GUIUtility.hotControl = 0; e.Use(); СохранитьРабочееМесто(); }
         else if (GUIUtility.hotControl != id || (e.type != EventType.MouseDrag && e.type != EventType.Used)) return;
         if (GUIUtility.hotControl == id)
         {
-            Color.RGBToHSV(АктивныйЦвет, out _, out _, out float v);
-            float h = Mathf.Repeat(Mathf.Atan2(-d.y, d.x) / (2 * Mathf.PI), 1);
-            Color c = Color.HSVToRGB(h, Mathf.Clamp01(d.magnitude), v); c.a = АктивныйЦвет.a;
+            Color old = АктивныйЦвет, c;
+            if (НаправлениеНормали)
+            {
+                Vector2 xy = Vector2.ClampMagnitude(new Vector2(d.x, -d.y), 1);
+                c = new Color(xy.x * .5f + .5f, xy.y * .5f + .5f, Mathf.Sqrt(Mathf.Max(0, 1 - xy.sqrMagnitude)) * .5f + .5f);
+            }
+            else
+            {
+                Color.RGBToHSV(old, out _, out _, out float v);
+                float h = Mathf.Repeat(Mathf.Atan2(-d.y, d.x) / (2 * Mathf.PI), 1);
+                c = Color.HSVToRGB(h, Mathf.Clamp01(d.magnitude), v <= .0001f ? 1 : v);
+            }
+            c.a = old.a;
             АктивныйЦвет = c;
             if (e.type != EventType.Used) e.Use();
             Repaint();
@@ -139,9 +192,9 @@ public partial class РедакторКартинок
         { редактируемыйОбразец = index; цветОбразца = c; e.Use(); return; }
         if (e.button == 0 || e.button == 1)
         {
-            if (e.button == 0) { основной = c; второйАктивен = false; }
-            else { второй = c; второйАктивен = true; }
-            ЗапомнитьЦвет(c); e.Use();
+            второйАктивен = e.button == 1;
+            АктивныйЦвет = c;
+            СохранитьРабочееМесто(); e.Use(); Repaint();
         }
         else if (!history && e.button == 2) { редактируемыйОбразец = index; цветОбразца = c; e.Use(); }
     }
@@ -165,46 +218,59 @@ public partial class РедакторКартинок
     void ПанельЦветов(Rect r)
     {
         float width = Mathf.Max(80, r.width - 19);
-        bool horizontal = width >= 195;
-        bool tight = horizontal && width < 300;
-        float wheelSize = Mathf.Min(horizontal ? (width >= 390 ? 116 : 88) : 110, width - 12);
+        bool wheelVisible = ЦветовойРежим || НаправлениеНормали;
+        float wheelSize = Mathf.Clamp(width * .43f, 65, 110);
         int cols = Mathf.Max(1, Mathf.FloorToInt((width - 8) / 25));
         int paletteRows = Mathf.CeilToInt(ТекущаяПалитра.Count / (float)cols);
         int historyRows = показыватьИсторию ? Mathf.CeilToInt(историяЦветов.Count / (float)cols) : 0;
-        float controlsHeight = horizontal ? Mathf.Max(wheelSize + 8, 137) : wheelSize + 142;
-        float content = controlsHeight + 100 + (paletteRows + historyRows) * 25 + (редактируемыйОбразец >= 0 ? 26 : 0);
+        float controlsHeight = wheelVisible ? wheelSize + 73 : 115;
+        float content = ЦветовойРежим ? controlsHeight + 105 + (paletteRows + historyRows) * 25 + (редактируемыйОбразец >= 0 ? 26 : 0) : controlsHeight + 5;
         прокруткаЦветов = GUI.BeginScrollView(r, прокруткаЦветов, new Rect(0, 0, width, content), false, false);
-        Rect wheel = new Rect(horizontal ? 5 : (width - wheelSize) / 2, 5, wheelSize, wheelSize);
-        ВыбратьНаКруге(wheel);
-        float x = horizontal ? wheel.xMax + 8 : 5;
-        float y = horizontal ? 5 : wheel.yMax + 4;
-        float w = horizontal ? width - x - 5 : width - 10;
-        Rect swatches = tight ? new Rect(5, wheel.yMax + 3, width - 10, 22) : new Rect(x, y, w, 22);
-        float swatchWidth = swatches.width;
-        Rect bars = new Rect(swatches.x, swatches.y + 23, swatchWidth, 15);
-        if (GUI.Toggle(СледующийЭлемент(ref swatches, swatchWidth / 2 - 2), !второйАктивен, new GUIContent("Основной", "Левая кнопка мыши"), EditorStyles.miniButton)) второйАктивен = false;
-        if (GUI.Toggle(swatches, второйАктивен, new GUIContent("Второй", "Правая кнопка мыши"), EditorStyles.miniButton)) второйАктивен = true;
-        Фон(new Rect(bars.x, bars.y, swatchWidth / 2 - 2, 15), основной);
-        Фон(new Rect(bars.x + swatchWidth / 2 + 2, bars.y, swatchWidth / 2 - 2, 15), второй);
-        Color c = АктивныйЦвет;
-        EditorGUI.BeginChangeCheck();
-        float labelWidth = EditorGUIUtility.labelWidth;
-        EditorGUIUtility.labelWidth = Mathf.Min(40, w * .40f);
-        c = EditorGUI.ColorField(new Rect(x, y + (tight ? 0 : 42), w, 20), new GUIContent("Цвет", "Открыть стандартный выбор цвета Unity"), c);
-        Color.RGBToHSV(c, out float h, out float s, out float v);
-        EditorGUIUtility.labelWidth = Mathf.Min(48, w * .42f);
-        float value = tight ? ПолзунокЦвета(new Rect(x, y + 23, w, 18), "Яркость", v) :
-            EditorGUI.Slider(new Rect(x, y + 64, w, 18), new GUIContent("Яркость"), v, 0, 1);
-        float alpha = tight ? ПолзунокЦвета(new Rect(x, y + 43, w, 18), "Альфа", c.a) :
-            EditorGUI.Slider(new Rect(x, y + 84, w, 18), new GUIContent("Альфа"), c.a, 0, 1);
-        EditorGUIUtility.labelWidth = labelWidth;
-        string hex = EditorGUI.DelayedTextField(new Rect(x, y + (tight ? 64 : 104), w, 20), Hex(c));
-        if (EditorGUI.EndChangeCheck())
+        Rect swatches = new Rect(5, 4, width - 10, 24);
+        for (int i = 0; i < 2; i++)
         {
-            if (hex != Hex(c) && ColorUtility.TryParseHtmlString(hex, out var parsed)) c = parsed;
-            else { c = Color.HSVToRGB(h, s, value); c.a = alpha; }
-            АктивныйЦвет = c; ЗапомнитьЦвет(c);
+            bool second = i == 1;
+            Rect button = СледующийЭлемент(ref swatches, (width - 13) / 2);
+            if (GUI.Button(button, new GUIContent(second ? "ПКМ" : "ЛКМ", "Цвет для рисования этой кнопкой. Нажмите для редактирования."),
+                второйАктивен == second ? EditorStyles.toolbarButton : EditorStyles.miniButton))
+            { второйАктивен = second; Repaint(); }
+            Фон(new Rect(button.x + 3, button.y + 4, 15, 16), second ? ВторойЦвет : ОсновнойЦвет);
         }
+        GUI.Label(new Rect(5, 29, width - 10, 17), "ЛКМ / ПКМ выбирают цвет", EditorStyles.centeredGreyMiniLabel);
+        float y = 47;
+        Color c = АктивныйЦвет;
+        if (wheelVisible)
+        {
+            Rect wheel = new Rect(5, y, wheelSize, wheelSize);
+            ВыбратьНаКруге(wheel);
+            c = АктивныйЦвет;
+            float x = wheel.xMax + 6, w = Mathf.Max(1, width - x - 5);
+            if (ЦветовойРежим)
+            {
+                Color.RGBToHSV(c, out float h, out float s, out float v);
+                float value = ПолзунокЦвета(new Rect(x, y + 3, w, 20), "Яркость", v);
+                if (!Mathf.Approximately(value, v))
+                { Color next = Color.HSVToRGB(h, s, value); next.a = c.a; АктивныйЦвет = next; c = АктивныйЦвет; СохранитьРабочееМесто(); }
+            }
+            else GUI.Label(new Rect(x, y + 3, w, 38), new GUIContent("Направление", "Центр — прямо, край — наклон"), EditorStyles.wordWrappedMiniLabel);
+            float alpha = ПолзунокЦвета(new Rect(x, y + 25, w, 20), "Альфа", c.a);
+            if (!Mathf.Approximately(alpha, c.a)) { c.a = alpha; АктивныйЦвет = c; СохранитьРабочееМесто(); }
+            y = wheel.yMax + 4;
+        }
+        else
+        {
+            float value = ПолзунокЦвета(new Rect(5, y, width - 10, 20), "Яркость", c.r);
+            if (!Mathf.Approximately(value, c.r)) { c = new Color(value, value, value, c.a); АктивныйЦвет = c; СохранитьРабочееМесто(); }
+            float alpha = ПолзунокЦвета(new Rect(5, y + 22, width - 10, 20), "Альфа", c.a);
+            if (!Mathf.Approximately(alpha, c.a)) { c.a = alpha; АктивныйЦвет = c; СохранитьРабочееМесто(); }
+            y += 44;
+        }
+        Rect hexRow = new Rect(5, y, width - 10, 20);
+        GUI.Label(СледующийЭлемент(ref hexRow, 38), "HEX", EditorStyles.miniLabel);
+        string hex = EditorGUI.DelayedTextField(hexRow, Hex(АктивныйЦвет));
+        if (hex != Hex(АктивныйЦвет) && ПопробоватьHex(hex, out var parsed))
+        { АктивныйЦвет = parsed; СохранитьРабочееМесто(); }
+        if (!ЦветовойРежим) { GUI.EndScrollView(); return; }
         y = controlsHeight + 3;
         Разделитель(new Rect(4, y, width - 8, 1)); y += 4;
         Rect paletteRow = new Rect(5, y, width - 10, 21);
@@ -221,7 +287,7 @@ public partial class РедакторКартинок
             menu.AddItem(new GUIContent("Очистить"), false, () => ИзменитьПалитру(() => ТекущаяПалитра.Clear()));
             menu.ShowAsContext();
         }
-        if (GUI.Button(СледующийЭлемент(ref paletteRow, 25), new GUIContent("⇄", "Поменять основной и второй цвета (X)"), EditorStyles.miniButton)) ПоменятьЦвета();
+        if (GUI.Button(СледующийЭлемент(ref paletteRow, 25), new GUIContent("⇄", "Поменять цвета ЛКМ и ПКМ (X)"), EditorStyles.miniButton)) ПоменятьЦвета();
         y += 23;
         var shared = EditorGUI.ObjectField(new Rect(5, y, width - 10, 20), new GUIContent("Общая"), общаяПалитра, typeof(ПалитраRunity), false) as ПалитраRunity;
         if (shared != общаяПалитра) { общаяПалитра = shared; редактируемыйОбразец = -1; СохранитьРабочееМесто(); }

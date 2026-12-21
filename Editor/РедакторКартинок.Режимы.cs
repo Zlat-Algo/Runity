@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -26,11 +27,27 @@ public partial class РедакторКартинок
     }
 
     bool просмотрНормалейИзВысот;
+    readonly Dictionary<РежимРедактораИзображений, (Color primary, Color secondary)> цветаРежимов = new();
+    (Color primary, Color secondary)? цветаВысот, цветаНаправлений;
+
+    void ПереключитьВысотыНормалей(bool высоты)
+    {
+        if (высоты == просмотрНормалейИзВысот) return;
+        if (высоты) цветаНаправлений = (основной, второй);
+        else цветаВысот = (основной, второй);
+        просмотрНормалейИзВысот = высоты;
+        var saved = высоты ? цветаВысот : цветаНаправлений;
+        if (saved.HasValue) (основной, второй) = saved.Value;
+        else if (!высоты) основной = второй = new Color(.5f, .5f, 1);
+        else основной = второй = Color.gray;
+        нужноОбновитьХолст = true;
+        СохранитьРабочееМесто();
+        Repaint();
+    }
 
     void ПоменятьЦвета()
     {
         (основной, второй) = (второй, основной);
-        (наклонНормали, наклонВторойНормали) = (наклонВторойНормали, наклонНормали);
         СохранитьРабочееМесто();
     }
 
@@ -58,20 +75,7 @@ public partial class РедакторКартинок
 
     Color ЦветДляРисования(Color color, bool второйЦвет = false)
     {
-        if (режимКартинки == РежимРедактораИзображений.Цвет) return color;
-        if (режимКартинки == РежимРедактораИзображений.Нормали && просмотрНормалейИзВысот)
-        {
-            float height = Яркость((Color32)color);
-            return new Color(height, height, height, color.a);
-        }
-        if (режимКартинки == РежимРедактораИзображений.Нормали)
-        {
-            Vector2 tilt = второйЦвет ? наклонВторойНормали : наклонНормали;
-            Vector3 n = new Vector3(tilt.x, инверсияY ? -tilt.y : tilt.y, 1).normalized;
-            return new Color(n.x * .5f + .5f, n.y * .5f + .5f, n.z * .5f + .5f, color.a);
-        }
-        float g = Яркость((Color32)color);
-        return new Color(g, g, g, color.a);
+        return ПривестиЦвет(color);
     }
 
     Color32[] СобратьСерыйКадр(int frame, bool allLayers)
@@ -110,15 +114,6 @@ public partial class РедакторКартинок
         return result;
     }
 
-    void ВзятьЦветНормали(Color color, bool второйЦвет)
-    {
-        if (режимКартинки != РежимРедактораИзображений.Нормали || просмотрНормалейИзВысот) return;
-        Vector3 n = new Vector3(color.r * 2 - 1, color.g * 2 - 1, color.b * 2 - 1);
-        float z = Mathf.Max(.01f, n.z);
-        Vector2 tilt = new Vector2(n.x / z, (инверсияY ? -n.y : n.y) / z);
-        if (второйЦвет) наклонВторойНормали = tilt; else наклонНормали = tilt;
-    }
-
     Color32[] ВидКадра(int frame)
     {
         bool scalar = режимКартинки != РежимРедактораИзображений.Цвет && режимКартинки != РежимРедактораИзображений.Нормали;
@@ -155,7 +150,16 @@ public partial class РедакторКартинок
     void ВыбратьРежим(РежимРедактораИзображений новый)
     {
         if (новый == режимКартинки) return;
-        Запомнить(); режимКартинки = новый; просмотрНормалейИзВысот = новый == РежимРедактораИзображений.Нормали;
+        Запомнить();
+        цветаРежимов[режимКартинки] = (основной, второй);
+        режимКартинки = новый;
+        просмотрНормалейИзВысот = false;
+        if (цветаРежимов.TryGetValue(новый, out var colors)) (основной, второй) = colors;
+        else if (новый == РежимРедактораИзображений.Нормали)
+        {
+            основной = второй = new Color(.5f, .5f, 1);
+            освещение = false;
+        }
         изменено = true; нужноОбновитьХолст = true;
     }
 

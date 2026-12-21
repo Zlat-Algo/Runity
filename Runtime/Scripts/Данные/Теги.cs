@@ -105,7 +105,7 @@ internal class ТегиDrawer : PropertyDrawer
             foreach (string тег in UnityEditorInternal.InternalEditorUtility.tags)
             {
                 string этот = тег;
-                меню.AddItem(new GUIContent(этот), выбранные.Contains(этот), () => Изменить(объект, путь, теги =>
+                меню.AddItem(new GUIContent(ПолитикаИнспектора.ПунктМеню(этот)), выбранные.Contains(этот), () => Изменить(объект, путь, теги =>
                 {
                     if (!теги.Remove(этот)) теги.Add(этот);
                 }));

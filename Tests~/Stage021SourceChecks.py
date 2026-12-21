@@ -23,7 +23,8 @@ assert "WriteAllText" not in legacy and "WriteAllText" not in save
 assert ".runityimage.json" in legacy and ".frames.json" in legacy
 assert "НормалиИзВысот" in modes and "Модуль" in modes
 assert "ДлительностьКадра" in animation
-assert "ЗаписатьНативную" in read(editor / "РедакторКартинок.Нативные.cs")
+assert "ПрочитатьНативную" in read(editor / "РедакторКартинок.Нативные.cs")
+assert "ЗаписатьОбласти" in read(editor / "РедакторКартинок.Связи.cs")
 names = re.findall(r'=> "([^"]+)"', ui.split("static string ИконкаИнструмента")[1].split("void ПанельИнструментов")[0])
 assert names and all((editor / "ImageEditorIcons" / (name + ".png")).is_file() for name in names)
 assert all((editor / "ImageEditorIcons" / (name + ".png.meta")).is_file() for name in names)
@@ -31,7 +32,7 @@ assert all((editor / "ImageEditorIcons" / ("d_" + name + ".png")).is_file() for 
 assert '"версия":' not in read(root / "package.json")
 import json
 assert tuple(map(int, json.loads(read(root / "package.json"))["version"].split("."))) >= (1, 13, 9)
-assert "ПроверитьЗаписи" in storage and "ПроверитьЗаписи" in save
+assert "ПроверитьЗаписи" in storage and "Упаковать" in save
 assert "List<КадрАнимации> _кадры" in animation
 assert "_кадрыПеренесены" in animation and "ПодготовитьКадры" in animation
 assert "ПикселиДляЭкспорта" in modes and "ЦветПипетки" in modes

@@ -74,7 +74,7 @@ public partial class РедакторКартинок
 
     static void ПроверитьЗаписи(IReadOnlyList<Запись> записи)
     {
-        if (записи == null || записи.Count < 1 || записи.Count > 256)
+        if (записи == null || записи.Count < 1 || записи.Count > 2048)
             throw new InvalidDataException("Некорректное число областей.");
         long total = 0;
         for (int n = 0; n < записи.Count; n++)
@@ -105,23 +105,40 @@ public partial class РедакторКартинок
         }
     }
 
-    // Один сжатый поток содержит записи независимых областей изображения.
+    // В изображении хранятся только области и слои. Порядок и время принадлежат анимации.
     static byte[] Упаковать(List<Запись> записи)
     {
         ПроверитьЗаписи(записи);
+        var области = new List<Запись>();
+        foreach (var z in записи)
+        {
+            if (!z.полосой)
+            {
+                if (z.кадры.Count != 1) throw new InvalidDataException("Слои изображения должны относиться к одной области.");
+                области.Add(z); continue;
+            }
+            for (int k = 0; k < z.кадры.Count; k++)
+            {
+                var area = new RectInt(z.область.x + k * z.ширина, z.область.y, z.ширина, z.высота);
+                var layers = z.слои.Select(l => new Слой { имя = l.имя, виден = l.виден, прозрачность = l.прозрачность,
+                    кадры = new List<Color32[]> { l.кадры[k] } }).ToList();
+                области.Add(new Запись { область = area, ширина = area.width, высота = area.height, режим = z.режим,
+                    кадры = new List<КадрАнимации> { new КадрАнимации() }, слои = layers,
+                    отпечаток = Отпечаток(БайтыПикселей(СобратьСлои(layers, 0, area.width * area.height))) });
+            }
+        }
+        ПроверитьЗаписи(области);
         using var output = new MemoryStream();
         using (var zip = new DeflateStream(output, System.IO.Compression.CompressionLevel.Optimal, true))
         using (var w = new BinaryWriter(zip, Encoding.UTF8, true))
         {
-            w.Write(0x52554e49); w.Write(4); w.Write(записи.Count);
-            foreach (Запись з in записи)
+            w.Write(0x52554e49); w.Write(5); w.Write(области.Count);
+            foreach (Запись з in области)
             {
                 ПроверитьРазмер(з.ширина, з.высота, з.слои.Count, з.кадры.Count);
                 w.Write(з.область.x); w.Write(з.область.y); w.Write(з.область.width); w.Write(з.область.height);
-                w.Write(з.полосой); w.Write(з.ширина); w.Write(з.высота); w.Write((int)з.режим); w.Write(з.частота);
+                w.Write(false); w.Write(з.ширина); w.Write(з.высота); w.Write((int)з.режим);
                 Строка(w, з.отпечаток);
-                w.Write(з.кадры.Count);
-                foreach (var frame in з.кадры) { w.Write(frame.длительность); Строка(w, frame.идентификатор); }
                 w.Write(з.слои.Count);
                 foreach (Слой с in з.слои)
                 {
@@ -142,21 +159,22 @@ public partial class РедакторКартинок
         using var r = new BinaryReader(zip, Encoding.UTF8);
         if (r.ReadInt32() != 0x52554e49) throw new InvalidDataException("Неизвестный формат Runity.");
         int version = r.ReadInt32();
-        if (version != 2 && version != 3 && version != 4) throw new InvalidDataException("Версия данных Runity не поддерживается.");
+        if (version < 2 || version > 5) throw new InvalidDataException("Версия данных Runity не поддерживается.");
         int count = r.ReadInt32();
-        if (count < 1 || count > 256) throw new InvalidDataException("Некорректное число областей.");
+        if (count < 1 || count > 2048) throw new InvalidDataException("Некорректное число областей.");
         long total = 0;
         for (int k = 0; k < count; k++)
         {
             var з = new Запись { область = new RectInt(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32()),
                 полосой = r.ReadBoolean(), ширина = r.ReadInt32(), высота = r.ReadInt32(), режим = (РежимРедактораИзображений)r.ReadInt32() };
-            if (version >= 4) з.частота = r.ReadSingle();
+            if (version == 4) з.частота = r.ReadSingle();
             з.отпечаток = Строка(r);
-            int frames = r.ReadInt32();
+            int frames = version >= 5 ? 1 : r.ReadInt32();
             if (frames < 1 || frames > 128 || !Enum.IsDefined(typeof(РежимРедактораИзображений), з.режим))
                 throw new InvalidDataException("Некорректные кадры.");
             for (int i = 0; i < frames; i++)
             {
+                if (version >= 5) { з.кадры.Add(new КадрАнимации()); continue; }
                 float d = r.ReadSingle();
                 string id = Строка(r);
                 if ((!КадрАнимации.ВернаяДлительность(d) && !(version >= 4 && d == 0)) || !КадрАнимации.ВерныйId(id) ||
@@ -242,13 +260,19 @@ public partial class РедакторКартинок
     void ЗагрузитьАссет(Object объект)
     {
         if (объект == null) return;
-        if (изменено && !EditorUtility.DisplayDialog("Редактор картинок", "Закрыть несохранённые изменения?", "Открыть", "Отмена")) return;
+        if (изменено)
+        {
+            int choice = EditorUtility.DisplayDialogComplex("Редактор картинок", "Сохранить текущие изменения перед открытием?",
+                "Сохранить", "Отмена", "Не сохранять");
+            if (choice == 1 || choice == 0 && !СохранитьАссет(false)) return;
+        }
         string path = AssetDatabase.GetAssetPath(объект);
         try
         {
             if (объект is КадроваяАнимация animation) { ЗагрузитьАнимацию(animation); return; }
             Sprite sprite = объект as Sprite;
-            Texture2D texture = объект as Texture2D ?? sprite?.texture;
+            Texture2D texture = объект as Texture2D ?? (sprite == null ? null :
+                UnityEditor.Sprites.SpriteUtility.GetSpriteTexture(sprite, false) ?? sprite.texture);
             if (texture == null) throw new InvalidDataException("Выберите текстуру, спрайт или кадровую анимацию.");
             if (path.StartsWith("Assets/", StringComparison.Ordinal) && path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)
                 && AssetDatabase.GetAssetPath(texture) == path && AssetDatabase.IsNativeAsset(texture))
@@ -257,17 +281,6 @@ public partial class РедакторКартинок
                 return;
             }
             bool png = path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && path.StartsWith("Assets/", StringComparison.Ordinal);
-            if (png)
-            {
-                string legacy = Path.ChangeExtension(path, ".json");
-                string frames = Path.ChangeExtension(path, ".frames.json");
-                if ((path.EndsWith(".runityimage.png", StringComparison.OrdinalIgnoreCase) && File.Exists(legacy)) ||
-                    File.Exists(frames))
-                {
-                    ПрочитатьПроект(File.Exists(frames) ? frames : legacy);
-                    return;
-                }
-            }
             byte[] raw = png ? File.ReadAllBytes(path) : null;
             List<Запись> records = png ? Распаковать(ДанныеPNG.Прочитать(raw)) : new List<Запись>();
             Color32[] pixels;
@@ -282,21 +295,8 @@ public partial class РедакторКартинок
             RectInt area = sprite == null ? new RectInt(0, 0, width, height) :
                 new RectInt(Mathf.RoundToInt(sprite.rect.x), Mathf.RoundToInt(sprite.rect.y),
                     Mathf.RoundToInt(sprite.rect.width), Mathf.RoundToInt(sprite.rect.height));
-            Запись record = records.FirstOrDefault(z => z.область == area);
-            int selectedFrame = 0;
-            if (record == null && sprite == null && records.Count == 1 && records[0].полосой &&
-                records[0].область.x == 0 && records[0].область.y == 0 &&
-                records[0].область.width <= width && records[0].область.height == height)
-            {
-                record = records[0]; area = record.область;
-            }
-            if (record == null && sprite != null)
-            {
-                record = records.FirstOrDefault(z => z.полосой && z.высота == area.height &&
-                    z.ширина == area.width && z.область.y == area.y && area.x >= z.область.x &&
-                    area.xMax <= z.область.xMax && (area.x - z.область.x) % z.ширина == 0);
-                if (record != null) selectedFrame = (area.x - record.область.x) / record.ширина;
-            }
+            records = ЗаписиОбластей(records, pixels, width);
+            Запись record = СобратьЗаписьОбласти(records, area, pixels, width);
             if (record != null)
             {
                 string actual = Отпечаток(БайтыПикселей(ВырезатьОбласть(pixels, width, record.область)));
@@ -311,8 +311,7 @@ public partial class РедакторКартинок
             if (record != null)
             {
                 ПрименитьЗапись(record);
-                областьАссета = record.область; полосаАссета = record.полосой;
-                if (selectedFrame > 0) ВыбратьКадрИСлой(selectedFrame, 0);
+                областьАссета = record.область; полосаАссета = false;
             }
             else
             {
@@ -321,7 +320,7 @@ public partial class РедакторКартинок
                 режимКартинки = РежимРедактораИзображений.Цвет;
                 областьАссета = area;
             }
-            целевойАссет = png && !path.EndsWith(".runityimage.png", StringComparison.OrdinalIgnoreCase) ? (Object)texture : null;
+            целевойАссет = png ? (Object)texture : null;
             открытыйОбъект = объект;
             исходная = texture; путь = path; выбранСпрайт = sprite != null;
             отпечатокФайла = png ? Отпечаток(raw) : null;
@@ -336,6 +335,7 @@ public partial class РедакторКартинок
 
     void СброситьЦель()
     {
+        СброситьИсточники();
         целевойАссет = открытыйОбъект = null; областьАссета = default; полосаАссета = выбранСпрайт = нативнаяТекстура = false;
         отпечатокФайла = null; режимКартинки = РежимРедактораИзображений.Цвет;
         просмотрНормалейИзВысот = false;
@@ -358,7 +358,7 @@ public partial class РедакторКартинок
         return (rect.width, rect.height, ВырезатьОбласть(pixels, width, rect));
     }
 
-    void ЗагрузитьАнимацию(КадроваяАнимация animation)
+    void ЗагрузитьСтаруюАнимацию(КадроваяАнимация animation)
     {
         if (animation.количествоКадров > 128) throw new InvalidDataException("Слишком много кадров.");
         if (animation.кадры.Any(f => f == null || !КадрАнимации.ВерныйId(f.идентификатор)) ||
@@ -389,10 +389,10 @@ public partial class РедакторКартинок
             }
             if (!same)
             {
-                if (!fits || Application.isBatchMode || !EditorUtility.DisplayDialog("Кадры изменены извне",
-                    "Восстановить слои Runity? Можно открыть текущие спрайты одним слоем.",
-                    "Восстановить слои", "Открыть спрайты")) record = null;
-                else same = true;
+                if (!fits) throw new InvalidDataException(
+                    "Размеры кадров изменились. Старые слои сохранены в ассете. Верните исходные размеры перед переносом.");
+                // Слои старого формата остаются источником данных для переноса.
+                same = true;
             }
             if (same)
             {
@@ -430,7 +430,10 @@ public partial class РедакторКартинок
         }
         СброситьЦель(); ПрименитьЗапись(record);
         частотаПроекта = animation.кадровВСекунду;
+        повторятьКадры = animation.повторять;
         целевойАссет = открытыйОбъект = animation; путь = AssetDatabase.GetAssetPath(animation); исходная = null; путьПроекта = null;
+        foreach (var texture in кадрыПроекта.Select(f => ИсточникКадра(f).texture).Where(t => t != null).Distinct())
+            отпечаткиИсточников[texture] = ПрочитатьТекстуру(texture).hash;
         ОчиститьИсторию(); изменено = false; ВписатьВОкно();
     }
 }

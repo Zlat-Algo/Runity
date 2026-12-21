@@ -8,7 +8,6 @@ using UnityEngine;
 public static class SceneCreator
 {
     [MenuItem("Assets/Create/Runity/Сцены/Сцена", false, 12)]
-    [MenuItem("Assets/Runity/Сцены/Создать сцену", false, -970)]
     private static void CreateScene()
     {
         string parentFolder = GetSelectedFolder();

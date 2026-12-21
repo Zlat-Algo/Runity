@@ -387,7 +387,7 @@ internal class КадроваяАнимацияEditor : Editor
             bool авто = EditorGUILayout.Toggle("По частоте кадров", !кадр.индивидуальнаяДлительность);
             float длительность;
             using (new EditorGUI.DisabledScope(авто))
-                длительность = EditorGUILayout.FloatField("Длительность, с", анимация.ДлительностьКадра(i));
+                длительность = EditorGUILayout.FloatField(new GUIContent("Длительность", "Длительность кадра в секундах."), анимация.ДлительностьКадра(i));
             if (EditorGUI.EndChangeCheck())
             {
                 Undo.RecordObject(анимация, "Изменить кадр");
@@ -412,6 +412,12 @@ internal class КадроваяАнимацияEditor : Editor
 
     void ВзятьКадрыИзАтласа()
     {
+        if (анимация.данныеРедактирования != null && анимация.данныеРедактирования.Length > 0)
+        {
+            EditorUtility.DisplayDialog("Кадровая анимация",
+                "Сначала перенесите сохранённые слои через редактор картинок.", "Закрыть");
+            return;
+        }
         List<Sprite> кадры = ИмпортГифки.СпрайтыАтласа(атлас);
 
         if (кадры.Count == 0)
@@ -425,7 +431,6 @@ internal class КадроваяАнимацияEditor : Editor
         анимация.кадры.Clear();
         for (int i = 0; i < кадры.Count; i++) анимация.кадры.Add(new КадрАнимации(
             Guid.NewGuid().ToString("N"), i < прежниеВремена.Length ? прежниеВремена[i] : 0f, кадры[i]));
-        анимация.данныеРедактирования = null;
         EditorUtility.SetDirty(анимация);
     }
 

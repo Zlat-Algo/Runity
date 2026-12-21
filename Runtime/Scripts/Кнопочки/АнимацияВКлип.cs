@@ -10,14 +10,17 @@ using UnityEngine.UI;
 /// </summary>
 public static class АнимацияВКлип
 {
-    [MenuItem("Assets/Runity/Анимация/Создать клип", false, -893)]
-    static void ДляСпрайтера() => ПревратитьВыбранные(typeof(SpriteRenderer));
+    [MenuItem("Assets/Runity/Анимация/Экспорт в клип Unity…", false, -893)]
+    static void Экспорт()
+    {
+        int назначение = EditorUtility.DisplayDialogComplex("Экспорт в клип Unity",
+            "Обычный AnimationClip нужен для Unity Animator и Timeline. Кадровая анимация Runity работает самостоятельно. Выберите компонент, спрайт которого будет менять клип.",
+            "Объект сцены", "Отмена", "Интерфейс");
+        if (назначение == 0) ПревратитьВыбранные(typeof(SpriteRenderer));
+        else if (назначение == 2) ПревратитьВыбранные(typeof(Image));
+    }
 
-    [MenuItem("Assets/Runity/Анимация/Создать клип интерфейса", false, -892)]
-    static void ДляИнтерфейса() => ПревратитьВыбранные(typeof(Image));
-
-    [MenuItem("Assets/Runity/Анимация/Создать клип", true)]
-    [MenuItem("Assets/Runity/Анимация/Создать клип интерфейса", true)]
+    [MenuItem("Assets/Runity/Анимация/Экспорт в клип Unity…", true)]
     static bool ВыбранаАнимация() => Selection.activeObject is КадроваяАнимация;
 
     static void ПревратитьВыбранные(System.Type дляЧего)

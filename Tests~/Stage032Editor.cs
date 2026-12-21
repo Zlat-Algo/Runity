@@ -60,6 +60,7 @@ public static class Stage032Editor
     {
         checks = 0;
         var window = ScriptableObject.CreateInstance<РедакторКартинок>();
+        var animation = ScriptableObject.CreateInstance<КадроваяАнимация>();
         try
         {
             Call(window, "ВыбратьИнструмент", ИнструментКартинки.Карандаш);
@@ -68,6 +69,7 @@ public static class Stage032Editor
             Call(window, "ВыбратьИнструмент", ИнструментКартинки.Карандаш);
             Check(Mathf.Approximately(Get<float>(window, "размер"), 3), "настройки инструментов независимы");
             window.Новая(8, 8);
+            Set(window, "целевойАссет", animation);
             Stroke(window, 2, 3, Color.red);
             Check(Get<Color32[]>(window, "пиксели")[26].r == 255, "рисование карандашом");
             Call(window, "Отменить");
@@ -78,13 +80,13 @@ public static class Stage032Editor
             Call(window, "ДобавитьКадр");
             int layer = Get<int>(window, "слой"), frame = Get<int>(window, "кадр");
             Call(window, "ПереключитьПросмотр");
-            Check(Get<bool>(window, "предпросмотрИграет"), "предпросмотр включён");
-            Set(window, "следующийКадрПросмотра", -1d);
-            Call(window, "ОбновитьПросмотрНезависимо");
+            Check(Get<bool>(window, "играет"), "предпросмотр включён");
+            Set(window, "следующийКадр", -1d);
+            Call(window, "ОбновитьПроигрывание");
             Check(Get<int>(window, "слой") == layer && Get<int>(window, "кадр") == frame, "воспроизведение не меняет холст");
+            Call(window, "ОстановитьПросмотр");
             Stroke(window, 1, 1, Color.green);
-            Check(Get<bool>(window, "предпросмотрИграет") && Get<Color32[]>(window, "пиксели")[9].g == 255, "рисование при воспроизведении");
-            Call(window, "ПереключитьПросмотр");
+            Check(!Get<bool>(window, "играет") && Get<Color32[]>(window, "пиксели")[9].g == 255, "рисование после остановки");
             Set(window, "повторКартинки", ПовторКартинки.ПоXY);
             object[] coordinates = { -1, 8, 0 };
             Check((bool)typeof(РедакторКартинок).GetMethod("КоординатыПикселя", Methods).Invoke(window, coordinates) && (int)coordinates[2] == 7, "бесшовные координаты");
@@ -102,8 +104,9 @@ public static class Stage032Editor
             SharedPalette(window);
             var order = (List<int>)Call(window, "ПорядокПеремещения", 6, new[] { 1, 3 }, 6);
             Check(order.SequenceEqual(new[] { 0, 2, 4, 5, 1, 3 }), "перемещение нескольких элементов");
+            string activeId = Get<List<КадрАнимации>>(window, "кадрыПроекта")[Get<int>(window, "кадр")].идентификатор;
             Call(window, "ПереставитьШкалу", Kind("Кадры"), new[] { 0 }, 2);
-            Check(Get<int>(window, "кадр") == 0, "активный кадр следует за перестановкой");
+            Check(Get<List<КадрАнимации>>(window, "кадрыПроекта")[Get<int>(window, "кадр")].идентификатор == activeId, "активный кадр следует за перестановкой");
             Call(window, "ИзменитьВыборШкалы", Kind("Кадры"), new[] { 0, 1 }, true);
             Check(Get<List<КадрАнимации>>(window, "кадрыПроекта").Count == 4, "дублирование нескольких кадров");
             Call(window, "ИзменитьВыборШкалы", Kind("Кадры"), new[] { 1, 3 }, false);
@@ -115,7 +118,7 @@ public static class Stage032Editor
             Check(Get<HashSet<Vector2Int>>(window, "выбранныеЯчейки").Count == 4, "диапазон ячеек");
             Debug.Log("RUNITY_STAGE032_CHECKS_PASSED " + checks);
         }
-        finally { UnityEngine.Object.DestroyImmediate(window); }
+        finally { UnityEngine.Object.DestroyImmediate(window); UnityEngine.Object.DestroyImmediate(animation); }
     }
 }
 #endif

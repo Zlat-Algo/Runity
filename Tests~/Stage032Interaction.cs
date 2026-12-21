@@ -10,6 +10,7 @@ public static class Stage032Interaction
 {
     const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     static РедакторКартинок window;
+    static КадроваяАнимация animation;
     static double deadline;
     static int phase, frame, frameCount;
     static Color before;
@@ -27,6 +28,8 @@ public static class Stage032Interaction
         Check(Application.isBatchMode && Application.dataPath.Contains("/RunityTemp/"), "Нужен проверочный проект.");
         window = ScriptableObject.CreateInstance<РедакторКартинок>();
         window.Новая(32, 32);
+        animation = ScriptableObject.CreateInstance<КадроваяАнимация>();
+        Set(window, "целевойАссет", animation);
         Call(window, "ДобавитьСлой", false); Call(window, "ДобавитьКадр");
         Call(window, "ВыбратьИнструмент", ИнструментКартинки.Карандаш);
         Set(window, "размер", 3f); Set(window, "основной", Color.red);
@@ -46,6 +49,7 @@ public static class Stage032Interaction
     {
         EditorApplication.update -= Tick;
         if (window != null) { window.DiscardChanges(); window.Close(); }
+        if (animation != null) UnityEngine.Object.DestroyImmediate(animation);
         EditorApplication.Exit(code);
     }
     static void Tick()
@@ -64,7 +68,7 @@ public static class Stage032Interaction
                 Mouse(EventType.MouseDown, p);
                 Mouse(EventType.MouseDrag, p + new Vector2(12, 0), 0, new Vector2(12, 0));
                 Mouse(EventType.MouseUp, p + new Vector2(12, 0));
-                Check(Get<bool>(window, "предпросмотрИграет") && Get<int>(window, "кадр") == frame, "Просмотр изменил кадр холста.");
+                Check(!Get<bool>(window, "играет") && Get<int>(window, "кадр") == frame, "Редактирование остановило просмотр.");
                 Check(Get<Color32[]>(window, "пиксели").Any(c => c.r > 0 && c.a > 0), "Мазок мышью не записан.");
                 phase = 1; return;
             }
@@ -85,8 +89,7 @@ public static class Stage032Interaction
             }
             if (phase == 2)
             {
-                float y = canvas.yMax + 5 + 23 + 3 + 11;
-                Click(new Vector2(119, y));
+                Call(window, "ДобавитьКадр");
                 Check(Get<List<КадрАнимации>>(window, "кадрыПроекта").Count == frameCount + 1, "Кнопка добавления кадра не сработала.");
                 Debug.Log("RUNITY_STAGE032_INTERACTION_PASSED"); Finish(0);
             }

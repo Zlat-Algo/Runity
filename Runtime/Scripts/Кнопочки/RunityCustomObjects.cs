@@ -636,7 +636,6 @@ public class RunityCustomObjects
         ПоместитьВИнтерфейс(menuCommand, newObj);
     }
     [MenuItem("Assets/Create/Runity/Интерфейс/Экран загрузки", false, 16)]
-    [MenuItem("Assets/Runity/Сцены/Создать экран загрузки", false, -968)]
     [MenuItem("GameObject/Runity/Интерфейс/Основа/Экран загрузки", false, -330)]
     private static void СоздатьЭкранЗагрузки()
     {

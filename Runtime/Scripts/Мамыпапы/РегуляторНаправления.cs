@@ -58,7 +58,8 @@ internal static class РегуляторНаправления
             GUI.Label(new Rect(центр.x - 12, круг.y - 2, 28, 16), "+Z", EditorStyles.miniLabel);
             GUI.Label(new Rect(круг.xMax - 8, центр.y - 8, 24, 16), "+X", EditorStyles.miniLabel);
         }
-        GUI.Label(new Rect(число.x, число.yMax + 2, число.width, 18), "Угол, °", EditorStyles.miniLabel);
+        GUI.Label(new Rect(число.x, число.yMax + 2, число.width, 18),
+            new GUIContent("Угол", "Угол поворота в градусах."), EditorStyles.miniLabel);
         скорость?.Invoke(new Rect(число.x, число.y + 38, число.width, 18));
         if (!изменено) return значение;
         float длина = new Vector2(значение.x, значение.z).magnitude;
