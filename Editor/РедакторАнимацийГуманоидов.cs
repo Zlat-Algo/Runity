@@ -685,10 +685,23 @@ public partial class РедакторАнимацийГуманоидов : Edit
         буфер = буферКлюча != null ? выбранный : -1;
     }
 
+    // Все способы вставки используют одну проверку, включая кадры только с IK.
+    Func<string, string, bool> подтверждениеВставки;
+    bool РазрешитьПерезапись(int frame)
+    {
+        if (документ == null) return false;
+        bool occupied = документ.КлючевыеКадры().Contains(frame) ||
+            документ.ИК.ключи.Any(k => k.кадр == frame && k.цели.Count > 0);
+        if (!occupied) return true;
+        const string message = "Заменить существующие ключи и цели IK этого кадра?";
+        return подтверждениеВставки != null ? подтверждениеВставки("Кадр занят", message) :
+            EditorUtility.DisplayDialog("Кадр занят", message, "Заменить", "Отмена");
+    }
+
     void Вставить()
     {
         if (документ == null || буферКлюча == null) return;
-        if (ключи.Contains(кадр) && !EditorUtility.DisplayDialog("Кадр занят", "Заменить ключи кадра копией?", "Заменить", "Отмена")) return;
+        if (!РазрешитьПерезапись(кадр)) return;
         if (буферКлюча.ик != null && !МожноЗапечьЦели(буферКлюча.ик.цели)) return;
         bool unknownFraction = буферКлюча.безЗапекания && буферКлюча.ик != null &&
             буферКлюча.ик.цели.Any(g => g.вес > 0 && g.вес < 1);
@@ -711,8 +724,8 @@ public partial class РедакторАнимацийГуманоидов : Edit
         bool ctrl = e.control || e.command;
         if (ctrl && e.keyCode == KeyCode.Z && (e.shift ? документ.МожноПовторить : документ.МожноОтменить)) { Отмена(e.shift); e.Use(); }
         else if (ctrl && e.keyCode == KeyCode.Y && документ.МожноПовторить) { Отмена(true); e.Use(); }
-        else if (ctrl && e.keyCode == KeyCode.C && preview != null) { СкопироватьПозу(); e.Use(); }
-        else if (ctrl && e.keyCode == KeyCode.V && буферПозы != null) { ВставитьПозу(); e.Use(); }
+        else if (ctrl && e.keyCode == KeyCode.C && выбранный >= 0) { Копировать(); e.Use(); }
+        else if (ctrl && e.keyCode == KeyCode.V && буферКлюча != null) { Вставить(); e.Use(); }
         else if (окно && выбранный >= 0 && (e.keyCode == KeyCode.Delete || e.keyCode == KeyCode.Backspace)) { Удалить(); e.Use(); }
         else if (окно && e.keyCode == KeyCode.Space) { Запустить(); e.Use(); }
     }

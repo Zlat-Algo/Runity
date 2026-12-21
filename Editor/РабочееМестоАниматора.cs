@@ -115,7 +115,7 @@ public partial class РедакторАнимацийГуманоидов
             if (GUILayout.Button("Записать позу")) ЗаписатьКлюч();
             if (GUILayout.Button("Копировать позу")) СкопироватьПозу();
             using (new EditorGUI.DisabledScope(буферПозы == null))
-                if (GUILayout.Button("Вставить")) ВставитьПозу();
+                if (GUILayout.Button("Вставить позу")) ВставитьПозу();
             if (GUILayout.Button("Отразить")) Отразить();
         }
         using (new EditorGUILayout.HorizontalScope())
@@ -174,6 +174,9 @@ public partial class РедакторАнимацийГуманоидов
     void ВставитьПозу()
     {
         if (буферПозы == null || preview == null) return;
+        if (!РазрешитьПерезапись(кадр)) return;
+        играет = false;
+        ПодготовитьПросмотр();
         var before = preview.ПолнаяПоза();
         var root = КореньИзПозы(before);
         документ.ЗаписатьПозу(кадр, буферПозы);
