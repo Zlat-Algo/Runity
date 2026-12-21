@@ -37,12 +37,8 @@ public partial class РедакторКартинок
         var data = ДанныеНативной(texture, path);
         var records = Распаковать(data == null ? null : data.данные);
         var record = СобратьЗаписьОбласти(ЗаписиОбластей(records, pixels, width), area, pixels, width);
-        if (record != null && record.отпечаток != Отпечаток(БайтыПикселей(ВырезатьОбласть(pixels, width, area))))
-        {
-            if (!EditorUtility.DisplayDialog("Изображение изменено извне",
-                "Восстановить сохранённые слои? Можно открыть текущие пиксели одним слоем.",
-                "Восстановить слои", "Открыть пиксели")) record = null;
-        }
+        if (record != null && record.отпечаток != Отпечаток(БайтыПикселей(ВырезатьОбласть(pixels, width, area)))
+            && !ВыбратьСтарыеСлои()) record = null;
         СброситьЦель();
         if (record != null) ПрименитьЗапись(record);
         else

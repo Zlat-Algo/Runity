@@ -15,7 +15,7 @@ public partial class РедакторКартинок
 
     void ДобавитьВыделенныеСпрайты()
     {
-        if (!(целевойАссет is КадроваяАнимация)) return;
+        if (!МожноРедактироватьКадры) return;
         var sprites = ВыделенныеСпрайты();
         if (sprites.Length == 0) return;
         if (кадрыПроекта.Count + sprites.Length > 128)

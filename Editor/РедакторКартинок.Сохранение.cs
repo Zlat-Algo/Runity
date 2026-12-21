@@ -15,61 +15,69 @@ public partial class РедакторКартинок
         if (играет) ОстановитьПросмотр();
         try
         {
-            if (!как && целевойАссет is КадроваяАнимация existing && !изменено &&
-                (existing.данныеРедактирования == null || existing.данныеРедактирования.Length == 0)) return true;
             if (!ПодготовитьРежимКСохранению()) return false;
             ПроверитьРазмер(ш, в, слои.Count, кадрыПроекта.Count);
-            if (как && целевойАссет is КадроваяАнимация original)
+            if (целевойАссет is КадроваяАнимация || черноваяАнимация)
             {
-                if (original.данныеРедактирования != null && original.данныеРедактирования.Length > 0)
-                    throw new IOException("Сначала сохраните исходную анимацию для переноса старых слоёв.");
-                string destination = EditorUtility.SaveFilePanelInProject("Сохранить копию анимации", original.name + " копия",
-                    "asset", "Копия использует те же спрайты.");
-                if (string.IsNullOrEmpty(destination)) return false;
-                if (File.Exists(destination) || File.Exists(destination + ".meta"))
-                    throw new IOException("Выберите новое имя ассета.");
-                var copy = ScriptableObject.CreateInstance<КадроваяАнимация>();
-                copy.кадры.Clear(); copy.кадры.AddRange(кадрыПроекта.Select(f => f.Копия()));
-                copy.кадровВСекунду = частотаПроекта; copy.повторять = повторятьКадры;
-                AssetDatabase.CreateAsset(copy, destination);
-                try { ЗаписатьСвязанныеКадры(copy); }
-                catch { AssetDatabase.DeleteAsset(destination); throw; }
-                изменено = false; ЗагрузитьАссет(copy); return true;
+                var original = целевойАссет as КадроваяАнимация;
+                string atlas = null, animation = null;
+                if (как || original == null)
+                {
+                    animation = EditorUtility.SaveFilePanelInProject("Сохранить кадровую анимацию",
+                        original == null ? "Новая анимация" : original.name + " копия", "asset", "Выберите новое имя ассета.");
+                    if (string.IsNullOrEmpty(animation)) return false;
+                }
+                if (кадрыПроекта.Any(ЭтоЧерновик))
+                {
+                    if (целевойЧерновойАтлас != null) atlas = AssetDatabase.GetAssetPath(целевойЧерновойАтлас);
+                    else
+                    {
+                        string anchor = animation ?? AssetDatabase.GetAssetPath(original);
+                        atlas = AssetDatabase.GenerateUniqueAssetPath((Path.ChangeExtension(anchor, null) + "_Кадры.png").Replace('\\', '/'));
+                    }
+                }
+                return СохранитьПодготовленные(atlas, animation, как && original != null);
             }
-            if (!(целевойАссет is КадроваяАнимация) && кадрыПроекта.Count > 1)
-                return СохранитьИмпортКадров();
-            if (!как && целевойАссет is КадроваяАнимация animation)
-            {
-                ЗаписатьАнимацию(animation);
-                изменено = false;
-                return true;
-            }
-            if (!как && целевойАссет is Texture2D texture &&
-                (МожноПерезаписать(путь) || нативнаяТекстура))
+            if (кадрыПроекта.Count > 1) return СохранитьИмпортКадров();
+            ПроверитьВерсииСохранения();
+            if (!как && целевойАссет is Texture2D texture && (МожноПерезаписать(путь) || нативнаяТекстура))
             {
                 СинхронизироватьБуфер();
-                var record = new Запись { область = областьАссета, ширина = ш, высота = в, режим = режимКартинки,
-                    частота = частотаПроекта, кадры = new List<КадрАнимации> { кадрыПроекта[кадр].Копия() },
-                    слои = слои.Select(l => new Слой { имя = l.имя, виден = l.виден, прозрачность = l.прозрачность,
-                        кадры = new List<Color32[]> { (Color32[])l.кадры[кадр].Clone() } }).ToList() };
-                if (областьАссета.width != ш || областьАссета.height != в)
-                    отпечатокФайла = ЗаписатьИзменённыйРазмер(texture, record, отпечатокФайла);
-                else отпечатокФайла = ЗаписатьОбласти(texture, new List<Запись> { record }, отпечатокФайла);
-                изменено = false;
+                var record = ПолнаяЗаписьКадра(кадр);
+                record.область = областьАссета;
+                string hash = null;
+                var oldArea = областьАссета;
+                try
+                {
+                    ТранзакцияАссетов(new[] { AssetDatabase.GetAssetPath(texture) }, Array.Empty<string>(), () =>
+                    {
+                        if (областьАссета.width != ш || областьАссета.height != в)
+                            hash = ЗаписатьИзменённыйРазмер(texture, record, отпечатокФайла);
+                        else hash = ЗаписатьОбласти(texture, new List<Запись> { record }, отпечатокФайла);
+                        ОтметитьСохранение("после-источника");
+                    });
+                }
+                catch { областьАссета = oldArea; throw; }
+                отпечатокФайла = hash; изменено = false; ЗапомнитьВерсииСохранения();
                 return true;
             }
-            string имя = string.IsNullOrEmpty(путь) ? "Новая картинка" : Path.GetFileNameWithoutExtension(путь);
-            string куда = EditorUtility.SaveFilePanelInProject("Сохранить изображение", имя, "png", "Выберите новое имя PNG.");
-            if (string.IsNullOrEmpty(куда)) return false;
-            if (File.Exists(куда) || File.Exists(куда + ".meta"))
-                throw new IOException("Выберите новое имя. Существующий ассет сохранён.");
-            ЗаписатьИзображение(куда, true);
-            целевойАссет = AssetDatabase.LoadAssetAtPath<Texture2D>(куда);
-            открытыйОбъект = целевойАссет; исходная = целевойАссет as Texture2D; путь = куда;
+            string name = string.IsNullOrEmpty(путь) ? "Новая картинка" : Path.GetFileNameWithoutExtension(путь);
+            string destination = EditorUtility.SaveFilePanelInProject("Сохранить изображение", name, "png", "Выберите новое имя PNG.");
+            if (string.IsNullOrEmpty(destination)) return false;
+            var previousArea = областьАссета; var previousHash = отпечатокФайла;
+            try
+            {
+                ТранзакцияАссетов(Array.Empty<string>(), new[] { destination }, () =>
+                {
+                    ЗаписатьИзображение(destination, true); ОтметитьСохранение("после-источника");
+                });
+            }
+            catch { областьАссета = previousArea; отпечатокФайла = previousHash; throw; }
+            целевойАссет = AssetDatabase.LoadAssetAtPath<Texture2D>(destination);
+            открытыйОбъект = целевойАссет; исходная = целевойАссет as Texture2D; путь = destination;
             выбранСпрайт = нативнаяТекстура = false;
-            отпечатокФайла = Отпечаток(File.ReadAllBytes(куда)); путьПроекта = null;
-            изменено = false;
-            return true;
+            отпечатокФайла = Отпечаток(File.ReadAllBytes(destination)); путьПроекта = null;
+            изменено = false; ЗапомнитьВерсииСохранения(); return true;
         }
         catch (OperationCanceledException) { return false; }
         catch (Exception e)
@@ -80,27 +88,127 @@ public partial class РедакторКартинок
         }
     }
 
+    // Подготавливает весь набор файлов до записи. Состояние окна меняется после успешной транзакции.
+    bool СохранитьПодготовленные(string путьАтласа, string путьАнимации, bool копия = false)
+    {
+        var original = целевойАссет as КадроваяАнимация;
+        if (original == null && !черноваяАнимация) throw new IOException("Откройте кадровую анимацию.");
+        ПроверитьВерсииСохранения(original);
+        bool migrate = original != null && original.данныеРедактирования != null && original.данныеРедактирования.Length > 0;
+        if (migrate)
+        {
+            if (копия) throw new IOException("Сначала сохраните исходную анимацию для переноса старых слоёв.");
+            ПроверитьСтаруюАнимациюПередПереносом(original);
+            var old = Распаковать(original.данныеРедактирования).Single();
+            var currentIds = new HashSet<string>(кадрыПроекта.Select(f => f.идентификатор));
+            if (old.кадры.Any(f => !currentIds.Contains(f.идентификатор)))
+                throw new IOException("В старых данных есть удалённые кадры. Перенос остановлен для сохранения их слоёв.");
+        }
+        bool create = original == null || копия;
+        string animationPath = create ? ПутьФайла(путьАнимации) : AssetDatabase.GetAssetPath(original);
+        if (!animationPath.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)) throw new IOException("Выберите файл .asset для анимации.");
+        if (!create && !string.IsNullOrEmpty(путьАнимации) && ПутьФайла(путьАнимации) != animationPath)
+            throw new IOException("Для нового пути выберите сохранение копии.");
+        if (кадрыПроекта.Any(ЭтоЧерновик) && string.IsNullOrEmpty(путьАтласа) && целевойЧерновойАтлас != null)
+            путьАтласа = AssetDatabase.GetAssetPath(целевойЧерновойАтлас);
+        var plan = ПодготовитьУпаковку(путьАтласа);
+        var changes = ПодготовитьИзмененияИсточников()
+            .Select(p => (source: СсылкаНаАссет(p.Key), records: p.Value)).ToList();
+        var frames = кадрыПроекта.Select(f => (frame: f.Копия(), draft: ИдЧерновика(f),
+            sprite: СсылкаНаАссет(f.спрайт), texture: СсылкаНаАссет(f.картинка))).ToList();
+        var originalLink = original == null ? (null, 0L) : СсылкаНаАссет(original);
+        var paths = changes.Select(c => c.source.path).ToList();
+        if (!create) paths.Add(animationPath);
+        if (plan != null && File.Exists(plan.путь)) paths.Add(plan.путь);
+        var created = new List<string>();
+        if (create) created.Add(animationPath);
+        if (plan != null && !File.Exists(plan.путь)) created.Add(plan.путь);
+        КадроваяАнимация result = null;
+        try
+        {
+            ТранзакцияАссетов(paths, created, () =>
+            {
+                var drafts = ПрименитьУпаковку(plan);
+                if (plan != null)
+                {
+                    ОтметитьСохранение("после-атласа");
+                    var atlasTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(plan.путь);
+                    ПроверитьЗаписьСлоёв(atlasTexture, plan.записи);
+                }
+                ЗаписатьИзмененияИсточников(changes);
+                result = create ? (original != null ? Instantiate(НайтиПоСсылке<КадроваяАнимация>(originalLink)) :
+                    ScriptableObject.CreateInstance<КадроваяАнимация>()) : НайтиПоСсылке<КадроваяАнимация>(originalLink);
+                if (create)
+                {
+                    result.name = Path.GetFileNameWithoutExtension(animationPath);
+                    if (original == null) УстановитьПикселейНаЕдиницу(result, пикселейНаЕдиницуЧерновика);
+                }
+                else Undo.RecordObject(result, "Изменить кадровую анимацию");
+                result.кадры.Clear();
+                foreach (var item in frames)
+                {
+                    var frame = item.frame;
+                    if (item.draft != null)
+                    {
+                        if (!drafts.TryGetValue(item.draft, out var sprite)) throw new IOException("Не найден спрайт черновика.");
+                        frame.спрайт = sprite; frame.картинка = null;
+                    }
+                    else
+                    {
+                        frame.спрайт = НайтиПоСсылке<Sprite>(item.sprite);
+                        frame.картинка = НайтиПоСсылке<Texture2D>(item.texture);
+                    }
+                    result.кадры.Add(frame);
+                }
+                result.кадровВСекунду = частотаПроекта; result.повторять = повторятьКадры;
+                if (migrate) result.данныеРедактирования = null;
+                if (create) AssetDatabase.CreateAsset(result, animationPath);
+                EditorUtility.SetDirty(result); AssetDatabase.SaveAssetIfDirty(result);
+                ОтметитьСохранение("после-анимации");
+            });
+        }
+        catch
+        {
+            if (create && result != null && !AssetDatabase.Contains(result)) DestroyImmediate(result);
+            throw;
+        }
+        СброситьПоискАнимаций(); изменено = false;
+        ЗагрузитьАссет(result);
+        return true;
+    }
+
     bool СохранитьИмпортКадров()
     {
         string png = EditorUtility.SaveFilePanelInProject("Сохранить кадры в атлас", "Кадры", "png", "Выберите новое имя PNG.");
         if (string.IsNullOrEmpty(png)) return false;
-        string asset = EditorUtility.SaveFilePanelInProject("Сохранить кадровую анимацию", "Новая анимация", "asset",
-            "Порядок и длительность кадров будут сохранены в этом ассете.");
+        string asset = EditorUtility.SaveFilePanelInProject("Сохранить кадровую анимацию", "Новая анимация", "asset", "Выберите новое имя ассета.");
         if (string.IsNullOrEmpty(asset)) return false;
-        if (File.Exists(png) || File.Exists(png + ".meta") || File.Exists(asset) || File.Exists(asset + ".meta"))
-            throw new IOException("Выберите новые имена файлов.");
-        ЗаписатьИзображение(png, true);
-        var sprites = AssetDatabase.LoadAllAssetsAtPath(png).OfType<Sprite>().ToDictionary(s => s.name);
-        var animation = ScriptableObject.CreateInstance<КадроваяАнимация>();
-        animation.кадры.Clear();
-        for (int i = 0; i < кадрыПроекта.Count; i++)
-            animation.кадры.Add(new КадрАнимации(кадрыПроекта[i].идентификатор, кадрыПроекта[i].длительность,
-                sprites[$"Кадр_{i + 1:D3}"]));
-        animation.кадровВСекунду = частотаПроекта; animation.повторять = повторятьКадры;
-        AssetDatabase.CreateAsset(animation, asset); AssetDatabase.SaveAssetIfDirty(animation);
+        КадроваяАнимация animation = null;
+        var oldArea = областьАссета; var oldHash = отпечатокФайла;
+        try
+        {
+            ТранзакцияАссетов(Array.Empty<string>(), new[] { png, asset }, () =>
+            {
+                ЗаписатьИзображение(png, true); ОтметитьСохранение("после-атласа");
+                var sprites = AssetDatabase.LoadAllAssetsAtPath(png).OfType<Sprite>().ToDictionary(s => s.name);
+                animation = ScriptableObject.CreateInstance<КадроваяАнимация>();
+                animation.кадры.Clear();
+                for (int i = 0; i < кадрыПроекта.Count; i++)
+                    animation.кадры.Add(new КадрАнимации(кадрыПроекта[i].идентификатор, кадрыПроекта[i].длительность, sprites[$"Кадр_{i + 1:D3}"]));
+                animation.кадровВСекунду = частотаПроекта; animation.повторять = повторятьКадры;
+                AssetDatabase.CreateAsset(animation, asset); AssetDatabase.SaveAssetIfDirty(animation);
+                ОтметитьСохранение("после-анимации");
+            });
+        }
+        catch
+        {
+            областьАссета = oldArea; отпечатокФайла = oldHash;
+            if (animation != null && !AssetDatabase.Contains(animation)) DestroyImmediate(animation);
+            throw;
+        }
+        областьАссета = oldArea; отпечатокФайла = oldHash;
         изменено = false; ЗагрузитьАссет(animation); return true;
     }
-
     // Новый PNG содержит пиксели и слои. Последовательность хранится в кадровой анимации.
     void ЗаписатьИзображение(string destination, bool новое)
     {
@@ -171,7 +279,11 @@ public partial class РедакторКартинок
             изменено = false;
             ЗагрузитьАссет(animation);
         }
-        else ЗаписатьСвязанныеКадры(animation);
+        else
+        {
+            if (целевойАссет != animation) throw new IOException("Откройте анимацию перед сохранением.");
+            СохранитьПодготовленные(null, null);
+        }
     }
 
     void СоздатьАнимациюИзКартинки() => СоздатьСвязаннуюАнимацию();

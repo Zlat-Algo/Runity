@@ -231,12 +231,13 @@ public partial class РедакторКартинок
         {
             bool second = i == 1;
             Rect button = СледующийЭлемент(ref swatches, (width - 13) / 2);
-            if (GUI.Button(button, new GUIContent(second ? "ПКМ" : "ЛКМ", "Цвет для рисования этой кнопкой. Нажмите для редактирования."),
+            if (GUI.Button(button, new GUIContent(second ? "ПКМ" : "ЛКМ", "Выбрать цвет этой кнопки для яркости, альфы и HEX."),
                 второйАктивен == second ? EditorStyles.toolbarButton : EditorStyles.miniButton))
             { второйАктивен = second; Repaint(); }
             Фон(new Rect(button.x + 3, button.y + 4, 15, 16), second ? ВторойЦвет : ОсновнойЦвет);
         }
-        GUI.Label(new Rect(5, 29, width - 10, 17), "ЛКМ / ПКМ выбирают цвет", EditorStyles.centeredGreyMiniLabel);
+        GUI.Label(new Rect(5, 29, width - 10, 17), new GUIContent("Круг и палитра: ЛКМ / ПКМ",
+            "Нажмите нужной кнопкой на круг или палитру. Образцы выше выбирают цвет для ползунков и HEX."), EditorStyles.centeredGreyMiniLabel);
         float y = 47;
         Color c = АктивныйЦвет;
         if (wheelVisible)

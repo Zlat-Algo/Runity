@@ -29,6 +29,8 @@ public partial class РедакторКартинок
 
     Object целевойАссет;
     Object открытыйОбъект;
+    string отпечатокСтарыхСлоёв;
+    Dictionary<Texture2D, string> старыеИсточники;
     RectInt областьАссета;
     bool полосаАссета, выбранСпрайт, нативнаяТекстура;
     string отпечатокФайла;
@@ -250,6 +252,19 @@ public partial class РедакторКартинок
         finally { DestroyImmediate(texture); }
     }
 
+    // При несовпадении обе версии остаются в исходном ассете до явного выбора.
+    static bool ВыбратьСтарыеСлои()
+    {
+        if (Application.isBatchMode)
+            throw new OperationCanceledException("Пиксели отличаются от сохранённых слоёв. Открытие остановлено.");
+        int choice = EditorUtility.DisplayDialogComplex("Изображение изменено извне",
+            "Текущие пиксели отличаются от сохранённых слоёв. При сохранении открытых пикселей старые слои будут заменены. " +
+            "При сохранении старых слоёв текущие пиксели будут заменены их изображением. Для сохранения обеих версий отмените открытие и сделайте копию ассета.",
+            "Открыть пиксели", "Отмена", "Открыть старые слои");
+        if (choice == 1) throw new OperationCanceledException();
+        return choice == 2;
+    }
+
     public static void ОткрытьАссет(Object объект)
     {
         var окно = GetWindow<РедакторКартинок>("Редактор картинок");
@@ -269,7 +284,12 @@ public partial class РедакторКартинок
         string path = AssetDatabase.GetAssetPath(объект);
         try
         {
-            if (объект is КадроваяАнимация animation) { ЗагрузитьАнимацию(animation); return; }
+            if (объект is КадроваяАнимация animation)
+            {
+                ЗагрузитьАнимацию(animation);
+                ЗапомнитьВерсииСохранения();
+                return;
+            }
             Sprite sprite = объект as Sprite;
             Texture2D texture = объект as Texture2D ?? (sprite == null ? null :
                 UnityEditor.Sprites.SpriteUtility.GetSpriteTexture(sprite, false) ?? sprite.texture);
@@ -278,6 +298,7 @@ public partial class РедакторКартинок
                 && AssetDatabase.GetAssetPath(texture) == path && AssetDatabase.IsNativeAsset(texture))
             {
                 ЗагрузитьНативную(texture, sprite, объект, path);
+                ЗапомнитьВерсииСохранения();
                 return;
             }
             bool png = path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && path.StartsWith("Assets/", StringComparison.Ordinal);
@@ -300,12 +321,7 @@ public partial class РедакторКартинок
             if (record != null)
             {
                 string actual = Отпечаток(БайтыПикселей(ВырезатьОбласть(pixels, width, record.область)));
-                if (actual != record.отпечаток)
-                {
-                    if (!EditorUtility.DisplayDialog("Изображение изменено извне",
-                        "Пиксели PNG отличаются от сохранённых слоёв. Восстановить слои Runity? При выборе пикселей исходный PNG будет открыт одним слоем.",
-                        "Восстановить слои", "Открыть пиксели")) record = null;
-                }
+                if (actual != record.отпечаток && !ВыбратьСтарыеСлои()) record = null;
             }
             СброситьЦель();
             if (record != null)
@@ -325,7 +341,9 @@ public partial class РедакторКартинок
             исходная = texture; путь = path; выбранСпрайт = sprite != null;
             отпечатокФайла = png ? Отпечаток(raw) : null;
             путьПроекта = null; ОчиститьИсторию(); изменено = false; ВписатьВОкно();
+            ЗапомнитьВерсииСохранения();
         }
+        catch (OperationCanceledException) { }
         catch (Exception e)
         {
             Debug.LogException(e);
@@ -336,26 +354,26 @@ public partial class РедакторКартинок
     void СброситьЦель()
     {
         СброситьИсточники();
+        СброситьЧерновики();
+        отпечатокСтарыхСлоёв = null; старыеИсточники = null;
         целевойАссет = открытыйОбъект = null; областьАссета = default; полосаАссета = выбранСпрайт = нативнаяТекстура = false;
         отпечатокФайла = null; режимКартинки = РежимРедактораИзображений.Цвет;
         просмотрНормалейИзВысот = false;
     }
 
-    static (int w, int h, Color32[] pixels) ПрочитатьКадр(КадрАнимации frame)
+    // Старые слои можно переносить только поверх тех же пикселей и того же описания.
+    // Проверка выполняется и при открытии, и непосредственно перед записью.
+    void ПроверитьСтаруюАнимациюПередПереносом(КадроваяАнимация animation)
     {
-        Sprite sprite = frame?.спрайт;
-        Texture2D texture = sprite != null
-            ? UnityEditor.Sprites.SpriteUtility.GetSpriteTexture(sprite, false) ?? sprite.texture
-            : frame?.картинка;
-        if (texture == null) return (1, 1, new Color32[1]);
-        Rect r = sprite == null ? new Rect(0, 0, texture.width, texture.height) : sprite.rect;
-        var rect = new RectInt(Mathf.RoundToInt(r.x), Mathf.RoundToInt(r.y), Mathf.RoundToInt(r.width), Mathf.RoundToInt(r.height));
-        string path = AssetDatabase.GetAssetPath(texture);
-        int width = texture.width;
-        Color32[] pixels = path.StartsWith("Assets/", StringComparison.Ordinal) && path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && File.Exists(path)
-            ? ПрочитатьPNG(File.ReadAllBytes(path), out width, out _)
-            : ПрочитатьНативную(texture);
-        return (rect.width, rect.height, ВырезатьОбласть(pixels, width, rect));
+        if (animation == null || animation != целевойАссет || отпечатокСтарыхСлоёв == null ||
+            animation.данныеРедактирования == null || Отпечаток(animation.данныеРедактирования) != отпечатокСтарыхСлоёв)
+            throw new IOException("Старые слои анимации изменились. Исходные данные сохранены. Откройте анимацию заново.");
+        if (старыеИсточники == null) throw new IOException("Нет исходных версий кадров. Откройте анимацию заново.");
+        foreach (var pair in старыеИсточники)
+        {
+            if (pair.Key == null || ПрочитатьТекстуру(pair.Key).hash != pair.Value)
+                throw new IOException("Изображение старой анимации изменилось. Перенос остановлен, обе версии сохранены. Откройте анимацию заново.");
+        }
     }
 
     void ЗагрузитьСтаруюАнимацию(КадроваяАнимация animation)
@@ -364,39 +382,36 @@ public partial class РедакторКартинок
         if (animation.кадры.Any(f => f == null || !КадрАнимации.ВерныйId(f.идентификатор)) ||
             animation.кадры.Select(f => f.идентификатор).Distinct().Count() != animation.кадры.Count)
             throw new InvalidDataException("Некорректные ID кадров.");
-        Запись record = null;
-        if (animation.данныеРедактирования != null && animation.данныеРедактирования.Length > 0)
+        if (animation.данныеРедактирования == null || animation.данныеРедактирования.Length == 0)
+            throw new InvalidDataException("Нет старых слоёв для переноса.");
+        string legacyHash = Отпечаток(animation.данныеРедактирования);
+        var sources = animation.кадры.Select(ИсточникКадра).Where(k => k.texture != null)
+            .Select(k => k.texture).Distinct().ToDictionary(t => t, ПрочитатьТекстуру);
+        var record = Распаковать(animation.данныеРедактирования).Single();
         {
-            record = Распаковать(animation.данныеРедактирования).Single();
             var byId = record.кадры.Select((f, i) => (f.идентификатор, i)).ToDictionary(x => x.идентификатор, x => x.i);
-            bool same = animation.кадры.Count > 0;
-            bool fits = same;
+            if (animation.кадры.Count == 0) throw new InvalidDataException(
+                "Старая анимация не содержит кадров. Старые слои сохранены в ассете.");
             var images = new Dictionary<string, Color32[]>();
-            if (same)
+            foreach (var frame in animation.кадры)
             {
-                foreach (var frame in animation.кадры)
-                {
-                    var image = ПрочитатьКадр(frame);
-                    if (image.w > record.ширина || image.h > record.высота) { same = fits = false; continue; }
-                    int x = (record.ширина - image.w) / 2, y = (record.высота - image.h) / 2;
-                    var padded = new Color32[record.ширина * record.высота];
-                    Вставить(padded, record.ширина, image.pixels, image.w, image.h, x, y);
-                    if (!byId.TryGetValue(frame.идентификатор, out int index))
-                        images.Add(frame.идентификатор, padded);
-                    else if (!padded.SequenceEqual(СобратьСлои(record.слои, index, padded.Length)))
-                        same = false;
-                }
+                var key = ИсточникКадра(frame);
+                if (key.texture == null) throw new InvalidDataException(
+                    "У старого кадра отсутствует изображение. Старые слои сохранены в ассете.");
+                if (key.area.width > record.ширина || key.area.height > record.высота)
+                    throw new InvalidDataException("Размеры кадров изменились. Старые слои и изображения сохранены. Верните исходные размеры перед переносом.");
+                var source = sources[key.texture];
+                var pixels = ВырезатьОбласть(source.pixels, source.width, key.area);
+                int x = (record.ширина - key.area.width) / 2, y = (record.высота - key.area.height) / 2;
+                var padded = new Color32[record.ширина * record.высота];
+                Вставить(padded, record.ширина, pixels, key.area.width, key.area.height, x, y);
+                if (!byId.TryGetValue(frame.идентификатор, out int index))
+                    images.Add(frame.идентификатор, padded);
+                else if (!padded.SequenceEqual(СобратьСлои(record.слои, index, padded.Length)))
+                    throw new InvalidDataException("Пиксели кадра отличаются от старых слоёв. Обе версии сохранены. Перенос остановлен. Сохраните копии ассетов и согласуйте изображения перед переносом.");
             }
-            if (!same)
             {
-                if (!fits) throw new InvalidDataException(
-                    "Размеры кадров изменились. Старые слои сохранены в ассете. Верните исходные размеры перед переносом.");
-                // Слои старого формата остаются источником данных для переноса.
-                same = true;
-            }
-            if (same)
-            {
-                // Перестановка и удаление сохраняют слои известных кадров.
+                // Перестановка сохраняет слои известных кадров.
                 // Новые кадры получают пиксели своего спрайта на видимом слое.
                 int target = record.слои.FindLastIndex(l => l.виден && l.прозрачность == 1);
                 bool addLayer = images.Count > 0 && target < 0;
@@ -412,28 +427,13 @@ public partial class РедакторКартинок
                 record.кадры = animation.кадры.Select(f => f.Копия()).ToList();
             }
         }
-        if (record == null)
-        {
-            var source = animation.кадры.Count == 0 ? new List<КадрАнимации> { new КадрАнимации() } : animation.кадры;
-            var images = source.Select(ПрочитатьКадр).ToList();
-            int width = images.Max(f => f.w), height = images.Max(f => f.h);
-            ПроверитьРазмер(width, height, 1, images.Count);
-            var layer = new Слой { имя = "Слой 1" };
-            record = new Запись { ширина = width, высота = height, область = new RectInt(0, 0, width, height),
-                слои = new List<Слой> { layer }, кадры = source.Select(f => f.Копия()).ToList() };
-            foreach (var f in images)
-            {
-                var pixels = new Color32[width * height];
-                Вставить(pixels, width, f.pixels, f.w, f.h, (width - f.w) / 2, (height - f.h) / 2);
-                layer.кадры.Add(pixels);
-            }
-        }
         СброситьЦель(); ПрименитьЗапись(record);
+        отпечатокСтарыхСлоёв = legacyHash;
+        старыеИсточники = sources.ToDictionary(p => p.Key, p => p.Value.hash);
+        foreach (var pair in старыеИсточники) отпечаткиИсточников[pair.Key] = pair.Value;
         частотаПроекта = animation.кадровВСекунду;
         повторятьКадры = animation.повторять;
         целевойАссет = открытыйОбъект = animation; путь = AssetDatabase.GetAssetPath(animation); исходная = null; путьПроекта = null;
-        foreach (var texture in кадрыПроекта.Select(f => ИсточникКадра(f).texture).Where(t => t != null).Distinct())
-            отпечаткиИсточников[texture] = ПрочитатьТекстуру(texture).hash;
         ОчиститьИсторию(); изменено = false; ВписатьВОкно();
     }
 }

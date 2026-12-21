@@ -155,7 +155,7 @@ public partial class РедакторКартинок
     }
     void ПереставитьШкалу(ВыборШкалы kind, IEnumerable<int> selection, int boundary)
     {
-        if (kind == ВыборШкалы.Кадры && !(целевойАссет is КадроваяАнимация)) return;
+        if (kind == ВыборШкалы.Кадры && !МожноРедактироватьКадры) return;
         var selected = selection.ToArray();
         int count = kind == ВыборШкалы.Слои ? слои.Count : кадрыПроекта.Count;
         var order = ПорядокПеремещения(count, selected, boundary);
@@ -179,7 +179,7 @@ public partial class РедакторКартинок
     }
     void ИзменитьВыборШкалы(ВыборШкалы kind, int[] selection, bool duplicate)
     {
-        if (kind == ВыборШкалы.Кадры && !(целевойАссет is КадроваяАнимация)) return;
+        if (kind == ВыборШкалы.Кадры && !МожноРедактироватьКадры) return;
         var indices = selection.Distinct().OrderBy(i => i).ToArray();
         if (indices.Length == 0) return;
         bool layers = kind == ВыборШкалы.Слои;
@@ -201,16 +201,28 @@ public partial class РедакторКартинок
             }
             else
             {
+                if (duplicate) ПодготовитьЦельЧерновика();
+                var copied = new List<((Texture2D texture, RectInt area) source, КадрАнимации frame)>();
                 for (int n = indices.Length - 1; n >= 0; n--)
                 {
                     int i = indices[n];
                     if (duplicate)
                     {
-                        var frame = кадрыПроекта[i]; кадрыПроекта.Insert(i + 1, new КадрАнимации(НовыйId(), frame.длительность, frame.спрайт, frame.картинка));
-                        foreach (var s in слои) s.кадры.Insert(i + 1, s.кадры[i]);
+                        var frame = кадрыПроекта[i];
+                        var copy = new КадрАнимации(НовыйId(), frame.длительность);
+                        copied.Add((ИсточникКадра(frame), copy));
+                        СоздатьЧерновик(copy);
+                        кадрыПроекта.Insert(i + 1, copy);
+                        foreach (var s in слои) s.кадры.Insert(i + 1, (Color32[])s.кадры[i].Clone());
                     }
-                    else { кадрыПроекта.RemoveAt(i); foreach (var s in слои) s.кадры.RemoveAt(i); }
+                    else
+                    {
+                        черновикиКадров.Remove(кадрыПроекта[i].идентификатор);
+                        кадрыПроекта.RemoveAt(i); foreach (var s in слои) s.кадры.RemoveAt(i);
+                    }
                 }
+                foreach (var item in copied)
+                    СохранитьГраницыИсходныхКадров(item.source, кадрыПроекта.IndexOf(item.frame));
                 кадр = Mathf.Clamp(indices[0], 0, кадрыПроекта.Count - 1);
             }
             выбранныеСлои.Clear(); выбранныеКадры.Clear(); выбранныеЯчейки.Clear();
@@ -218,7 +230,7 @@ public partial class РедакторКартинок
     }
     void МенюШкалы(ВыборШкалы kind, int s, int k)
     {
-        if (kind == ВыборШкалы.Кадры && !(целевойАссет is КадроваяАнимация)) return;
+        if (kind == ВыборШкалы.Кадры && !МожноРедактироватьКадры) return;
         if (kind == ВыборШкалы.Слои && (видВыбораШкалы != kind || !выбранныеСлои.Contains(s)) ||
             kind == ВыборШкалы.Кадры && (видВыбораШкалы != kind || !выбранныеКадры.Contains(k)))
             ВыбратьНаШкале(s, k, kind, false, false);
@@ -281,12 +293,16 @@ public partial class РедакторКартинок
     void МенюДобавленияКадра()
     {
         var m = new GenericMenu();
+        m.AddItem(new GUIContent("Пустой кадр"), false, ДобавитьПустойЧерновик);
+        m.AddItem(new GUIContent("Независимая копия кадра",
+            "Копирует весь холст и слои. Исходные кадры сохраняют пиксели в границах спрайта."), false, ДобавитьНезависимуюКопиюКадра);
         m.AddItem(new GUIContent("Повторить текущий спрайт"), false, ДобавитьКадр);
         m.AddItem(new GUIContent("Добавить спрайт из проекта…"), false, ДобавитьСпрайтКадром);
         if (СпрайтыВыделены()) m.AddItem(new GUIContent("Добавить выделенные спрайты"), false, ДобавитьВыделенныеСпрайты);
         else m.AddDisabledItem(new GUIContent("Добавить выделенные спрайты"));
         m.AddSeparator("");
-        m.AddItem(new GUIContent("Создать независимую копию спрайта…"), false, СоздатьНезависимуюКопиюКадра);
+        m.AddItem(new GUIContent("Отделить текущий кадр",
+            "Отделяет весь холст со слоями. Штрихи за границей исходного спрайта остаются в копии."), false, СоздатьНезависимуюКопиюКадра);
         m.AddItem(new GUIContent("Открыть источник кадра"), false, ОткрытьИсточникКадра);
         m.ShowAsContext();
     }
@@ -303,8 +319,8 @@ public partial class РедакторКартинок
             r = new Rect(r.x, r.y + 23, r.width, Mathf.Max(0, r.height - 23));
         }
         Rect animations = new Rect(r.x + 4, r.y + 3, r.width - 8, 22);
-        bool animation = целевойАссет is КадроваяАнимация;
-        string animationName = целевойАссет is КадроваяАнимация selectedAnimation ? selectedAnimation.name : "Анимации";
+        bool animation = целевойАссет is КадроваяАнимация || черноваяАнимация;
+        string animationName = целевойАссет is КадроваяАнимация selectedAnimation ? selectedAnimation.name : черноваяАнимация ? "Новая анимация" : "Анимации";
         if (GUI.Button(СледующийЭлемент(ref animations, Mathf.Min(135, animations.width)), new GUIContent(animationName + " ▾", "Выбрать связанную анимацию или изменить её"), EditorStyles.toolbarDropDown)) МенюАнимаций();
         if (GUI.Button(СледующийЭлемент(ref animations, 75), new GUIContent("+ Новая", "Создать кадровую анимацию"), EditorStyles.miniButton)) СоздатьСвязаннуюАнимацию();
         if (animation)
@@ -314,7 +330,7 @@ public partial class РедакторКартинок
             if (animation && loop != повторятьКадры)
             { Запомнить(); повторятьКадры = loop; изменено = true; Repaint(); }
         }
-        if (animation)
+        if (целевойАссет is КадроваяАнимация)
         {
             if (GUI.Button(СледующийЭлемент(ref animations, 69), new GUIContent("Источник", "Открыть спрайт текущего кадра"), EditorStyles.miniButton)) ОткрытьИсточникКадра();
         }
@@ -324,7 +340,7 @@ public partial class РедакторКартинок
         using (new EditorGUI.DisabledScope(!animation || кадрыПроекта.Count < 2))
             if (GUI.Button(СледующийЭлемент(ref bar, 29), new GUIContent(играет ? "Ⅱ" : "▶", "Воспроизвести или остановить анимацию"), EditorStyles.miniButton)) ПереключитьПросмотр();
         if (GUI.Button(СледующийЭлемент(ref bar, 53), new GUIContent("+ Слой", "Добавить пустой слой"), EditorStyles.miniButton)) ДобавитьСлой(false);
-        using (new EditorGUI.DisabledScope(!animation))
+        using (new EditorGUI.DisabledScope(!МожноРедактироватьКадры))
             if (GUI.Button(СледующийЭлемент(ref bar, 68), new GUIContent("+ Кадр ▾", "Добавить или скопировать спрайт в анимации"), EditorStyles.miniButton)) МенюДобавленияКадра();
         if (GUI.Button(СледующийЭлемент(ref bar, 91), new GUIContent(соседниеКадры ? "Соседние ●" : "Соседние ▾", "Настроить соседние кадры"), EditorStyles.miniButton)) МенюСоседнихКадров();
         if (GUI.Button(СледующийЭлемент(ref bar, 28), new GUIContent("⚙", "Свойства слоя и кадра"), EditorStyles.miniButton)) свойстваСлоя = !свойстваСлоя;

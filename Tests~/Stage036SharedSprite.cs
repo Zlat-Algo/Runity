@@ -111,10 +111,10 @@ public static class Stage036SharedSprite
             Check(Field<System.Collections.IList>(window, "слои").Count >= 2, "слои не восстановлены");
             Call(window, "ЗагрузитьАссет", a);
             string copyPath = Folder + "/Copy.png";
-            Call(window, "СоздатьНезависимуюКопиюКадраВ", copyPath);
+            Call(window, "СоздатьНезависимуюКопиюКадра");
             Call(window, "ВыбратьКадрИСлой", 0, 1);
             Stroke(window, Color.yellow);
-            Check((bool)Call(window, "СохранитьАссет", false), "сохранение независимой копии");
+            Check((bool)Call(window, "СохранитьПодготовленные", copyPath, null, false), "сохранение независимой копии");
             var copy = AssetDatabase.LoadAssetAtPath<Sprite>(copyPath);
             Check(copy != null && a.кадры[0].спрайт == copy && a.кадры[1].спрайт == reloaded &&
                 b.кадры[0].спрайт == reloaded, "ссылки независимой копии");
