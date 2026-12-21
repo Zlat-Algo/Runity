@@ -135,7 +135,7 @@ public class Выбор : RunityComponent
         bool изменился = новый != _номер;
         _номер = новый;
         Применить();
-        if (изменился && Application.isPlaying) _приСмене.Вызвать();
+        if (изменился && Application.isPlaying) _приСмене.ВызватьИз(this, "приСмене");
     }
 
     /// <summary>

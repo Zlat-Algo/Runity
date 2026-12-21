@@ -33,8 +33,8 @@ public class ВводТекста : RunityComponent
 
     void Start()
     {
-        оригинал.onValueChanged.AddListener(_ => _приИзменении.Вызвать());
-        оригинал.onEndEdit.AddListener(_ => _приЗавершении.Вызвать());
+        оригинал.onValueChanged.AddListener(_ => _приИзменении.ВызватьИз(this, "приИзменении"));
+        оригинал.onEndEdit.AddListener(_ => _приЗавершении.ВызватьИз(this, "приЗавершении"));
     }
 
     /// <summary>

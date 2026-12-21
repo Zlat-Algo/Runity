@@ -68,7 +68,7 @@ public class Перетаскивание : RunityComponent
                 перетаскивается = да;
                 позицияДо = transform.position;
                 смещение = transform.position - точка;
-                _приНачалеПеретаскивания.Вызвать();
+                _приНачалеПеретаскивания.ВызватьИз(this, "приНачалеПеретаскивания");
             }
             return;
         }
@@ -107,7 +107,7 @@ public class Перетаскивание : RunityComponent
             // Вернулся на прежнее место - остаётся в прежнем слоте; унесли в другое место - слот освободился
             if (куда != позицияДо) Слот.Переложить(gameObject, null);
         }
-        _приОтпускании.Вызвать();
+        _приОтпускании.ВызватьИз(this, "приОтпускании");
     }
 
     static bool НадИнтерфейсом() => UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();

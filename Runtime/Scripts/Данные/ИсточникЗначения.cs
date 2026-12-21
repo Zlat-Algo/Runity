@@ -33,6 +33,10 @@ public sealed class ИсточникЗначения
     public bool выбран => !string.IsNullOrEmpty(_сигнатура);
     /// <summary>Источник читается у участника события.</summary>
     public bool сДругим => _сДругим;
+#if UNITY_EDITOR
+    internal string ПодписьДляДиагностики => _сигнатура;
+    internal string ТипДругогоДляДиагностики => _типДругого;
+#endif
     /// <summary>Разрешено ли выбирать только числовые значения.</summary>
     public bool толькоЧисло => _толькоЧисло;
 

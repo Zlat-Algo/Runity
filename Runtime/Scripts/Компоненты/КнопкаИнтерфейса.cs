@@ -27,7 +27,7 @@ public class КнопкаИнтерфейса : RunityComponent
 
     void Start()
     {
-        оригинал.onClick.AddListener(() => _приНажатии.Вызвать());
+        оригинал.onClick.AddListener(() => _приНажатии.ВызватьИз(this, "приНажатии"));
     }
 
     /// <summary>

@@ -138,10 +138,6 @@ internal class НаведениеEditor : RunityEditor<Наведение>
             Поле("Цель", x => x.цель,
                 (title, value) => ПолеОбъекта<Transform>(title, value, true));
         }
-        else if (компонент.наЧто == ЦельНаведения.Замеченный && !компонент.TryGetComponent(out ПолеЗрения _))
-        {
-            Текст("Добавьте этому объекту Поле зрения", MessageType.Warning);
-        }
 
         Поле("Скорость поворота", x => x.скоростьПоворота,
             (title, value) => EditorGUILayout.FloatField(title, value));
