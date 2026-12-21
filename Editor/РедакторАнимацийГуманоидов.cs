@@ -64,12 +64,12 @@ public partial class РедакторАнимацийГуманоидов : Edit
     Vector3 позицияБуфера;
     Quaternion поворотБуфера;
     НастройкиИКАнимации.Цель цель;
-    bool цельГотова, тянем, пересобрать = true, обновить = true, играет, показыватьПамятку = true;
+    bool цельГотова, тянем, пересобрать = true, обновить = true, играет;
     int[] ключи = Array.Empty<int>(), события = Array.Empty<int>();
     int буфер = -1, перетаскиваем = -1, назначение = -1, кадрНазначения;
     bool копияПеретаскивания;
     double стартВоспроизведения, стартКадра;
-    Vector2 шкала, прокрутка, прокруткаОкна;
+    Vector2 шкала, прокрутка;
     string сообщение = "";
     string ошибкаКопии = "";
     int версияКопии = -1, кадрКопии = -1;
@@ -707,242 +707,19 @@ public partial class РедакторАнимацийГуманоидов : Edit
         Event e = Event.current;
         if (e == null || e.type != EventType.KeyDown || EditorGUIUtility.editingTextField || документ == null) return;
         bool окно = focusedWindow == this;
-        bool сцена = focusedWindow is SceneView && Подходит;
-        if (!окно && !сцена) return;
+        if (!окно) return;
         bool ctrl = e.control || e.command;
         if (ctrl && e.keyCode == KeyCode.Z && (e.shift ? документ.МожноПовторить : документ.МожноОтменить)) { Отмена(e.shift); e.Use(); }
         else if (ctrl && e.keyCode == KeyCode.Y && документ.МожноПовторить) { Отмена(true); e.Use(); }
-        else if (окно && ctrl && e.keyCode == KeyCode.C && выбранный >= 0) { Копировать(); e.Use(); }
-        else if (окно && ctrl && e.keyCode == KeyCode.V && буфер >= 0) { Вставить(); e.Use(); }
+        else if (ctrl && e.keyCode == KeyCode.C && preview != null) { СкопироватьПозу(); e.Use(); }
+        else if (ctrl && e.keyCode == KeyCode.V && буферПозы != null) { ВставитьПозу(); e.Use(); }
         else if (окно && выбранный >= 0 && (e.keyCode == KeyCode.Delete || e.keyCode == KeyCode.Backspace)) { Удалить(); e.Use(); }
         else if (окно && e.keyCode == KeyCode.Space) { Запустить(); e.Use(); }
-    }
-
-    void Шкала()
-    {
-        EditorGUILayout.LabelField("Временная шкала", EditorStyles.boldLabel);
-        EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button(играет ? "Пауза" : "Пуск", GUILayout.Width(64))) Запустить();
-        if (GUILayout.Button("◀", GUILayout.Width(30))) { играет = false; Перейти(кадр - 1); }
-        if (GUILayout.Button("▶", GUILayout.Width(30))) { играет = false; Перейти(кадр + 1); }
-        повторять = GUILayout.Toggle(повторять, "Цикл", GUILayout.Width(60));
-        int next = EditorGUILayout.IntField("Кадр", кадр, GUILayout.MinWidth(110));
-        if (next != кадр) { играет = false; Перейти(Mathf.Clamp(next, 0, 100000)); }
-        EditorGUILayout.EndHorizontal();
-        EditorGUILayout.BeginHorizontal();
-        GUILayout.Label("Масштаб", GUILayout.Width(65));
-        масштаб = GUILayout.HorizontalSlider(масштаб, 2, 20, GUILayout.MinWidth(70));
-        EditorGUILayout.EndHorizontal();
-
-        float width = Mathf.Max(position.width - 30, 30 + Конец * масштаб);
-        шкала = EditorGUILayout.BeginScrollView(шкала, true, false, GUILayout.Height(78));
-        Rect r = GUILayoutUtility.GetRect(width, 52, GUILayout.Width(width), GUILayout.Height(52));
-        float X(int f) => r.x + 12 + f * масштаб;
-        float left = Mathf.Max(0, шкала.x - 20);
-        float right = шкала.x + position.width + 20;
-        int first = Mathf.Max(0, Mathf.FloorToInt(left / масштаб));
-        int last = Mathf.Min(Конец + 1, Mathf.CeilToInt(right / масштаб));
-        int step = масштаб >= 12 ? 5 : масштаб >= 5 ? 10 : 30;
-        if (Event.current.type == EventType.Repaint)
-        {
-            EditorGUI.DrawRect(r, new Color(.15f, .17f, .19f));
-            for (int i = first; i <= last; i++)
-            {
-                if (i % step != 0 && масштаб < 8) continue;
-                bool major = i % step == 0;
-                EditorGUI.DrawRect(new Rect(X(i), r.y + (major ? 15 : 19), 1, major ? 9 : 5),
-                    new Color(.55f, .58f, .61f));
-                if (major) GUI.Label(new Rect(X(i) + 2, r.y, 48, 16), i.ToString(), EditorStyles.miniLabel);
-            }
-            foreach (int k in ключи)
-            {
-                if (k < first || k > last) continue;
-                Vector2 c = new Vector2(X(k), r.y + 37);
-                Matrix4x4 old = GUI.matrix;
-                GUIUtility.RotateAroundPivot(45, c);
-                EditorGUI.DrawRect(new Rect(c.x - 4, c.y - 4, 8, 8), k == выбранный
-                    ? new Color(1, .77f, .24f) : new Color(.43f, .76f, .91f));
-                GUI.matrix = old;
-            }
-            foreach (int k in события)
-                if (k >= first && k <= last) EditorGUI.DrawRect(new Rect(X(k) - 2, r.y + 13, 5, 5), new Color(1, .55f, .22f));
-            int cursor = перетаскиваем >= 0 && назначение >= 0 ? назначение : кадр;
-            EditorGUI.DrawRect(new Rect(X(cursor), r.y, 2, r.height), new Color(1, .47f, .24f));
-        }
-        Event e = Event.current;
-        int id = GUIUtility.GetControlID(FocusType.Passive, r);
-        if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition))
-        {
-            int hit = -1;
-            if (e.mousePosition.y > r.y + 25)
-                hit = ключи.Where(k => Mathf.Abs(X(k) - e.mousePosition.x) <= 7)
-                    .OrderBy(k => Mathf.Abs(X(k) - e.mousePosition.x)).DefaultIfEmpty(-1).First();
-            int frame = Mathf.Clamp(Mathf.RoundToInt((e.mousePosition.x - r.x - 12) / масштаб), 0, Конец);
-            играет = false; выбранный = hit; Перейти(hit >= 0 ? hit : frame);
-            if (hit >= 0)
-            {
-                перетаскиваем = hit; назначение = кадрНазначения = hit; копияПеретаскивания = e.alt || e.control || e.command;
-                GUIUtility.hotControl = id;
-            }
-            e.Use();
-        }
-        else if (GUIUtility.hotControl == id && e.type == EventType.MouseDrag)
-        {
-            назначение = Mathf.Clamp(Mathf.RoundToInt((e.mousePosition.x - r.x - 12) / масштаб), 0, Конец);
-            e.Use(); Repaint();
-        }
-        else if (GUIUtility.hotControl == id && e.type == EventType.MouseUp)
-        {
-            GUIUtility.hotControl = 0;
-            int from = перетаскиваем, to = назначение; bool copy = копияПеретаскивания;
-            перетаскиваем = назначение = -1;
-            if (from != to) Перенести(from, to, copy);
-            e.Use();
-        }
-        EditorGUILayout.EndScrollView();
-        EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Записать ключ")) ЗаписатьКлюч();
-        using (new EditorGUI.DisabledScope(выбранный < 0))
-        {
-            if (GUILayout.Button("Копировать")) Копировать();
-            if (GUILayout.Button("Удалить")) Удалить();
-        }
-        using (new EditorGUI.DisabledScope(буфер < 0))
-            if (GUILayout.Button("Вставить на кадр")) Вставить();
-        EditorGUILayout.EndHorizontal();
-        if (выбранный >= 0)
-        {
-            EditorGUILayout.BeginHorizontal();
-            кадрНазначения = Mathf.Clamp(EditorGUILayout.IntField("Переместить ключ на кадр", кадрНазначения), 0, 100000);
-            if (GUILayout.Button("Переместить", GUILayout.Width(100))) Перенести(выбранный, кадрНазначения, false);
-            EditorGUILayout.EndHorizontal();
-        }
-        EditorGUILayout.LabelField("Перетаскивание перемещает ключ. Alt + перетаскивание копирует.", EditorStyles.wordWrappedMiniLabel);
-        EditorGUILayout.LabelField("Группа включает все кривые. Занятые кадры можно поменять местами. События остаются на своих кадрах.", EditorStyles.wordWrappedMiniLabel);
-        if (события.Length > 0) EditorGUILayout.LabelField("Оранжевые отметки показывают события.", EditorStyles.wordWrappedMiniLabel);
     }
 
     protected virtual void OnGUI()
     {
         НарисоватьРабочееМесто();
-    }
-
-    void НарисоватьОкно()
-    {
-        ГорячиеКлавиши();
-        EditorGUILayout.LabelField("1. Выберите персонажа и клип", EditorStyles.boldLabel);
-        Animator nextAnimator = (Animator)EditorGUILayout.ObjectField("Гуманоид", гуманоид, typeof(Animator), true);
-        if (nextAnimator != гуманоид)
-        {
-            ЗакрытьПросмотр(); гуманоид = nextAnimator; пересобрать = обновить = true;
-        }
-        if (GUILayout.Button("Взять Animator из выделения"))
-        {
-            var a = Selection.activeGameObject != null ? Selection.activeGameObject.GetComponentInParent<Animator>() : null;
-            if (a != null) { ЗакрытьПросмотр(); гуманоид = a; }
-        }
-        AnimationClip next = (AnimationClip)EditorGUILayout.ObjectField("Исходный клип", источник, typeof(AnimationClip), false);
-        if (next != источник && РазрешитьСмену()) ОткрытьКлип( next);
-        EditorGUILayout.BeginHorizontal();
-        using (new EditorGUI.DisabledScope(!Подходит))
-            if (GUILayout.Button("Новая анимация")) Новая();
-        using (new EditorGUI.DisabledScope(документ == null))
-        {
-            if (GUILayout.Button("Сохранить как…")) СохранитьКак();
-            using (new EditorGUI.DisabledScope(документ == null || !документ.МожноЗаписатьВИсходный || !документ.Изменён))
-                if (GUILayout.Button("В исходный")) СохранитьВИсходный();
-        }
-        EditorGUILayout.EndHorizontal();
-        if (!Подходит) EditorGUILayout.HelpBox("Выберите Animator с действительным Humanoid Avatar в сцене.", MessageType.Info);
-        if (!string.IsNullOrEmpty(ошибкаКопии)) EditorGUILayout.HelpBox(ошибкаКопии, MessageType.Warning);
-        if (GUILayout.Button("Восстановить рабочую копию…")) ВыбратьКопию();
-        if (документ == null) return;
-        if (источник != null && !источник.humanMotion)
-        {
-            EditorGUILayout.HelpBox("Этот клип не содержит Humanoid-анимацию. Для редактирования выберите Humanoid-клип.", MessageType.Warning);
-            return;
-        }
-        if (документ.Изменён) EditorGUILayout.HelpBox("Есть несохранённые изменения.", MessageType.Info);
-        EditorGUILayout.BeginHorizontal();
-        using (new EditorGUI.DisabledScope(!документ.МожноОтменить))
-            if (GUILayout.Button("Отменить")) Отмена(false);
-        using (new EditorGUI.DisabledScope(!документ.МожноПовторить))
-            if (GUILayout.Button("Повторить")) Отмена(true);
-        EditorGUILayout.EndHorizontal();
-        Шкала();
-        if (сообщение.Length > 0) EditorGUILayout.HelpBox(сообщение, MessageType.Warning);
-        if (!Подходит) return;
-        ПодготовитьПросмотр();
-        EditorGUILayout.Space();
-        EditorGUILayout.LabelField("2. Измените позу в Scene", EditorStyles.boldLabel);
-        int part = EditorGUILayout.Popup("Часть тела", часть, именаЧастей);
-        if (part != часть) { часть = part; цельГотова = тянем = false; обновить = true; SceneView.RepaintAll(); }
-        Часть p = части[часть];
-        if (!p.конечность && p.конец != HumanBodyBones.Hips) режим = Режим.Поворот;
-        else if (!p.конечность && режим == Режим.Сустав) режим = Режим.Поворот;
-        string[] modes = p.конечность ? new[] { "Положение", "Поворот", "Сустав" }
-            : p.конец == HumanBodyBones.Hips ? new[] { "Положение", "Поворот" } : new[] { "Поворот" };
-        int mode = !p.конечность && p.конец != HumanBodyBones.Hips ? 0 : (int)режим;
-        int chosen = GUILayout.Toolbar(mode, modes);
-        режим = !p.конечность && p.конец != HumanBodyBones.Hips ? Режим.Поворот : (Режим)chosen;
-        float newOffset = EditorGUILayout.FloatField("Отступ копии", отступ);
-        if (!Mathf.Approximately(newOffset, отступ)) { отступ = newOffset; ЗакрытьПросмотр(); }
-        if (preview != null)
-        {
-            ПодготовитьЦель();
-            if (!цельГотова) EditorGUILayout.HelpBox("Эта кость недоступна у выбранного аватара.", MessageType.Warning);
-            else
-            {
-                EditorGUI.BeginChangeCheck();
-                Vector3 pos = цель.положение, pole = цель.подсказка;
-                Vector3 angles = цель.поворот.eulerAngles;
-                if (режим == Режим.Положение) pos = EditorGUILayout.Vector3Field("Положение", pos);
-                else if (режим == Режим.Поворот) angles = EditorGUILayout.Vector3Field("Поворот", angles);
-                else pole = EditorGUILayout.Vector3Field("Направление сустава", pole);
-                if (EditorGUI.EndChangeCheck())
-                {
-                    цель.положение = pos; цель.подсказка = pole; цель.поворот = Quaternion.Euler(angles);
-                    ЗаписатьЦель();
-                }
-            }
-        }
-        if (показыватьПамятку)
-        {
-            EditorGUILayout.HelpBox("Перемещайте ручку на копии персонажа в Scene. Режим «Сустав» задаёт направление локтя или колена. Изменение создаёт ключ на текущем кадре.", MessageType.Info);
-        }
-        EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Зеркало текущей позы")) Отразить();
-        показыватьПамятку = GUILayout.Toggle(показыватьПамятку, "Подсказка", GUILayout.Width(85));
-        EditorGUILayout.EndHorizontal();
-        зеркалитьКорень = EditorGUILayout.ToggleLeft("При отражении менять положение и поворот корня", зеркалитьКорень);
-        НарисоватьКрепления();
-    }
-
-    void ВесьСцены(SceneView view)
-    {
-        ГорячиеКлавиши();
-        if (!Подходит || документ == null || играет || EditorApplication.isPlayingOrWillChangePlaymode ||
-            (источник != null && !источник.humanMotion)) return;
-        ПодготовитьПросмотр();
-        ПодготовитьЦель();
-        if (preview == null || !цельГотова) return;
-        Transform root = preview.Корень;
-        Vector3 p = Наружу(цель.положение);
-        Quaternion q = root.rotation * цель.поворот;
-        Vector3 pole = Наружу(цель.подсказка);
-        EditorGUI.BeginChangeCheck();
-        if (режим == Режим.Положение) p = Handles.PositionHandle(p, Tools.pivotRotation == PivotRotation.Local ? q : Quaternion.identity);
-        else if (режим == Режим.Поворот) q = Handles.RotationHandle(q, p);
-        else { Handles.color = Color.yellow; pole = Handles.PositionHandle(pole, root.rotation); }
-        if (EditorGUI.EndChangeCheck())
-        {
-            цель.положение = Внутрь(p);
-            цель.поворот = Quaternion.Inverse(root.rotation) * q;
-            цель.подсказка = Внутрь(pole);
-            тянем = true; обновить = true; ПодготовитьПросмотр();
-            Repaint(); SceneView.RepaintAll();
-        }
-        if (тянем && Event.current.rawType == EventType.MouseUp) ЗаписатьЦель();
     }
 
     void НарисоватьКрепления()

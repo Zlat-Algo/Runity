@@ -35,6 +35,24 @@ public partial class РедакторАнимацийГуманоидов
                     if (GUILayout.Button("Записать в исходный клип")) СохранитьВИсходный();
                 if (GUILayout.Button("Сохранить копию…")) СохранитьКак();
             }
+            зеркалитьКорень = EditorGUILayout.ToggleLeft("Отражать положение и поворот корня", зеркалитьКорень);
+            if (Подходит && документ != null && preview != null)
+            {
+                ПодготовитьЦель();
+                if (цельГотова)
+                {
+                    Vector3 pos = цель.положение, pole = цель.подсказка, angles = цель.поворот.eulerAngles;
+                    EditorGUI.BeginChangeCheck();
+                    if (режим == Режим.Положение) pos = EditorGUILayout.Vector3Field("Положение", pos);
+                    else if (режим == Режим.Сустав) pole = EditorGUILayout.Vector3Field("Направление сустава", pole);
+                    else angles = EditorGUILayout.Vector3Field("Поворот", angles);
+                    if (EditorGUI.EndChangeCheck())
+                    {
+                        цель.положение = pos; цель.подсказка = pole; цель.поворот = Quaternion.Euler(angles);
+                        ЗаписатьЦель();
+                    }
+                }
+            }
             НарисоватьКрепления();
         }
         if (!string.IsNullOrEmpty(ошибкаКопии)) EditorGUILayout.HelpBox(ошибкаКопии, MessageType.Warning);
@@ -68,7 +86,7 @@ public partial class РедакторАнимацийГуманоидов
         using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
         {
             if (GUILayout.Button("Сдвиг", режим == Режим.Положение ? EditorStyles.toolbarButton : EditorStyles.miniButton))
-            { режим = Режим.Положение; if (части[часть].конец != HumanBodyBones.Hips && !части[часть].конечность) часть = 3; цельГотова = false; }
+            { if (части[часть].конец != HumanBodyBones.Hips && !части[часть].конечность) ВыбратьЧасть(3); режим = Режим.Положение; цельГотова = false; }
             if (GUILayout.Button("Поворот", EditorStyles.toolbarButton)) { режим = Режим.Поворот; цельГотова = false; }
             if (части[часть].конечность && GUILayout.Button("Сустав", EditorStyles.toolbarButton))
             { режим = Режим.Сустав; цельГотова = false; }
@@ -164,6 +182,17 @@ public partial class РедакторАнимацийГуманоидов
         выбранный = кадр; ИзменитьСписок();
     }
 
+    void ВыбратьЧасть(int index)
+    {
+        if (часть == index) return;
+        часть = index;
+        Часть p = части[index];
+        if (!p.конечность && p.конец != HumanBodyBones.Hips) режим = Режим.Поворот;
+        else if (режим == Режим.Сустав && !p.конечность) режим = Режим.Положение;
+        else if (p.конечность && режим != Режим.Сустав) режим = Режим.Положение;
+        цельГотова = false;
+    }
+
     Vector2 НаЭкране(Camera camera, Rect area, Vector3 world)
     {
         Vector3 p = camera.WorldToViewportPoint(world);
@@ -207,10 +236,8 @@ public partial class РедакторАнимацийГуманоидов
                 началоМыши = e.mousePosition; GUIUtility.hotControl = id; играет = false;
                 if (действиеМыши == 1)
                 {
-                    if (часть != hit && части[hit].конечность) режим = Режим.Положение;
-                    часть = захваченнаяЧасть = hit; цельГотова = false;
-                    if (!части[часть].конечность && части[часть].конец != HumanBodyBones.Hips) режим = Режим.Поворот;
-                    else if (режим == Режим.Сустав) режим = Режим.Положение;
+                    ВыбратьЧасть(hit);
+                    захваченнаяЧасть = hit; цельГотова = false;
                     ПодготовитьЦель(); началоЦели = цель;
                 }
                 e.Use(); Repaint();
@@ -306,7 +333,22 @@ public partial class РедакторАнимацийГуманоидов
         }
         int id = GUIUtility.GetControlID(FocusType.Passive, r);
         int frame = Mathf.Clamp(Mathf.RoundToInt((e.mousePosition.x - r.x - 12) / масштаб), 0, Конец);
-        if (e.type == EventType.MouseDown && r.Contains(e.mousePosition))
+        if (e.type == EventType.MouseDown && e.button == 1 && r.Contains(e.mousePosition))
+        {
+            int hit = ключи.Where(k => Mathf.Abs(X(k) - e.mousePosition.x) < 8)
+                .OrderBy(k => Mathf.Abs(X(k) - e.mousePosition.x)).DefaultIfEmpty(-1).First();
+            играет = false; выбранный = hit; Перейти(hit >= 0 ? hit : frame);
+            var menu = new GenericMenu();
+            if (hit >= 0)
+            {
+                menu.AddItem(new GUIContent("Копировать ключ"), false, Копировать);
+                menu.AddItem(new GUIContent("Удалить ключ"), false, Удалить);
+            }
+            if (буферКлюча != null) menu.AddItem(new GUIContent("Вставить ключ"), false, Вставить);
+            else menu.AddDisabledItem(new GUIContent("Вставить ключ"));
+            menu.ShowAsContext(); e.Use();
+        }
+        else if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition))
         {
             int hit = e.mousePosition.y > r.y + 21 ? ключи.Where(k => Mathf.Abs(X(k) - e.mousePosition.x) < 8)
                 .OrderBy(k => Mathf.Abs(X(k) - e.mousePosition.x)).DefaultIfEmpty(-1).First() : -1;

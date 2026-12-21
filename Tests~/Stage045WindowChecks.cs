@@ -26,6 +26,18 @@ public static class Stage045WindowChecks
             var animatorInstance = model.GetComponentInChildren<Animator>(true);
             typeof(РедакторАнимацийГуманоидов).GetField("гуманоид", F).SetValue(window, animatorInstance);
             Call(window,"Новая");
+            var editorType=typeof(РедакторАнимацийГуманоидов);
+            var mode=editorType.GetField("режим",F);
+            var joint=Enum.Parse(mode.FieldType,"Сустав");
+            editorType.GetMethod("ВыбратьЧасть",F).Invoke(window,new object[]{4});
+            mode.SetValue(window,joint);
+            editorType.GetMethod("ВыбратьЧасть",F).Invoke(window,new object[]{4});
+            Check(mode.GetValue(window).Equals(joint),"Joint mode on same part");
+            editorType.GetMethod("ВыбратьЧасть",F).Invoke(window,new object[]{3});
+            Check(mode.GetValue(window).Equals(joint),"Joint mode on another limb");
+            editorType.GetMethod("ВыбратьЧасть",F).Invoke(window,new object[]{2});
+            Check(!mode.GetValue(window).Equals(joint),"Joint mode on head");
+            mode.SetValue(window,Enum.Parse(mode.FieldType,"Положение"));
             var doc = (РедактированиеКлипа)typeof(РедакторАнимацийГуманоидов).GetField("документ",F).GetValue(window);
             Check(doc != null && doc.Изменён && doc.КлючевыеКадры().Length >= 2, "New clip");
             Call(window,"Перейти",12); Call(window,"СкопироватьПозу"); Call(window,"ВставитьПозу");
