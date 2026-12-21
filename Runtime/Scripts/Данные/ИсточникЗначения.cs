@@ -17,14 +17,22 @@ public sealed class ИсточникЗначения
     [SerializeField] Component _компонент;
     [SerializeField] string _сигнатура;
     [SerializeField, HideInInspector] bool _толькоЧисло;
+    [SerializeField, HideInInspector] bool _разрешёнДругой;
+    [SerializeField, HideInInspector] bool _сДругим;
+    [SerializeField, HideInInspector] string _типДругого;
     [NonSerialized] Component проверенный;
     [NonSerialized] string провереннаяСигнатура;
     [NonSerialized] MemberInfo член;
     [NonSerialized] bool читается;
+    [NonSerialized] Type типДругого;
+    [NonSerialized] MemberInfo членДругого;
+    [NonSerialized] string ключДругого;
 
     public GameObject объект => _объект;
     public Component компонент => _компонент;
     public bool выбран => !string.IsNullOrEmpty(_сигнатура);
+    /// <summary>Источник читается у участника события.</summary>
+    public bool сДругим => _сДругим;
     /// <summary>Разрешено ли выбирать только числовые значения.</summary>
     public bool толькоЧисло => _толькоЧисло;
 
@@ -53,6 +61,29 @@ public sealed class ИсточникЗначения
 
     public ИсточникЗначения() { }
     internal ИсточникЗначения(bool толькоЧисло) => _толькоЧисло = толькоЧисло;
+    internal ИсточникЗначения(bool толькоЧисло, bool разрешёнДругой)
+    { _толькоЧисло = толькоЧисло; _разрешёнДругой = разрешёнДругой; }
+
+    /// <summary>Выбирает поле или свойство компонента участника события по его образцу.</summary>
+    public void НазначитьДругой(Component образец, MemberInfo член)
+    {
+        if (образец == null) throw new ArgumentNullException(nameof(образец));
+        if (член == null) throw new ArgumentNullException(nameof(член));
+        var варианты = Событие.ВариантыЧтения(образец.gameObject)
+            .Where(в => в.владелец == образец && Equals(в.член, член)).ToArray();
+        if (варианты.Length != 1 || (_толькоЧисло && !ЧисловойТип(член)))
+            throw new ArgumentException("Член недоступен для чтения или имеет неподходящий тип.", nameof(член));
+        ВыбратьДругого(варианты[0]);
+    }
+
+    internal void ВыбратьДругого(Событие.Вариант вариант)
+    {
+        Очистить();
+        _разрешёнДругой = true;
+        _сДругим = true;
+        _типДругого = Событие.ИмяТипа(вариант.типЦели);
+        _сигнатура = Событие.Подпись(вариант);
+    }
 
     internal static bool ЧисловойТип(MemberInfo член)
     {
@@ -61,6 +92,29 @@ public sealed class ИсточникЗначения
             || тип == typeof(short) || тип == typeof(ushort) || тип == typeof(int) || тип == typeof(uint)
             || тип == typeof(long) || тип == typeof(ulong) || тип == typeof(float) || тип == typeof(double)
             || тип == typeof(decimal);
+    }
+
+    internal Type ТипЗначения
+    {
+        get
+        {
+            if (!_сДругим)
+            {
+                MemberInfo найденное = НайтиЧлен();
+                return найденное is PropertyInfo п ? п.PropertyType : (найденное as FieldInfo)?.FieldType;
+            }
+            return ТипИзПодписи(_сигнатура);
+        }
+    }
+
+    internal static Type ТипИзПодписи(string подпись)
+    {
+        string[] части = (подпись ?? "").Split('|');
+        if (части.Length != 4 || (части[2] != "P" && части[2] != "F")) return null;
+        int разделитель = части[3].IndexOf(':');
+        if (разделитель < 0) return null;
+        try { return Type.GetType(части[3].Substring(разделитель + 1) + ", " + части[3].Substring(0, разделитель)); }
+        catch (Exception) { return null; }
     }
 
     internal static float ЧислоИз(object значение) => значение switch
@@ -72,6 +126,8 @@ public sealed class ИсточникЗначения
 
     internal void Выбрать(Событие.Вариант вариант)
     {
+        _сДругим = false;
+        _типДругого = "";
         _объект = вариант.владелец != null ? вариант.владелец.gameObject : null;
         _компонент = вариант.владелец;
         _сигнатура = _компонент != null ? Событие.Подпись(вариант) : "";
@@ -85,12 +141,18 @@ public sealed class ИсточникЗначения
         _объект = null;
         _компонент = null;
         _сигнатура = "";
+        _типДругого = "";
+        _сДругим = false;
         член = null;
         проверенный = null;
+        типДругого = null;
+        членДругого = null;
+        ключДругого = null;
     }
 
     internal MemberInfo НайтиЧлен()
     {
+        if (_сДругим) return null;
         if (_компонент == null || _объект == null || _компонент.gameObject != _объект || !выбран) return null;
         if (проверенный == _компонент && провереннаяСигнатура == _сигнатура) return член;
         проверенный = _компонент;
@@ -102,18 +164,54 @@ public sealed class ИсточникЗначения
     }
 
     /// <summary>Читает значение и сообщает, почему оно недоступно. Null из существующего свойства считается пустым значением.</summary>
-    public СостояниеИсточника Прочитать(out object результат)
+    public СостояниеИсточника Прочитать(out object результат) => Прочитать(null, out результат);
+
+    /// <summary>Читает значение с учётом участника события. Для обычной привязки контекст не нужен.</summary>
+    public СостояниеИсточника Прочитать(GameObject другой, out object результат)
     {
         результат = null;
         if (!выбран) return СостояниеИсточника.НеВыбран;
         if (читается) return СостояниеИсточника.ОшибкаЧтения;
-        MemberInfo найденное = НайтиЧлен();
+        MemberInfo найденное = null;
+        Component владелец = _компонент;
+        if (_сДругим)
+        {
+            string ключ = _типДругого + "|" + _сигнатура;
+            if (ключДругого != ключ)
+            {
+                типДругого = null;
+                членДругого = null;
+                int разделитель = (_типДругого ?? "").IndexOf(':');
+                if (разделитель >= 0)
+                {
+                    try { типДругого = Type.GetType(_типДругого.Substring(разделитель + 1) + ", " + _типДругого.Substring(0, разделитель)); }
+                    catch (Exception) { }
+                }
+                ключДругого = ключ;
+            }
+            if (типДругого == null || !typeof(Component).IsAssignableFrom(типДругого)) return СостояниеИсточника.Недоступен;
+            // Ищем ближайший компонент выбранного типа, включая его наследников.
+            for (Transform часть = другой != null ? другой.transform : null; часть != null; часть = часть.parent)
+            {
+                Component[] компоненты = часть.GetComponents(типДругого).Where(к => к != null).ToArray();
+                if (компоненты.Length > 1) return СостояниеИсточника.Недоступен;
+                if (компоненты.Length == 0) continue;
+                владелец = компоненты[0];
+                if (членДругого == null)
+                    членДругого = Событие.ВариантыЧтения(часть.gameObject)
+                        .Where(в => в.владелец == владелец && Событие.Подпись(в) == _сигнатура)
+                        .Select(в => в.член).FirstOrDefault();
+                найденное = членДругого;
+                break;
+            }
+        }
+        else найденное = НайтиЧлен();
         if (найденное == null) return СостояниеИсточника.Недоступен;
         читается = true;
         try
         {
-            if (найденное is PropertyInfo свойство) результат = свойство.GetValue(_компонент);
-            else if (найденное is FieldInfo поле) результат = поле.GetValue(_компонент);
+            if (найденное is PropertyInfo свойство) результат = свойство.GetValue(владелец);
+            else if (найденное is FieldInfo поле) результат = поле.GetValue(владелец);
             if (результат == null || результат is UnityEngine.Object объект && объект == null)
             { результат = null; return СостояниеИсточника.ПустоеЗначение; }
             return СостояниеИсточника.Доступен;
@@ -150,8 +248,73 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         кэш[объект] = (сейчас, список);
         return список;
     }
-    public override float GetPropertyHeight(SerializedProperty property, GUIContent label) =>
-        2 * EditorGUIUtility.singleLineHeight + Отступ;
+    public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
+    {
+        bool другой = property.FindPropertyRelative("_сДругим")?.boolValue == true;
+        bool разрешён = property.FindPropertyRelative("_разрешёнДругой")?.boolValue == true && (ЕстьУчастник(property) || другой);
+        int строк = разрешён ? (другой ? 2 : 3) : 2;
+        return строк * (EditorGUIUtility.singleLineHeight + Отступ) - Отступ;
+    }
+
+    // Метаданные строятся по тем же правилам, что ВариантыЧтения, когда экземпляра ещё нет.
+    static System.Collections.Generic.List<Событие.Вариант> каталогДругого;
+    static System.Collections.Generic.List<Событие.Вариант> КаталогДругого()
+    {
+        if (каталогДругого != null) return каталогДругого;
+        каталогДругого = new System.Collections.Generic.List<Событие.Вариант>();
+        foreach (Type тип in TypeCache.GetTypesDerivedFrom<Component>()
+            .Where(т => !т.IsAbstract && !т.IsGenericType && !т.ContainsGenericParameters
+                && (т.IsPublic || т.IsNestedPublic) && (typeof(MonoBehaviour).IsAssignableFrom(т)
+                    || typeof(Transform).IsAssignableFrom(т) || typeof(Rigidbody).IsAssignableFrom(т)
+                    || typeof(Rigidbody2D).IsAssignableFrom(т) || typeof(Collider).IsAssignableFrom(т)
+                    || typeof(Collider2D).IsAssignableFrom(т) || typeof(Renderer).IsAssignableFrom(т)
+                    || т == typeof(Camera) || т == typeof(AudioSource) || т == typeof(Light)
+                    || т == typeof(Animator) || т == typeof(ParticleSystem)))
+            .OrderBy(т => т.FullName))
+        {
+            for (Type текущий = тип; текущий != null && текущий != typeof(RunityComponent)
+                && текущий != typeof(Компонент) && текущий != typeof(MonoBehaviour)
+                && текущий != typeof(Behaviour) && текущий != typeof(Component)
+                && текущий != typeof(UnityEngine.Object); текущий = текущий.BaseType)
+            {
+                const BindingFlags флаги = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+                foreach (PropertyInfo свойство in текущий.GetProperties(флаги))
+                    if (свойство.GetGetMethod(false) != null && свойство.GetIndexParameters().Length == 0
+                        && !свойство.IsDefined(typeof(ObsoleteAttribute), true) && МожноЧитать(свойство.PropertyType))
+                        Добавить(тип, свойство);
+                foreach (FieldInfo поле in текущий.GetFields(флаги))
+                    if (!поле.IsStatic && !поле.IsDefined(typeof(HideInInspector), true)
+                        && (поле.IsPublic || !текущий.Assembly.GetName().Name.StartsWith("Unity", StringComparison.Ordinal)
+                            && поле.IsDefined(typeof(SerializeField), true))
+                        && (поле.IsPublic || !текущий.GetProperties(флаги).Any(п => п.GetGetMethod(false) != null
+                            && string.Equals(п.Name, поле.Name.TrimStart('_'), StringComparison.OrdinalIgnoreCase)))
+                        && !поле.IsDefined(typeof(ObsoleteAttribute), true) && МожноЧитать(поле.FieldType))
+                        Добавить(тип, поле);
+            }
+        }
+        return каталогДругого;
+        void Добавить(Type тип, MemberInfo член)
+        {
+            каталогДругого.Add(new Событие.Вариант { типЦели = тип, член = член,
+                название = (тип.FullName ?? тип.Name) + "/" + член.Name });
+        }
+    }
+
+    static bool МожноЧитать(Type тип) => тип != typeof(void) && !тип.IsByRef && !тип.IsPointer
+        && !тип.ContainsGenericParameters && !typeof(Delegate).IsAssignableFrom(тип);
+
+    internal static bool ЕстьУчастник(SerializedProperty property)
+    {
+        UnityEngine.Object цель = property.serializedObject.targetObject;
+        if (цель == null) return false;
+        string поле = property.propertyPath.Split('.')[0];
+        for (Type тип = цель.GetType(); тип != null; тип = тип.BaseType)
+        {
+            FieldInfo найденное = тип.GetField(поле, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            if (найденное != null) return найденное.IsDefined(typeof(КтоКоснулсяAttribute), true);
+        }
+        return false;
+    }
 
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
     {
@@ -160,9 +323,54 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         SerializedProperty сигнатура = property.FindPropertyRelative("_сигнатура");
         if (объект == null || компонент == null || сигнатура == null) return;
         EditorGUI.BeginProperty(position, label, property);
-        Rect строка = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+        if (property.FindPropertyRelative("_разрешёнДругой")?.boolValue == true
+            && (ЕстьУчастник(property) || property.FindPropertyRelative("_сДругим").boolValue))
+        {
+            SerializedProperty другой = property.FindPropertyRelative("_сДругим");
+            SerializedProperty тип = property.FindPropertyRelative("_типДругого");
+            Rect верх = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+            EditorGUI.BeginChangeCheck();
+            int режим = EditorGUI.Popup(верх, label, другой.boolValue ? 1 : 0,
+                new[] { new GUIContent("Указанный объект"), new GUIContent("Участник события") });
+            if (EditorGUI.EndChangeCheck())
+            {
+                другой.boolValue = режим == 1;
+                объект.objectReferenceValue = null;
+                компонент.objectReferenceValue = null;
+                сигнатура.stringValue = "";
+                тип.stringValue = "";
+            }
+            position.y += верх.height + Отступ;
+            if (другой.boolValue)
+            {
+                Rect строкаВыбора = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+                var вариантыДругого = КаталогДругого().Where(в =>
+                    !property.FindPropertyRelative("_толькоЧисло").boolValue || ИсточникЗначения.ЧисловойТип(в.член)).ToList();
+                int индексДругого = вариантыДругого.FindIndex(в => Событие.ИмяТипа(в.типЦели) == тип.stringValue
+                    && Событие.Подпись(в) == сигнатура.stringValue);
+                string текст = индексДругого >= 0 ? вариантыДругого[индексДругого].название :
+                    string.IsNullOrEmpty(сигнатура.stringValue) ? "Выберите поле или свойство" : "Источник недоступен";
+                if (EditorGUI.DropdownButton(строкаВыбора, new GUIContent(текст), FocusType.Keyboard))
+                {
+                    var меню = new GenericMenu();
+                    UnityEngine.Object[] цели = property.serializedObject.targetObjects;
+                    string путь = property.propertyPath;
+                    меню.AddItem(new GUIContent("Не выбрано"), индексДругого < 0, () => ЗаписатьДругого(цели, путь, null));
+                    foreach (var в in вариантыДругого)
+                    {
+                        var выбор = в;
+                        меню.AddItem(Подпись(выбор), индексДругого >= 0 && Событие.ИмяТипа(выбор.типЦели) == тип.stringValue
+                            && Событие.Подпись(выбор) == сигнатура.stringValue, () => ЗаписатьДругого(цели, путь, выбор));
+                    }
+                    меню.DropDown(строкаВыбора);
+                }
+                EditorGUI.EndProperty();
+                return;
+            }
+        }
+        Rect строкаОбъекта = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
         EditorGUI.BeginChangeCheck();
-        var выбранный = (GameObject)EditorGUI.ObjectField(строка,
+        var выбранный = (GameObject)EditorGUI.ObjectField(строкаОбъекта,
             new GUIContent(label.text, "Объект, на котором находится нужный компонент."), объект.objectReferenceValue, typeof(GameObject), true);
         if (EditorGUI.EndChangeCheck())
         {
@@ -171,12 +379,16 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
             сигнатура.stringValue = "";
             ОчиститьСтарыйИсточник(property.serializedObject, property.propertyPath);
         }
+        Rect строка = строкаОбъекта;
         строка.y += строка.height + Отступ;
         var цель = объект.objectReferenceValue as GameObject;
         bool смешано = объект.hasMultipleDifferentValues || компонент.hasMultipleDifferentValues || сигнатура.hasMultipleDifferentValues;
         bool толькоЧисло = property.FindPropertyRelative("_толькоЧисло").boolValue;
+        // Условия и аргументы могут читать собственный компонент, например значение счётчика.
+        // Для обычных источников сохраняем прежнюю защиту от выбора самого себя.
+        bool разрешеноЧитатьСебя = property.FindPropertyRelative("_разрешёнДругой")?.boolValue == true;
         var варианты = цель != null && !смешано ? Варианты(цель)
-            .Where(в => в.владелец != property.serializedObject.targetObject
+            .Where(в => (разрешеноЧитатьСебя || в.владелец != property.serializedObject.targetObject)
                 && (!толькоЧисло || ИсточникЗначения.ЧисловойТип(в.член))).ToList() : new System.Collections.Generic.List<Событие.Вариант>();
         int индекс = варианты.FindIndex(в => в.владелец == компонент.objectReferenceValue && Событие.Подпись(в) == сигнатура.stringValue);
         string подпись = смешано ? "Разные значения" : индекс >= 0 ? Подпись(варианты[индекс]).text :
@@ -201,6 +413,21 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
             }
         }
         EditorGUI.EndProperty();
+    }
+
+    static void ЗаписатьДругого(UnityEngine.Object[] цели, string путь, Событие.Вариант? вариант)
+    {
+        цели = цели.Where(ц => ц != null).ToArray();
+        if (цели.Length == 0) return;
+        using var данные = new SerializedObject(цели);
+        данные.Update();
+        SerializedProperty источник = данные.FindProperty(путь);
+        if (источник == null) return;
+        источник.FindPropertyRelative("_компонент").objectReferenceValue = null;
+        источник.FindPropertyRelative("_объект").objectReferenceValue = null;
+        источник.FindPropertyRelative("_типДругого").stringValue = вариант.HasValue ? Событие.ИмяТипа(вариант.Value.типЦели) : "";
+        источник.FindPropertyRelative("_сигнатура").stringValue = вариант.HasValue ? Событие.Подпись(вариант.Value) : "";
+        данные.ApplyModifiedProperties();
     }
 
     static void Записать(UnityEngine.Object[] цели, string путь, Событие.Вариант? вариант)
