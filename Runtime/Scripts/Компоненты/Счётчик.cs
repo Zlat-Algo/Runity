@@ -2,6 +2,7 @@
 using UnityEditor;
 #endif
 using UnityEngine;
+using UnityEngine.Scripting;
 using UnityEngine.UI;
 
 /// <summary>
@@ -42,6 +43,7 @@ public class Счётчик : RunityComponent, IОбновлениеДанных
     /// <summary>
     /// Сколько сейчас насчитано
     /// </summary>
+    [Preserve]
     public Число значение
     {
         get { ПодготовитьЗначение(); return _значение; }
@@ -194,27 +196,27 @@ public class Счётчик : RunityComponent, IОбновлениеДанных
     /// <summary>
     /// Прибавляет к числу. Чтобы отнять, передайте отрицательное
     /// </summary>
-    public void Прибавить(Число сколько) => Установить((int)значение + (int)сколько);
+    [Preserve] public void Прибавить(Число сколько) => Установить((int)значение + (int)сколько);
 
     /// <summary>
     /// Прибавляет единицу
     /// </summary>
-    public void Прибавить() => Прибавить(1);
+    [Preserve] public void Прибавить() => Прибавить(1);
 
     /// <summary>
     /// Отнимает от числа
     /// </summary>
-    public void Убавить(Число сколько) => Установить((int)значение - (int)сколько);
+    [Preserve] public void Убавить(Число сколько) => Установить((int)значение - (int)сколько);
 
     /// <summary>
     /// Отнимает единицу
     /// </summary>
-    public void Убавить() => Убавить(1);
+    [Preserve] public void Убавить() => Убавить(1);
 
     /// <summary>
     /// Возвращает число к начальному
     /// </summary>
-    public void Сбросить() => Установить(_начальное);
+    [Preserve] public void Сбросить() => Установить(_начальное);
 
     // Для загрузки сохранения: число ставится без событий, чтобы не сработала, например, победа
     internal void УстановитьТихо(int число)
@@ -232,7 +234,7 @@ public class Счётчик : RunityComponent, IОбновлениеДанных
     /// <summary>
     /// Ставит числу новое значение
     /// </summary>
-    public void Установить(Число новое)
+    [Preserve] public void Установить(Число новое)
     {
         ПодготовитьЗначение();
         int число = новое;
