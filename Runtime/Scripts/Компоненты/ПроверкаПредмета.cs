@@ -43,11 +43,6 @@ internal sealed class ПроверкаПредметаEditor : Editor
             new GUIContent("Инвентарь", "Если не указан, используется инвентарь этого объекта."));
         SerializedProperty вещь = serializedObject.FindProperty("_вещь");
         EditorGUILayout.PropertyField(вещь, new GUIContent("Вещь"));
-        if (вещь.objectReferenceValue == null)
-            EditorGUILayout.HelpBox("Выберите вещь, наличие которой нужно проверить.", MessageType.Info);
-        var проверка = (ПроверкаПредмета)target;
-        if (проверка.инвентарь == null && проверка.GetComponent<Инвентарь>() == null)
-            EditorGUILayout.HelpBox("Укажите инвентарь или добавьте его на этот объект.", MessageType.Warning);
         serializedObject.ApplyModifiedProperties();
     }
 }

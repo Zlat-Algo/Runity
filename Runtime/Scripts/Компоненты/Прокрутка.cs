@@ -27,7 +27,7 @@ public class Прокрутка : RunityComponent
 
     void Start()
     {
-        оригинал.onValueChanged.AddListener(_ => _приПрокрутке.Вызвать());
+        оригинал.onValueChanged.AddListener(_ => _приПрокрутке.ВызватьИз(this, "приПрокрутке"));
     }
 
     /// <summary>

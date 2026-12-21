@@ -53,14 +53,14 @@ public abstract class Соединение3D : RunityComponent
     /// </summary>
     public События приРазрыве => _приРазрыве;
 
-    void OnJointBreak(float сила) => _приРазрыве.Вызвать();
+    void OnJointBreak(float сила) => _приРазрыве.ВызватьИз(this, "приРазрыве");
 
     /// <summary>
     /// Сразу разрывает соединение
     /// </summary>
     public void Разорвать()
     {
-        _приРазрыве.Вызвать();
+        _приРазрыве.ВызватьИз(this, "приРазрыве");
         // Сначала убираем себя: пока этот компонент есть, Unity не даёт удалить соединение
         Destroy(this);
         Destroy(оригинал);

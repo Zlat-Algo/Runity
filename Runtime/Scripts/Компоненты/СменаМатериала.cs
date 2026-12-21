@@ -105,7 +105,7 @@ public class СменаМатериала : RunityComponent
         _номер = Mathf.Clamp(номерВарианта, 0, варианты.Count - 1);
         Применить();
         if (!string.IsNullOrEmpty(сохранятьПодИменем) && Application.isPlaying) Сохранения.СохранитьСтроку(сохранятьПодИменем, название);
-        if (Application.isPlaying) _приСмене.Вызвать();
+        if (Application.isPlaying) _приСмене.ВызватьИз(this, "приСмене");
     }
 
     /// <summary>

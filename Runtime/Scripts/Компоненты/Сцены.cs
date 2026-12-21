@@ -20,7 +20,7 @@ public class Сцены : RunityComponent
     public События приЗагрузкеИгры => _приЗагрузкеИгры;
     void ПриЗагрузкеИгры()
     {
-        if (gameObject.scene == SceneManager.GetActiveScene()) _приЗагрузкеИгры.Вызвать();
+        if (gameObject.scene == SceneManager.GetActiveScene()) _приЗагрузкеИгры.ВызватьИз(this, "приЗагрузкеИгры");
     }
 
     [SerializeField] ЭкранЗагрузки _экранЗагрузки;

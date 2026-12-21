@@ -85,7 +85,7 @@ public class Аптечка : RunityComponent
         {
             foreach (Renderer отрисовщик in спрятанные) if (отрисовщик != null) отрисовщик.enabled = true;
             спрятанные.Clear();
-            _приПоявлении.Вызвать();
+            _приПоявлении.ВызватьИз(this, "приПоявлении");
         }
         if (ждёт || !enabled) return;
         внутри.RemoveAll(з => з == null || !з.isActiveAndEnabled);
@@ -93,7 +93,7 @@ public class Аптечка : RunityComponent
         Здоровье кому = внутри.Find(з => з.текущее < з.максимальное);
         if (кому == null) return;
         кому.Вылечить(_лечение);
-        _приЛечении.Вызвать(кому.gameObject);
+        _приЛечении.ВызватьИз(this, "приЛечении", кому.gameObject);
         if ((float)_пауза <= 0)
         {
             Удалить(gameObject);

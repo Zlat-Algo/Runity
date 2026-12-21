@@ -29,7 +29,7 @@ public class ВыпадающийСписок : RunityComponent
 
     void Start()
     {
-        оригинал.onValueChanged.AddListener(_ => _приИзменении.Вызвать());
+        оригинал.onValueChanged.AddListener(_ => _приИзменении.ВызватьИз(this, "приИзменении"));
     }
 
     /// <summary>

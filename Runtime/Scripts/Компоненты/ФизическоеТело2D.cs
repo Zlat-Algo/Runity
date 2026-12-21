@@ -168,7 +168,7 @@ public class ФизическоеТело2D : ФизическоеТелоЛюб
     void OnCollisionEnter2D(Collision2D collision)
     {
         if (ТегПодходит(collision.gameObject))
-            _приНачалеСтолкновения.Вызвать(ПоискОбъектов.Владелец(collision.collider));
+            _приНачалеСтолкновения.ВызватьИз(this, "приНачалеСтолкновения", ПоискОбъектов.Владелец(collision.collider));
     }
 
     /// <summary>
@@ -179,7 +179,7 @@ public class ФизическоеТело2D : ФизическоеТелоЛюб
     void OnCollisionStay2D(Collision2D collision)
     {
         if (ТегПодходит(collision.gameObject))
-            _приПродолженииСтолкновения.Вызвать(ПоискОбъектов.Владелец(collision.collider));
+            _приПродолженииСтолкновения.ВызватьИз(this, "приПродолженииСтолкновения", ПоискОбъектов.Владелец(collision.collider));
     }
 
     /// <summary>
@@ -190,7 +190,7 @@ public class ФизическоеТело2D : ФизическоеТелоЛюб
     void OnCollisionExit2D(Collision2D collision)
     {
         if (ТегПодходит(collision.gameObject))
-            _приКонцеСтолкновения.Вызвать(ПоискОбъектов.Владелец(collision.collider));
+            _приКонцеСтолкновения.ВызватьИз(this, "приКонцеСтолкновения", ПоискОбъектов.Владелец(collision.collider));
     }
 
     /// <summary>
@@ -201,7 +201,7 @@ public class ФизическоеТело2D : ФизическоеТелоЛюб
     void OnTriggerEnter2D(Collider2D collider)
     {
         if (ТегПодходит(collider.gameObject))
-            _приНачалеПересечения.Вызвать(ПоискОбъектов.Владелец(collider));
+            _приНачалеПересечения.ВызватьИз(this, "приНачалеПересечения", ПоискОбъектов.Владелец(collider));
     }
 
     /// <summary>
@@ -212,7 +212,7 @@ public class ФизическоеТело2D : ФизическоеТелоЛюб
     void OnTriggerStay2D(Collider2D collider)
     {
         if (ТегПодходит(collider.gameObject))
-            _приПродолженииПересечения.Вызвать(ПоискОбъектов.Владелец(collider));
+            _приПродолженииПересечения.ВызватьИз(this, "приПродолженииПересечения", ПоискОбъектов.Владелец(collider));
     }
 
     /// <summary>
@@ -223,7 +223,7 @@ public class ФизическоеТело2D : ФизическоеТелоЛюб
     void OnTriggerExit2D(Collider2D collider)
     {
         if (ТегПодходит(collider.gameObject))
-            _приКонцеПересечения.Вызвать(ПоискОбъектов.Владелец(collider));
+            _приКонцеПересечения.ВызватьИз(this, "приКонцеПересечения", ПоискОбъектов.Владелец(collider));
     }
 }
 

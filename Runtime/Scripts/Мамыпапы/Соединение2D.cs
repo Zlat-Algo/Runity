@@ -52,7 +52,7 @@ public abstract class Соединение2D : RunityComponent
 
     void OnJointBreak2D(Joint2D соединение)
     {
-        if (соединение == оригинал) _приРазрыве.Вызвать();
+        if (соединение == оригинал) _приРазрыве.ВызватьИз(this, "приРазрыве");
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public abstract class Соединение2D : RunityComponent
     /// </summary>
     public void Разорвать()
     {
-        _приРазрыве.Вызвать();
+        _приРазрыве.ВызватьИз(this, "приРазрыве");
         // Сначала убираем себя: пока этот компонент есть, Unity не даёт удалить соединение
         Destroy(this);
         Destroy(оригинал);

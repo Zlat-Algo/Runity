@@ -367,7 +367,7 @@ public class Вода : RunityComponent, ISerializationCallbackReceiver
         return ВнутриГраниц(точка);
     }
 
-    internal void ПриВходеПерсонажа(Персонаж персонаж) => _приПогружении.Вызвать(персонаж.gameObject);
+    internal void ПриВходеПерсонажа(Персонаж персонаж) => _приПогружении.ВызватьИз(this, "приПогружении", персонаж.gameObject);
 
     void Reset()
     {
@@ -485,7 +485,7 @@ public class Вода : RunityComponent, ISerializationCallbackReceiver
         foreach (Rigidbody тело in вошли)
         {
             if (!isActiveAndEnabled) break;
-            if (тело != null) _приПогружении.Вызвать(тело.gameObject);
+            if (тело != null) _приПогружении.ВызватьИз(this, "приПогружении", тело.gameObject);
         }
     }
 

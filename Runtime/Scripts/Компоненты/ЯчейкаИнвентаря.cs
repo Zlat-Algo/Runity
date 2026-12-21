@@ -188,7 +188,7 @@ public class ЯчейкаИнвентаря : RunityComponent, IPointerClickHand
         if (!Application.isPlaying) Обновить();
     }
 
-    void IPointerClickHandler.OnPointerClick(PointerEventData данные) => _приНажатии.Вызвать();
+    void IPointerClickHandler.OnPointerClick(PointerEventData данные) => _приНажатии.ВызватьИз(this, "приНажатии");
 
     /// <summary>
     /// Создаёт ячейку со стандартным оформлением внутри указанного объекта
