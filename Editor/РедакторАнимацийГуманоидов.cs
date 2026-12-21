@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>Редактор Humanoid-клипов с временной шкалой и ручками в Scene.</summary>
-public class РедакторАнимацийГуманоидов : EditorWindow
+public partial class РедакторАнимацийГуманоидов : EditorWindow
 {
     enum Режим { Положение, Поворот, Сустав }
     struct Часть
@@ -32,6 +32,9 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         new(HumanBodyBones.RightHand, "Правая кисть", HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm),
         new(HumanBodyBones.LeftFoot, "Левая стопа", HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg),
         new(HumanBodyBones.RightFoot, "Правая стопа", HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg)
+        ,new(HumanBodyBones.LeftLowerArm, "Левый локоть"), new(HumanBodyBones.RightLowerArm, "Правый локоть")
+        ,new(HumanBodyBones.LeftLowerLeg, "Левое колено"), new(HumanBodyBones.RightLowerLeg, "Правое колено")
+        ,new(HumanBodyBones.LeftUpperArm, "Левое плечо"), new(HumanBodyBones.RightUpperArm, "Правое плечо")
     };
     static readonly string[] именаЧастей = части.Select(p => p.имя).ToArray();
 
@@ -50,6 +53,16 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     РедактированиеКлипа документ;
     РедактированиеКлипа.БуферКадра буферКлюча;
     ПредпросмотрПозы preview;
+    PreviewRenderUtility рендер;
+    Vector3 центрКамеры;
+    float расстояниеКамеры, азимут = 195, высота = 8;
+    bool камераГотова, настройкиОткрыты;
+    int действиеМыши, захваченнаяЧасть;
+    Vector2 началоМыши;
+    НастройкиИКАнимации.Цель началоЦели;
+    float[] буферПозы;
+    Vector3 позицияБуфера;
+    Quaternion поворотБуфера;
     НастройкиИКАнимации.Цель цель;
     bool цельГотова, тянем, пересобрать = true, обновить = true, играет, показыватьПамятку = true;
     int[] ключи = Array.Empty<int>(), события = Array.Empty<int>();
@@ -63,7 +76,69 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     double сохранитьКадрПосле;
 
     [MenuItem("Window/Runity/Редактор анимаций гуманоидов")]
-    public static void Открыть() => GetWindow<РедакторАнимацийГуманоидов>("Анимации гуманоидов");
+    public static void Открыть()
+    {
+        var window = GetWindow<РедакторАнимацийГуманоидов>("Анимации гуманоидов");
+        window.ВыбратьПерсонажа(Selection.activeGameObject);
+    }
+
+    [MenuItem("GameObject/Runity/Редактировать анимацию", false, 49)]
+    static void ОткрытьПерсонажа() => Открыть();
+
+    [MenuItem("GameObject/Runity/Редактировать анимацию", true)]
+    static bool МожноОткрытьПерсонажа() => НайтиAnimator(Selection.activeGameObject) != null;
+
+    [MenuItem("CONTEXT/Animator/Редактировать анимацию")]
+    static void ОткрытьAnimator(MenuCommand command)
+    {
+        var a = command.context as Animator;
+        var w = GetWindow<РедакторАнимацийГуманоидов>("Анимации гуманоидов");
+        w.ВыбратьПерсонажа(a != null ? a.gameObject : null);
+    }
+
+    [MenuItem("Assets/Runity/Редактировать анимацию", false, 2000)]
+    static void ОткрытьАнимацию()
+    {
+        var clip = Selection.activeObject as AnimationClip;
+        if (clip == null) return;
+        var w = GetWindow<РедакторАнимацийГуманоидов>("Анимации гуманоидов");
+        if (w.источник != clip && !w.РазрешитьСмену()) return;
+        if (w.источник != clip) w.ОткрытьКлип(clip);
+        w.АвтоПерсонаж(clip);
+    }
+
+    [MenuItem("Assets/Runity/Редактировать анимацию", true)]
+    static bool МожноОткрытьАнимацию() => Selection.activeObject is AnimationClip;
+
+    static Animator НайтиAnimator(GameObject obj)
+    {
+        if (obj == null) return null;
+        return obj.GetComponentsInParent<Animator>(true).Concat(obj.GetComponentsInChildren<Animator>(true))
+            .FirstOrDefault(a => a.avatar != null && a.avatar.isValid && a.avatar.isHuman);
+    }
+
+    void ВыбратьПерсонажа(GameObject obj)
+    {
+        var a = НайтиAnimator(obj);
+        if (a == null || EditorUtility.IsPersistent(a)) return;
+        if (гуманоид != a) { ЗакрытьПросмотр(); гуманоид = a; }
+        if (документ == null) Новая();
+        Repaint();
+    }
+
+    void АвтоПерсонаж(AnimationClip clip)
+    {
+        var selected = НайтиAnimator(Selection.activeGameObject);
+        if (selected != null && !EditorUtility.IsPersistent(selected)) { ВыбратьПерсонажа(selected.gameObject); return; }
+        var all = Resources.FindObjectsOfTypeAll<Animator>().Where(a => !EditorUtility.IsPersistent(a) &&
+            a.gameObject.scene.IsValid() && !EditorSceneManager.IsPreviewScene(a.gameObject.scene) &&
+            (a.gameObject.hideFlags & HideFlags.DontSave) == 0 && a.avatar != null && a.avatar.isValid && a.avatar.isHuman).ToArray();
+        var matching = all.Where(a => a.runtimeAnimatorController != null &&
+            a.runtimeAnimatorController.animationClips.Contains(clip)).ToArray();
+        if (matching.Length == 1) { ЗакрытьПросмотр(); гуманоид = matching[0]; }
+        else if (matching.Length == 0 && all.Length == 1) { ЗакрытьПросмотр(); гуманоид = all[0]; }
+        else if (!Подходит) гуманоид = null;
+    }
 
     [MenuItem("Window/Runity/Восстановить анимацию")]
     static void ВыбратьКопию()
@@ -133,6 +208,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
 
     protected virtual void OnEnable()
     {
+        wantsMouseMove = true;
         saveChangesMessage = "В редакторе анимаций есть несохранённые изменения.";
         if (документ == null && !string.IsNullOrEmpty(копияId))
         {
@@ -145,7 +221,6 @@ public class РедакторАнимацийГуманоидов : EditorWindow
             catch (Exception e) { копияId = ""; ошибкаКопии = e.Message; Debug.LogWarning("Runity: " + e.Message); }
         }
         if (документ == null && источник != null) ОткрытьКлип(источник);
-        SceneView.duringSceneGui += ВесьСцены;
         EditorApplication.update += ОбновитьВремя;
         EditorApplication.playModeStateChanged += РежимИгры;
         EditorSceneManager.sceneSaving += ПередСохранениемСцены;
@@ -154,7 +229,6 @@ public class РедакторАнимацийГуманоидов : EditorWindow
 
     protected virtual void OnDisable()
     {
-        SceneView.duringSceneGui -= ВесьСцены;
         EditorApplication.update -= ОбновитьВремя;
         EditorApplication.playModeStateChanged -= РежимИгры;
         EditorSceneManager.sceneSaving -= ПередСохранениемСцены;
@@ -170,6 +244,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
     void ЗакрытьПросмотр()
     {
         preview?.Dispose(); preview = null;
+        рендер?.Cleanup(); рендер = null; камераГотова = false; действиеМыши = 0;
         цельГотова = тянем = false; пересобрать = обновить = true;
         SceneView.RepaintAll();
     }
@@ -247,7 +322,13 @@ public class РедакторАнимацийГуманоидов : EditorWindow
             if (preview != null) ЗакрытьПросмотр();
             return;
         }
-        if (preview == null) { preview = new ПредпросмотрПозы(гуманоид, отступ); пересобрать = обновить = true; }
+        if (preview == null)
+        {
+            preview = new ПредпросмотрПозы(гуманоид, отступ);
+            рендер = new PreviewRenderUtility();
+            рендер.AddSingleGO(preview.Корень.gameObject);
+            пересобрать = обновить = true;
+        }
         if (пересобрать)
         {
             preview.УстановитьКлип(документ.Клип.empty ? null : документ.Клип);
@@ -377,6 +458,8 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         if (part.конечность)
             ГуманоиднаяИК.Решить(preview.Кость(part.начало), preview.Кость(part.середина), bone,
                 p, Наружу(цель.подсказка), q, цель.вес);
+        else if (part.конец != HumanBodyBones.Hips)
+            preview.ПовернутьКость(part.конец, Quaternion.Slerp(bone.rotation, q, цель.вес));
         else
         {
             if (part.конец == HumanBodyBones.Hips) bone.position = Vector3.Lerp(bone.position, p, цель.вес);
@@ -392,7 +475,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
         preview.Сэмплировать(документ.Время(кадр));
         HumanPose beforePose = preview.ПолнаяПоза();
         var beforeRoot = КореньИзПозы(beforePose);
-        if (цель.конец == HumanBodyBones.Spine || цель.конец == HumanBodyBones.Head)
+        if (!части[часть].конечность && цель.конец != HumanBodyBones.Hips)
             preview.ПовернутьКость(цель.конец, preview.Корень.rotation * цель.поворот);
         else ПрименитьЦель();
         HumanPose after = preview.ПолнаяПоза();
@@ -741,9 +824,7 @@ public class РедакторАнимацийГуманоидов : EditorWindow
 
     protected virtual void OnGUI()
     {
-        прокруткаОкна = EditorGUILayout.BeginScrollView(прокруткаОкна);
-        try { НарисоватьОкно(); }
-        finally { EditorGUILayout.EndScrollView(); }
+        НарисоватьРабочееМесто();
     }
 
     void НарисоватьОкно()
