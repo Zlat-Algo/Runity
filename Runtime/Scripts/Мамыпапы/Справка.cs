@@ -14,7 +14,7 @@ using UnityEngine.Events;
 /// Собирает список полей, методов и событий компонента. Описания берутся прямо из комментариев
 /// в его коде, поэтому достаточно написать один раз summary над нужным полем или методом
 /// </summary>
-internal static class Справка
+public static class Справка
 {
     internal class Запись
     {
@@ -46,7 +46,7 @@ internal static class Справка
     static GUIStyle стильЗаголовка;
     static GUIStyle стильОписания;
 
-    public static Раздел Получить(Type тип)
+    internal static Раздел Получить(Type тип)
     {
         if (кэш.TryGetValue(тип, out Раздел готовый)) return готовый;
 
@@ -96,7 +96,7 @@ internal static class Справка
     /// <summary>
     /// Описание поля, метода или события из комментария в коде. Используется для всплывающих подсказок
     /// </summary>
-    public static string Описание(Type тип, string имя)
+    internal static string Описание(Type тип, string имя)
     {
         Раздел раздел = Получить(тип);
         Запись запись = раздел.поля.Concat(раздел.события).Concat(раздел.методы).FirstOrDefault(з => з.имя == имя);
@@ -145,16 +145,24 @@ internal static class Справка
 
     #region Чтение комментариев из кода
 
-    static Dictionary<string, string> Описания(Type тип)
+    /// <summary>Краткое описание типа из комментария к его скрипту.</summary>
+    public static string КраткоеОписание(Type тип, MonoScript скрипт)
+    {
+        return Описания(тип, скрипт).TryGetValue(ключТипа, out string описание) ? описание : "";
+    }
+
+    static Dictionary<string, string> Описания(Type тип) => Описания(тип, null);
+
+    static Dictionary<string, string> Описания(Type тип, MonoScript готовыйСкрипт)
     {
         if (кэшОписаний.TryGetValue(тип, out Dictionary<string, string> готовые)) return готовые;
 
         Dictionary<string, string> описания = new Dictionary<string, string>();
-        string файл = НайтиФайл(тип);
+        string файл = готовыйСкрипт == null ? НайтиФайл(тип) : null;
 
         // Путь Packages/... виртуальный для пакетов, установленных через UPM.
         // Читаем импортированный скрипт через Unity, в том числе при установке из Git.
-        MonoScript скрипт = файл == null ? null : AssetDatabase.LoadAssetAtPath<MonoScript>(файл);
+        MonoScript скрипт = готовыйСкрипт != null ? готовыйСкрипт : файл == null ? null : AssetDatabase.LoadAssetAtPath<MonoScript>(файл);
         if (скрипт != null)
         {
             РазобратьФайл(скрипт.text.Split(new[] { '\r', '\n' }), тип.Name, описания);
@@ -272,7 +280,7 @@ internal static class Справка
         EditorGUILayout.EndHorizontal();
     }
 
-    public static void ОтобразитьСодержимое(Раздел раздел)
+    internal static void ОтобразитьСодержимое(Раздел раздел)
     {
         ПодготовитьСтили();
 
