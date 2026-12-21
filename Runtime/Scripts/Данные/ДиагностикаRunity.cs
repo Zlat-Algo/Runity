@@ -65,7 +65,7 @@ public sealed class КонтекстДиагностики
 }
 
 /// <summary>Общий анализатор компонентов. Новые правила регистрируются по типу компонента.</summary>
-public static class ДиагностикаRunity
+public static partial class ДиагностикаRunity
 {
     static readonly List<(Type тип, Action<Component, КонтекстДиагностики> правило)> правила = new();
     static readonly List<(Type тип, Func<SerializedObject, string, bool> активно)> активность = new();
@@ -318,6 +318,11 @@ public static class ДиагностикаRunity
     static object маркер;
 
     static void ПроверитьАтрибуты(Type тип, FieldInfo поле, SerializedProperty p, КонтекстДиагностики d)
+        => ПроверитьАтрибуты(тип, поле, p, (п, причина, последствия, исправление, важность) =>
+            d.Сообщить(п, причина, последствия, исправление, важность));
+
+    static void ПроверитьАтрибуты(Type тип, FieldInfo поле, SerializedProperty p,
+        Action<string, string, string, string, MessageType> сообщить)
     {
         if (поле.DeclaringType == typeof(ДиагностикаRunity)) return;
         PropertyInfo свойство = поле.DeclaringType != null && поле.DeclaringType.IsAssignableFrom(тип)
@@ -327,21 +332,24 @@ public static class ДиагностикаRunity
         T Атрибут<T>() where T : Attribute => поле.GetCustomAttribute<T>(true) ?? свойство?.GetCustomAttribute<T>(true);
         var внутри = ОтрисовкаАтрибутов.Внутреннее(p);
         if (Есть<ОбязательноеAttribute>() && ОтрисовкаАтрибутов.Пустое(p))
-            d.Сообщить(p.propertyPath, "Обязательное поле «" + p.displayName + "» не заполнено.",
-                "Компонент может не выполнить своё действие.", "Заполните поле в инспекторе.", MessageType.Error);
+            сообщить(p.propertyPath, "Обязательное поле «" + p.displayName + "» не заполнено.",
+                "Объект может не выполнить своё действие.", "Заполните поле в инспекторе.", MessageType.Error);
         if (внутри.propertyType != SerializedPropertyType.Float && внутри.propertyType != SerializedPropertyType.Integer) return;
         double число = внутри.propertyType == SerializedPropertyType.Float ? внутри.doubleValue : внутри.longValue;
         if (double.IsNaN(число) || double.IsInfinity(число))
         {
-            d.Сообщить(p.propertyPath, "Число не имеет конечного значения.", "Расчёты могут перестать работать.",
+            сообщить(p.propertyPath, "Число не имеет конечного значения.", "Расчёты могут перестать работать.",
                 "Введите конечное число.", MessageType.Error);
             return;
         }
         var диапазон = Атрибут<ДиапазонAttribute>(); var минимум = Атрибут<МинимумAttribute>();
+        var диапазонUnity = Атрибут<RangeAttribute>(); var минимумUnity = Атрибут<MinAttribute>();
         if (диапазон != null && (число < диапазон.минимум || число > диапазон.максимум)
-            || минимум != null && число < минимум.минимум)
-            d.Сообщить(p.propertyPath, "Число «" + p.displayName + "» вне допустимых границ.",
-                "Поведение компонента может отличаться от ожидаемого.", "Введите значение в указанном диапазоне.");
+            || минимум != null && число < минимум.минимум
+            || диапазонUnity != null && (число < диапазонUnity.min || число > диапазонUnity.max)
+            || минимумUnity != null && число < минимумUnity.min)
+            сообщить(p.propertyPath, "Число «" + p.displayName + "» вне допустимых границ.",
+                "Поведение объекта может отличаться от ожидаемого.", "Введите значение в указанном диапазоне.", MessageType.Warning);
     }
 
     static Type ТипИзИмени(string имя)
