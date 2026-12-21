@@ -1,5 +1,6 @@
 """Проверка регистрации команд Runity 1.13.4. Проверки Unity находятся в Stage018Editor."""
 from pathlib import Path
+import json
 import re
 import subprocess
 import sys
@@ -12,5 +13,6 @@ assert re.search(r'\[MenuItem\("GameObject/Runity/3D/Персонажи/Мане
 assert re.search(r'\[MenuItem\("GameObject/Runity/Интерфейс/Основа/Экран загрузки", false, -330\)\]', sources)
 assert 'НарезкаАтласа.Импортировать' in (root / "Editor/РедакторКартинок.Сохранение.cs").read_text(encoding="utf-8-sig")
 assert 'НарезкаАтласа.Импортировать' in (root / "Editor/АтласКартинок.cs").read_text(encoding="utf-8-sig")
-assert re.search(r'"version": "1\.13\.(?:[4-9]|[1-9][0-9]+)"', (root / "package.json").read_text(encoding="utf-8-sig"))
+version = json.loads((root / "package.json").read_text(encoding="utf-8-sig"))["version"]
+assert tuple(map(int, version.split("."))) >= (1, 13, 4)
 print("PASS: меню, версия и общий импорт спрайтов")

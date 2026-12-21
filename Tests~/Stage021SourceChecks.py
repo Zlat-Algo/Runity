@@ -12,7 +12,8 @@ png = read(editor / "ДанныеPNG.cs")
 storage = read(editor / "РедакторКартинок.Хранение.cs")
 save = read(editor / "РедакторКартинок.Сохранение.cs")
 legacy = read(editor / "РедакторКартинок.Проект.cs")
-ui = read(editor / "РедакторКартинок.Интерфейс.cs")
+ui = read(editor / "РедакторКартинок.Панели.cs")
+timeline = read(editor / "РедакторКартинок.Шкала.cs")
 modes = read(editor / "РедакторКартинок.Режимы.cs")
 animation = read(root / "Runtime/Scripts/Компоненты/КадроваяАнимация.cs")
 assert '"ruNi"' in png and "CRC" in png.upper()
@@ -23,7 +24,7 @@ assert ".runityimage.json" in legacy and ".frames.json" in legacy
 assert "НормалиИзВысот" in modes and "Модуль" in modes
 assert "ДлительностьКадра" in animation
 assert "ЗаписатьНативную" in read(editor / "РедакторКартинок.Нативные.cs")
-names = re.findall(r'=> "([^"]+)"', ui.split("void ВерхняяПанель")[0])
+names = re.findall(r'=> "([^"]+)"', ui.split("static string ИконкаИнструмента")[1].split("void ПанельИнструментов")[0])
 assert names and all((editor / "ImageEditorIcons" / (name + ".png")).is_file() for name in names)
 assert all((editor / "ImageEditorIcons" / (name + ".png.meta")).is_file() for name in names)
 assert all((editor / "ImageEditorIcons" / ("d_" + name + ".png")).is_file() for name in names)
@@ -34,7 +35,7 @@ assert "ПроверитьЗаписи" in storage and "ПроверитьЗап
 assert "List<КадрАнимации> _кадры" in animation
 assert "_кадрыПеренесены" in animation and "ПодготовитьКадры" in animation
 assert "ПикселиДляЭкспорта" in modes and "ЦветПипетки" in modes
-assert "МиниатюраКадра" in ui and len(names) == len(set(names))
+assert "МиниатюраКадра" in timeline and len(names) == len(set(names))
 assert (editor / "ImageEditorIcons" / "LUCIDE-LICENSE.txt").is_file()
 assert (root / "Tests~/Stage021StabilizationEditor.cs").is_file()
 print("PASS: PNG, хранение, миграция, режимы, иконки и длительности")

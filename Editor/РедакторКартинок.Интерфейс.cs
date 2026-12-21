@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
@@ -6,414 +7,292 @@ using UnityEngine;
 
 public partial class РедакторКартинок
 {
-    bool показыватьПредпросмотр;
-    bool свойстваСлоя;
-    readonly Dictionary<string, Texture2D> значкиИнструментов = new Dictionary<string, Texture2D>();
-    readonly Dictionary<string, Texture2D> миниатюры = new Dictionary<string, Texture2D>();
-    long ревизияМиниатюр = long.MinValue;
-    string папкаЗначков;
-
-    Texture2D ЗначокИнструмента(string name)
+    [Serializable]
+    sealed class НастройкиИнструмента
     {
-        if (string.IsNullOrEmpty(name)) return null;
-        string вариант = EditorGUIUtility.isProSkin ? "d_" + name : name;
-        if (значкиИнструментов.TryGetValue(вариант, out var cached)) return cached;
-        if (папкаЗначков == null)
-        {
-            var script = MonoScript.FromScriptableObject(this);
-            string path = script == null ? "" : AssetDatabase.GetAssetPath(script);
-            папкаЗначков = string.IsNullOrEmpty(path) ? "" : Path.GetDirectoryName(path).Replace('\\', '/') + "/ImageEditorIcons/";
-        }
-        var icon = string.IsNullOrEmpty(папкаЗначков) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(папкаЗначков + вариант + ".png");
-        if (icon == null) icon = EditorGUIUtility.IconContent(name)?.image as Texture2D;
-        значкиИнструментов[вариант] = icon;
-        return icon;
-    }
-    static string ИконкаИнструмента(ИнструментКартинки инструмент) => инструмент switch
-    {
-        ИнструментКартинки.Кисть => "Grid.PaintTool",
-        ИнструментКартинки.Карандаш => "Lucide.pencil",
-        ИнструментКартинки.Ластик => "Grid.EraserTool",
-        ИнструментКартинки.Заливка => "Grid.FillTool",
-        ИнструментКартинки.Пипетка => "Lucide.pipette",
-        ИнструментКартинки.Прямоугольник => "Grid.BoxTool",
-        ИнструментКартинки.Линия => "Lucide.slash",
-        ИнструментКартинки.Овал => "Lucide.circle",
-        ИнструментКартинки.Выделение => "RectTool",
-        ИнструментКартинки.Лассо => "Lucide.lasso",
-        ИнструментКартинки.Перо => "Lucide.pentagon",
-        ИнструментКартинки.Перемещение => "Grid.MoveTool",
-        ИнструментКартинки.Рука => "ViewToolMove",
-        _ => null
-    };
-
-    void ВерхняяПанель()
-    {
-        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-        GUILayout.Label("Ассет", EditorStyles.miniLabel, GUILayout.Width(35));
-        Object выбран = EditorGUILayout.ObjectField(открытыйОбъект, typeof(Object), false, GUILayout.Width(118));
-        if (выбран != открытыйОбъект && выбран != null)
-        {
-            ЗагрузитьАссет(выбран);
-            GUIUtility.ExitGUI();
-        }
-        if (GUILayout.Button("Новая картинка", EditorStyles.toolbarButton)) ОткрытьНовую();
-        using (new EditorGUI.DisabledScope(!холстВРазметке))
-        {
-            if (GUILayout.Button(new GUIContent("Сохранить", "Ctrl+S"), EditorStyles.toolbarButton)) Сохранить(false);
-            if (GUILayout.Button("Сохранить как…", EditorStyles.toolbarButton)) Сохранить(true);
-            using (new EditorGUI.DisabledScope(отмена.Count == 0))
-                if (GUILayout.Button(new GUIContent("↶", "Отменить (Ctrl+Z)"), EditorStyles.toolbarButton, GUILayout.Width(25))) Отменить();
-            using (new EditorGUI.DisabledScope(повтор.Count == 0))
-                if (GUILayout.Button(new GUIContent("↷", "Повторить (Ctrl+Y)"), EditorStyles.toolbarButton, GUILayout.Width(25))) Повторить();
-        }
-        GUILayout.FlexibleSpace();
-        if (GUILayout.Button("Файл ▾", EditorStyles.toolbarDropDown))
-        {
-            var menu = new GenericMenu();
-            menu.AddItem(new GUIContent("Открыть старый формат…"), false, ОткрытьПроект);
-            if (пиксели != null)
-            {
-                menu.AddItem(new GUIContent("Создать кадровую анимацию…"), false, СоздатьАнимациюИзКартинки);
-                menu.AddItem(new GUIContent("Экспорт кадра в PNG…"), false, ЭкспортPNG);
-            }
-            menu.ShowAsContext();
-        }
-        EditorGUILayout.EndHorizontal();
-        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-        using (new EditorGUI.DisabledScope(!холстВРазметке))
-        {
-            if (GUILayout.Button("Картинка ▾", EditorStyles.toolbarDropDown)) МенюКартинки();
-            if (GUILayout.Button("Выделение ▾", EditorStyles.toolbarDropDown)) МенюВыделения();
-            GUILayout.Label("Режим", EditorStyles.miniLabel, GUILayout.Width(40));
-            EditorGUI.BeginChangeCheck();
-            var mode = (РежимРедактораИзображений)EditorGUILayout.EnumPopup(GUIContent.none, режимКартинки,
-                EditorStyles.toolbarPopup, GUILayout.Width(75));
-            if (EditorGUI.EndChangeCheck()) { ВыбратьРежим(mode); GUIUtility.ExitGUI(); }
-            GUILayout.Label("Повтор", EditorStyles.miniLabel, GUILayout.Width(44));
-            EditorGUI.BeginChangeCheck();
-            повторКартинки = (ПовторКартинки)EditorGUILayout.EnumPopup(GUIContent.none, повторКартинки,
-                EditorStyles.toolbarPopup, GUILayout.Width(65));
-            if (EditorGUI.EndChangeCheck()) Repaint();
-            if (position.width < 760)
-            {
-                EditorGUILayout.EndHorizontal();
-                EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-            }
-            GUILayout.FlexibleSpace();
-            сеткаПикселей = GUILayout.Toggle(сеткаПикселей, new GUIContent("Сетка", "Сетка пикселей при приближении"), EditorStyles.toolbarButton);
-            if (GUILayout.Button(new GUIContent("1:1", "Масштаб 100% (1)"), EditorStyles.toolbarButton)) { масштаб = 1; сдвиг = Vector2.zero; }
-            if (GUILayout.Button(new GUIContent("Вписать", "Показать целиком (0)"), EditorStyles.toolbarButton)) ВписатьВОкно();
-            bool preview = GUILayout.Toggle(показыватьПредпросмотр, new GUIContent("Просмотр", "Показать предпросмотр 1:1"), EditorStyles.toolbarButton);
-            bool timeline = GUILayout.Toggle(панельОткрыта, new GUIContent("Слои и кадры", "Показать слои и кадры"), EditorStyles.toolbarButton);
-            if (preview != показыватьПредпросмотр || timeline != панельОткрыта)
-            {
-                показыватьПредпросмотр = preview; панельОткрыта = timeline; Repaint(); GUIUtility.ExitGUI();
-            }
-        }
-        EditorGUILayout.EndHorizontal();
-        if (созданиеВРазметке) ПанельСоздания();
-        if (размерВРазметке)
-        {
-            EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
-            размерШирина = EditorGUILayout.IntField("Ширина", размерШирина);
-            размерВысота = EditorGUILayout.IntField("Высота", размерВысота);
-            if (GUILayout.Button("Растянуть")) { ИзменитьРазмер(размерШирина, размерВысота, true); показатьРазмер = false; }
-            if (GUILayout.Button("Холст")) { ИзменитьРазмер(размерШирина, размерВысота, false); показатьРазмер = false; }
-            if (GUILayout.Button("×", GUILayout.Width(22))) показатьРазмер = false;
-            EditorGUILayout.EndHorizontal();
-        }
+        public float размер = 8, жёсткость = .8f, непрозрачность = 1, допуск = .1f;
+        public bool залитые, везде, всеСлои = true;
     }
 
-    void ПанельИнструментов()
+    [Serializable]
+    sealed class РабочиеНастройки
     {
-        using var scroll = new EditorGUILayout.ScrollViewScope(прокруткаИнструментов, false, false,
-            GUILayout.Width(174), GUILayout.ExpandHeight(true));
-        прокруткаИнструментов = scroll.scrollPosition;
-        var label = new GUIStyle(EditorStyles.label) { alignment = TextAnchor.MiddleLeft, wordWrap = true };
-        foreach (var b in кнопки)
-        {
-            Texture2D icon = ЗначокИнструмента(ИконкаИнструмента(b.инструмент));
-            string name = b.инструмент switch
-            {
-                ИнструментКартинки.Прямоугольник => "Прямоугольник",
-                ИнструментКартинки.Перо => "Многоугольное выделение",
-                ИнструментКартинки.Перемещение => "Перемещение",
-                _ => b.надпись
-            };
-            float height = b.инструмент == ИнструментКартинки.Перо ? 36 : 23;
-            Rect row = GUILayoutUtility.GetRect(148, height, GUILayout.Width(148), GUILayout.Height(height));
-            bool selected = инструмент == b.инструмент;
-            Color background = GUI.backgroundColor;
-            if (selected) GUI.backgroundColor = new Color(.5f, .75f, 1f);
-            if (GUI.Toggle(row, selected, new GUIContent("", b.подсказка), EditorStyles.miniButton) && !selected)
-                ВыбратьИнструмент(b.инструмент);
-            GUI.backgroundColor = background;
-            if (icon != null) GUI.DrawTexture(new Rect(row.x + 5, row.y + (height - 16) / 2, 16, 16), icon, ScaleMode.ScaleToFit, true);
-            GUI.Label(new Rect(row.x + 25, row.y, row.width - 28, height), name, label);
-        }
+        public float ширинаПанели = 244, ширинаИнструментов = 146, высотаЦветов = 330, высотаШкалы = 186, высотаДокера = 220;
+        public bool подписи = true, инструменты = true, цвета = true, просмотр = true, шкала = true;
+        public bool свернутыЦвета, свернутПросмотр, свернутаШкала;
+        public bool палитраЗагружена;
+        public string основной, второй;
+        public string общаяПалитра;
+        public bool соседние, плиткиПросмотра, вписанныйПросмотр = true;
+        public int до = 1, после = 1;
+        public float прозрачность = .2f, масштабПросмотра = 1;
+        public int вкладка = 2;
+        public List<НастройкиИнструмента> инструментыПоОтдельности = new();
+        public List<string> образцы = new(), история = new();
     }
 
-    float ПолзунокНастройки(string имя, float значение, float минимум, float максимум, float ширина)
+    РабочиеНастройки рабочие = new();
+    bool показыватьПредпросмотр = true;
+    int перетаскиваемаяГраница;
+    Vector2 началоГраницы, размерГраницы, прокруткаЦветов, прокруткаПросмотра;
+    string КлючРабочегоМеста => "Runity.ImageEditor.Workspace." + Hash128.Compute(Application.dataPath);
+    static float Ограничить(float value, float min, float max) =>
+        float.IsNaN(value) || float.IsInfinity(value) ? min : Mathf.Clamp(value, min, Mathf.Max(min, max));
+
+    void ЗагрузитьРабочееМесто()
     {
-        EditorGUILayout.BeginHorizontal(GUILayout.MinWidth(ширина + 65));
-        GUILayout.Label(имя, EditorStyles.label, GUILayout.Width(ширина));
-        float длина = Mathf.Clamp((position.width - 420) / 3, 38, 200);
-        float result = GUILayout.HorizontalSlider(значение, минимум, максимум, GUILayout.Width(длина));
-        float typed = EditorGUILayout.FloatField(result, GUILayout.Width(36));
-        EditorGUILayout.EndHorizontal();
-        return float.IsNaN(typed) || float.IsInfinity(typed) ? result : Mathf.Clamp(typed, минимум, максимум);
+        string json = EditorPrefs.GetString(КлючРабочегоМеста, "");
+        try { рабочие = string.IsNullOrEmpty(json) ? new РабочиеНастройки() : JsonUtility.FromJson<РабочиеНастройки>(json); }
+        catch (ArgumentException) { рабочие = new РабочиеНастройки(); }
+        рабочие ??= new РабочиеНастройки();
+        рабочие.инструментыПоОтдельности ??= new();
+        рабочие.образцы ??= new();
+        рабочие.история ??= new();
+        while (рабочие.инструментыПоОтдельности.Count < Enum.GetValues(typeof(ИнструментКартинки)).Length)
+        {
+            var settings = new НастройкиИнструмента();
+            if (рабочие.инструментыПоОтдельности.Count == (int)ИнструментКартинки.Карандаш) settings.размер = 1;
+            рабочие.инструментыПоОтдельности.Add(settings);
+        }
+        if (рабочие.палитраЗагружена || рабочие.образцы.Count > 0)
+        {
+            палитра.Clear();
+            foreach (string hex in рабочие.образцы)
+                if (ColorUtility.TryParseHtmlString("#" + hex, out var c)) палитра.Add(c);
+        }
+        ИсторияЦветовИзНастроек();
+        if (ColorUtility.TryParseHtmlString("#" + рабочие.основной, out var primary)) основной = primary;
+        if (ColorUtility.TryParseHtmlString("#" + рабочие.второй, out var secondary)) второй = secondary;
+        if (!string.IsNullOrEmpty(рабочие.общаяПалитра))
+            общаяПалитра = AssetDatabase.LoadAssetAtPath<ПалитраRunity>(AssetDatabase.GUIDToAssetPath(рабочие.общаяПалитра));
+        соседниеКадры = рабочие.соседние;
+        соседейДо = Mathf.Clamp(рабочие.до, 0, 4); соседейПосле = Mathf.Clamp(рабочие.после, 0, 4);
+        прозрачностьСоседей = Ограничить(рабочие.прозрачность, 0, 1);
+        повторПросмотра = рабочие.плиткиПросмотра; вписатьПросмотр = рабочие.вписанныйПросмотр;
+        масштабПросмотра = Ограничить(рабочие.масштабПросмотра, .05f, 64);
+        показыватьПредпросмотр = рабочие.просмотр;
+        панельОткрыта = рабочие.шкала;
+        ВосстановитьНастройкиИнструмента();
     }
 
-    void ОчиститьМиниатюры()
+    void СохранитьРабочееМесто()
     {
-        foreach (var t in миниатюры.Values) if (t != null) DestroyImmediate(t);
-        миниатюры.Clear(); ревизияМиниатюр = long.MinValue;
+        рабочие.просмотр = показыватьПредпросмотр;
+        рабочие.шкала = панельОткрыта;
+        рабочие.палитраЗагружена = true;
+        рабочие.основной = ColorUtility.ToHtmlStringRGBA(основной);
+        рабочие.второй = ColorUtility.ToHtmlStringRGBA(второй);
+        рабочие.общаяПалитра = общаяПалитра == null ? "" : AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(общаяПалитра));
+        рабочие.соседние = соседниеКадры; рабочие.до = соседейДо; рабочие.после = соседейПосле;
+        рабочие.прозрачность = прозрачностьСоседей;
+        рабочие.плиткиПросмотра = повторПросмотра; рабочие.вписанныйПросмотр = вписатьПросмотр;
+        рабочие.масштабПросмотра = масштабПросмотра;
+        рабочие.образцы.Clear();
+        foreach (Color c in палитра) рабочие.образцы.Add(ColorUtility.ToHtmlStringRGBA(c));
+        ЗаписатьИсториюЦветов();
+        EditorPrefs.SetString(КлючРабочегоМеста, JsonUtility.ToJson(рабочие));
     }
 
-    Texture2D МиниатюраКадра(int frame)
+    void СохранитьНастройкиИнструмента()
     {
-        string id = кадрыПроекта[frame].идентификатор;
-        if (рисуем && ревизияМиниатюр != ревизия)
-            return миниатюры.TryGetValue(id, out var previous) ? previous : null;
-        if (ревизияМиниатюр != ревизия) { ОчиститьМиниатюры(); ревизияМиниатюр = ревизия; }
-        if (миниатюры.TryGetValue(id, out var cached)) return cached;
-        СинхронизироватьБуфер();
-        const int size = 36;
-        var pixels = new Color32[size * size];
-        float scale = Mathf.Min(size / (float)ш, size / (float)в);
-        int w = Mathf.Max(1, Mathf.RoundToInt(ш * scale)), h = Mathf.Max(1, Mathf.RoundToInt(в * scale));
-        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
-        {
-            int source = Mathf.Min(в - 1, (int)(y / scale)) * ш + Mathf.Min(ш - 1, (int)(x / scale));
-            Color32 color = default;
-            foreach (var layer in слои) if (layer.виден && layer.прозрачность > 0)
-                color = Наложить(color, layer.кадры[frame][source], layer.прозрачность);
-            pixels[(y + (size - h) / 2) * size + x + (size - w) / 2] = color;
-        }
-        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
-            { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Point };
-        texture.SetPixels32(pixels); texture.Apply(false, true); миниатюры[id] = texture;
-        return texture;
+        if (рабочие.инструментыПоОтдельности.Count <= (int)инструмент) return;
+        var s = рабочие.инструментыПоОтдельности[(int)инструмент] ??= new НастройкиИнструмента();
+        s.размер = размер; s.жёсткость = жёсткость; s.непрозрачность = непрозрачность; s.допуск = допуск;
+        s.залитые = залитыеФигуры; s.везде = заливкаВезде; s.всеСлои = братьСоВсехСлоёв;
+        СохранитьРабочееМесто();
     }
 
-    void ПанельНастроек()
+    void ВосстановитьНастройкиИнструмента()
     {
-        float label = EditorGUIUtility.labelWidth;
-        EditorGUIUtility.labelWidth = 45;
-        EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
-        bool brush = инструментВРазметке == ИнструментКартинки.Кисть || инструментВРазметке == ИнструментКартинки.Ластик ||
-            инструментВРазметке == ИнструментКартинки.Карандаш || инструментВРазметке == ИнструментКартинки.Линия ||
-            инструментВРазметке == ИнструментКартинки.Прямоугольник || инструментВРазметке == ИнструментКартинки.Овал;
-        if (brush)
+        var s = рабочие.инструментыПоОтдельности[(int)инструмент] ??= new НастройкиИнструмента();
+        размер = Ограничить(s.размер, 1, 300); жёсткость = Ограничить(s.жёсткость, 0, 1);
+        непрозрачность = Ограничить(s.непрозрачность, .01f, 1); допуск = Ограничить(s.допуск, 0, 1);
+        залитыеФигуры = s.залитые; заливкаВезде = s.везде; братьСоВсехСлоёв = s.всеСлои;
+    }
+
+    void ОсвободитьИнтерфейс()
+    {
+        СохранитьРабочееМесто();
+        ОсвободитьЦвета();
+        ОсвободитьПросмотр();
+    }
+
+    static Rect Полоса(Rect r, float width) => new Rect(r.x, r.y, width, r.height);
+    static Rect СледующийЭлемент(ref Rect row, float width, float gap = 3)
+    {
+        Rect r = new Rect(row.x, row.y, Mathf.Min(width, Mathf.Max(0, row.width)), row.height);
+        row.x += r.width + gap; row.width = Mathf.Max(0, row.width - r.width - gap);
+        return r;
+    }
+    static Rect Строка(Rect r, float y, float h) => new Rect(r.x, r.y + y, r.width, h);
+    static void Фон(Rect r, Color color) { if (Event.current.type == EventType.Repaint) EditorGUI.DrawRect(r, color); }
+    static Color ЦветРазделителя => EditorGUIUtility.isProSkin ? new Color(.16f, .16f, .16f) : new Color(.55f, .55f, .55f);
+    static Color ЦветВыбора => EditorGUIUtility.isProSkin ? new Color(.20f, .38f, .55f) : new Color(.52f, .73f, .92f);
+    static void Разделитель(Rect r) => Фон(r, ЦветРазделителя);
+
+    void Граница(Rect r, int id, bool vertical)
+    {
+        Разделитель(r);
+        EditorGUIUtility.AddCursorRect(r, vertical ? MouseCursor.ResizeHorizontal : MouseCursor.ResizeVertical);
+        Event e = Event.current;
+        if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition))
         {
-            размер = ПолзунокНастройки("Размер", размер, 1, 300, 48);
-            if (инструментВРазметке != ИнструментКартинки.Карандаш)
-                жёсткость = ПолзунокНастройки("Жёсткость", жёсткость, 0, 1, 67);
-            непрозрачность = ПолзунокНастройки("Непрозрачность", непрозрачность, .01f, 1, 96);
-            if (инструментВРазметке == ИнструментКартинки.Прямоугольник || инструментВРазметке == ИнструментКартинки.Овал)
-                залитыеФигуры = GUILayout.Toggle(залитыеФигуры, "Залить", EditorStyles.miniButton);
+            перетаскиваемаяГраница = id; началоГраницы = e.mousePosition;
+            размерГраницы = new Vector2(id == 5 ? рабочие.ширинаИнструментов : рабочие.ширинаПанели, id == 2 ? рабочие.высотаЦветов : id == 3 ? рабочие.высотаШкалы : рабочие.высотаДокера);
+            if (id == 2) размерГраницы.y = рабочие.высотаЦветов;
+            e.Use();
         }
-        else if (инструментВРазметке == ИнструментКартинки.Заливка)
+        else if (перетаскиваемаяГраница == id && e.type == EventType.MouseDrag)
         {
-            допуск = ПолзунокНастройки("Допуск", допуск, 0, 1, 48);
-            непрозрачность = ПолзунокНастройки("Непрозрачность", непрозрачность, .01f, 1, 96);
-            заливкаВезде = GUILayout.Toggle(заливкаВезде, new GUIContent("Везде", "Все похожие пиксели"), EditorStyles.miniButton);
+            Vector2 d = e.mousePosition - началоГраницы;
+            if (id == 1) рабочие.ширинаПанели = Mathf.Clamp(размерГраницы.x - d.x, 190, Mathf.Max(190, position.width - 300));
+            if (id == 2) рабочие.высотаЦветов = Mathf.Clamp(размерГраницы.y + d.y, 115, Mathf.Max(115, r.yMax + 100));
+            if (id == 3) рабочие.высотаШкалы = Mathf.Clamp(размерГраницы.y - d.y, 90, Mathf.Max(90, position.height - 210));
+            if (id == 4) рабочие.высотаДокера = Mathf.Clamp(размерГраницы.y - d.y, 100, Mathf.Max(100, position.height - 210));
+            if (id == 5) рабочие.ширинаИнструментов = Mathf.Clamp(размерГраницы.x + d.x, 90, Mathf.Min(210, position.width - 260));
+            e.Use(); Repaint();
         }
-        else if (инструментВРазметке == ИнструментКартинки.Пипетка)
-            братьСоВсехСлоёв = GUILayout.Toggle(братьСоВсехСлоёв, "Все слои", EditorStyles.miniButton);
-        else GUILayout.Label("Shift — добавить к выделению · Alt — убрать", EditorStyles.miniLabel);
-        EditorGUILayout.EndHorizontal();
+        else if (перетаскиваемаяГраница == id && e.type == EventType.MouseUp)
+        { перетаскиваемаяГраница = 0; СохранитьРабочееМесто(); e.Use(); }
+    }
+
+    bool ЗаголовокПанели(Rect r, string title, bool open)
+    {
+        Фон(r, EditorGUIUtility.isProSkin ? new Color(.24f, .24f, .24f) : new Color(.76f, .76f, .76f));
+        return GUI.Button(r, new GUIContent((open ? "▾  " : "▸  ") + title, "Свернуть или развернуть панель"), EditorStyles.label) ? !open : open;
+    }
+
+    void РабочееМесто()
+    {
+        Rect window = new Rect(0, 0, position.width, position.height);
+        ОбработатьПеретаскиваниеАссета(window);
+        ВерхняяПанель(Строка(window, 0, 28));
+        if (!холстВРазметке)
+        {
+            ЭкранСоздания(new Rect(0, 29, window.width, Mathf.Max(0, window.height - 29)), false);
+            return;
+        }
+        if (показатьСоздание)
+        {
+            ЭкранСоздания(new Rect(0, 29, window.width, Mathf.Max(0, window.height - 29)), true);
+            return;
+        }
+        float contextHeight = window.width < 760 ? 56 : 30;
+        КонтекстИнструмента(Строка(window, 29, contextHeight));
+        const float status = 21, split = 5, tab = 25;
+        float top = 30 + contextHeight;
         if (режимКартинки != РежимРедактораИзображений.Цвет)
         {
-            EditorGUI.BeginChangeCheck();
-            EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
-            if (режимКартинки == РежимРедактораИзображений.Нормали)
+            float h = режимКартинки == РежимРедактораИзображений.Нормали && window.width < 510 ? 50 : 26;
+            КонтекстРежима(Строка(window, top, h)); top += h;
+        }
+        if (показатьРазмер)
+        { ПанельРазмера(Строка(window, top, 28)); top += 28; }
+        float bottom = window.height - status;
+        bool wide = window.width >= 900;
+        float dock = 0;
+        if (wide && панельОткрыта) dock = рабочие.свернутаШкала ? 31 : Mathf.Min(рабочие.высотаШкалы, Mathf.Max(90, (bottom - top) * .45f));
+        if (!wide)
+        {
+            рабочие.вкладка = Mathf.Clamp(рабочие.вкладка, 0, 2);
+            bool open = рабочие.вкладка == 0 ? рабочие.цвета : рабочие.вкладка == 1 ? показыватьПредпросмотр : панельОткрыта;
+            dock = tab + (open ? Mathf.Min(рабочие.высотаДокера, Mathf.Max(70, (bottom - top) * .48f)) + split : 0);
+        }
+        float centerBottom = Mathf.Max(top + 30, bottom - dock);
+        Rect center = new Rect(0, top, window.width, centerBottom - top);
+        bool toolLabels = рабочие.инструменты && window.width >= 560 && рабочие.подписи;
+        float railWidth = рабочие.инструменты ? (toolLabels ? Mathf.Clamp(рабочие.ширинаИнструментов, 90, Mathf.Min(210, window.width - 260)) : 42) : 24;
+        Rect rail = Полоса(center, railWidth);
+        ПанельИнструментов(rail);
+        float railSplit = toolLabels ? 5 : 1;
+        if (toolLabels) Граница(new Rect(rail.xMax, rail.y, railSplit, rail.height), 5, true);
+        else Разделитель(new Rect(rail.xMax, rail.y, railSplit, rail.height));
+        float side = wide && (рабочие.цвета || показыватьПредпросмотр) ? Mathf.Clamp(рабочие.ширинаПанели, 190, Mathf.Max(190, window.width - railWidth - 260)) : 0;
+        Rect canvas = new Rect(rail.xMax + railSplit, center.y, Mathf.Max(10, window.width - railWidth - railSplit - side - (side > 0 ? split : 0)), center.height);
+        Холст(canvas);
+        if (side > 0)
+        {
+            Rect divider = new Rect(canvas.xMax, center.y, split, center.height);
+            Граница(divider, 1, true);
+            Rect sideRect = new Rect(divider.xMax, center.y, side, center.height);
+            БоковыеПанели(sideRect);
+        }
+        if (wide && dock > 0)
+        {
+            Rect divider = new Rect(0, centerBottom, window.width, split);
+            if (рабочие.свернутаШкала) Разделитель(divider); else Граница(divider, 3, false);
+            ПанельПроекта(new Rect(0, divider.yMax, window.width, Mathf.Max(0, bottom - divider.yMax)));
+        }
+        else if (!wide)
+        {
+            Rect bar = new Rect(0, bottom - dock, window.width, tab);
+            Rect row = bar;
+            string[] names = { "Цвета", "Просмотр", "Слои и кадры" };
+            for (int i = 0; i < names.Length; i++)
             {
-                освещение = GUILayout.Toggle(освещение, new GUIContent("Свет", "Перемещайте указатель над холстом"), EditorStyles.miniButton);
-                просмотрНормалейИзВысот = GUILayout.Toggle(просмотрНормалейИзВысот, new GUIContent("Из высот", "Рисование и пипетка работают с исходной высотой"), EditorStyles.miniButton);
-                инверсияY = GUILayout.Toggle(инверсияY, "Инверсия Y", EditorStyles.miniButton);
-            }
-            using (new EditorGUI.DisabledScope(режимКартинки == РежимРедактораИзображений.Нормали && !просмотрНормалейИзВысот))
-                if (GUILayout.Button("Преобразовать", EditorStyles.miniButton)) ПрименитьРежим();
-            using (new EditorGUI.DisabledScope(!МожноПерезаписать(путь)))
-                if (GUILayout.Button(new GUIContent("Импорт…", "Настройки линейных данных Unity"), EditorStyles.miniButton)) НастроитьИмпортДанных();
-            EditorGUILayout.EndHorizontal();
-            if (режимКартинки == РежимРедактораИзображений.Нормали)
-            {
-                EditorGUILayout.BeginHorizontal();
-                силаНормали = ПолзунокНастройки("Сила нормалей", силаНормали, 0, 10, 93);
-                if (!просмотрНормалейИзВысот)
+                bool open = i == 0 ? рабочие.цвета : i == 1 ? показыватьПредпросмотр : панельОткрыта;
+                if (GUI.Button(СледующийЭлемент(ref row, Mathf.Min(112, window.width / 3)),
+                    names[i], рабочие.вкладка == i && open ? EditorStyles.toolbarButton : EditorStyles.toolbarDropDown))
                 {
-                    GUILayout.Label("Наклон кисти", GUILayout.Width(86));
-                    наклонНормали.x = EditorGUILayout.FloatField(наклонНормали.x, GUILayout.Width(45));
-                    наклонНормали.y = EditorGUILayout.FloatField(наклонНормали.y, GUILayout.Width(45));
+                    bool same = рабочие.вкладка == i;
+                    рабочие.вкладка = i; УстановитьВкладку(i, !(same && open));
                 }
-                EditorGUILayout.EndHorizontal();
             }
-            if (EditorGUI.EndChangeCheck()) { нужноОбновитьХолст = true; Repaint(); }
-        }
-        EditorGUIUtility.labelWidth = label;
-    }
-
-    void ПанельЦветов()
-    {
-        float label = EditorGUIUtility.labelWidth;
-        EditorGUIUtility.labelWidth = 43;
-        EditorGUILayout.BeginHorizontal();
-        основной = EditorGUILayout.ColorField(new GUIContent("Цвет", "Основной цвет, левая кнопка"), основной, GUILayout.Width(100));
-        второй = EditorGUILayout.ColorField(new GUIContent("Второй", "Второй цвет, правая кнопка"), второй, GUILayout.Width(100));
-        if (GUILayout.Button(new GUIContent("⇄", "Поменять цвета (X)"), EditorStyles.miniButton, GUILayout.Width(22))) ПоменятьЦвета();
-        for (int i = 0; i < палитра.Count; i++)
-        {
-            if (position.width < 850 && i >= 8) break;
-            Color c = палитра[i];
-            Rect r = GUILayoutUtility.GetRect(15, 17, GUILayout.Width(15), GUILayout.Height(17));
-            if (Event.current.type == EventType.Repaint)
-            { EditorGUI.DrawRect(r, Color.gray); EditorGUI.DrawRect(new Rect(r.x + 1, r.y + 1, 13, 15), c); }
-            GUI.Label(r, new GUIContent("", "ЛКМ — основной цвет, ПКМ — второй"));
-            if (Event.current.type == EventType.MouseDown && r.Contains(Event.current.mousePosition))
+            if (dock > tab)
             {
-                if (Event.current.button == 0) основной = c;
-                else if (Event.current.button == 1) второй = c;
-                Event.current.Use(); Repaint();
+                Rect divider = new Rect(0, bar.yMax, window.width, split);
+                Граница(divider, 4, false);
+                Rect body = new Rect(0, divider.yMax, window.width, Mathf.Max(0, bottom - divider.yMax));
+                if (рабочие.вкладка == 0) ПанельЦветов(body);
+                else if (рабочие.вкладка == 1) ПанельПредпросмотра(body);
+                else ПанельПроекта(body);
             }
         }
-        if (GUILayout.Button(new GUIContent("+", "Добавить основной цвет в палитру"), EditorStyles.miniButton, GUILayout.Width(22)))
-        {
-            if (!палитра.Contains(основной))
-            { if (палитра.Count >= 16) палитра.RemoveAt(8); палитра.Add(основной); }
-        }
-        if (position.width < 850 && палитра.Count > 8 && GUILayout.Button("…", EditorStyles.miniButton, GUILayout.Width(22)))
-        {
-            var menu = new GenericMenu();
-            foreach (Color c in палитра)
-                menu.AddItem(new GUIContent("#" + ColorUtility.ToHtmlStringRGBA(c)), false, () => { основной = c; Repaint(); });
-            menu.ShowAsContext();
-        }
-        EditorGUILayout.EndHorizontal();
-        EditorGUIUtility.labelWidth = label;
+        СтрокаСостояния(new Rect(0, bottom, window.width, status));
     }
 
-    void ПанельПредпросмотра()
+    void ОбработатьПеретаскиваниеАссета(Rect r)
     {
-        EditorGUILayout.BeginVertical(GUILayout.Width(138), GUILayout.ExpandHeight(true));
-        GUILayout.Label("Просмотр 1:1", EditorStyles.miniBoldLabel);
-        Rect r = GUILayoutUtility.GetRect(128, 128, GUILayout.Width(128), GUILayout.Height(128));
-        if (Event.current.type == EventType.Repaint && холст != null)
+        Event e = Event.current;
+        if ((e.type != EventType.DragUpdated && e.type != EventType.DragPerform) || !r.Contains(e.mousePosition)) return;
+        foreach (var asset in DragAndDrop.objectReferences)
         {
-            УдалениеФона.Шахматка(r, 8);
-            int w = Mathf.Min(ш, 128), h = Mathf.Min(в, 128);
-            Rect dest = new Rect(r.center.x - w / 2f, r.center.y - h / 2f, w, h);
-            Rect uv = new Rect((ш - w) / (2f * ш), (в - h) / (2f * в), w / (float)ш, h / (float)в);
-            GUI.DrawTextureWithTexCoords(dest, холст, uv, true);
+            if (!(asset is Texture2D || asset is Sprite || asset is КадроваяАнимация)) continue;
+            DragAndDrop.visualMode = DragAndDropVisualMode.Link;
+            if (e.type == EventType.DragPerform)
+            { DragAndDrop.AcceptDrag(); e.Use(); ЗагрузитьАссет(asset); GUIUtility.ExitGUI(); }
+            e.Use(); return;
         }
-        GUILayout.FlexibleSpace();
-        EditorGUILayout.EndVertical();
     }
 
-    void ПанельПроекта()
+    void УстановитьВкладку(int index, bool open)
     {
-        if (!панельОткрыта || слои.Count == 0) return;
-        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-        if (GUILayout.Button(играет ? "Стоп" : "▶", EditorStyles.toolbarButton, GUILayout.Width(38)))
+        if (index == 0) рабочие.цвета = open;
+        if (index == 1) показыватьПредпросмотр = open;
+        if (index == 2) панельОткрыта = open;
+        СохранитьРабочееМесто(); Repaint();
+    }
+
+    void БоковыеПанели(Rect r)
+    {
+        float y = r.y;
+        if (рабочие.цвета)
         {
-            if (играет) ОстановитьПросмотр();
-            else { играет = true; кадрПросмотра = кадр; следующийКадр = EditorApplication.timeSinceStartup + ВремяКадраПроекта(кадр); }
-            нужноОбновитьХолст = true;
+            Rect header = new Rect(r.x, y, r.width, 24);
+            bool open = ЗаголовокПанели(header, "Цвета", !рабочие.свернутыЦвета);
+            if (open == рабочие.свернутыЦвета) { рабочие.свернутыЦвета = !open; СохранитьРабочееМесто(); }
+            y += 24;
+            float height = !open ? 0 : показыватьПредпросмотр && !рабочие.свернутПросмотр ? Mathf.Clamp(рабочие.высотаЦветов, 80, Mathf.Max(80, r.height - 165)) : Mathf.Max(0, r.yMax - y - (показыватьПредпросмотр ? 24 : 0));
+            if (height > 0) ПанельЦветов(new Rect(r.x, y, r.width, Mathf.Min(height, r.yMax - y)));
+            y += height;
+            if (open && показыватьПредпросмотр && !рабочие.свернутПросмотр && y < r.yMax) { Граница(new Rect(r.x, y, r.width, 5), 2, false); y += 5; }
         }
-        if (GUILayout.Button("+ слой", EditorStyles.toolbarButton)) ДобавитьСлой(false);
-        if (GUILayout.Button("+ кадр", EditorStyles.toolbarButton)) ДобавитьКадр();
-        if (GUILayout.Button("Слой ▾", EditorStyles.toolbarDropDown))
+        if (показыватьПредпросмотр && y < r.yMax)
         {
-            var menu = new GenericMenu();
-            menu.AddItem(new GUIContent("Свойства…"), свойстваСлоя, () => { свойстваСлоя = !свойстваСлоя; Repaint(); });
-            menu.AddItem(new GUIContent("Копировать"), false, () => ДобавитьСлой(true));
-            if (слои.Count > 1) menu.AddItem(new GUIContent("Удалить"), false,
-                () => ИзменитьСтруктуру(() => { слои.RemoveAt(слой); слой = Mathf.Min(слой, слои.Count - 1); }));
-            if (слой + 1 < слои.Count) menu.AddItem(new GUIContent("Выше"), false,
-                () => ИзменитьСтруктуру(() => { (слои[слой], слои[слой + 1]) = (слои[слой + 1], слои[слой]); слой++; }));
-            if (слой > 0) menu.AddItem(new GUIContent("Ниже"), false,
-                () => ИзменитьСтруктуру(() => { (слои[слой], слои[слой - 1]) = (слои[слой - 1], слои[слой]); слой--; }));
-            menu.ShowAsContext();
-        }
-        if (GUILayout.Button("Кадр ▾", EditorStyles.toolbarDropDown))
-        {
-            var menu = new GenericMenu();
-            if (кадрыПроекта.Count > 1) menu.AddItem(new GUIContent("Удалить"), false, УдалитьКадр);
-            if (кадр > 0) menu.AddItem(new GUIContent("Раньше"), false, () => ПереместитьКадр(-1));
-            if (кадр + 1 < кадрыПроекта.Count) menu.AddItem(new GUIContent("Позже"), false, () => ПереместитьКадр(1));
-            menu.AddItem(new GUIContent("Создать кадровую анимацию…"), false, СоздатьАнимациюИзКартинки);
-            menu.ShowAsContext();
-        }
-        соседниеКадры = GUILayout.Toggle(соседниеКадры, new GUIContent("Соседние", "Показать соседние кадры"), EditorStyles.toolbarButton);
-        GUILayout.FlexibleSpace();
-        GUILayout.Label("Кадр/с", EditorStyles.miniLabel);
-        EditorGUI.BeginChangeCheck();
-        float fps = EditorGUILayout.DelayedFloatField(частотаПроекта, GUILayout.Width(42));
-        if (EditorGUI.EndChangeCheck() && КадрАнимации.ВернаяДлительность(fps))
-            ИзменитьСтруктуру(() => частотаПроекта = Mathf.Max(.01f, fps));
-        bool авто = !кадрыПроекта[кадр].индивидуальнаяДлительность;
-        EditorGUI.BeginChangeCheck();
-        авто = GUILayout.Toggle(авто, new GUIContent("Авто", "Длительность по частоте кадров"), EditorStyles.toolbarButton);
-        if (EditorGUI.EndChangeCheck())
-        {
-            float время = ВремяКадраПроекта(кадр);
-            ИзменитьСтруктуру(() => кадрыПроекта[кадр].длительность = авто ? 0f : время);
-        }
-        GUILayout.Label("с", EditorStyles.miniLabel);
-        using (new EditorGUI.DisabledScope(авто))
-        {
-        EditorGUI.BeginChangeCheck();
-        float d = EditorGUILayout.DelayedFloatField(ВремяКадраПроекта(кадр), GUILayout.Width(48));
-        if (EditorGUI.EndChangeCheck() && !float.IsNaN(d) && !float.IsInfinity(d))
-            ИзменитьСтруктуру(() => кадрыПроекта[кадр].длительность = Mathf.Clamp(d, .01f, 60));
-        }
-        EditorGUILayout.EndHorizontal();
-        if (свойстваСлоя)
-        {
-            EditorGUILayout.BeginHorizontal();
-            var layer = слои[слой];
-            string name = EditorGUILayout.DelayedTextField("Имя слоя", layer.имя);
-            float alpha = EditorGUILayout.DelayedFloatField("Прозрачность", layer.прозрачность, GUILayout.Width(150));
-            EditorGUILayout.EndHorizontal();
-            if (name != layer.имя || (!float.IsNaN(alpha) && !Mathf.Approximately(alpha, layer.прозрачность)))
-                ИзменитьСтруктуру(() => { layer.имя = name; layer.прозрачность = Mathf.Clamp01(alpha); });
-        }
-        using var scroll = new EditorGUILayout.ScrollViewScope(прокруткаСлоёв, false, false,
-            GUILayout.Height(Mathf.Min(220, 64 + 22 * слои.Count)));
-        прокруткаСлоёв = scroll.scrollPosition;
-        EditorGUILayout.BeginHorizontal();
-        GUILayout.Label("Слои и кадры", EditorStyles.miniLabel, GUILayout.Width(115));
-        for (int k = 0; k < кадрыПроекта.Count; k++)
-        {
-            Rect r = GUILayoutUtility.GetRect(48, 52, GUILayout.Width(48), GUILayout.Height(52));
-            if (Event.current.type == EventType.Repaint)
-            {
-                GUI.skin.button.Draw(r, new GUIContent("", $"Кадр {k + 1}, {ВремяКадраПроекта(k):0.###} с"), false, false, кадр == k, false);
-                if (r.xMax >= прокруткаСлоёв.x && r.x <= прокруткаСлоёв.x + position.width)
-                {
-                    var thumbnail = МиниатюраКадра(k);
-                    if (thumbnail != null) GUI.DrawTexture(new Rect(r.x + 6, r.y + 2, 36, 36), thumbnail, ScaleMode.ScaleToFit, true);
-                }
-                GUI.Label(new Rect(r.x, r.y + 37, r.width, 15), (k + 1).ToString(), EditorStyles.centeredGreyMiniLabel);
-            }
-            if (Event.current.type == EventType.MouseDown && r.Contains(Event.current.mousePosition))
-            { играет = false; ВыбратьКадрИСлой(k, слой); Event.current.Use(); }
-        }
-        EditorGUILayout.EndHorizontal();
-        for (int s = слои.Count - 1; s >= 0; s--)
-        {
-            EditorGUILayout.BeginHorizontal();
-            bool visible = GUILayout.Toggle(слои[s].виден, new GUIContent("●", "Видимость слоя"), EditorStyles.miniButton, GUILayout.Width(22));
-            if (visible != слои[s].виден) { int index = s; ИзменитьСтруктуру(() => слои[index].виден = visible); }
-            if (GUILayout.Toggle(слой == s, слои[s].имя, EditorStyles.miniButton, GUILayout.Width(90)) && слой != s)
-            { играет = false; ВыбратьКадрИСлой(кадр, s); }
-            for (int k = 0; k < кадрыПроекта.Count; k++)
-                if (GUILayout.Toggle(слой == s && кадр == k, new GUIContent("•", $"Слой {слои[s].имя}, кадр {k + 1}"),
-                    EditorStyles.miniButton, GUILayout.Width(48)) && (слой != s || кадр != k))
-                { играет = false; ВыбратьКадрИСлой(k, s); }
-            EditorGUILayout.EndHorizontal();
+            Rect header = new Rect(r.x, y, r.width, 24);
+            bool open = ЗаголовокПанели(header, "Просмотр", !рабочие.свернутПросмотр);
+            if (open == рабочие.свернутПросмотр) { рабочие.свернутПросмотр = !open; СохранитьРабочееМесто(); }
+            if (open) ПанельПредпросмотра(new Rect(r.x, y + 24, r.width, Mathf.Max(0, r.yMax - y - 24)));
         }
     }
 }
