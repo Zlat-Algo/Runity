@@ -133,12 +133,12 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
     const float Отступ = 2;
     static readonly System.Collections.Generic.Dictionary<GameObject, (double время, System.Collections.Generic.List<Событие.Вариант> список)> кэш = new();
 
-    static string Подпись(Событие.Вариант вариант)
+    static GUIContent Подпись(Событие.Вариант вариант)
     {
         string раздел = вариант.название.Substring(0, вариант.название.LastIndexOf('/'));
         string имя = вариант.член.Name.TrimStart('_');
-        string название = ПолитикаИнспектора.Название(вариант.типЦели, имя, ObjectNames.NicifyVariableName(имя));
-        return раздел + "/" + название;
+        GUIContent название = ПолитикаИнспектора.Подпись(вариант.типЦели, имя, ObjectNames.NicifyVariableName(имя), имя);
+        return new GUIContent(ПолитикаИнспектора.ПунктМеню(раздел) + "/" + ПолитикаИнспектора.ПунктМеню(название.text), название.tooltip);
     }
 
     static System.Collections.Generic.List<Событие.Вариант> Варианты(GameObject объект)
@@ -179,7 +179,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
             .Where(в => в.владелец != property.serializedObject.targetObject
                 && (!толькоЧисло || ИсточникЗначения.ЧисловойТип(в.член))).ToList() : new System.Collections.Generic.List<Событие.Вариант>();
         int индекс = варианты.FindIndex(в => в.владелец == компонент.objectReferenceValue && Событие.Подпись(в) == сигнатура.stringValue);
-        string подпись = смешано ? "Разные значения" : индекс >= 0 ? Подпись(варианты[индекс]) :
+        string подпись = смешано ? "Разные значения" : индекс >= 0 ? Подпись(варианты[индекс]).text :
             string.IsNullOrEmpty(сигнатура.stringValue) ? (толькоЧисло ? "Выберите числовое поле" : "Выберите поле или свойство") : "Источник недоступен";
         using (new EditorGUI.DisabledScope(цель == null || смешано))
         {
@@ -193,7 +193,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
                 foreach (var вариант in варианты)
                 {
                     var выбор = вариант;
-                    меню.AddItem(new GUIContent(Подпись(выбор), выбор.член.Name), индекс >= 0 &&
+                    меню.AddItem(Подпись(выбор), индекс >= 0 &&
                         варианты[индекс].владелец == выбор.владелец && Событие.Подпись(варианты[индекс]) == Событие.Подпись(выбор),
                         () => Записать(цели, путь, выбор));
                 }

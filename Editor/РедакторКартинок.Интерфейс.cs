@@ -177,7 +177,9 @@ public partial class РедакторКартинок
             ЭкранСоздания(new Rect(0, 29, window.width, Mathf.Max(0, window.height - 29)), true);
             return;
         }
-        float contextHeight = window.width < 760 ? 56 : 30;
+        bool shapeOptions = инструментВРазметке == ИнструментКартинки.Прямоугольник ||
+            инструментВРазметке == ИнструментКартинки.Овал || инструментВРазметке == ИнструментКартинки.Заливка;
+        float contextHeight = (window.width < 760 ? 56 : 30) + (shapeOptions ? 26 : 0);
         КонтекстИнструмента(Строка(window, 29, contextHeight));
         const float status = 21, split = 5, tab = 25;
         float top = 30 + contextHeight;
@@ -200,13 +202,13 @@ public partial class РедакторКартинок
         }
         float centerBottom = Mathf.Max(top + 30, bottom - dock);
         Rect center = new Rect(0, top, window.width, centerBottom - top);
-        bool toolLabels = рабочие.инструменты && window.width >= 560 && рабочие.подписи;
-        float railWidth = рабочие.инструменты ? (toolLabels ? Mathf.Clamp(рабочие.ширинаИнструментов, 90, Mathf.Min(210, window.width - 260)) : 42) : 24;
+        bool toolLabels = рабочие.инструменты && рабочие.подписи;
+        float railWidth = рабочие.инструменты ? (toolLabels ? Mathf.Clamp(рабочие.ширинаИнструментов, 90, Mathf.Min(210, window.width - 260)) : 42) : 0;
         Rect rail = Полоса(center, railWidth);
-        ПанельИнструментов(rail);
-        float railSplit = toolLabels ? 5 : 1;
+        if (рабочие.инструменты) ПанельИнструментов(rail, toolLabels);
+        float railSplit = рабочие.инструменты ? (toolLabels ? 5 : 1) : 0;
         if (toolLabels) Граница(new Rect(rail.xMax, rail.y, railSplit, rail.height), 5, true);
-        else Разделитель(new Rect(rail.xMax, rail.y, railSplit, rail.height));
+        else if (railSplit > 0) Разделитель(new Rect(rail.xMax, rail.y, railSplit, rail.height));
         float side = wide && (рабочие.цвета || показыватьПредпросмотр) ? Mathf.Clamp(рабочие.ширинаПанели, 190, Mathf.Max(190, window.width - railWidth - 260)) : 0;
         Rect canvas = new Rect(rail.xMax + railSplit, center.y, Mathf.Max(10, window.width - railWidth - railSplit - side - (side > 0 ? split : 0)), center.height);
         Холст(canvas);

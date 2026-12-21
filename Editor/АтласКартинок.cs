@@ -24,7 +24,7 @@ public sealed class АтласКартинок : EditorWindow
     Vector2 прокрутка;
 
     [MenuItem("Runity/Редакторы/Атлас картинок", false, 50)]
-    static void Открыть() => GetWindow<АтласКартинок>("Атлас картинок");
+    public static void Открыть() => GetWindow<АтласКартинок>("Атлас картинок");
 
     [MenuItem("Assets/Runity/Изображения/Создать атлас", false, -898)]
     static void ИзВыделенного()
@@ -50,7 +50,7 @@ public sealed class АтласКартинок : EditorWindow
         EditorGUILayout.HelpBox("Добавьте картинки из Project. Порядок задаёт порядок кадров. Имена станут именами спрайтов.", MessageType.Info);
         назначение = (Назначение)EditorGUILayout.EnumPopup("Назначение", назначение);
         столбцов = Mathf.Clamp(EditorGUILayout.IntField("Столбцы (0 — автоматически)", столбцов), 0, 256);
-        отступ = Mathf.Clamp(EditorGUILayout.IntField("Запас по краям, пикселей", отступ), 0, 16);
+        отступ = Mathf.Clamp(EditorGUILayout.IntField(new GUIContent("Запас по краям", "Число пикселей вокруг каждого спрайта."), отступ), 0, 16);
         if (GUILayout.Button("Добавить выделенное в Project")) ДобавитьВыделенное();
         прокрутка = EditorGUILayout.BeginScrollView(прокрутка);
         for (int i = 0; i < записи.Count; i++)
@@ -182,6 +182,7 @@ public sealed class АтласКартинок : EditorWindow
             НарезкаАтласа.Импортировать(путь, спрайты, (int)ширина, (int)высота);
             Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(путь);
             EditorGUIUtility.PingObject(Selection.activeObject);
+        РедакторКартинок.ОткрытьАссет(Selection.activeObject);
         }
         finally { if (атлас != null) DestroyImmediate(атлас); }
     }

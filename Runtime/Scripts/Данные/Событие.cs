@@ -620,6 +620,30 @@ internal class СобытиеDrawer : PropertyDrawer
         return сборка.StartsWith("Unity") ? готовое : готовое.Substring("Unity/".Length);
     }
 
+    // Категория определяется каталогом, а отображаемое имя может содержать /.
+    // Сигнатуру варианта для сохранённых событий оставляем без изменений.
+    static GUIContent Пункт(Событие.Вариант вариант)
+    {
+        string путь = ПоРусскиДля(вариант.название, вариант.член);
+        int граница = путь.LastIndexOf('/');
+        string раздел = граница < 0 ? "" : путь.Substring(0, граница + 1);
+        string лист = путь.Substring(граница + 1).TrimStart();
+        string имя = вариант.член.Name.TrimStart('_');
+        GUIContent подпись = ПолитикаИнспектора.Подпись(вариант.типЦели, имя, ObjectNames.NicifyVariableName(имя), null);
+        if (вариант.член is PropertyInfo)
+        {
+            int пробел = лист.IndexOf(' ');
+            if (пробел >= 0) лист = лист.Substring(0, пробел) + " " + подпись.text;
+            else лист = подпись.text;
+        }
+        else
+        {
+            int аргументы = лист.IndexOf(" (", StringComparison.Ordinal);
+            лист = подпись.text + (аргументы < 0 ? "" : лист.Substring(аргументы));
+        }
+        return new GUIContent(раздел + ПолитикаИнспектора.ПунктМеню(лист), подпись.tooltip);
+    }
+
     static string ПоРусски(string название)
     {
         foreach ((string было, string стало) in русскиеТипы)
@@ -799,13 +823,13 @@ internal class СобытиеDrawer : PropertyDrawer
         string первый = естьДействие && индекс < 0
             ? найдено ? "Служебное действие" : "Действие недоступно или неоднозначно"
             : "— Нет действия —";
-        string[] названия = new[] { первый }.Concat(варианты.Select(в => ПоРусскиДля(в.название, в.член))).ToArray();
+        GUIContent[] названия = new[] { new GUIContent(первый) }.Concat(варианты.Select(Пункт)).ToArray();
         Rect строкаДействия = Строка();
         Rect кнопка = new Rect(строкаДействия.xMax - 23, строкаДействия.y, 23, строкаДействия.height);
         if (естьДействие) строкаДействия.width -= 25;
         EditorGUI.BeginDisabledGroup(все == null);
         EditorGUI.BeginChangeCheck();
-        int новый = EditorGUI.Popup(строкаДействия, new GUIContent("Действие"), индекс + 1, названия.Select(имя => new GUIContent(имя)).ToArray());
+        int новый = EditorGUI.Popup(строкаДействия, new GUIContent("Действие"), индекс + 1, названия);
         if (EditorGUI.EndChangeCheck())
         {
             if (новый == 0) ОчиститьДействие(property);

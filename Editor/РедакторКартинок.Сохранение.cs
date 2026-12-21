@@ -15,26 +15,46 @@ public partial class РедакторКартинок
         if (играет) ОстановитьПросмотр();
         try
         {
-            if (!как && целевойАссет is КадроваяАнимация && !изменено) return true;
+            if (!как && целевойАссет is КадроваяАнимация existing && !изменено &&
+                (existing.данныеРедактирования == null || existing.данныеРедактирования.Length == 0)) return true;
             if (!ПодготовитьРежимКСохранению()) return false;
             ПроверитьРазмер(ш, в, слои.Count, кадрыПроекта.Count);
+            if (как && целевойАссет is КадроваяАнимация original)
+            {
+                if (original.данныеРедактирования != null && original.данныеРедактирования.Length > 0)
+                    throw new IOException("Сначала сохраните исходную анимацию для переноса старых слоёв.");
+                string destination = EditorUtility.SaveFilePanelInProject("Сохранить копию анимации", original.name + " копия",
+                    "asset", "Копия использует те же спрайты.");
+                if (string.IsNullOrEmpty(destination)) return false;
+                if (File.Exists(destination) || File.Exists(destination + ".meta"))
+                    throw new IOException("Выберите новое имя ассета.");
+                var copy = ScriptableObject.CreateInstance<КадроваяАнимация>();
+                copy.кадры.Clear(); copy.кадры.AddRange(кадрыПроекта.Select(f => f.Копия()));
+                copy.кадровВСекунду = частотаПроекта; copy.повторять = повторятьКадры;
+                AssetDatabase.CreateAsset(copy, destination);
+                try { ЗаписатьСвязанныеКадры(copy); }
+                catch { AssetDatabase.DeleteAsset(destination); throw; }
+                изменено = false; ЗагрузитьАссет(copy); return true;
+            }
+            if (!(целевойАссет is КадроваяАнимация) && кадрыПроекта.Count > 1)
+                return СохранитьИмпортКадров();
             if (!как && целевойАссет is КадроваяАнимация animation)
             {
                 ЗаписатьАнимацию(animation);
                 изменено = false;
                 return true;
             }
-            if (!как && нативнаяТекстура && целевойАссет is Texture2D nativeTexture)
+            if (!как && целевойАссет is Texture2D texture &&
+                (МожноПерезаписать(путь) || нативнаяТекстура))
             {
-                ЗаписатьНативную(nativeTexture);
-                изменено = false;
-                return true;
-            }
-            if (!как && целевойАссет is Texture2D && МожноПерезаписать(путь))
-            {
-                if (!File.Exists(путь) || Отпечаток(File.ReadAllBytes(путь)) != отпечатокФайла)
-                    throw new IOException("Файл изменился извне. Используйте «Сохранить как», чтобы сохранить обе версии.");
-                ЗаписатьИзображение(путь, false);
+                СинхронизироватьБуфер();
+                var record = new Запись { область = областьАссета, ширина = ш, высота = в, режим = режимКартинки,
+                    частота = частотаПроекта, кадры = new List<КадрАнимации> { кадрыПроекта[кадр].Копия() },
+                    слои = слои.Select(l => new Слой { имя = l.имя, виден = l.виден, прозрачность = l.прозрачность,
+                        кадры = new List<Color32[]> { (Color32[])l.кадры[кадр].Clone() } }).ToList() };
+                if (областьАссета.width != ш || областьАссета.height != в)
+                    отпечатокФайла = ЗаписатьИзменённыйРазмер(texture, record, отпечатокФайла);
+                else отпечатокФайла = ЗаписатьОбласти(texture, new List<Запись> { record }, отпечатокФайла);
                 изменено = false;
                 return true;
             }
@@ -51,6 +71,7 @@ public partial class РедакторКартинок
             изменено = false;
             return true;
         }
+        catch (OperationCanceledException) { return false; }
         catch (Exception e)
         {
             Debug.LogException(e);
@@ -59,140 +80,83 @@ public partial class РедакторКартинок
         }
     }
 
+    bool СохранитьИмпортКадров()
+    {
+        string png = EditorUtility.SaveFilePanelInProject("Сохранить кадры в атлас", "Кадры", "png", "Выберите новое имя PNG.");
+        if (string.IsNullOrEmpty(png)) return false;
+        string asset = EditorUtility.SaveFilePanelInProject("Сохранить кадровую анимацию", "Новая анимация", "asset",
+            "Порядок и длительность кадров будут сохранены в этом ассете.");
+        if (string.IsNullOrEmpty(asset)) return false;
+        if (File.Exists(png) || File.Exists(png + ".meta") || File.Exists(asset) || File.Exists(asset + ".meta"))
+            throw new IOException("Выберите новые имена файлов.");
+        ЗаписатьИзображение(png, true);
+        var sprites = AssetDatabase.LoadAllAssetsAtPath(png).OfType<Sprite>().ToDictionary(s => s.name);
+        var animation = ScriptableObject.CreateInstance<КадроваяАнимация>();
+        animation.кадры.Clear();
+        for (int i = 0; i < кадрыПроекта.Count; i++)
+            animation.кадры.Add(new КадрАнимации(кадрыПроекта[i].идентификатор, кадрыПроекта[i].длительность,
+                sprites[$"Кадр_{i + 1:D3}"]));
+        animation.кадровВСекунду = частотаПроекта; animation.повторять = повторятьКадры;
+        AssetDatabase.CreateAsset(animation, asset); AssetDatabase.SaveAssetIfDirty(animation);
+        изменено = false; ЗагрузитьАссет(animation); return true;
+    }
+
+    // Новый PNG содержит пиксели и слои. Последовательность хранится в кадровой анимации.
     void ЗаписатьИзображение(string destination, bool новое)
     {
+        if (!новое || File.Exists(destination) || File.Exists(destination + ".meta"))
+            throw new IOException("Выберите новое имя PNG.");
         ПроверитьРазмер(ш, в, слои.Count, кадрыПроекта.Count);
-        ПроверитьЗаписи(new List<Запись> { ТекущаяЗапись(new RectInt(0, 0, ш, в), false) });
-        byte[] old = новое ? null : File.ReadAllBytes(destination);
-        int width, height;
-        Color32[] canvas;
-        List<Запись> records;
-        RectInt area;
-        bool strip;
-        List<string> oldIds = null;
-        НарезкаАтласа.ПланПолосы plan = null;
-        byte[] oldMeta = null;
-        if (новое)
+        int count = кадрыПроекта.Count;
+        long totalWidth = (long)ш * count;
+        if (totalWidth > 8192) throw new IOException("Полоса кадров шире 8192 пикселей.");
+        int width = (int)totalWidth, height = в;
+        var canvas = new Color32[checked(width * height)];
+        var records = new List<Запись>();
+        СинхронизироватьБуфер();
+        for (int k = 0; k < count; k++)
         {
-            strip = кадрыПроекта.Count > 1;
-            width = checked(ш * (strip ? кадрыПроекта.Count : 1)); height = в;
-            canvas = new Color32[checked(width * height)];
-            area = new RectInt(0, 0, width, height);
-            records = new List<Запись>();
+            var record = ПолнаяЗаписьКадра(k);
+            record.область = new RectInt(k * ш, 0, ш, в);
+            var pixels = СобратьСлои(record.слои, 0, ш * в);
+            Вставить(canvas, width, pixels, ш, в, k * ш, 0);
+            record.отпечаток = Отпечаток(БайтыПикселей(pixels));
+            records.Add(record);
         }
-        else
-        {
-            records = Распаковать(ДанныеPNG.Прочитать(old));
-            canvas = ПрочитатьPNG(old, out width, out height);
-            area = областьАссета; strip = полосаАссета;
-            if (strip)
-            {
-                var previous = records.FirstOrDefault(z => z.область == area);
-                if (previous == null) throw new IOException("Не найдены данные полосы.");
-                oldIds = previous.кадры.Select(f => f.идентификатор).ToList();
-                var newIds = кадрыПроекта.Select(f => f.идентификатор).ToList();
-                if (!oldIds.SequenceEqual(newIds))
-                {
-                    if (records.Count != 1 || area.x != 0 || area.y != 0 || area.height != height ||
-                        area.width != oldIds.Count * ш || width % ш != 0)
-                        throw new IOException("Изменение состава доступно для отдельной полосы кадров.");
-                    plan = НарезкаАтласа.ПодготовитьПолосу(destination, ш, в, oldIds, newIds);
-                    if (plan.прежниеПлитки.Count(i => i >= 0) != width / ш)
-                        throw new IOException("Размер полосы не совпадает с нарезкой.");
-                    var expanded = new Color32[checked(plan.спрайты.Length * ш * height)];
-                    int expandedWidth = plan.спрайты.Length * ш;
-                    for (int i = 0; i < plan.прежниеПлитки.Length; i++)
-                        if (plan.прежниеПлитки[i] >= 0)
-                            Вставить(expanded, expandedWidth, ВырезатьОбласть(canvas, width,
-                                new RectInt(plan.прежниеПлитки[i] * ш, 0, ш, height)), ш, height, i * ш, 0);
-                    canvas = expanded; width = expandedWidth;
-                    area = new RectInt(0, 0, checked(ш * newIds.Count), height);
-                    oldMeta = File.ReadAllBytes(destination + ".meta");
-                }
-            }
-            var importer = AssetImporter.GetAtPath(destination) as TextureImporter;
-            bool sliced = importer != null && importer.spriteImportMode == SpriteImportMode.Multiple;
-            if (area.width != ш * (strip ? кадрыПроекта.Count : 1) || area.height != в)
-            {
-                if (выбранСпрайт || sliced || strip || records.Any(z => z.область != area) ||
-                    area.x != 0 || area.y != 0 || area.width != width || area.height != height)
-                    throw new IOException("Размер области или число кадров изменились. Сохраните как новый PNG или кадровую анимацию, чтобы сохранить ссылки на спрайты.");
-                width = ш; height = в; canvas = new Color32[checked(width * height)];
-                area = new RectInt(0, 0, width, height);
-            }
-            if (area.x < 0 || area.y < 0 || area.xMax > width || area.yMax > height)
-                throw new InvalidDataException("Область спрайта вне PNG.");
-        }
-        var overlaps = records.Where(z => z.область != областьАссета && z.область.Overlaps(area)).ToList();
-        if (overlaps.Count > 0)
-        {
-            if (Application.isBatchMode || !EditorUtility.DisplayDialog("Перекрывающиеся области",
-                "Сохранение всей картинки заменит слои перекрывающихся областей. Сохранить как новый PNG, чтобы оставить их, или удалить их данные слоёв?",
-                "Удалить данные областей", "Отмена")) throw new IOException("Выберите отдельный спрайт или сохраните как новый PNG.");
-            foreach (var z in overlaps) records.Remove(z);
-        }
-        records.RemoveAll(z => z.область == областьАссета || z.область == area);
-        int visibleFrames = strip ? кадрыПроекта.Count : 1;
-        for (int k = 0; k < visibleFrames; k++)
-            Вставить(canvas, width, СобратьКадр(k, false), ш, в, area.x + k * ш, area.y);
-        var record = ТекущаяЗапись(area, strip);
-        record.отпечаток = Отпечаток(БайтыПикселей(ВырезатьОбласть(canvas, width, area)));
-        records.Add(record);
-        byte[] png = ДанныеPNG.Записать(КодироватьPNG(width, height, canvas), Упаковать(records), old);
-        // Проверяем тот же декодер, которым открывается сохранённый файл.
-        Распаковать(ДанныеPNG.Прочитать(png));
-        var check = ПрочитатьPNG(png, out int checkWidth, out int checkHeight);
-        if (checkWidth != width || checkHeight != height || !check.SequenceEqual(canvas))
-            throw new IOException("Не удалось проверить закодированный PNG.");
+        byte[] png = ДанныеPNG.Записать(КодироватьPNG(width, height, canvas), Упаковать(records));
+        var check = ПрочитатьPNG(png, out int cw, out int ch);
+        if (cw != width || ch != height || !check.SequenceEqual(canvas)) throw new IOException("Не удалось проверить PNG.");
         try
         {
             File.WriteAllBytes(destination, png);
-            AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
-            if (plan != null) НарезкаАтласа.ПрименитьПолосу(destination, plan, width, height);
-            if (новое && strip)
+            AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(destination);
+            if (count > 1)
             {
-                var frames = Enumerable.Range(0, кадрыПроекта.Count)
-                    .Select(k => ($"Кадр_{k + 1:D3}", new Rect(k * ш, 0, ш, в))).ToList();
-                НарезкаАтласа.Импортировать(destination, frames, width, height);
+                var cuts = Enumerable.Range(0, count).Select(k => ($"Кадр_{k + 1:D3}", new Rect(k * ш, 0, ш, в))).ToList();
+                НарезкаАтласа.Импортировать(destination, cuts, width, height);
                 if (режимКартинки != РежимРедактораИзображений.Цвет)
-                {
-                    var importer = (TextureImporter)AssetImporter.GetAtPath(destination);
-                    importer.sRGBTexture = false;
-                    importer.SaveAndReimport();
-                }
+                { importer = (TextureImporter)AssetImporter.GetAtPath(destination); importer.sRGBTexture = false; importer.SaveAndReimport(); }
             }
-            else if (новое && режимКартинки == РежимРедактораИзображений.Нормали)
+            else
             {
-                var importer = (TextureImporter)AssetImporter.GetAtPath(destination);
-                importer.textureType = TextureImporterType.NormalMap;
-                importer.sRGBTexture = false;
-                importer.SaveAndReimport();
-            }
-            else if (новое)
-            {
-                var importer = (TextureImporter)AssetImporter.GetAtPath(destination);
-                importer.textureType = TextureImporterType.Sprite;
-                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.textureType = режимКартинки == РежимРедактораИзображений.Нормали
+                    ? TextureImporterType.NormalMap : TextureImporterType.Sprite;
+                if (importer.textureType == TextureImporterType.Sprite) importer.spriteImportMode = SpriteImportMode.Single;
                 importer.maxTextureSize = Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.Max(width, height)), 32, 8192);
                 if (режимКартинки != РежимРедактораИзображений.Цвет) importer.sRGBTexture = false;
                 importer.SaveAndReimport();
             }
-            if (AssetDatabase.LoadAssetAtPath<Texture2D>(destination) == null)
-                throw new IOException("Unity не импортировала PNG.");
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(destination) == null) throw new IOException("Unity не импортировала PNG.");
         }
         catch
         {
-            if (old != null)
-            {
-                File.WriteAllBytes(destination, old);
-                if (oldMeta != null) File.WriteAllBytes(destination + ".meta", oldMeta);
-                AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport);
-            }
-            else if (AssetDatabase.LoadMainAssetAtPath(destination) != null) AssetDatabase.DeleteAsset(destination);
+            if (AssetDatabase.LoadMainAssetAtPath(destination) != null) AssetDatabase.DeleteAsset(destination);
+            else if (File.Exists(destination)) File.Delete(destination);
             throw;
         }
-        областьАссета = area; полосаАссета = strip; выбранСпрайт = false;
-        отпечатокФайла = Отпечаток(png);
+        областьАссета = new RectInt(0, 0, width, height);
+        полосаАссета = false; выбранСпрайт = false; отпечатокФайла = Отпечаток(png);
     }
 
     void ЗаписатьАнимацию(КадроваяАнимация animation)
@@ -201,105 +165,16 @@ public partial class РедакторКартинок
         if (!destination.StartsWith("Assets/", StringComparison.Ordinal) || !destination.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)
             || !AssetDatabase.IsOpenForEdit(animation))
             throw new IOException("Анимация доступна только для чтения. Сохраните копию в Assets.");
-
-        // Проверка и упаковка выполняются до изменения любых Unity-объектов.
-        byte[] packed = Упаковать(new List<Запись> { ТекущаяЗапись(new RectInt(0, 0, ш, в), false) });
-        var pixels = Enumerable.Range(0, кадрыПроекта.Count).Select(i => СобратьКадр(i, false)).ToArray();
-        var originals = кадрыПроекта.Select(ПрочитатьКадр).ToArray();
-        var output = new Color32[кадрыПроекта.Count][];
-        var unchanged = new bool[кадрыПроекта.Count];
-        for (int i = 0; i < кадрыПроекта.Count; i++)
+        if (animation.данныеРедактирования != null && animation.данныеРедактирования.Length > 0)
         {
-            var frame = кадрыПроекта[i]; var original = originals[i];
-            bool hasSource = frame.спрайт != null || frame.картинка != null;
-            if (!hasSource)
-            {
-                output[i] = pixels[i];
-                unchanged[i] = pixels[i].All(c => c.r == 0 && c.g == 0 && c.b == 0 && c.a == 0);
-                continue;
-            }
-            int x = (ш - original.w) / 2, y = (в - original.h) / 2;
-            if (original.w > ш || original.h > в)
-                throw new IOException("Холст меньше исходного кадра. Сохраните изображение как новый PNG.");
-            var padded = new Color32[ш * в];
-            Вставить(padded, ш, original.pixels, original.w, original.h, x, y);
-            unchanged[i] = pixels[i].SequenceEqual(padded);
-            for (int py = 0; py < в; py++)
-                for (int px = 0; px < ш; px++)
-                    if ((px < x || px >= x + original.w || py < y || py >= y + original.h) &&
-                        !pixels[i][py * ш + px].Equals((Color32)new Color32(0, 0, 0, 0)))
-                        throw new IOException("Изменения выходят за исходные границы спрайта. Сохраните изображение как новый PNG.");
-            output[i] = ВырезатьОбласть(pixels[i], ш, new RectInt(x, y, original.w, original.h));
+            ПеренестиСтаруюАнимацию(animation);
+            изменено = false;
+            ЗагрузитьАссет(animation);
         }
-        var result = new List<КадрАнимации>();
-        for (int i = 0; i < кадрыПроекта.Count; i++)
-        {
-            var frame = кадрыПроекта[i]; var original = originals[i];
-            Sprite sprite = frame.спрайт;
-            Texture2D texture = frame.картинка;
-            if (!unchanged[i])
-            {
-                int width = sprite != null || texture != null ? original.w : ш;
-                int height = sprite != null || texture != null ? original.h : в;
-                // Внешние и общие спрайты остаются доступными другим ссылкам.
-                // Изменяем на месте только собственную текстуру этого кадра.
-                Texture2D old = sprite == null ? null : sprite.texture;
-                bool owned = sprite != null && old != null && AssetDatabase.GetAssetPath(sprite) == destination &&
-                    AssetDatabase.GetAssetPath(old) == destination && sprite.name == "Runity_" + frame.идентификатор &&
-                    old.isReadable && sprite.rect == new Rect(0, 0, width, height) && old.width == width && old.height == height &&
-                    кадрыПроекта.Count(f => f.спрайт == sprite) == 1 &&
-                    !кадрыПроекта.Any(f => f != frame && f.спрайт != null && f.спрайт.texture == old);
-                if (owned)
-                {
-                    Undo.RegisterCompleteObjectUndo(old, "Изменить кадр");
-                    old.SetPixels32(output[i]); old.Apply(); EditorUtility.SetDirty(old);
-                }
-                else
-                {
-                    float ppu = sprite != null ? sprite.pixelsPerUnit : animation.пикселейНаЕдиницу;
-                    Vector2 pivot = sprite != null ? new Vector2(sprite.pivot.x / width, sprite.pivot.y / height) : new Vector2(.5f, .5f);
-                    Vector4 border = sprite != null ? sprite.border : Vector4.zero;
-                    string name = "Runity_" + frame.идентификатор;
-                    texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { name = name,
-                        filterMode = old != null ? old.filterMode : FilterMode.Point };
-                    texture.SetPixels32(output[i]); texture.Apply();
-                    AssetDatabase.AddObjectToAsset(texture, animation);
-                    sprite = Sprite.Create(texture, new Rect(0, 0, width, height), pivot, ppu, 0, SpriteMeshType.FullRect, border);
-                    sprite.name = name; AssetDatabase.AddObjectToAsset(sprite, animation);
-                    texture = null;
-                }
-            }
-            result.Add(new КадрАнимации(frame.идентификатор, frame.длительность, sprite, texture));
-        }
-        Undo.RecordObject(animation, "Изменить кадровую анимацию");
-        animation.кадровВСекунду = частотаПроекта;
-        animation.кадры.Clear(); animation.кадры.AddRange(result);
-        animation.данныеРедактирования = packed;
-        for (int i = 0; i < result.Count; i++)
-        { кадрыПроекта[i].спрайт = result[i].спрайт; кадрыПроекта[i].картинка = result[i].картинка; }
-        EditorUtility.SetDirty(animation);
-        AssetDatabase.SaveAssetIfDirty(animation);
-        foreach (var f in result) if (f.спрайт != null && AssetDatabase.GetAssetPath(f.спрайт) == destination)
-            AssetDatabase.SaveAssetIfDirty(f.спрайт.texture);
-        AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport);
+        else ЗаписатьСвязанныеКадры(animation);
     }
 
-    void СоздатьАнимациюИзКартинки()
-    {
-        string destination = EditorUtility.SaveFilePanelInProject("Сохранить кадровую анимацию", "Новая анимация", "asset", "Выберите новое имя ассета.");
-        if (string.IsNullOrEmpty(destination)) return;
-        if (File.Exists(destination) || File.Exists(destination + ".meta"))
-        { EditorUtility.DisplayDialog("Анимация", "Выберите новое имя.", "Закрыть"); return; }
-        if (!ПодготовитьРежимКСохранению()) return;
-        var animation = ScriptableObject.CreateInstance<КадроваяАнимация>();
-        try
-        {
-            AssetDatabase.CreateAsset(animation, destination);
-            ЗаписатьАнимацию(animation);
-            Selection.activeObject = animation;
-        }
-        catch (Exception e) { Debug.LogException(e); EditorUtility.DisplayDialog("Анимация", e.Message, "Закрыть"); }
-    }
+    void СоздатьАнимациюИзКартинки() => СоздатьСвязаннуюАнимацию();
 
     void НастроитьИмпортДанных()
     {

@@ -32,14 +32,13 @@ public class ОбрезкаЗвука : EditorWindow
     double началоПрослушивания = -1;
     float откудаСлушаем;
 
-    [MenuItem("Assets/Runity/Звук/Обрезать", false, -889)]
+    [MenuItem("Assets/Runity/Звук/Редактировать звук", false, -889)]
     static void ОткрытьДляВыбранного() => Открыть(Selection.activeObject as AudioClip);
 
-    [MenuItem("Assets/Runity/Звук/Обрезать", true)]
+    [MenuItem("Assets/Runity/Звук/Редактировать звук", true)]
     static bool МожноОткрыть() => Selection.activeObject is AudioClip;
 
-    [MenuItem("Runity/Редакторы/Обрезка звука", false, 50)]
-    [MenuItem("Assets/Runity/Звук/Открыть редактор звука", false, -888)]
+    [MenuItem("Runity/Редакторы/Редактор звука", false, 50)]
     static void ОткрытьПустое() => Открыть(null);
 
     /// <summary>
@@ -47,7 +46,7 @@ public class ОбрезкаЗвука : EditorWindow
     /// </summary>
     public static void Открыть(AudioClip какой)
     {
-        ОбрезкаЗвука окно = GetWindow<ОбрезкаЗвука>("Обрезка звука");
+        ОбрезкаЗвука окно = GetWindow<ОбрезкаЗвука>("Редактор звука");
         окно.minSize = new Vector2(440, 300);
         if (какой != null) окно.Загрузить(какой);
     }
@@ -146,7 +145,7 @@ public class ОбрезкаЗвука : EditorWindow
         if (выбранный != звук && выбранный != null) Загрузить(выбранный);
         if (звук == null || пики == null)
         {
-            EditorGUILayout.HelpBox("Выберите звук или нажмите на звук в окне Project правой кнопкой - Runity - Редакторы - Обрезать звук", MessageType.Info);
+            EditorGUILayout.HelpBox("Выберите звук или откройте его в окне Project через Runity → Звук → Редактировать звук.", MessageType.Info);
             return;
         }
 
@@ -156,10 +155,10 @@ public class ОбрезкаЗвука : EditorWindow
 
         EditorGUI.BeginChangeCheck();
         EditorGUILayout.MinMaxSlider("Оставить", ref начало, ref конец, 0, длина);
-        начало = Mathf.Clamp(EditorGUILayout.FloatField("Начало, сек", начало), 0, конец);
-        конец = Mathf.Clamp(EditorGUILayout.FloatField("Конец, сек", конец), начало, длина);
-        появление = Mathf.Max(0, EditorGUILayout.FloatField(new GUIContent("Плавное появление, сек", "Звук плавно нарастает в начале - без щелчка"), появление));
-        затухание = Mathf.Max(0, EditorGUILayout.FloatField(new GUIContent("Плавное затухание, сек", "Звук плавно стихает в конце"), затухание));
+        начало = Mathf.Clamp(EditorGUILayout.FloatField(new GUIContent("Начало", "Начало сохраняемого участка в секундах."), начало), 0, конец);
+        конец = Mathf.Clamp(EditorGUILayout.FloatField(new GUIContent("Конец", "Конец сохраняемого участка в секундах."), конец), начало, длина);
+        появление = Mathf.Max(0, EditorGUILayout.FloatField(new GUIContent("Плавное появление", "За сколько секунд звук нарастает в начале."), появление));
+        затухание = Mathf.Max(0, EditorGUILayout.FloatField(new GUIContent("Плавное затухание", "За сколько секунд звук стихает в конце."), затухание));
         нормализовать = EditorGUILayout.Toggle(new GUIContent("Выровнять громкость", "Самое громкое место станет максимально громким, без искажений"), нормализовать);
         EditorGUILayout.LabelField($"Останется {конец - начало:0.00} сек из {длина:0.00}");
 

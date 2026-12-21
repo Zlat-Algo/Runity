@@ -574,8 +574,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     {
         видимые.Add(имяЧлена);
         Type тип = target.GetType();
-        return new GUIContent(ПолитикаИнспектора.Название(тип, имяЧлена, title),
-            ПолитикаИнспектора.Подсказка(тип, имяЧлена, Справка.Описание(тип, имяЧлена)));
+        return ПолитикаИнспектора.Подпись(тип, имяЧлена, title, Справка.Описание(тип, имяЧлена));
     }
 
     /// <summary>
@@ -889,9 +888,10 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             if (свойствоСкорости == null) return;
             EditorGUI.showMixedValue = IsChanged(прочитатьСкорость);
             EditorGUI.BeginChangeCheck();
-            float значение = EditorGUI.FloatField(область, new GUIContent("", "Скорость, м/с"), (float)прочитатьСкорость(компонент));
+            float значение = EditorGUI.FloatField(область, new GUIContent("", "Скорость в метрах в секунду."), (float)прочитатьСкорость(компонент));
             if (EditorGUI.EndChangeCheck()) ИзменитьИзИнспектора("Скорость (м/с)", к => Записать(свойствоСкорости, к, (Дробное)Mathf.Max(0, значение)));
-            GUI.Label(new Rect(область.x, область.y + 18, область.width, 16), "м/с", EditorStyles.miniLabel);
+            GUI.Label(new Rect(область.x, область.y + 18, область.width, 16),
+                new GUIContent("Скорость", "Скорость в метрах в секунду."), EditorStyles.miniLabel);
         });
         EditorGUI.showMixedValue = false;
         if (изменено) ИзменитьИзИнспектора(title, к =>
