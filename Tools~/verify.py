@@ -174,7 +174,14 @@ def main():
         except (OSError, ValueError, SystemExit, shutil.Error) as exc:
             record("unity-setup", "FAIL", exc)
 
-    report = {"unity": str(unity or "unavailable"), "platform": platform.platform(),
+    unity_log = work / "import-unity.log"
+    unity_version = "unverified"
+    if not args.skip_unity and unity_log.is_file():
+        match = re.search(r"Initialize engine version:\s*([^\s]+)", unity_log.read_text(encoding="utf-8", errors="replace"))
+        if match:
+            unity_version = match.group(1)
+    report = {"unity": str(unity or "unavailable"), "unity_version": unity_version,
+              "requested_unity_version": args.unity_version, "platform": platform.platform(),
               "package": json.loads((ROOT / "package.json").read_text(encoding="utf-8-sig"))["version"],
               "checks": results}
     (work / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
