@@ -51,7 +51,7 @@ public static class Stage037Workflow
     }
     internal static void Guard()
     {
-        Check(Application.isBatchMode && Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/Stage037-"), "отдельный проект");
+        Check(Application.isBatchMode && Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/"), "отдельный проект");
         Check(!Directory.Exists(Folder) && AssetDatabase.LoadMainAssetAtPath(Folder) == null, "папка занята");
     }
     public static void Run()

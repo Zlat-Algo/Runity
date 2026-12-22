@@ -1,6 +1,7 @@
 import importlib.util
 import pathlib
 import tempfile
+from test_support import temporary_directory
 import unittest
 
 
@@ -12,14 +13,14 @@ spec.loader.exec_module(build_upm)
 
 class ReadmeLinks(unittest.TestCase):
     def test_links_to_excluded_files_fail(self):
-        with tempfile.TemporaryDirectory(dir="D:/UnityProject/RunityTemp") as folder:
+        with temporary_directory() as folder:
             root = pathlib.Path(folder)
             (root / "README.md").write_text("[документ](UX.md)", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 build_upm.validate_readme(root, {"README.md", "UX.md"}, {"README.md"})
 
     def test_github_links_and_local_anchors(self):
-        with tempfile.TemporaryDirectory(dir="D:/UnityProject/RunityTemp") as folder:
+        with temporary_directory() as folder:
             root = pathlib.Path(folder)
             (root / "README.md").write_text(
                 "[документ](https://github.com/Zlat-Algo/Runity/blob/main/UX.md#раздел) "
@@ -29,7 +30,7 @@ class ReadmeLinks(unittest.TestCase):
                 build_upm.validate_readme(root, {"README.md", "package.json"}, {"README.md", "package.json"})
 
     def test_parent_paths_fail(self):
-        with tempfile.TemporaryDirectory(dir="D:/UnityProject/RunityTemp") as folder:
+        with temporary_directory() as folder:
             root = pathlib.Path(folder)
             (root / "README.md").write_text("[ссылка](../outside)", encoding="utf-8")
             with self.assertRaises(SystemExit):

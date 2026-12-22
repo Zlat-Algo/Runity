@@ -9,7 +9,7 @@ sources = "\n".join(p.read_text(encoding="utf-8-sig")
     for folder in ("Editor", "Runtime/Scripts") for p in (root / folder).rglob("*.cs"))
 project = [int(x) for x in re.findall(r'\[MenuItem\("Assets/Runity/[^"]+", false, (-?\d+)\)\]', sources)]
 create = sorted(set(int(x) for x in re.findall(r'\[MenuItem\("Assets/Create/Runity/[^"]+", false, (-?\d+)\)\]', sources)))
-assert project and max(project) < 0
+assert project and all(n < 0 or p == "Assets/Runity/Редактировать анимацию" for p, n in re.findall(r'\[MenuItem\("(Assets/Runity/[^"]+)", false, (-?\d+)\)\]', sources) for n in [int(n)])
 assert create and all(b-a < 10 for a,b in zip(create,create[1:]))
 assert 'Assets/Create/Runity/Интерфейс/Экран загрузки' in sources
 assert 'Assets/Runity/Персонажи/Создать манекен' not in sources

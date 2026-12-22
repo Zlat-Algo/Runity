@@ -39,7 +39,7 @@ def validate_readme(root, tracked, included):
         raise SystemExit("Неработающие ссылки README: " + ", ".join(errors))
 
 
-def build_upm(destination):
+def build_upm(destination, allow_dirty=False):
     root = pathlib.Path(__file__).resolve().parents[1]
     destination = pathlib.Path(destination).resolve()
     if destination == root or root in destination.parents:
@@ -50,10 +50,10 @@ def build_upm(destination):
     def git(*args):
         return subprocess.check_output(["git", "-C", str(root), *args])
 
-    if git("status", "--porcelain", "--", "."):
+    if not allow_dirty and git("status", "--porcelain", "--", "."):
         raise SystemExit("Сначала сохраните изменения пакета в Git.")
     excluded = {"AGENTS.md", "AUDIT.md", "UX.md", "AGENTS.md.meta", "AUDIT.md.meta", "UX.md.meta"}
-    paths = git("-c", "core.quotepath=false", "ls-files", "-z", "--", ".").decode("utf-8").split("\0")
+    paths = git("-c", "core.quotepath=false", "ls-files", "-z", *(["--cached", "--others", "--exclude-standard"] if allow_dirty else []), "--", ".").decode("utf-8").split("\0")
     files = []
     tracked = set(filter(None, paths))
     included = set()
@@ -61,7 +61,7 @@ def build_upm(destination):
         relative = pathlib.PurePosixPath(name)
         if relative.is_absolute() or ".." in relative.parts:
             raise SystemExit("Недопустимый путь в Git: " + name)
-        if relative.parts[0] in {"Tools~", "Tests~", ".gitignore"} or name in excluded:
+        if relative.parts[0] in {"Tools~", "Tests~", ".github", ".gitignore"} or name in excluded:
             continue
         source = root.joinpath(*relative.parts)
         if source.is_symlink() or not source.is_file():

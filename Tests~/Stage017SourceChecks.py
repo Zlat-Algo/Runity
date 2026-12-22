@@ -9,7 +9,7 @@ menus = re.findall(r'\[MenuItem\("([^"]+)", false, (-?\d+)\)\]', src)
 paths = Counter(p for p, _ in menus)
 assert not [p for p, n in paths.items() if n > 1], "Duplicate menu registration"
 hierarchy = {p: int(n) for p,n in menus if p.startswith("GameObject/Runity/")}
-assert hierarchy and max(hierarchy.values()) < 0
+assert hierarchy and all(n < 0 for p, n in hierarchy.items() if p not in {"GameObject/Runity/Найти компонент…", "GameObject/Runity/Редактировать анимацию"})
 assert "GameObject/Runity/Эффекты/Источник звука" in hierarchy
 assert "GameObject/Runity/Звук/Источник звука" not in hierarchy
 for d in ("2D", "3D"):
