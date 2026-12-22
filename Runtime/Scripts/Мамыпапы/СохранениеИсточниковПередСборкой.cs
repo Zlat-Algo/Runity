@@ -96,6 +96,12 @@ internal sealed class СохранениеИсточниковПередСбор
         {
             if (!string.IsNullOrEmpty(событие.сигнатура))
                 ДобавитьЧлен(ЧленИзПодписи(событие.сигнатура));
+            // Старые динамические привязки могли хранить только название действия.
+            else if ((событие.сДругим || событие.поИмени) && !string.IsNullOrEmpty(событие.компонент))
+            {
+                foreach (var вариант in Событие.ВариантыПоТипам())
+                    if (событие.Подходит(вариант, true)) ДобавитьЧлен(вариант.член);
+            }
             else if (событие.объект != null && !событие.сДругим && !событие.поИмени
                 && событие.ПопробоватьНайти(событие.объект, false, out Событие.Вариант вариант, out _))
                 ДобавитьЧлен(вариант.член);
@@ -117,30 +123,71 @@ internal sealed class СохранениеИсточниковПередСбор
         }
     }
 
+    // Unity сохраняет поля компонентов и ScriptableObject, включая вложенные списки и SerializeReference.
+    // Обходим их по тем же правилам, чтобы находить события за пределами компонентов Runity.
+    sealed class СравнениеСсылок : IEqualityComparer<object>
+    {
+        public new bool Equals(object a, object b) => ReferenceEquals(a, b);
+        public int GetHashCode(object value) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(value);
+    }
+
+    static void ПроверитьДанные(object данные, HashSet<object> посещённые, bool корень = false)
+    {
+        if (данные == null) return;
+        if (данные is ИсточникЗначения источник) { Добавить(источник); return; }
+        if (данные is События события) { ДобавитьСобытия(события, new HashSet<ЛогикаСобытия>(), 0); return; }
+        if (данные is Событие событие)
+        {
+            ДобавитьСобытия(new События { события = new List<Событие> { событие } }, new HashSet<ЛогикаСобытия>(), 0);
+            return;
+        }
+        if (данные is УсловиеСобытия условие) { ДобавитьУсловие(условие, new HashSet<УсловиеСобытия>(), 0); return; }
+
+        Type тип = данные.GetType();
+        if (тип.IsPrimitive || тип.IsEnum || тип == typeof(string) || тип == typeof(decimal)) return;
+        // Ссылки на сцены и компоненты обрабатываются отдельно. Связанные данные могут быть ScriptableObject.
+        if (данные is UnityEngine.Object unity && (unity == null || (!корень && !(unity is ScriptableObject)))) return;
+        if (!тип.IsValueType && !посещённые.Add(данные)) return;
+        if (данные is System.Collections.IList список)
+        {
+            foreach (object элемент in список) ПроверитьДанные(элемент, посещённые);
+            return;
+        }
+        if (!корень && !(данные is ScriptableObject))
+        {
+            if (!тип.IsDefined(typeof(SerializableAttribute), false)) return;
+            if (тип.Namespace != null && (тип.Namespace.StartsWith("UnityEngine", StringComparison.Ordinal)
+                || тип.Namespace.StartsWith("System", StringComparison.Ordinal))) return;
+        }
+        const BindingFlags флаги = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        for (Type текущий = тип; текущий != null && текущий != typeof(object)
+            && текущий != typeof(MonoBehaviour) && текущий != typeof(ScriptableObject)
+            && текущий != typeof(Behaviour) && текущий != typeof(Component)
+            && текущий != typeof(UnityEngine.Object); текущий = текущий.BaseType)
+        {
+            foreach (FieldInfo поле in текущий.GetFields(флаги))
+            {
+                if (поле.IsStatic || поле.IsInitOnly || поле.IsNotSerialized) continue;
+                if (!поле.IsPublic && !поле.IsDefined(typeof(SerializeField), true)
+                    && !поле.IsDefined(typeof(SerializeReference), true)) continue;
+                ПроверитьДанные(поле.GetValue(данные), посещённые);
+            }
+        }
+    }
+
+    static void ПроверитьОбъект(UnityEngine.Object объект)
+    {
+        if (объект == null) return;
+        // Старое поле вывода хранит имя члена вместо ИсточникЗначения.
+        if (объект is ВыводЗначения вывод && вывод.источник != null && !вывод.источник.выбран && вывод.объект != null)
+            foreach (var вариант in ВыводЗначения.Варианты(вывод.объект))
+                if (вариант.название == (string)вывод.поле) { ДобавитьЧлен(вариант.член); break; }
+        ПроверитьДанные(объект, new HashSet<object>(new СравнениеСсылок()), true);
+    }
+
     static void Проверить(GameObject объект)
     {
-        foreach (var вывод in объект.GetComponentsInChildren<ВыводЗначения>(true))
-        {
-            Добавить(вывод.источник);
-            if (вывод.формат == ФорматВыводаЗначения.ДваЗначения) Добавить(вывод.второйИсточник);
-            if (вывод.источник != null && !вывод.источник.выбран && вывод.объект != null)
-                foreach (var вариант in ВыводЗначения.Варианты(вывод.объект))
-                    if (вариант.название == (string)вывод.поле) { члены.Add(вариант.член); break; }
-        }
-        foreach (var картинка in объект.GetComponentsInChildren<Картинка>(true)) Добавить(картинка.значениеИз);
-        foreach (МашинаСостояний машина in объект.GetComponentsInChildren<МашинаСостояний>(true))
-        {
-            foreach (СостояниеМашины состояние in машина.Состояния)
-            {
-                if (состояние == null) continue;
-                ДобавитьСобытия(состояние.приВходе, new HashSet<ЛогикаСобытия>(), 0);
-                ДобавитьСобытия(состояние.приВыходе, new HashSet<ЛогикаСобытия>(), 0);
-            }
-            if (машина.Переходы == null) continue;
-            foreach (ПереходМашины переход in машина.Переходы)
-                if (переход != null && переход.проверятьУсловие)
-                    ДобавитьУсловие(переход.условие, new HashSet<УсловиеСобытия>(), 0);
-        }
+        foreach (var компонент in объект.GetComponentsInChildren<MonoBehaviour>(true)) ПроверитьОбъект(компонент);
     }
 
     public void OnProcessScene(Scene scene, BuildReport report)
@@ -162,6 +209,9 @@ internal sealed class СохранениеИсточниковПередСбор
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
             if (prefab != null) Проверить(prefab);
         }
+        // Данные могут храниться в отдельных ресурсах, включая Resources и подресурсы.
+        foreach (string path in AssetDatabase.FindAssets("t:ScriptableObject").Select(AssetDatabase.GUIDToAssetPath).Distinct())
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path).OfType<ScriptableObject>()) ПроверитьОбъект(asset);
         var linker = new XElement("linker",
             члены.GroupBy(ч => ч.DeclaringType.Assembly.GetName().Name).Select(сборка =>
                 new XElement("assembly", new XAttribute("fullname", сборка.Key), new XAttribute("ignoreIfMissing", "1"),
