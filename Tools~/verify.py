@@ -105,6 +105,26 @@ def main():
             owner.write_text("RunityValidation package", encoding="utf-8")
             build_upm.build_upm(package, allow_dirty=True)
             project = work / "project"
+            project_owner = work / ".runity-project"
+            if project.exists():
+                if (not project_owner.is_file() or project.is_symlink()
+                        or project.resolve().parent != work.resolve()):
+                    raise OSError("Unowned validation project")
+                # Remove only generated test assets and the Unity cache of this project.
+                for name in ["Assets/RunityValidation", "Library"]:
+                    generated = project / name
+                    if generated.is_symlink() or not generated.resolve().is_relative_to(project.resolve()):
+                        raise OSError("Unexpected validation path")
+                    if generated.is_dir():
+                        shutil.rmtree(generated)
+                generated_meta = project / "Assets/RunityValidation.meta"
+                if generated_meta.is_file() and not generated_meta.is_symlink():
+                    generated_meta.unlink()
+                assets = project / "Assets"
+                if assets.exists() and any(assets.iterdir()):
+                    raise OSError("Unexpected assets in validation project")
+            else:
+                project_owner.write_text("RunityValidation project", encoding="utf-8")
             project.mkdir(exist_ok=True)
             for directory in ["Assets", "Packages", "ProjectSettings"]:
                 (project / directory).mkdir(exist_ok=True)
