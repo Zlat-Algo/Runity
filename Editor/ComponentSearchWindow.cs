@@ -97,6 +97,18 @@ namespace Runity.ComponentSearch
             Repaint();
         }
 
+        /// <summary>Определяет результат обработки стрелок и Enter.</summary>
+        public static (int index, bool moved, bool add) KeyboardResult(KeyCode key, int index, int count, bool navigated, bool hasQuery)
+        {
+            if (count <= 0) return (0, false, false);
+            index = Mathf.Clamp(index, 0, count - 1);
+            if (key == KeyCode.DownArrow || key == KeyCode.UpArrow)
+                return (Mathf.Clamp(index + (key == KeyCode.DownArrow ? 1 : -1), 0, count - 1), true, false);
+            if ((key == KeyCode.Return || key == KeyCode.KeypadEnter) && (hasQuery || navigated))
+                return (navigated ? index : 0, false, true);
+            return (index, false, false);
+        }
+
         void OnGUI()
         {
             if (descriptionStyle == null)
@@ -105,7 +117,27 @@ namespace Runity.ComponentSearch
             GameObject[] targets = SceneSelection();
 
             EditorGUILayout.LabelField("Поиск компонентов Runity", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Введите задачу или название. ↑↓ выбирают результат, Enter добавляет его.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Введите задачу или название. Enter добавляет первый результат, ↑↓ выбирают другой.", EditorStyles.wordWrappedMiniLabel);
+            // Обрабатываем клавиши до TextField, который может перехватить стрелки и Enter.
+            Event current = Event.current;
+            if (current.type == EventType.KeyDown)
+            {
+                var action = KeyboardResult(current.keyCode, selected, results.Count, keyboardSelection, !string.IsNullOrWhiteSpace(query));
+                if (action.moved)
+                {
+                    selected = action.index;
+                    keyboardSelection = true;
+                    scrollToSelection = true;
+                    current.Use();
+                    Repaint();
+                }
+                else if (action.add && targets.Length > 0 && !EditorApplication.isCompiling)
+                {
+                    current.Use();
+                    AddSelected(results[action.index], targets);
+                    keyboardSelection = false;
+                }
+            }
             EditorGUILayout.BeginHorizontal();
             GUI.SetNextControlName("ComponentQuery");
             EditorGUI.BeginChangeCheck();
@@ -140,23 +172,6 @@ namespace Runity.ComponentSearch
             if (!string.IsNullOrEmpty(notice)) EditorGUILayout.HelpBox(notice, MessageType.Info);
             EditorGUILayout.LabelField($"Найдено: {results.Count}", EditorStyles.miniLabel);
 
-            Event current = Event.current;
-            if (current.type == EventType.KeyDown && results.Count > 0 &&
-                (current.keyCode == KeyCode.DownArrow || current.keyCode == KeyCode.UpArrow))
-            {
-                selected = Mathf.Clamp(selected + (current.keyCode == KeyCode.DownArrow ? 1 : -1), 0, results.Count - 1);
-                keyboardSelection = true;
-                scrollToSelection = true;
-                current.Use();
-                Repaint();
-            }
-            else if (current.type == EventType.KeyDown && keyboardSelection && targets.Length > 0 &&
-                (current.keyCode == KeyCode.Return || current.keyCode == KeyCode.KeypadEnter))
-            {
-                current.Use();
-                keyboardSelection = false;
-                AddSelected(results[selected], targets);
-            }
             if (results.Count == 0)
             {
                 EditorGUILayout.HelpBox("Ничего не найдено. Попробуйте другое описание или название.", MessageType.Info);

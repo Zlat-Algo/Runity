@@ -58,6 +58,15 @@ public static class Stage048ComponentSearch
         Check(ComponentSearch.Find(sample, "очки жизни").Single().Type == typeof(Здоровье), "Alias search");
         Check(ComponentSearch.Find(sample, "движение").Single().Type == typeof(Персонаж), "Category search");
 
+        var firstKey = ComponentSearchWindow.KeyboardResult(KeyCode.Return, 1, 3, false, true);
+        Check(firstKey.add && firstKey.index == 0, "Enter adds first result");
+        var down = ComponentSearchWindow.KeyboardResult(KeyCode.DownArrow, 0, 3, false, true);
+        var enter = ComponentSearchWindow.KeyboardResult(KeyCode.KeypadEnter, down.index, 3, down.moved, true);
+        Check(down.moved && enter.add && enter.index == 1, "Arrow selection and Enter");
+        Check(!ComponentSearchWindow.KeyboardResult(KeyCode.Return, 0, 0, false, true).add, "Empty results");
+        Check(!ComponentSearchWindow.KeyboardResult(KeyCode.Return, 0, 3, false, false).add, "Empty query");
+        Check(ComponentSearchWindow.KeyboardResult(KeyCode.UpArrow, 0, 3, true, true).index == 0, "Arrow bounds");
+
         GameObject a = new GameObject("Проверка поиска A"), b = new GameObject("Проверка поиска B");
         var previous = Selection.objects;
         try
