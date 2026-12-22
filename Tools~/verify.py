@@ -242,7 +242,9 @@ def main():
                         _, error = unity_validation.read_log(work / "il2cpp-build.log",
                             "RUNITY_IL2CPP_BUILD_PASS", args.unity_version)
                         if not built or error or not executable.is_file():
-                            record("il2cpp", "FAIL", error or "Player executable missing or build failed")
+                            record("il2cpp", "FAIL", unity_validation.il2cpp_failure(
+                                work / "il2cpp-build.log") if not built else error or
+                                "Player executable missing")
                         else:
                             ran = command("il2cpp-player", [executable, "-batchmode", "-nographics",
                                 "-logFile", work / "il2cpp-player.log"], args.timeout)

@@ -166,3 +166,14 @@ def read_log(path, marker=None, expected_version=None):
     if marker and marker not in content:
         return version.group(1), f"Missing completion marker: {marker}"
     return version.group(1), None
+
+
+def il2cpp_failure(path):
+    """Extract a useful toolchain failure from the current build log."""
+    path = Path(path)
+    if path.is_file():
+        content = path.read_text(encoding="utf-8-sig", errors="replace")
+        if "ToolchainNotFoundException" in content:
+            sdk = re.search(r"Windows SDK \(version [^)]+\) is not installed", content)
+            return sdk.group(0) if sdk else "IL2CPP C++ toolchain not found"
+    return "Player executable or successful build marker missing"

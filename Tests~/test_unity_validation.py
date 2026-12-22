@@ -12,6 +12,13 @@ spec.loader.exec_module(validation)
 
 
 class UnityResults(unittest.TestCase):
+    def test_toolchain_failure_is_reported(self):
+        with temporary_directory() as folder:
+            path = Path(folder) / "build.log"
+            path.write_text("ToolchainNotFoundException: Windows SDK (version 10.0.19041.0 or newer) is not installed.",
+                            encoding="utf-8")
+            self.assertIn("Windows SDK", validation.il2cpp_failure(path))
+
     def test_probe_resources_are_restored_after_failure(self):
         with temporary_directory() as folder:
             root = Path(folder)
