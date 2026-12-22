@@ -156,8 +156,7 @@ internal sealed class СохранениеИсточниковПередСбор
         if (!корень && !(данные is ScriptableObject))
         {
             if (!тип.IsDefined(typeof(SerializableAttribute), false)) return;
-            if (тип.Namespace != null && (тип.Namespace.StartsWith("UnityEngine", StringComparison.Ordinal)
-                || тип.Namespace.StartsWith("System", StringComparison.Ordinal))) return;
+            if (Событие.СистемнаяСборка(тип.Assembly)) return;
         }
         const BindingFlags флаги = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
         for (Type текущий = тип; текущий != null && текущий != typeof(object)

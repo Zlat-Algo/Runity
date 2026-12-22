@@ -17,4 +17,7 @@ public class Stage040Fixture : MonoBehaviour
     public void Открыть() => вызовы++;
     public void Получить(GameObject объект) { переданный = объект; вызовы++; }
     public void ПолучитьЧисло(Число число) { уровень = число; вызовы++; }
+    public virtual void LegacyOverride() => вызовы += 100;
+    public void LegacyHidden() => вызовы += 100;
+    public void LegacyOverload(int value) => вызовы += value;
 }

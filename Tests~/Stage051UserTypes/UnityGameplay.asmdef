@@ -1,1 +1,1 @@
-{"name":"UnityGameplay","autoReferenced":true}
+{"name":"UnityGameplay","references":["com.zlatalgo.runity"],"autoReferenced":true}

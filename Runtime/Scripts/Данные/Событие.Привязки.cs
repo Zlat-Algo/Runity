@@ -84,12 +84,23 @@ public partial struct Событие
 #if UNITY_EDITOR
     internal bool ЕстьВДинамическомКаталоге()
     {
-        int найдено = 0;
+        var совпадения = new List<Вариант>();
         foreach (Вариант вариант in ВариантыПоТипам())
-            if (Подходит(вариант, true)) найдено++;
-        return найдено == 1;
+            if (Подходит(вариант, true)) совпадения.Add(вариант);
+        return СвернутьНаследование(совпадения).Count == 1;
     }
 #endif
+
+    List<Вариант> СвернутьНаследование(List<Вариант> совпадения)
+    {
+        if (!string.IsNullOrEmpty(сигнатура)) return совпадения;
+        // Старые имена не содержат объявляющего типа.
+        return совпадения.Where(кандидат => !совпадения.Any(другой =>
+            ReferenceEquals(кандидат.цель, другой.цель) && кандидат.типЦели == другой.типЦели
+            && кандидат.член.DeclaringType != другой.член.DeclaringType
+            && кандидат.член.DeclaringType.IsAssignableFrom(другой.член.DeclaringType)
+            && ОдинаковыйЧлен(кандидат.член, другой.член))).ToList();
+    }
 
     internal bool ПопробоватьНайти(GameObject объект, bool динамическая, out Вариант действие, out string ошибка,
         IEnumerable<Вариант> варианты = null)
@@ -105,14 +116,16 @@ public partial struct Событие
             return false;
         }
 
-        int найдено = 0;
+        var совпадения = new List<Вариант>();
         foreach (Вариант вариант in варианты ?? Варианты(объект))
         {
             if (!Подходит(вариант, динамическая)) continue;
-            действие = вариант;
-            найдено++;
+            совпадения.Add(вариант);
         }
+        совпадения = СвернутьНаследование(совпадения);
+        int найдено = совпадения.Count;
         if (найдено == 0) return false;
+        действие = совпадения[0];
 
         // Старый номер компонента не доказывает его личность после удаления соседей.
         // Для динамической цели тип также должен встречаться ровно один раз.
@@ -126,6 +139,16 @@ public partial struct Событие
         if (найдено == 1) return true;
         действие = default;
         ошибка = "Привязка неоднозначна: найдено несколько подходящих компонентов или действий. Выберите конкретный компонент в инспекторе.";
+        return false;
+    }
+
+    static bool ОдинаковыйЧлен(MemberInfo первый, MemberInfo второй)
+    {
+        if (первый.Name != второй.Name) return false;
+        if (первый is MethodInfo a && второй is MethodInfo b)
+            return a.GetParameters().Select(p => p.ParameterType).SequenceEqual(b.GetParameters().Select(p => p.ParameterType));
+        if (первый is PropertyInfo x && второй is PropertyInfo y)
+            return x.GetIndexParameters().Select(p => p.ParameterType).SequenceEqual(y.GetIndexParameters().Select(p => p.ParameterType));
         return false;
     }
 }

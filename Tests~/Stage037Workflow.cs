@@ -165,6 +165,27 @@ public static class Stage037Workflow
             Mathf.Approximately(after.pixelsPerUnit, 48), "нарезка, ID и параметры исходника");
         Check(AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/ManualReference.prefab").GetComponent<SpriteRenderer>().sprite == after,
             "ссылка на ручной спрайт");
+        // Изменение целой текстуры должно сохранить данные срезов и скрытые слои.
+        Call(window, "ЗагрузитьАссет", after);
+        Call(window, "ДобавитьСлой", false);
+        Stroke(window, Color.magenta, 1.5f, 1.5f);
+        var layers = Field<System.Collections.IList>(window, "слои");
+        var hidden = layers[layers.Count - 1];
+        hidden.GetType().GetField("виден").SetValue(hidden, false);
+        Check((bool)Call(window, "СохранитьАссет", false), "сохранение скрытого слоя среза");
+        Call(window, "ЗагрузитьАссет", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+        Stroke(window, Color.cyan, 4.5f, 4.5f);
+        Check((bool)Call(window, "СохранитьАссет", false), "сохранение целого атласа");
+        after = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Single(s => s.name == "Left");
+        Check(Id(after) == id && after.rect == rect && after.pivot == pivot && after.border == border,
+            "параметры среза после правки целой текстуры");
+        Call(window, "ЗагрузитьАссет", after);
+        layers = Field<System.Collections.IList>(window, "слои");
+        hidden = layers.Cast<object>().FirstOrDefault(l => !(bool)l.GetType().GetField("виден").GetValue(l));
+        Check(hidden != null, "скрытый слой после правки целого атласа");
+        var frames = (System.Collections.Generic.List<Color32[]>)hidden.GetType().GetField("кадры").GetValue(hidden);
+        Check(frames[0][9].r > 200 && frames[0][9].b > 200, "пиксели скрытого слоя сохранены");
+
     }
     static void DetachOverflow(РедакторКартинок window, string path, string atlas)
     {

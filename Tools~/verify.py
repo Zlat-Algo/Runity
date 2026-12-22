@@ -144,9 +144,7 @@ def main():
                 generated_meta = project / "Assets/RunityValidation.meta"
                 if generated_meta.is_file() and not generated_meta.is_symlink():
                     generated_meta.unlink()
-                assets = project / "Assets"
-                if assets.exists() and any(assets.iterdir()):
-                    raise OSError("Unexpected assets in validation project")
+                unity_validation.check_reused_assets(project / "Assets")
             else:
                 project_owner.write_text("RunityValidation project", encoding="utf-8")
             project.mkdir(exist_ok=True)
@@ -235,10 +233,9 @@ def main():
                         unity_validation.clear_outputs(work, ["il2cpp-result.txt"])
                         env["RUNITY_PLAYER_BUILD"] = str(executable)
                         env["RUNITY_PLAYER_RESULT"] = str(player_result)
-                        # The probe has no rendering. Avoid compiling the package's rendering resources.
-                        with unity_validation.omit_probe_render_resources(package, work):
-                            built = command("il2cpp-build", base + ["-buildTarget", "Win64",
-                                "-executeMethod", "Stage052Build.Run", "-logFile", work / "il2cpp-build.log"], args.timeout)
+                        # Build the complete installation, including the shipped resources.
+                        built = command("il2cpp-build", base + ["-buildTarget", "Win64",
+                            "-executeMethod", "Stage052Build.Run", "-logFile", work / "il2cpp-build.log"], args.timeout)
                         _, error = unity_validation.read_log(work / "il2cpp-build.log",
                             "RUNITY_IL2CPP_BUILD_PASS", args.unity_version)
                         if not built or error or not executable.is_file():

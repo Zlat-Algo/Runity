@@ -13,8 +13,78 @@ public static class Stage051Linker
         if (!condition) throw new Exception("Stage051: " + message);
     }
 
+    static void CheckLegacyEvents()
+    {
+        var go = new GameObject("Legacy events");
+        try
+        {
+            var actor = go.AddComponent<Stage040Derived>();
+            foreach (string name in new[] { "LegacyOverride", "LegacyHidden", "Открыть", "LegacyOverload" })
+            {
+                var options = (IEnumerable)typeof(Событие).GetMethod("Варианты", Static | BindingFlags.Public)
+                    .Invoke(null, new object[] { go });
+                object option = options.Cast<object>().First(v =>
+                    ((MemberInfo)v.GetType().GetField("член").GetValue(v)).Name == name);
+                string label = (string)option.GetType().GetField("название").GetValue(option);
+                var legacy = new Событие { объект = go, компонент = label, _int = 1, _string = "x" };
+                var catalogCheck = typeof(Событие).GetMethod("ЕстьВДинамическомКаталоге", BindingFlags.Instance | BindingFlags.NonPublic);
+                Check((bool)catalogCheck.Invoke(legacy, null), "legacy catalog " + name);
+                int before = actor.вызовы;
+                legacy.Вызвать();
+                Check(actor.вызовы == before + 1, "legacy " + name);
+            }
+            go.AddComponent<Stage040Derived>();
+            var options2 = (IEnumerable)typeof(Событие).GetMethod("Варианты", Static | BindingFlags.Public)
+                .Invoke(null, new object[] { go });
+            object first = options2.Cast<object>().First(v =>
+                ((MemberInfo)v.GetType().GetField("член").GetValue(v)).Name == "LegacyOverride");
+            var ambiguous = new Событие { объект = go, компонент = (string)first.GetType().GetField("название").GetValue(first) };
+            object[] args = { go, false, null, null, null };
+            bool resolved = (bool)typeof(Событие).GetMethod("ПопробоватьНайти", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(ambiguous, args);
+            Check(!resolved && args[3] != null, "duplicate components remain ambiguous");
+        }
+        finally { UnityEngine.Object.DestroyImmediate(go); }
+    }
+
+    static void CheckUserData(Type collector)
+    {
+        var inspect = collector.GetMethod("ПроверитьОбъект", Static);
+        var members = (System.Collections.Generic.HashSet<MemberInfo>)collector.GetField("члены", Static).GetValue(null);
+        var go = new GameObject("Stage051 sources");
+        var asset = ScriptableObject.CreateInstance<Systems.Gameplay.SourceAsset>();
+        try
+        {
+            var actor = go.AddComponent<Stage052Actor>();
+            var component = go.AddComponent<Systems.Gameplay.SourceComponent>();
+            var fieldSource = new ИсточникЗначения();
+            fieldSource.Назначить(actor, "seed");
+            var propertySource = new ИсточникЗначения();
+            propertySource.Назначить(actor, "Score");
+            component.data = new Systems.Gameplay.SourceContainer {
+                entries = new[] { new Systems.Gameplay.NestedSource { source = fieldSource } }
+            };
+            component.asset = asset;
+            asset.data = new Systems.Gameplay.NestedSource { source = propertySource };
+            members.Clear();
+            inspect.Invoke(null, new object[] { component });
+            Check(members.Contains(typeof(Stage052Actor).GetField("seed")), "nested Systems namespace structure");
+            Check(members.Contains(typeof(Stage052Actor).GetProperty("Score")), "linked ScriptableObject");
+            members.Clear();
+            inspect.Invoke(null, new object[] { asset });
+            Check(members.Contains(typeof(Stage052Actor).GetProperty("Score")), "standalone ScriptableObject");
+        }
+        finally
+        {
+            members.Clear();
+            UnityEngine.Object.DestroyImmediate(go);
+            UnityEngine.Object.DestroyImmediate(asset);
+        }
+    }
+
     public static void Run()
     {
+        CheckLegacyEvents();
         Type nested = typeof(Stage051Outer.NestedComponent);
         Check(nested.Assembly.GetName().Name == "UnityGameplay", "fixture assembly");
         var system = typeof(Событие).GetMethod("СистемнаяСборка", Static);
@@ -38,6 +108,7 @@ public static class Stage051Linker
         Check(inheritedAction && inheritedProperty, "inherited user actions and properties");
 
         Type collector = typeof(Событие).Assembly.GetType("СохранениеИсточниковПередСборкой", true);
+        CheckUserData(collector);
         var create = collector.GetMethod("СоздатьLinkXml", Static);
         Check(create != null, "XML generator");
         var selected = nested.GetMethod("Act", new[] { typeof(int) });
