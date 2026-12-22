@@ -12,6 +12,22 @@ spec.loader.exec_module(validation)
 
 
 class UnityResults(unittest.TestCase):
+    def test_probe_resources_are_restored_after_failure(self):
+        with temporary_directory() as folder:
+            root = Path(folder)
+            package = root / "package"
+            resources = package / "Runtime/Resources"
+            (resources / "Runity").mkdir(parents=True)
+            (resources / "Runity/test.mat").write_text("material", encoding="utf-8")
+            (resources / "Runity.meta").write_text("guid", encoding="utf-8")
+            with self.assertRaises(RuntimeError):
+                with validation.omit_probe_render_resources(package, root):
+                    self.assertFalse((resources / "Runity").exists())
+                    raise RuntimeError("build failed")
+            self.assertEqual((resources / "Runity/test.mat").read_text(), "material")
+            self.assertEqual((resources / "Runity.meta").read_text(), "guid")
+            self.assertFalse((root / "probe-render-resources").exists())
+
     def test_harness_declares_every_expected_scenario(self):
         harness = (ROOT / "Tests~/Stage050EditMode.cs").read_text(encoding="utf-8-sig")
         names = re.findall(r'\("([^"]+)", Stage\d+\w+\.Run\)', harness)

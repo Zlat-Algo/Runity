@@ -1,9 +1,34 @@
 """Validation of outputs from one Unity invocation."""
 from pathlib import Path
+from contextlib import contextmanager
 import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+
+
+@contextmanager
+def omit_probe_render_resources(package, work):
+    """Temporarily omit rendering-only resources from the owned IL2CPP probe snapshot."""
+    package, work = Path(package).resolve(), Path(work).resolve()
+    source = package / "Runtime/Resources/Runity"
+    meta = source.with_suffix(".meta")
+    holding = work / "probe-render-resources"
+    if package.parent != work or source.is_symlink() or meta.is_symlink() or holding.exists():
+        raise ValueError("Unexpected probe resource path")
+    if not source.is_dir() or not meta.is_file():
+        raise ValueError("Probe render resources are missing")
+    holding.mkdir()
+    try:
+        source.rename(holding / source.name)
+        meta.rename(holding / meta.name)
+        yield
+    finally:
+        if (holding / source.name).exists():
+            (holding / source.name).rename(source)
+        if (holding / meta.name).exists():
+            (holding / meta.name).rename(meta)
+        holding.rmdir()
 
 
 def offline_registry():
