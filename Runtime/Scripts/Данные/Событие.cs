@@ -135,6 +135,31 @@ public partial struct Событие
     public GameObject _GameObject4;
     public Transform _Transform4;
 
+    // Имена пользовательских сборок могут начинаться с Unity, System или Microsoft.
+    internal static bool СистемнаяСборка(Assembly сборка)
+    {
+        if (сборка == typeof(object).Assembly || сборка == typeof(Enumerable).Assembly
+            || сборка == typeof(UnityEngine.Object).Assembly) return true;
+#if UNITY_EDITOR
+        // Проверяем расположение сборки в установке редактора, сохраняя пользовательские asmdef и DLL.
+        if (сборка.IsDynamic) return false;
+        try
+        {
+            string путь = сборка.Location;
+            if (string.IsNullOrEmpty(путь)) return false;
+            string редактор = System.IO.Path.GetFullPath(UnityEditor.EditorApplication.applicationContentsPath)
+                .TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar)
+                + System.IO.Path.DirectorySeparatorChar;
+            return System.IO.Path.GetFullPath(путь).StartsWith(редактор, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (NotSupportedException) { return false; }
+#else
+        return false;
+#endif
+    }
+
+    static bool МожетБытьНаОбъекте(Type тип) => !СистемнаяСборка(тип.Assembly);
+
     internal const BindingFlags ФлагиЧленов =
         BindingFlags.Instance |
         BindingFlags.Static |
@@ -151,7 +176,8 @@ public partial struct Событие
              родитель != null && родитель != typeof(RunityComponent) && родитель != typeof(Компонент) && родитель != typeof(MonoBehaviour) && родитель != typeof(Behaviour) && родитель != typeof(Component);
              родитель = родитель.BaseType)
         {
-            if (typeof(Компонент).IsAssignableFrom(родитель))
+            if (typeof(Компонент).IsAssignableFrom(родитель)
+                || (typeof(MonoBehaviour).IsAssignableFrom(родитель) && !СистемнаяСборка(родитель.Assembly)))
                 yield return родитель;
         }
     }
@@ -196,7 +222,7 @@ public partial struct Событие
         поТипам = new List<Вариант>();
         поТипам.AddRange(ВариантыТипа("Объект", null, typeof(ДействияОбъекта), null, typeof(ДействияОбъекта)));
         foreach (Type тип in UnityEditor.TypeCache.GetTypesDerivedFrom<MonoBehaviour>()
-            .Where(т => т.IsPublic && !т.IsAbstract && !т.IsGenericType && МожетБытьНаОбъекте(т)).OrderBy(т => т.Name))
+            .Where(т => !т.IsAbstract && !т.ContainsGenericParameters && МожетБытьНаОбъекте(т)).OrderBy(т => т.Name))
         {
             string раздел = тип.Namespace == null ? тип.Name : тип.FullName;
             поТипам.AddRange(ВариантыТипа(раздел, null, тип, null, тип));
@@ -205,13 +231,7 @@ public partial struct Событие
         return поТипам;
     }
 
-    // Компоненты Runity и свои скрипты пользователя, но не внутренности Unity и пакетов
-    static bool МожетБытьНаОбъекте(Type тип)
-    {
-        string сборка = тип.Assembly.GetName().Name;
-        return !сборка.StartsWith("Unity") && !сборка.StartsWith("System")
-            && !сборка.StartsWith("Microsoft") && сборка != "mscorlib";
-    }
+
 #endif
 
     static string Префикс(string имя) => ((Строка)имя).кириллица ? "" : "_/";
@@ -286,7 +306,7 @@ public partial struct Событие
                             член = свойство, владелец = компонент, типЦели = тип };
                 foreach (FieldInfo поле in текущий.GetFields(флаги))
                     if (!поле.IsStatic && !поле.IsDefined(typeof(HideInInspector), true)
-                        && (поле.IsPublic || !текущий.Assembly.GetName().Name.StartsWith("Unity", StringComparison.Ordinal)
+                        && (поле.IsPublic || !СистемнаяСборка(текущий.Assembly)
                         && поле.IsDefined(typeof(SerializeField), true))
                         && (поле.IsPublic || !текущий.GetProperties(флаги).Any(п => п.GetGetMethod(false) != null
                             && string.Equals(п.Name, поле.Name.TrimStart('_'), StringComparison.OrdinalIgnoreCase)))
@@ -694,8 +714,7 @@ internal class СобытиеDrawer : PropertyDrawer
     {
         string готовое = ПоРусски(название);
         if (!название.StartsWith("_/") || член?.DeclaringType == null) return готовое;
-        string сборка = член.DeclaringType.Assembly.GetName().Name;
-        return сборка.StartsWith("Unity") ? готовое : готовое.Substring("Unity/".Length);
+        return Событие.СистемнаяСборка(член.DeclaringType.Assembly) ? готовое : готовое.Substring("Unity/".Length);
     }
 
     // Категория определяется каталогом, а отображаемое имя может содержать /.
