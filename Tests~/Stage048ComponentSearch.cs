@@ -66,6 +66,19 @@ public static class Stage048ComponentSearch
         Check(!ComponentSearchWindow.KeyboardResult(KeyCode.Return, 0, 0, false, true).add, "Empty results");
         Check(!ComponentSearchWindow.KeyboardResult(KeyCode.Return, 0, 3, false, false).add, "Empty query");
         Check(ComponentSearchWindow.KeyboardResult(KeyCode.UpArrow, 0, 3, true, true).index == 0, "Arrow bounds");
+        var selection = new ComponentResultSelection();
+        selection.Reset(3, true);
+        Check(selection.Index == 0 && selection.HandleKey(KeyCode.Return, 3).add, "Search then Enter");
+        selection.Select(2, 3);
+        Check(selection.HandleKey(KeyCode.Return, 3).add && selection.Index == 2, "Click then Enter");
+        Check(selection.HandleKey(KeyCode.UpArrow, 3).moved && selection.Index == 1, "Arrow after click");
+        Check(selection.HandleKey(KeyCode.KeypadEnter, 3).add && selection.Index == 1, "Arrow then Enter");
+        selection.Reset(2, true);
+        Check(selection.Index == 0 && selection.HandleKey(KeyCode.Return, 2).add, "New query resets selection");
+        selection.Reset(3, false);
+        Check(!selection.HandleKey(KeyCode.Return, 3).add, "No selection");
+        selection.Select(1, 3);
+        Check(selection.HandleKey(KeyCode.Return, 3).add && selection.Index == 1, "Click without query");
 
         GameObject a = new GameObject("Проверка поиска A"), b = new GameObject("Проверка поиска B");
         var previous = Selection.objects;

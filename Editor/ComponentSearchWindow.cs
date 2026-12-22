@@ -6,6 +6,26 @@ using UnityEngine;
 
 namespace Runity.ComponentSearch
 {
+    /// <summary>Единый выбор результата для мыши и клавиатуры.</summary>
+    public sealed class ComponentResultSelection
+    {
+        public int Index { get; private set; } = -1;
+        public void Reset(int count, bool hasQuery) => Index = count > 0 && hasQuery ? 0 : -1;
+        public void Select(int index, int count) => Index = index >= 0 && index < count ? index : -1;
+
+        public (bool moved, bool add) HandleKey(KeyCode key, int count)
+        {
+            if (count <= 0) { Index = -1; return (false, false); }
+            if (key == KeyCode.DownArrow || key == KeyCode.UpArrow)
+            {
+                Index = Index < 0 ? (key == KeyCode.DownArrow ? 0 : count - 1) :
+                    Mathf.Clamp(Index + (key == KeyCode.DownArrow ? 1 : -1), 0, count - 1);
+                return (true, false);
+            }
+            return (false, Index >= 0 && Index < count && (key == KeyCode.Return || key == KeyCode.KeypadEnter));
+        }
+    }
+
     /// <summary>Добавление компонентов Runity к выбранным объектам сцены.</summary>
     public sealed class ComponentSearchWindow : EditorWindow
     {
@@ -13,9 +33,9 @@ namespace Runity.ComponentSearch
         [SerializeField] Vector2 scroll;
         List<ComponentEntry> results;
         string notice = "";
-        int selected;
+        readonly ComponentResultSelection selection = new ComponentResultSelection();
         bool focusSearch;
-        bool keyboardSelection, scrollToSelection;
+        bool scrollToSelection;
         GUIStyle descriptionStyle;
 
         [MenuItem("Runity/Редакторы/Поиск компонентов", false, 54)]
@@ -47,7 +67,7 @@ namespace Runity.ComponentSearch
         void RefreshResults()
         {
             results = ComponentSearch.Find(ComponentCatalog.Entries, query);
-            selected = Mathf.Clamp(selected, 0, Math.Max(0, results.Count - 1));
+            selection.Reset(results.Count, !string.IsNullOrWhiteSpace(query));
             scroll = Vector2.zero;
         }
 
@@ -100,13 +120,11 @@ namespace Runity.ComponentSearch
         /// <summary>Определяет результат обработки стрелок и Enter.</summary>
         public static (int index, bool moved, bool add) KeyboardResult(KeyCode key, int index, int count, bool navigated, bool hasQuery)
         {
-            if (count <= 0) return (0, false, false);
-            index = Mathf.Clamp(index, 0, count - 1);
-            if (key == KeyCode.DownArrow || key == KeyCode.UpArrow)
-                return (Mathf.Clamp(index + (key == KeyCode.DownArrow ? 1 : -1), 0, count - 1), true, false);
-            if ((key == KeyCode.Return || key == KeyCode.KeypadEnter) && (hasQuery || navigated))
-                return (navigated ? index : 0, false, true);
-            return (index, false, false);
+            var selection = new ComponentResultSelection();
+            if (navigated) selection.Select(index, count);
+            else selection.Reset(count, hasQuery);
+            var action = selection.HandleKey(key, count);
+            return (selection.Index, action.moved, action.add);
         }
 
         void OnGUI()
@@ -117,16 +135,14 @@ namespace Runity.ComponentSearch
             GameObject[] targets = SceneSelection();
 
             EditorGUILayout.LabelField("Поиск компонентов Runity", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Введите задачу или название. Enter добавляет первый результат, ↑↓ выбирают другой.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Введите задачу или название. Выберите результат мышью или стрелками и нажмите Enter.", EditorStyles.wordWrappedMiniLabel);
             // Обрабатываем клавиши до TextField, который может перехватить стрелки и Enter.
             Event current = Event.current;
             if (current.type == EventType.KeyDown)
             {
-                var action = KeyboardResult(current.keyCode, selected, results.Count, keyboardSelection, !string.IsNullOrWhiteSpace(query));
+                var action = selection.HandleKey(current.keyCode, results.Count);
                 if (action.moved)
                 {
-                    selected = action.index;
-                    keyboardSelection = true;
                     scrollToSelection = true;
                     current.Use();
                     Repaint();
@@ -134,8 +150,7 @@ namespace Runity.ComponentSearch
                 else if (action.add && targets.Length > 0 && !EditorApplication.isCompiling)
                 {
                     current.Use();
-                    AddSelected(results[action.index], targets);
-                    keyboardSelection = false;
+                    AddSelected(results[selection.Index], targets);
                 }
             }
             EditorGUILayout.BeginHorizontal();
@@ -145,16 +160,12 @@ namespace Runity.ComponentSearch
             if (EditorGUI.EndChangeCheck())
             {
                 query = next;
-                selected = 0;
-                keyboardSelection = false;
                 notice = "";
                 RefreshResults();
             }
             if (GUILayout.Button("Очистить", EditorStyles.miniButton, GUILayout.Width(68)))
             {
                 query = "";
-                selected = 0;
-                keyboardSelection = false;
                 notice = "";
                 RefreshResults();
                 focusSearch = true;
@@ -182,23 +193,25 @@ namespace Runity.ComponentSearch
             {
                 ComponentEntry entry = results[i];
                 Color background = GUI.backgroundColor;
-                if (i == selected && keyboardSelection) GUI.backgroundColor = new Color(.55f, .75f, 1f);
+                if (i == selection.Index) GUI.backgroundColor = new Color(.55f, .75f, 1f);
                 using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                 {
                     GUI.backgroundColor = background;
                     using (new EditorGUILayout.HorizontalScope())
                     {
-                        if (GUILayout.Button(entry.Name, i == selected ? EditorStyles.boldLabel : EditorStyles.label))
+                        if (GUILayout.Button(entry.Name, i == selection.Index ? EditorStyles.boldLabel : EditorStyles.label))
                         {
-                            selected = i;
-                            keyboardSelection = false;
+                            selection.Select(i, results.Count);
                             Repaint();
                         }
                         GUILayout.FlexibleSpace();
                         using (new EditorGUI.DisabledScope(targets.Length == 0 || EditorApplication.isCompiling))
                         {
                             if (GUILayout.Button("Добавить", EditorStyles.miniButton, GUILayout.Width(76)))
+                            {
+                                selection.Select(i, results.Count);
                                 AddSelected(entry, targets);
+                            }
                         }
                     }
                     EditorGUILayout.LabelField(entry.Category + "  ·  " + entry.Type.Name, EditorStyles.miniLabel);
@@ -206,7 +219,14 @@ namespace Runity.ComponentSearch
                     if (!string.IsNullOrEmpty(entry.Hint))
                         EditorGUILayout.LabelField(entry.Hint, EditorStyles.wordWrappedMiniLabel);
                 }
-                if (scrollToSelection && i == selected && Event.current.type == EventType.Repaint)
+                Rect row = GUILayoutUtility.GetLastRect();
+                if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && row.Contains(Event.current.mousePosition))
+                {
+                    selection.Select(i, results.Count);
+                    Event.current.Use();
+                    Repaint();
+                }
+                if (scrollToSelection && i == selection.Index && Event.current.type == EventType.Repaint)
                 {
                     GUI.ScrollTo(GUILayoutUtility.GetLastRect());
                     scrollToSelection = false;
