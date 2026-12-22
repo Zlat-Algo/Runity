@@ -48,7 +48,7 @@ internal sealed class СохранениеИсточниковПередСбор
         MethodInfo формат = тип?.GetMethod(nameof(ToString), Type.EmptyTypes);
         if (формат?.DeclaringType != null && формат.DeclaringType != typeof(object) && формат.DeclaringType != typeof(ValueType)
             && формат.DeclaringType.Assembly != typeof(object).Assembly
-            && !формат.DeclaringType.Assembly.GetName().Name.StartsWith("Unity", StringComparison.Ordinal))
+            && !Событие.СистемнаяСборка(формат.DeclaringType.Assembly))
             члены.Add(формат);
     }
 
@@ -201,6 +201,49 @@ internal sealed class СохранениеИсточниковПередСбор
         foreach (GameObject корень in scene.GetRootGameObjects()) Проверить(корень);
     }
 
+    // Имена типов в link.xml используют формат Mono.Cecil, включая вложенные типы.
+    static string ИмяДляЛинкера(Type тип)
+    {
+        if (тип.IsByRef) return ИмяДляЛинкера(тип.GetElementType()) + "&";
+        if (тип.IsPointer) return ИмяДляЛинкера(тип.GetElementType()) + "*";
+        if (тип.IsArray) return ИмяДляЛинкера(тип.GetElementType()) + "[" + new string(',', тип.GetArrayRank() - 1) + "]";
+        if (тип.IsGenericParameter) return тип.Name;
+        if (тип.IsGenericType && !тип.IsGenericTypeDefinition)
+            return тип.GetGenericTypeDefinition().FullName.Replace('+', '/') + "<" +
+                string.Join(",", тип.GetGenericArguments().Select(ИмяДляЛинкера)) + ">";
+        return тип.FullName.Replace('+', '/');
+    }
+
+    static XElement ЧленДляЛинкера(MemberInfo член)
+    {
+        if (член is MethodInfo метод)
+        {
+            // Для члена закрытого обобщённого типа линкер читает сигнатуру определения.
+            if (метод.DeclaringType.IsGenericType && !метод.DeclaringType.IsGenericTypeDefinition)
+            {
+                var определение = метод.DeclaringType.GetGenericTypeDefinition();
+                const BindingFlags флаги = BindingFlags.Public | BindingFlags.NonPublic |
+                    BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+                метод = определение.GetMethods(флаги).Single(m => m.MetadataToken == метод.MetadataToken);
+            }
+            string параметры = string.Join(",", метод.GetParameters().Select(p => ИмяДляЛинкера(p.ParameterType)));
+            string сигнатура = ИмяДляЛинкера(метод.ReturnType) + " " + метод.Name + "(" + параметры + ")";
+            return new XElement("method", new XAttribute("signature", сигнатура));
+        }
+        return new XElement(член is PropertyInfo ? "property" : "field", new XAttribute("name", член.Name));
+    }
+
+    static XElement СоздатьLinkXml(IEnumerable<MemberInfo> набор)
+    {
+        return new XElement("linker",
+            набор.Where(ч => ч?.DeclaringType != null).Distinct()
+                .GroupBy(ч => ч.DeclaringType.Assembly.GetName().Name).Select(сборка =>
+                new XElement("assembly", new XAttribute("fullname", сборка.Key), new XAttribute("ignoreIfMissing", "1"),
+                    сборка.GroupBy(ч => ч.DeclaringType.IsGenericType ? ч.DeclaringType.GetGenericTypeDefinition() : ч.DeclaringType).Select(тип =>
+                        new XElement("type", new XAttribute("fullname", ИмяДляЛинкера(тип.Key)),
+                            тип.Select(ЧленДляЛинкера).GroupBy(x => x.ToString(SaveOptions.DisableFormatting)).Select(g => g.First()))))));
+    }
+
     public string GenerateAdditionalLinkXmlFile(BuildReport report, UnityLinkerBuildPipelineData data)
     {
         // Префабы могут загружаться из Resources или создаваться из других префабов.
@@ -212,13 +255,7 @@ internal sealed class СохранениеИсточниковПередСбор
         // Данные могут храниться в отдельных ресурсах, включая Resources и подресурсы.
         foreach (string path in AssetDatabase.FindAssets("t:ScriptableObject").Select(AssetDatabase.GUIDToAssetPath).Distinct())
             foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path).OfType<ScriptableObject>()) ПроверитьОбъект(asset);
-        var linker = new XElement("linker",
-            члены.GroupBy(ч => ч.DeclaringType.Assembly.GetName().Name).Select(сборка =>
-                new XElement("assembly", new XAttribute("fullname", сборка.Key), new XAttribute("ignoreIfMissing", "1"),
-                    сборка.GroupBy(ч => ч.DeclaringType.IsGenericType ? ч.DeclaringType.GetGenericTypeDefinition() : ч.DeclaringType).Select(тип =>
-                        new XElement("type", new XAttribute("fullname", тип.Key.FullName.Replace('+', '/')),
-                            тип.Select(ч => new XElement(ч is PropertyInfo ? "property" : ч is MethodInfo ? "method" : "field",
-                                new XAttribute("name", ч.Name))))))));
+        var linker = СоздатьLinkXml(члены);
         // Library служит кэшем сборки Unity и не изменяет Assets.
         string папка = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Library", "Runity"));
         Directory.CreateDirectory(папка);

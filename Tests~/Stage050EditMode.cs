@@ -21,7 +21,8 @@ public static class Stage050EditMode
             ("transactions", Stage039Transactions.Run), ("events", Stage040Editor.Run),
             ("inspector", Stage041Editor.Run), ("game-data", Stage042GameData.Run),
             ("play-mode-changes", Stage043PlayModeChanges.Run), ("state-machine", Stage044StateMachine.Run),
-            ("component-search", Stage048ComponentSearch.Run), ("linker", Stage050Linker.Run)
+            ("component-search", Stage048ComponentSearch.Run), ("linker", Stage050Linker.Run),
+            ("linker-signatures", Stage051Linker.Run)
         })
         {
             var result = new Result { name = test.Item1, status = "PASS", detail = "" };
