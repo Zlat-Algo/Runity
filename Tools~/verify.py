@@ -297,6 +297,8 @@ def main():
                                 encoding="utf-8").startswith("PASS:")
                             record("il2cpp", "PASS" if build_passed and ran and passed else "FAIL",
                                    "Windows x64, IL2CPP, High stripping" if build_passed and ran and passed
+                                   else "Player passed; build diagnostics failed (see il2cpp-build)"
+                                   if ran and passed and not build_passed
                                    else "Player did not produce a passing result")
         except (OSError, ValueError, SystemExit, shutil.Error) as exc:
             record("unity-setup", "FAIL", exc)
