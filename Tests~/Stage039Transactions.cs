@@ -141,9 +141,16 @@ public static class Stage039Transactions
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
             Recover();
 
-            var original = AssetDatabase.LoadAssetAtPath<КадроваяАнимация>(path);
-            window.GetType().GetProperty("изменено", Stage037Workflow.Hidden).SetValue(window, false);
-            Stage037Workflow.Call(window, "ЗагрузитьАссет", original);
+            // После принудительного импорта ссылки прежнего окна могут устареть.
+            // Для следующего сценария создаём отдельный набор и новое окно.
+            Object.DestroyImmediate(window);
+            window = ScriptableObject.CreateInstance<РедакторКартинок>();
+            atlas = Folder + "/ConflictAfter.png"; path = Folder + "/ConflictAfter.asset";
+            Stage037Workflow.Call(window, "НачатьЧерновуюАнимацию", 8, 8, null, 64f);
+            Stage037Workflow.Stroke(window, Color.red);
+            Check(Stage037Workflow.Save(window, atlas, path), "исходный набор после записи");
+            png = Bytes(atlas); pngMeta = Bytes(atlas + ".meta");
+            asset = Bytes(path); assetMeta = Bytes(path + ".meta");
             Stage037Workflow.Call(window, "ДобавитьПустойЧерновик"); Stage037Workflow.Stroke(window, Color.green);
             external = null; hit = false;
             Fault.SetValue(null, (Action<string>)(point =>
