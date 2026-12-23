@@ -86,6 +86,7 @@ EXPECTED_EDIT = frozenset({
     "transactions", "events", "inspector", "game-data", "play-mode-changes", "play-mode-transfer", "play-mode-safety",
     "state-machine", "component-search", "linker", "linker-signatures",
     "animator-sparse", "animator-workspace", "event-guard", "infrastructure-log-probe",
+    "data-animation-safety", "image-safety", "event-search-safety",
 })
 EXPECTED_EVENT_AUDIT = frozenset({
     "audit-event-reentry", "audit-event-mutation", "audit-event-dynamic-base", "audit-state-priority",
@@ -178,7 +179,8 @@ _BARE_ERROR = re.compile(r"^(?:error|exception|assert(?:ion)?(?: failed)?|fatal(
 
 def required_unity_errors(results):
     """Require one passing result for every mandatory stage and scenario."""
-    required = {"upm-import", "edit-mode", "event-audit", "play-mode", "play-mode-lifecycle"} | EXPECTED_EDIT | EXPECTED_EVENT_AUDIT
+    required = {"upm-import", "edit-mode", "event-audit", "play-mode", "play-mode-lifecycle",
+                "state-lifecycle", "image-reload", "image-crash"} | EXPECTED_EDIT | EXPECTED_EVENT_AUDIT
     return [name for name in sorted(required)
             if [r["status"] for r in results if r["name"] == name] != ["PASS"]]
 

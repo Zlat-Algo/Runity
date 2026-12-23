@@ -15,7 +15,7 @@ public static class ВосстановлениеАнимаций
     [Serializable]
     public sealed class Запись
     {
-        public string id, поколение, источник, имя, время, sha256;
+        public string id, поколение, источник, имя, время, sha256, версияИсходника;
         public int кадр;
         public long номер;
     }
@@ -226,7 +226,7 @@ public static class ВосстановлениеАнимаций
         string slot = Слоты.First(s => s != current?.поколение && s != previous?.поколение);
         var r = new Запись { id = id, поколение = slot, номер = checked((current?.номер ?? 0) + 1),
             кадр = Mathf.Max(0, frame), имя = doc.Клип.name,
-            время = DateTime.UtcNow.ToString("o"), источник = doc.Исходный != null
+            время = DateTime.UtcNow.ToString("o"), версияИсходника = doc.ВерсияИсходника, источник = doc.Исходный != null
                 ? GlobalObjectId.GetGlobalObjectIdSlow(doc.Исходный).ToString() : "" };
         string data = Данные(id, slot), passport = Паспорт(id, slot);
         // Слот не используется ни одним опубликованным описанием.
@@ -362,6 +362,7 @@ public static class ВосстановлениеАнимаций
         }
         r.поколение = current.поколение; r.кадр = current.кадр; r.источник = current.источник;
         r.имя = current.имя; r.время = current.время; r.sha256 = current.sha256; r.номер = current.номер;
+        r.версияИсходника = current.версияИсходника;
         return doc;
     }
     static РедактированиеКлипа Загрузить(Запись current)
@@ -375,7 +376,10 @@ public static class ВосстановлениеАнимаций
             AnimationClip source = null;
             if (!string.IsNullOrEmpty(current.источник) && GlobalObjectId.TryParse(current.источник, out var id))
                 source = GlobalObjectId.GlobalObjectIdentifierToObjectSlow(id) as AnimationClip;
-            return РедактированиеКлипа.ВосстановитьКопию(source, clip, ik);
+            var doc = РедактированиеКлипа.ВосстановитьКопию(source, clip, ik);
+            // Старые копии без версии можно сохранить в новый файл.
+            doc.ВосстановитьВерсиюИсходника(current.версияИсходника);
+            return doc;
         }
         finally
         {

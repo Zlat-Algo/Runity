@@ -160,6 +160,7 @@ public static class ImageCrashProbe
         if (AssetDatabase.GUIDToAssetPath(guid) != Folder || !AssetDatabase.DeleteAsset(Folder))
             throw new IOException("Не удалось удалить каталог проверки по сохранённому GUID.");
         Directory.Delete(probe, true);
+        EditorApplication.Exit(0);
     }
 }
 #endif

@@ -123,6 +123,9 @@ public partial class РедакторКартинок : EditorWindow
         wantsMouseMove = true;
         minSize = new Vector2(380, 300);
         ЗагрузитьРабочееМесто();
+        AssemblyReloadEvents.beforeAssemblyReload -= ПодготовитьПерезагрузку;
+        AssemblyReloadEvents.beforeAssemblyReload += ПодготовитьПерезагрузку;
+        if (состояниеПерезагрузки != null) EditorApplication.delayCall += ВосстановитьПослеПерезагрузки;
         EditorApplication.update -= ОбновитьПроигрывание;
         EditorApplication.update += ОбновитьПроигрывание;
         saveChangesMessage = "В редакторе картинок есть несохранённые изменения. Сохранить их?";
@@ -143,6 +146,8 @@ public partial class РедакторКартинок : EditorWindow
 
     void OnDisable()
     {
+        AssemblyReloadEvents.beforeAssemblyReload -= ПодготовитьПерезагрузку;
+        EditorApplication.delayCall -= ВосстановитьПослеПерезагрузки;
         EditorApplication.update -= ОбновитьПроигрывание;
         ОсвободитьИнтерфейс();
         ОчиститьМиниатюры();
@@ -215,6 +220,11 @@ public partial class РедакторКартинок : EditorWindow
 
     void OnGUI()
     {
+        if (состояниеПерезагрузки != null)
+        {
+            EditorGUILayout.HelpBox("Восстанавливается рабочее изображение после перезагрузки. Снимок сохранён в окне.", MessageType.Info);
+            return;
+        }
         ОбработатьВыборИсточника();
         if (Event.current.type == EventType.Layout)
         {

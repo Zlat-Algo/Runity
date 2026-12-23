@@ -170,13 +170,15 @@ public static class Stage043PlayModeChanges
             Check(!string.IsNullOrEmpty(changedType.Problem), "Смена типа SerializeReference доступна для переноса.");
             first.managed = new Stage043Fixture.ManagedSettings();
 
-            // При неизменном размере массива выбирается отдельный элемент.
-            first.values[0] = 12; first.values[1] = 13;
+            // Один изменённый индекс можно выбрать отдельно.
+            first.values[0] = 12;
             var elements = PlayModeChangeSession.Compare(baseline);
             var element = Find(elements, firstId, "values.Array.data[0]");
-            Find(elements, firstId, "values.Array.data[1]");
             Check(!elements.Any(c => c.ComponentId == firstId && c.PropertyPath == "values"),
-                "При неизменном размере выбран весь массив.");
+                "Один изменённый индекс заменён всем массивом.");
+            // Несколько индексов могут быть перестановкой с правками.
+            first.values[1] = 13;
+            Find(PlayModeChangeSession.Compare(baseline), firstId, "values");
             first.values[0] = 2; first.values[1] = 4;
 
             // Имитируем изменения во время игры, включая обычный игровой счётчик.

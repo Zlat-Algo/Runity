@@ -143,17 +143,10 @@ namespace Runity.PlayModeChanges.Editor
             a.Incomplete == b.Incomplete &&
             (a.ManagedContext ?? "") == (b.ManagedContext ?? "");
 
-        // Unity не хранит устойчивые идентификаторы обычных элементов списка. Если
-        // неизменённый элемент оказался по другому изменившемуся индексу, переносим
-        // массив целиком. Это также консервативно обрабатывает часть перестановок с правками.
-        internal static bool HasMovedArrayElement(PlayModeValue before, PlayModeValue after) =>
-            CompareArrayElements(before, after, false);
-
-        /// <summary>Истинно, когда элементы совпадают с точностью до перестановки.</summary>
-        internal static bool IsPermutation(PlayModeValue before, PlayModeValue after) =>
-            CompareArrayElements(before, after, true);
-
-        static bool CompareArrayElements(PlayModeValue before, PlayModeValue after, bool requirePermutation)
+        // У обычных элементов нет устойчивой идентичности. Если изменились несколько
+        // индексов, это может быть перестановка с правками каждого элемента.
+        // Предлагаем перенос массива целиком, чтобы не смешать данные разных элементов.
+        internal static bool RequiresWholeArrayTransfer(PlayModeValue before, PlayModeValue after)
         {
             if (before == null || after == null || !before.IsArray || !after.IsArray ||
                 before.ArraySize != after.ArraySize || before.ArraySize < 2 ||
@@ -195,13 +188,9 @@ namespace Runity.PlayModeChanges.Editor
                 }
                 var a = Elements(before);
                 var b = Elements(after);
-                var changed = new HashSet<int>(Enumerable.Range(0, a.Length).Where(i => a[i] != b[i]));
-                if (requirePermutation && !a.OrderBy(x => x, StringComparer.Ordinal)
-                    .SequenceEqual(b.OrderBy(x => x, StringComparer.Ordinal), StringComparer.Ordinal)) return false;
-                var oldChanged = new HashSet<string>(changed.Select(i => a[i]), StringComparer.Ordinal);
-                return changed.Any(i => oldChanged.Contains(b[i]));
+                return Enumerable.Range(0, a.Length).Count(i => a[i] != b[i]) > 1;
             }
-            catch (Exception) { return false; }
+            catch (Exception) { return true; }
         }
 
         public static PlayModeValue Capture(SerializedProperty p, Func<Object, string> identify)

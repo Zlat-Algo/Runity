@@ -343,7 +343,7 @@ public partial class РедакторКартинок
     {
         string path = AssetDatabase.GetAssetPath(texture);
         bool png = path.StartsWith("Assets/", StringComparison.Ordinal) && path.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
-        byte[] raw = png ? File.ReadAllBytes(path) : null;
+        byte[] raw = png ? ПрочитатьФайлPNG(path) : null;
         int width = texture.width, height = texture.height;
         Color32[] pixels = png ? ПрочитатьPNG(raw, out width, out height) : ПрочитатьНативную(texture);
         var data = png ? ДанныеPNG.Прочитать(raw) : ДанныеНативной(texture, path)?.данные;

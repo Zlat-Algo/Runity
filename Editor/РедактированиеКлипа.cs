@@ -36,6 +36,7 @@ public sealed class РедактированиеКлипа : IDisposable
     public AnimationClip Исходный { get; private set; }
     public AnimationClip Клип { get; private set; }
     public НастройкиИКАнимации ИК { get; private set; }
+    internal string ВерсияИсходника { get; private set; }
     public bool Изменён => версия != сохранённая;
     public int Версия => версия;
     public bool МожноОтменить => назад.Count > 0;
@@ -62,6 +63,19 @@ public sealed class РедактированиеКлипа : IDisposable
             : null;
         ИК = stored != null ? Копия(stored) : ScriptableObject.CreateInstance<НастройкиИКАнимации>();
         ИК.hideFlags = HideFlags.HideAndDontSave;
+        ВерсияИсходника = ВерсияАссета(source);
+    }
+
+    static string ВерсияАссета(AnimationClip source)
+    {
+        if (source == null) return null;
+        string path = AssetDatabase.GetAssetPath(source);
+        if (!path.StartsWith("Assets/", StringComparison.Ordinal) || !path.EndsWith(".anim", StringComparison.OrdinalIgnoreCase)) return null;
+        string file = RunityAssetVersion.FileVersion(path);
+        if (file == null) return null;
+        var ik = AssetDatabase.LoadAllAssetsAtPath(path).OfType<НастройкиИКАнимации>().ToArray();
+        return file + ":" + RunityAssetVersion.Text(EditorJsonUtility.ToJson(source) +
+            string.Concat(ik.Select(x => EditorJsonUtility.ToJson(x))));
     }
 
     // Восстановленная рабочая копия остаётся изменённой до явного сохранения.
@@ -74,6 +88,8 @@ public sealed class РедактированиеКлипа : IDisposable
         doc.версия = doc.следующая = 1;
         return doc;
     }
+
+    internal void ВосстановитьВерсиюИсходника(string version) => ВерсияИсходника = version;
 
     Снимок Снять() => new() { клип = Копия(Клип), ик = Копия(ИК), версия = версия };
     void Восстановить(Снимок s)
@@ -107,7 +123,7 @@ public sealed class РедактированиеКлипа : IDisposable
         var s = вперёд[вперёд.Count - 1]; вперёд.RemoveAt(вперёд.Count - 1); Восстановить(s);
     }
     public void ОтметитьСохранённым(AnimationClip source)
-    { Исходный = source; сохранённая = версия; }
+    { Исходный = source; ВерсияИсходника = ВерсияАссета(source); сохранённая = версия; }
 
     public int[] КлючевыеКадры()
     {
@@ -295,7 +311,11 @@ public sealed class РедактированиеКлипа : IDisposable
     public void ЗаписатьПозу(int кадр, float[] muscles, float[] before = null, НастройкиИКАнимации.Цель? цель = null) =>
         ЗаписатьПозу(кадр, muscles, before, цель, true);
 
-    internal void ЗаписатьПозу(int кадр, float[] muscles, float[] before, НастройкиИКАнимации.Цель? цель, bool начать)
+    internal void ЗаписатьПолнуюПозу(int кадр, float[] muscles, float[] before) =>
+        ЗаписатьПозу(кадр, muscles, before, null, true, false);
+
+    internal void ЗаписатьПозу(int кадр, float[] muscles, float[] before, НастройкиИКАнимации.Цель? цель, bool начать,
+        bool толькоИзменённые = true)
     {
         if (muscles == null || muscles.Length != HumanTrait.MuscleCount ||
             before != null && before.Length != muscles.Length) throw new ArgumentException("Неверная поза.");
@@ -305,7 +325,7 @@ public sealed class РедактированиеКлипа : IDisposable
         var bs = new List<EditorCurveBinding>(); var cs = new List<AnimationCurve>();
         for (int i = 0; i < muscles.Length; i++)
         {
-            if (before != null && Mathf.Abs(muscles[i] - before[i]) < .0005f) continue;
+            if (толькоИзменённые && before != null && Mathf.Abs(muscles[i] - before[i]) < .0005f) continue;
             var b = EditorCurveBinding.FloatCurve("", typeof(Animator), ГуманоидныеКости.ИмяКривойМышцы(i));
             var c = существующие.Contains(b) ? AnimationUtility.GetEditorCurve(Клип, b) : null;
             if (c == null || c.length == 0)
@@ -482,36 +502,158 @@ public sealed class РедактированиеКлипа : IDisposable
     }
 
     // Эти методы вызываются только по явной команде сохранения из окна.
-    public AnimationClip СохранитьКак(string path)
+    public AnimationClip СохранитьКак(string path) => СохранитьКак(path, null);
+
+    internal AnimationClip СохранитьКак(string path, Action послеИК)
     {
         if (string.IsNullOrEmpty(path) || !path.StartsWith("Assets/", StringComparison.Ordinal) ||
-            !path.EndsWith(".anim", StringComparison.OrdinalIgnoreCase) || AssetDatabase.LoadMainAssetAtPath(path) != null)
+            !path.EndsWith(".anim", StringComparison.OrdinalIgnoreCase) || path.Contains("\\") ||
+            path.Split('/').Any(s => s == "" || s == "." || s == "..") ||
+            AssetDatabase.LoadMainAssetAtPath(path) != null || File.Exists(RunityAssetVersion.Absolute(path)) ||
+            File.Exists(RunityAssetVersion.Absolute(path) + ".meta") || Directory.Exists(RunityAssetVersion.Absolute(path)))
             throw new ArgumentException("Выберите новый файл .anim в Assets.");
         var saved = Object.Instantiate(Клип);
         saved.hideFlags = HideFlags.None;
         saved.name = System.IO.Path.GetFileNameWithoutExtension(path);
-        AssetDatabase.CreateAsset(saved, path);
-        СохранитьИК(saved);
-        AssetDatabase.SaveAssetIfDirty(saved);
+        string guid = null, ownedVersion = null;
+        try
+        {
+            AssetDatabase.CreateAsset(saved, path);
+            if (AssetDatabase.GetAssetPath(saved) != path || AssetDatabase.LoadMainAssetAtPath(path) != saved)
+                throw new IOException("Unity не создала клип.");
+            guid = AssetDatabase.AssetPathToGUID(path);
+            ownedVersion = RunityAssetVersion.FileVersion(path);
+            if (string.IsNullOrEmpty(guid) || ownedVersion == null)
+                throw new IOException("Не удалось подтвердить версию нового клипа.");
+            СохранитьИК(saved);
+            послеИК?.Invoke();
+            // AddObjectToAsset не должен менять файл до явного сохранения.
+            if (RunityAssetVersion.FileVersion(path) != ownedVersion)
+                throw new IOException("Новый файл изменился во время сохранения.");
+            AssetDatabase.SaveAssetIfDirty(saved);
+            ownedVersion = RunityAssetVersion.FileVersion(path);
+        }
+        catch
+        {
+            if (!string.IsNullOrEmpty(guid) && AssetDatabase.AssetPathToGUID(path) == guid)
+            {
+                if (ownedVersion == null || RunityAssetVersion.FileVersion(path) != ownedVersion)
+                {
+                    foreach (var obj in AssetDatabase.LoadAllAssetsAtPath(path))
+                        if (obj != null) EditorUtility.ClearDirty(obj);
+                    if (File.Exists(RunityAssetVersion.Absolute(path)) && File.Exists(RunityAssetVersion.Absolute(path) + ".meta"))
+                        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+                    throw new IOException("Новый файл изменён извне и сохранён. Проверьте его содержимое.");
+                }
+                if (!AssetDatabase.DeleteAsset(path)) throw new IOException("Не удалось удалить незавершённый клип: " + path);
+            }
+            else if (saved != null && !EditorUtility.IsPersistent(saved)) Object.DestroyImmediate(saved);
+            throw;
+        }
         ОтметитьСохранённым(saved);
         return saved;
     }
 
-    public void СохранитьВИсходный()
+    public void СохранитьВИсходный() => СохранитьВИсходный(null);
+
+    internal void СохранитьВИсходный(Action послеИК)
     {
         if (!МожноЗаписатьВИсходный) throw new InvalidOperationException("Исходный клип доступен только для чтения.");
+        if (string.IsNullOrEmpty(ВерсияИсходника) || ВерсияАссета(Исходный) != ВерсияИсходника)
+            throw new IOException("Исходный клип или его цели IK изменены. Сохраните рабочую копию в новый файл.");
+        string path = AssetDatabase.GetAssetPath(Исходный);
+        string absolute = RunityAssetVersion.Absolute(path);
+        string originalVersion = RunityAssetVersion.FileVersion(path);
+        string ownedVersion = originalVersion;
+        byte[] file = File.ReadAllBytes(absolute);
+        var existing = AssetDatabase.LoadAllAssetsAtPath(path).OfType<НастройкиИКАнимации>().FirstOrDefault();
+        if (EditorUtility.IsDirty(Исходный) || existing != null && EditorUtility.IsDirty(existing) ||
+            ВерсияАссета(Исходный) != ВерсияИсходника || RunityAssetVersion.FileVersion(path) != originalVersion)
+            throw new IOException("Исходный клип имеет несохранённые или внешние изменения. Сохраните рабочую копию отдельно.");
+        НастройкиИКАнимации added = null;
+        var clipBackup = Копия(Исходный);
+        var ikBackup = existing != null ? Копия(existing) : null;
+        string ikName = existing != null ? existing.name : null;
+        HideFlags ikFlags = existing != null ? existing.hideFlags : HideFlags.None;
         string name = Исходный.name;
         HideFlags flags = Исходный.hideFlags;
-        Undo.RegisterCompleteObjectUndo(Исходный, "Сохранить анимацию");
-        EditorUtility.CopySerialized(Клип, Исходный);
-        Исходный.name = name; Исходный.hideFlags = flags;
-        EditorUtility.SetDirty(Исходный);
-        СохранитьИК(Исходный);
-        AssetDatabase.SaveAssetIfDirty(Исходный);
+        Undo.IncrementCurrentGroup();
+        int group = Undo.GetCurrentGroup();
+        try
+        {
+            Undo.RegisterCompleteObjectUndo(Исходный, "Сохранить анимацию");
+            EditorUtility.CopySerialized(Клип, Исходный);
+            Исходный.name = name; Исходный.hideFlags = flags;
+            EditorUtility.SetDirty(Исходный);
+            if (RunityAssetVersion.FileVersion(path) != ownedVersion)
+                throw new IOException("Исходный файл изменился во время сохранения.");
+            СохранитьИК(Исходный, obj => added = obj);
+            послеИК?.Invoke();
+            // До SaveAssetIfDirty любое изменение файла неизвестно, включая изменение при AddObjectToAsset.
+            if (RunityAssetVersion.FileVersion(path) != ownedVersion)
+                throw new IOException("Исходный файл изменился во время сохранения.");
+            AssetDatabase.SaveAssetIfDirty(Исходный);
+            ownedVersion = RunityAssetVersion.FileVersion(path);
+        }
+        catch (Exception failure)
+        {
+            try
+            {
+                // При неизвестной версии не трогаем файл и вложенные ассеты.
+                if (RunityAssetVersion.FileVersion(path) != ownedVersion)
+                {
+                    Undo.RevertAllDownToGroup(group);
+                    if (Исходный != null) EditorUtility.ClearDirty(Исходный);
+                    if (existing != null) EditorUtility.ClearDirty(existing);
+                    if (added != null) EditorUtility.ClearDirty(added);
+                    if (File.Exists(absolute) && File.Exists(absolute + ".meta"))
+                        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+                    throw new IOException("Внешняя версия файла сохранена. Проверьте клип и IK перед повторной записью.");
+                }
+                RunityAssetVersion.RestoreFile(path, ownedVersion, originalVersion, file);
+                Undo.RevertAllDownToGroup(group);
+                if (added != null)
+                {
+                    if (EditorUtility.IsPersistent(added) && AssetDatabase.GetAssetPath(added) == path)
+                    {
+                        AssetDatabase.RemoveObjectFromAsset(added);
+                        Object.DestroyImmediate(added, true);
+                    }
+                    else if (!EditorUtility.IsPersistent(added)) Object.DestroyImmediate(added);
+                }
+                if (RunityAssetVersion.FileVersion(path) != originalVersion)
+                    throw new IOException("Файл изменился при откате IK. Проверьте его содержимое.");
+                if (Исходный != null) EditorUtility.ClearDirty(Исходный);
+                if (existing != null) EditorUtility.ClearDirty(existing);
+                // Перечитываем исходный файл целиком, включая подассеты.
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+                Исходный = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+                if (Исходный == null) throw new IOException("Не удалось перечитать исходный клип.");
+                EditorUtility.CopySerialized(clipBackup, Исходный);
+                Исходный.name = name; Исходный.hideFlags = flags;
+                EditorUtility.ClearDirty(Исходный);
+                if (ikBackup != null)
+                {
+                    var restored = AssetDatabase.LoadAllAssetsAtPath(path).OfType<НастройкиИКАнимации>().FirstOrDefault();
+                    if (restored == null) throw new IOException("Не удалось восстановить исходные цели IK.");
+                    EditorUtility.CopySerialized(ikBackup, restored);
+                    restored.name = ikName; restored.hideFlags = ikFlags;
+                    EditorUtility.ClearDirty(restored);
+                }
+            }
+            catch (Exception rollback) { throw new AggregateException("Не удалось полностью откатить сохранение анимации. " + rollback.Message, failure, rollback); }
+            throw;
+        }
+        finally
+        {
+            if (clipBackup != null) Object.DestroyImmediate(clipBackup);
+            if (ikBackup != null) Object.DestroyImmediate(ikBackup);
+        }
+        Undo.CollapseUndoOperations(group);
         ОтметитьСохранённым(Исходный);
     }
 
-    void СохранитьИК(AnimationClip clip)
+    void СохранитьИК(AnimationClip clip, Action<НастройкиИКАнимации> создана = null)
     {
         string path = AssetDatabase.GetAssetPath(clip);
         var existing = AssetDatabase.LoadAllAssetsAtPath(path).OfType<НастройкиИКАнимации>().FirstOrDefault();
@@ -525,6 +667,7 @@ public sealed class РедактированиеКлипа : IDisposable
         else if (ИК.ключи.Count > 0)
         {
             var data = Object.Instantiate(ИК);
+            создана?.Invoke(data);
             data.name = "Runity IK"; data.hideFlags = HideFlags.HideInHierarchy;
             AssetDatabase.AddObjectToAsset(data, clip);
             EditorUtility.SetDirty(data);

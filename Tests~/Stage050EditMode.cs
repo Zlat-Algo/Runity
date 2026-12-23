@@ -91,6 +91,9 @@ public static class Stage050EditMode
             ("linker-signatures", Stage051Linker.Run),
             ("animator-sparse", AuditAnimatorRegressions.SparseMuscleCurve),
             ("animator-workspace", AuditAnimatorRegressions.WorkspaceCommands),
+            ("data-animation-safety", Stage055DataAnimation.Run),
+            ("image-safety", Stage056ImageAudit.Run),
+            ("event-search-safety", Stage058EventSearch.Run),
             ("event-guard", AuditEventsRegression.Guard),
             ("infrastructure-log-probe", LogProbe)
         })

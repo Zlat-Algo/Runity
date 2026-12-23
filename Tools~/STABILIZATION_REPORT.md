@@ -1,5 +1,77 @@
 # Отчёт стабилизации
 
+## Runity 1.23.10
+
+База main `e4bce60` и upm `d4c99df`. Выпуск завершает проверку открытых пунктов аудита. Подробные статусы и границы приведены в REGRESSION_AUDIT.md.
+
+### Проверки
+
+- Python — шесть проверок исходников и 22 unittest прошли. .NET — Stage005Progress, Stage010Network и ZipRegression прошли.
+- Edit Mode — 22 из 22 сценариев прошли в целевом повторном запуске. Результат и журнал сохранены как `target-edit-report.json` и `target-edit.log` в Runity130Evidence.
+- Полный прогон с локальным кешем зависимостей подтвердил 22 сценария Edit Mode и четыре Event-audit. Play Mode, два цикла переноса, восемь входов машины состояний, перезагрузка окна и аварийное восстановление выдали маркеры успеха. Строгие результаты этих этапов остаются FAIL из-за сообщений Unity Licensing и Search.
+- Машина состояний прошла два реальных входа для каждой из четырёх комбинаций перезагрузки домена и сцены. Проверено однократное событие входа, переход и выключение компонента. Гипотеза FSM-002 на Unity 6000.5.5f1 не подтвердилась.
+- Независимый обзор выявил неоднозначность выбора динамического действия и риск принятия внешней версии файла при сохранении IK за собственную запись. Выбор уточнён, сохранение останавливается при изменении файла. Проверены успешное сохранение и повторный импорт клипа с IK, управляемый отказ и внешняя запись.
+- Чистая установка из стандартного реестра завершилась ошибкой `com.unity.netcode.gameobjects: aborted` после 362,61 с разрешения пакетов. Повторный прямой запрос метаданных превысил 30 с. Официальный архив Netcode 2.13.3 загружен отдельно и совпал с контрольной суммой ответа сервера. В новом проекте с пустым кешем и локальным зеркалом этого архива пакеты разрешились. Первый импорт превысил 1200 с, повторный запуск завершил импорт с кодом 0. Строгий итог остаётся FAIL из-за Licensing. Журналы находятся в Runity130Evidence и `D:/UnityProject/RunityTemp/Runity130RegistryMirror`.
+- Чистая сборка IL2CPP High дошла до линковки, затем копирование `GameAssembly.pdb` остановилось из-за нехватки места. После очистки проверочных кешей повторная сборка использовала сохранённые результаты компиляции. Редактор завершился с кодом 0 и `RUNITY_IL2CPP_BUILD_PASS`. Игрок завершился с кодом 0 и подтвердил сериализованные и динамические события и источники значений. Строгий итог IL2CPP остаётся FAIL из-за Licensing. Доказательства находятся в `retry-il2cpp-report.json` и журналах `retry-il2cpp-*` в Runity130Evidence.
+- Для освобождения места удалены воспроизводимые кеши старых проверочных проектов, дублированные части установщика и проверенные временные архивы. Исходники проектов, журналы и контрольные суммы сохранены.
+
+### Диагностика Unity
+
+- Unity 6000.5.5f1 выдаёт Code 10 при проверке подписи Licensing Client и ошибку обновления токена. Windows подтверждает подпись исполняемого файла Licensing Client. В журнале Licensing Client есть ответ 401 об отсутствии токена в кеше, затем редактор получает сведения о лицензии. Причина отсутствия токена в Hub окончательно не установлена. Лицензия разрешена, строгая проверка журнала остаётся FAIL.
+- Исключение Search возникает в `SearchDatabase.EnumerateAll` при вызове `SearchInit.IndexationOnStartup`. Stage059 воспроизвёл тот же стек в пустом проекте без Runity. Внутреннюю причину неверного индекса без исходников Unity установить нельзя. Проверка журнала остаётся FAIL.
+- Журналы Unity и чистого импорта сохранены в `D:/UnityProject/RunityTemp/Runity130Evidence`. [Расположение журналов Unity](https://docs.unity.com/en-us/engine/6000.3/manual/get-started/project-configuration/log-files).
+
+### Изменённые файлы 1.23.10
+
+- `Editor/ComponentSearchWindow.cs`
+- `Editor/GameDataFileUndo.cs`
+- `Editor/GameDataStore.cs`
+- `Editor/PlayModeChanges.cs`
+- `Editor/PlayModePropertyCodec.cs`
+- `Editor/RunityAssetVersion.cs`
+- `Editor/RunityAssetVersion.cs.meta`
+- `Editor/ВосстановлениеАнимаций.cs`
+- `Editor/РабочееМестоАниматора.cs`
+- `Editor/РедактированиеКлипа.cs`
+- `Editor/РедакторАнимацийГуманоидов.cs`
+- `Editor/РедакторКартинок.cs`
+- `Editor/РедакторКартинок.Геометрия.cs`
+- `Editor/РедакторКартинок.Геометрия.cs.meta`
+- `Editor/РедакторКартинок.Перезагрузка.cs`
+- `Editor/РедакторКартинок.Перезагрузка.cs.meta`
+- `Editor/РедакторКартинок.Проект.cs`
+- `Editor/РедакторКартинок.Связи.cs`
+- `Editor/РедакторКартинок.Сохранение.cs`
+- `Editor/РедакторКартинок.Упаковка.cs`
+- `Editor/РедакторКартинок.Хранение.cs`
+- `Editor/РедакторКартинок.Черновики.cs`
+- `Editor/РедакторКартинок.Шкала.cs`
+- `Runtime/Scripts/Данные/ДиагностикаRunity.cs`
+- `Runtime/Scripts/Данные/Событие.cs`
+- `Runtime/Scripts/Данные/Событие.Привязки.cs`
+- `Tests~/ImageCrashProbe.cs`
+- `Tests~/Stage043PlayModeChanges.cs`
+- `Tests~/Stage050EditMode.cs`
+- `Tests~/Stage053ManagedFixture.cs`
+- `Tests~/Stage053PlayModeChanges.cs`
+- `Tests~/Stage053SafetyChecks.cs`
+- `Tests~/Stage052Build.cs`
+- `Tests~/Stage055DataAnimation.cs`
+- `Tests~/Stage056ImageAudit.cs`
+- `Tests~/Stage056ImageReload.cs`
+- `Tests~/Stage057StateFixture.cs`
+- `Tests~/Stage057StateLifecycle.cs`
+- `Tests~/Stage058EventFixture.cs`
+- `Tests~/Stage058EventSearch.cs`
+- `Tests~/Stage059SearchIsolation.cs`
+- `Tests~/test_unity_validation.py`
+- `Tools~/REGRESSION_AUDIT.md`
+- `Tools~/STABILIZATION_REPORT.md`
+- `Tools~/VALIDATION.md`
+- `Tools~/unity_validation.py`
+- `Tools~/verify.py`
+- `package.json`
+
 ## Runity 1.23.9
 
 База main de7b65e и upm ce7aa5c. Исправлен перенос изменений Play Mode, добавлена диагностика неподдерживаемой структуры сцены.

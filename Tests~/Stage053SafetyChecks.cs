@@ -129,6 +129,34 @@ public static class Stage053SafetyChecks
             "Побочное изменение OnValidate не было отменено.");
     }
 
+    static void OtherObjectsValidation(Stage053ManagedFixture fixture, Stage053ManagedFixture target)
+    {
+        var baseline = PlayModeChangeSession.CaptureBaseline();
+        fixture.trigger = 42;
+        var change = Field(baseline, fixture, "trigger");
+        fixture.trigger = 3;
+        string name = target.gameObject.name;
+        Stage053ManagedFixture.ValidationTarget = target;
+        Stage053ManagedFixture.ValidationHits = 0;
+        Stage053ManagedFixture.InjectValidation = true;
+        string result;
+        try
+        {
+            Undo.IncrementCurrentGroup();
+            result = PlayModeChangeSession.ApplyChanges(new[] { change });
+        }
+        finally
+        {
+            Stage053ManagedFixture.InjectValidation = false;
+            Stage053ManagedFixture.ValidationTarget = null;
+        }
+        Check(Stage053ManagedFixture.ValidationHits > 0 && !change.Applied && result.Contains("другой объект"),
+            "Изменение невыбранного объекта не обнаружено: " + result);
+        Check(fixture.trigger == 3 && fixture.untouched == 7 && target.untouched == 7 &&
+            target.gameObject.name == name && target.gameObject.activeSelf,
+            "Undo не восстановил изменения другого объекта сцены.");
+    }
+
     public static void Run()
     {
         Check(Application.isBatchMode && Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/"),
@@ -144,12 +172,16 @@ public static class Stage053SafetyChecks
             var shared = Make("Shared"); var validation = Make("Validation");
             shared.second = shared.first;
             Check(EditorSceneManager.SaveScene(scene, folder + "/Safety.unity"), "Не удалось сохранить сцену проверки.");
+            var validationTarget = Make("ValidationTarget");
+            Check(EditorSceneManager.SaveScene(scene), "Не удалось сохранить объект проверки.");
             Leaf(leaf); Replacement(replacement); Reorder(reorder); Shared(shared); Validation(validation);
+            OtherObjectsValidation(validation, validationTarget);
             Debug.Log("STAGE053 SAFETY PASS");
         }
         finally
         {
             Stage053ManagedFixture.InjectValidation = false;
+            Stage053ManagedFixture.ValidationTarget = null;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             if (AssetDatabase.GUIDToAssetPath(guid) == folder) AssetDatabase.DeleteAsset(folder);
         }

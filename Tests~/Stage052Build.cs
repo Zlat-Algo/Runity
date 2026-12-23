@@ -51,9 +51,11 @@ public static class Stage052Build
             if (!EditorSceneManager.SaveScene(scene, scenePath)) throw new Exception("Scene save failed.");
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(scenePath, true) };
             Directory.CreateDirectory(Path.GetDirectoryName(output));
+            bool retry = Environment.GetEnvironmentVariable("RUNITY_IL2CPP_INCREMENTAL") == "1";
+            if (retry) Debug.Log("RUNITY_IL2CPP_INCREMENTAL_RETRY");
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = new[] { scenePath }, locationPathName = output,
-                target = BuildTarget.StandaloneWindows64, options = BuildOptions.CleanBuildCache
+                target = BuildTarget.StandaloneWindows64, options = retry ? BuildOptions.None : BuildOptions.CleanBuildCache
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new Exception("IL2CPP build: " + report.summary.result + ", errors " + report.summary.totalErrors);

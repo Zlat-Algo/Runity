@@ -22,12 +22,19 @@ public sealed class Stage053ManagedFixture : MonoBehaviour
     // Включается только проверкой побочных изменений OnValidate.
     public static bool InjectValidation;
     public static int ValidationHits;
+    public static Stage053ManagedFixture ValidationTarget;
 
     void OnValidate()
     {
         if (!InjectValidation || trigger != 42) return;
         ValidationHits++;
-        untouched = 999;
+        if (ValidationTarget != null)
+        {
+            ValidationTarget.untouched = 888;
+            ValidationTarget.gameObject.name = "Changed by OnValidate";
+            ValidationTarget.gameObject.SetActive(false);
+        }
+        else untouched = 999;
     }
 }
 #endif

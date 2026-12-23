@@ -109,6 +109,28 @@ public static class Stage053PlayModeChanges
         b.visible = 3;
     }
 
+    static void EditedPermutation(Stage053Fixture f, Object scene, Object asset)
+    {
+        f.SetRows(scene, asset, false);
+        var baseline = PlayModeChangeSession.CaptureBaseline();
+        f.rows.Reverse();
+        // Ни один перемещённый элемент не совпадает с исходным снимком.
+        f.rows[0].name = "B edited"; f.rows[0].hidden = 112;
+        f.rows[1].name = "A edited"; f.rows[1].hidden = 111;
+        var fields = Fields(baseline, f, "rows");
+        Check(fields.Count == 1 && fields[0].PropertyPath == "rows" && string.IsNullOrEmpty(fields[0].Problem),
+            "Перестановка с правками должна предлагать только перенос списка целиком.");
+        f.SetRows(scene, asset, false);
+        Undo.IncrementCurrentGroup();
+        PlayModeChangeSession.ApplyChanges(fields);
+        Check(fields[0].Applied && f.rows[0].name == "B edited" && f.rows[0].hidden == 112 &&
+            f.rows[0].cells[0].reference == asset && f.rows[1].name == "A edited" &&
+            f.rows[1].hidden == 111 && f.rows[1].cells[0].reference == scene,
+            "Перенос перестановки с правками смешал элементы.");
+        Undo.FlushUndoRecordObjects(); Undo.PerformUndo();
+        RowsEqual(f, scene, asset, false);
+    }
+
     static void MissingReference(Stage053Fixture a, Stage053Fixture b, GameObject target)
     {
         a.visible = 3; b.sceneReference = null;
@@ -232,6 +254,7 @@ public static class Stage053PlayModeChanges
             Test("hidden-nested", () => HiddenAndNested(a, target, asset));
             Test("partial-conflict", () => PartialAndConflicts(a, b));
             Test("array-conflict", () => ArrayConflict(a, target, asset));
+            Test("edited-permutation", () => EditedPermutation(a, target, asset));
             var missing = new GameObject("Temporary reference");
             Check(EditorSceneManager.SaveScene(scene), "Не удалось сохранить ссылку.");
             Test("missing-reference", () => MissingReference(a, b, missing));

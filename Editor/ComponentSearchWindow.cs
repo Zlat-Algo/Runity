@@ -37,6 +37,7 @@ namespace Runity.ComponentSearch
         bool focusSearch;
         bool scrollToSelection;
         GUIStyle descriptionStyle;
+        Rect[] rowRects = Array.Empty<Rect>();
 
         [MenuItem("Runity/Редакторы/Поиск компонентов", false, 54)]
         [MenuItem("GameObject/Runity/Найти компонент…", false, 48)]
@@ -68,8 +69,12 @@ namespace Runity.ComponentSearch
         {
             results = ComponentSearch.Find(ComponentCatalog.Entries, query);
             selection.Reset(results.Count, !string.IsNullOrWhiteSpace(query));
+            rowRects = new Rect[results.Count];
             scroll = Vector2.zero;
         }
+
+        static bool RowHit(EventType type, int button, Rect row, Vector2 position) =>
+            type == EventType.MouseDown && button == 0 && row.Contains(position);
 
         public static GameObject[] SceneSelection() => Selection.gameObjects
             .Where(go => go != null && !EditorUtility.IsPersistent(go) && go.scene.IsValid() && go.scene.isLoaded)
@@ -219,8 +224,11 @@ namespace Runity.ComponentSearch
                     if (!string.IsNullOrEmpty(entry.Hint))
                         EditorGUILayout.LabelField(entry.Hint, EditorStyles.wordWrappedMiniLabel);
                 }
-                Rect row = GUILayoutUtility.GetLastRect();
-                if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && row.Contains(Event.current.mousePosition))
+                // GetLastRect is valid during Repaint. Mouse events use that same
+                // layout, in the scroll view's local coordinates.
+                if (Event.current.type == EventType.Repaint)
+                    rowRects[i] = GUILayoutUtility.GetLastRect();
+                if (RowHit(Event.current.type, Event.current.button, rowRects[i], Event.current.mousePosition))
                 {
                     selection.Select(i, results.Count);
                     Event.current.Use();
@@ -228,7 +236,7 @@ namespace Runity.ComponentSearch
                 }
                 if (scrollToSelection && i == selection.Index && Event.current.type == EventType.Repaint)
                 {
-                    GUI.ScrollTo(GUILayoutUtility.GetLastRect());
+                    GUI.ScrollTo(rowRects[i]);
                     scrollToSelection = false;
                 }
             }

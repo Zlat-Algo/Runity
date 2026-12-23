@@ -211,7 +211,7 @@ public partial class РедакторКартинок
                         var frame = кадрыПроекта[i];
                         var copy = new КадрАнимации(НовыйId(), frame.длительность);
                         copied.Add((ИсточникКадра(frame), copy));
-                        СоздатьЧерновик(copy);
+                        СоздатьЧерновик(copy, frame);
                         кадрыПроекта.Insert(i + 1, copy);
                         foreach (var s in слои) s.кадры.Insert(i + 1, (Color32[])s.кадры[i].Clone());
                     }

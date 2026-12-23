@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 import re
 import xml.etree.ElementTree as ET
 import unity_validation
@@ -59,6 +60,10 @@ def main():
         parser.error("Validation directory exists without its ownership marker")
     work.mkdir(exist_ok=True)
     marker.write_text("RunityValidation v1")
+    # Unity's licensing client can retain an open log handle after the editor exits.
+    # Each invocation gets fresh log paths without discarding earlier diagnostics.
+    logs = work / ("logs-" + uuid.uuid4().hex)
+    logs.mkdir()
     results = []
     unity_version = "unverified"
     upm_cache = None
@@ -136,16 +141,14 @@ def main():
         unity = next((p for p in candidates if p.is_file()), None)
     if args.skip_unity or not unity:
         reason = "disabled" if args.skip_unity else "Unity editor unavailable"
-        for name in ["upm-import", "edit-mode", "event-audit", "play-mode", "play-mode-lifecycle", *GRAPHICAL, "il2cpp"]:
+        for name in ["upm-import", "edit-mode", "event-audit", "play-mode", "play-mode-lifecycle",
+                     "state-lifecycle", "image-reload", "image-crash", *GRAPHICAL, "il2cpp"]:
             record(name, "SKIP", reason)
     else:
         registry = None
         try:
             upm_cache = unity_validation.isolated_upm_environment(env, work)
-            unity_validation.clear_outputs(work, [
-                "import-unity.log", "edit-unity.log", "play-unity.log",
-                "animator-window.log", "animator-docking.log", "event-audit-unity.log",
-                "il2cpp-build.log", "il2cpp-player.log", "unity-results.jsonl", "il2cpp-result.txt"])
+            unity_validation.clear_outputs(work, ["unity-results.jsonl", "il2cpp-result.txt"])
             package = work / "package"
             owner = work / ".runity-package"
             if package.exists():
@@ -198,23 +201,25 @@ def main():
             (project / "ProjectSettings/ProjectVersion.txt").write_text(
                 "m_EditorVersion: " + args.unity_version + "\n", encoding="utf-8")
             base = [unity, "-batchmode", "-nographics", "-projectPath", project]
-            imported = command("upm-import", base + ["-quit", "-logFile", work / "import-unity.log"],
-                               args.import_timeout, work / "import-unity.log", "Application.AssetDatabase Initial Refresh End",
+            imported = command("upm-import", base + ["-quit", "-logFile", logs / "import-unity.log"],
+                               args.import_timeout, logs / "import-unity.log", "Application.AssetDatabase Initial Refresh End",
                                continue_if_import_ready=True)
             unity_version, error = unity_validation.read_log(
-                work / "import-unity.log", "Application.AssetDatabase Initial Refresh End", args.unity_version)
+                logs / "import-unity.log", "Application.AssetDatabase Initial Refresh End", args.unity_version)
             unity_version = unity_version or "unverified"
             if not imported:
-                for name in ["edit-mode", "event-audit", "play-mode", "play-mode-lifecycle", *GRAPHICAL, "il2cpp"]:
+                for name in ["edit-mode", "event-audit", "play-mode", "play-mode-lifecycle",
+                             "state-lifecycle", "image-reload", "image-crash", *GRAPHICAL, "il2cpp"]:
                     record(name, "SKIP", "UPM import failed")
             else:
                 editor = project / "Assets/RunityValidation/Editor"
                 fixtures = editor.parent / "Fixtures"
                 editor.mkdir(parents=True, exist_ok=True)
                 fixtures.mkdir(parents=True, exist_ok=True)
-                for names, dest in [(EDIT + ["Stage044PlayMode", "Stage050EditMode", "Stage053PlayModeChanges", "Stage053PlayModeLifecycle", "Stage053SafetyChecks", "AuditAnimatorRegressions", "AuditEventsRegression"]
+                for names, dest in [(EDIT + ["Stage044PlayMode", "Stage050EditMode", "Stage053PlayModeChanges", "Stage053PlayModeLifecycle", "Stage053SafetyChecks", "AuditAnimatorRegressions", "AuditEventsRegression",
+                                              "Stage055DataAnimation", "Stage056ImageAudit", "Stage056ImageReload", "Stage057StateLifecycle", "Stage058EventSearch", "ImageCrashProbe"]
                                      + (["Stage045WindowChecks", "Stage045DockChecks"] if args.interactive_animator else []), editor),
-                                    (FIXTURES + ["Stage053Fixture", "Stage053ManagedFixture"] + (["Stage052Player"] if args.il2cpp else []), fixtures)]:
+                                    (FIXTURES + ["Stage053Fixture", "Stage053ManagedFixture", "Stage057StateFixture", "Stage058EventFixture"] + (["Stage052Player"] if args.il2cpp else []), fixtures)]:
                     for name in names:
                         shutil.copy2(TESTS / (name + ".cs"), dest / (name + ".cs"))
                 shutil.copytree(TESTS / "Stage051UserTypes", editor.parent / "Stage051UserTypes")
@@ -224,8 +229,8 @@ def main():
                 if result_file.exists():
                     result_file.unlink()
                 command("edit-mode", base + ["-executeMethod", "Stage050EditMode.Run",
-                        "-logFile", work / "edit-unity.log"], args.timeout,
-                        work / "edit-unity.log", allow_expected=True)
+                        "-logFile", logs / "edit-unity.log"], args.timeout,
+                        logs / "edit-unity.log", allow_expected=True)
                 rows, errors = unity_validation.read_scenarios(result_file)
                 for row in rows:
                     record(row["name"], row["status"], row.get("detail", ""))
@@ -235,30 +240,79 @@ def main():
                 unity_validation.clear_outputs(work, [audit_file.name])
                 env["RUNITY_RESULTS"] = str(audit_file)
                 command("event-audit", base + ["-executeMethod", "AuditEventsRegression.RunAudit",
-                        "-logFile", work / "event-audit-unity.log"], args.timeout,
-                        work / "event-audit-unity.log", "RUNITY_EVENT_AUDIT_COMPLETE")
+                        "-logFile", logs / "event-audit-unity.log"], args.timeout,
+                        logs / "event-audit-unity.log", "RUNITY_EVENT_AUDIT_COMPLETE")
                 env["RUNITY_RESULTS"] = str(result_file)
                 rows, errors = unity_validation.read_scenarios(audit_file, unity_validation.EXPECTED_EVENT_AUDIT)
                 for row in rows:
                     record(row["name"], row["status"], row.get("detail", ""))
                 for error in errors:
                     record("event-audit-results", "FAIL", error)
-                playlog = work / "play-unity.log"
+                playlog = logs / "play-unity.log"
                 if playlog.exists():
                     playlog.unlink()
                 command("play-mode", base + ["-executeMethod", "Stage044PlayMode.Run",
                         "-logFile", playlog], args.timeout, playlog, "STAGE044 PLAYMODE PASS")
-                lifecycle_log = work / "play-mode-lifecycle.log"
-                unity_validation.clear_outputs(work, [lifecycle_log.name])
+                lifecycle_log = logs / "play-mode-lifecycle.log"
+                unity_validation.clear_outputs(logs, [lifecycle_log.name])
                 command("play-mode-lifecycle", base + ["-executeMethod", "Stage053PlayModeLifecycle.Run",
                         "-logFile", lifecycle_log], args.timeout, lifecycle_log, "STAGE053 LIFECYCLE PASS")
+                for name, method, marker_text in [
+                    ("state-lifecycle", "Stage057StateLifecycle.Run", "STAGE057 STATE LIFECYCLE PASS"),
+                    ("image-reload", "Stage056ImageReload.Run", "STAGE056 IMAGE RELOAD PASS")
+                ]:
+                    log = logs / (name + ".log")
+                    unity_validation.clear_outputs(logs, [log.name])
+                    command(name, base + ["-executeMethod", method, "-logFile", log],
+                            args.timeout, log, marker_text)
+                crash_marker = project / ".runity-image-test-project"
+                if crash_marker.exists() and crash_marker.read_text(encoding="utf-8").strip() != "Runity128ImageProbe":
+                    raise OSError("Unowned image crash marker")
+                crash_marker.write_text("Runity128ImageProbe", encoding="utf-8")
+                env["RUNITY_IMAGE_CRASH_PROBE"] = "1"
+                try:
+                    crash_ok = True
+                    reached_all_points = True
+                    for method, point in [("Crash", "crash-point.txt"),
+                                          ("InterruptRecoveryBefore", "recovery-before.txt"),
+                                          ("InterruptRecoveryAfter", "recovery-after.txt")]:
+                        log = logs / ("image-" + method + ".log")
+                        unity_validation.clear_outputs(logs, [log.name])
+                        point_file = project / "Library/RunityImageCrashProbe" / point
+                        try:
+                            p = subprocess.run([str(x) for x in base + ["-executeMethod",
+                                "ImageCrashProbe." + method, "-logFile", log]], cwd=ROOT, env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=args.timeout)
+                            version, error = unity_validation.read_log(log, expected_version=args.unity_version)
+                            if p.returncode == 0 or not point_file.is_file() or error:
+                                record("image-" + method, "FAIL", error or "Expected crash point was not reached")
+                                crash_ok = False
+                            else:
+                                record("image-" + method, "PASS", "Expected process termination")
+                        except (OSError, subprocess.TimeoutExpired) as exc:
+                            record("image-" + method, "FAIL", exc)
+                            crash_ok = False
+                        if not point_file.is_file():
+                            reached_all_points = False
+                            break
+                    if reached_all_points:
+                        log = logs / "image-Verify.log"
+                        unity_validation.clear_outputs(logs, [log.name])
+                        recovered = command("image-recovery", base + ["-executeMethod", "ImageCrashProbe.Verify", "-quit",
+                            "-logFile", log], args.timeout, log, "RUNITY_IMAGE_CRASH_RECOVERY_PASSED")
+                        crash_ok = crash_ok and recovered
+                    record("image-crash", "PASS" if crash_ok else "FAIL",
+                           "Crash and interrupted recovery" if crash_ok else "See image crash logs")
+                finally:
+                    env.pop("RUNITY_IMAGE_CRASH_PROBE", None)
+                    crash_marker.unlink(missing_ok=True)
                 if args.interactive_animator:
                     graphical_base = [unity, "-projectPath", project]
                     for name, method, marker_text in [
                         ("animator-window", "Stage045WindowChecks.Run", "STAGE045_PASS"),
                         ("animator-docking", "Stage045DockChecks.Run", "STAGE045_DOCK_PASS"),
                     ]:
-                        log = work / (name + ".log")
+                        log = logs / (name + ".log")
                         command(name, graphical_base + ["-executeMethod", method, "-logFile", log],
                                 args.timeout, log, marker_text)
                 else:
@@ -287,16 +341,16 @@ def main():
                         env["RUNITY_PLAYER_RESULT"] = str(player_result)
                         # Build the complete installation, including the shipped resources.
                         built = command("il2cpp-build", base + ["-buildTarget", "Win64",
-                            "-executeMethod", "Stage052Build.Run", "-logFile", work / "il2cpp-build.log"], args.timeout,
-                            work / "il2cpp-build.log", "RUNITY_IL2CPP_BUILD_PASS", continue_if_build_ready=True)
+                            "-executeMethod", "Stage052Build.Run", "-logFile", logs / "il2cpp-build.log"], args.timeout,
+                            logs / "il2cpp-build.log", "RUNITY_IL2CPP_BUILD_PASS", continue_if_build_ready=True)
                         build_passed = results[-1]["status"] == "PASS"
                         if not built or not executable.is_file():
                             record("il2cpp", "FAIL", unity_validation.il2cpp_failure(
-                                work / "il2cpp-build.log") if not built else "Player executable missing")
+                                logs / "il2cpp-build.log") if not built else "Player executable missing")
                         else:
                             ran = command("il2cpp-player", [executable, "-batchmode", "-nographics",
-                                "-logFile", work / "il2cpp-player.log"], args.timeout,
-                                work / "il2cpp-player.log", "RUNITY_IL2CPP_PLAYER_PASS", player=True)
+                                "-logFile", logs / "il2cpp-player.log"], args.timeout,
+                                logs / "il2cpp-player.log", "RUNITY_IL2CPP_PLAYER_PASS", player=True)
                             passed = player_result.is_file() and player_result.read_text(
                                 encoding="utf-8").startswith("PASS:")
                             record("il2cpp", "PASS" if build_passed and ran and passed else "FAIL",
@@ -312,7 +366,7 @@ def main():
                 registry.server_close()
 
     report = {"unity": str(unity or "unavailable"), "unity_version": unity_version,
-              "requested_unity_version": args.unity_version, "platform": platform.platform(),
+              "requested_unity_version": args.unity_version, "platform": platform.platform(), "logs": str(logs),
               "dependency_mode": "offline cache overrides" if args.offline_lock else "registry",
               "project_cache": "reused" if args.reuse_library else "clean",
               "upm_global_cache": str(upm_cache) if upm_cache else "not used",

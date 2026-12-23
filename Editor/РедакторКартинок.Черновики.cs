@@ -19,6 +19,7 @@ public partial class РедакторКартинок
     {
         СброситьВерсииСохранения();
         черновикиКадров.Clear();
+        геометрияЧерновиков.Clear();
         целевойЧерновойАтлас = null;
         отпечатокЧерновогоАтласа = null;
         пикселейНаЕдиницуЧерновика = 100f;
@@ -99,9 +100,10 @@ public partial class РедакторКартинок
         }
     }
 
-    string СоздатьЧерновик(КадрАнимации frame)
+    string СоздатьЧерновик(КадрАнимации frame, КадрАнимации source = null)
     {
         string id = НовыйId();
+        ЗапомнитьГеометриюЧерновика(id, source ?? frame);
         черновикиКадров[frame.идентификатор] = id;
         frame.спрайт = null; frame.картинка = null;
         return id;
@@ -146,7 +148,7 @@ public partial class РедакторКартинок
             var source = кадрыПроекта[previous];
             var key = ИсточникКадра(source);
             var frame = new КадрАнимации(НовыйId(), source.длительность);
-            СоздатьЧерновик(frame);
+            СоздатьЧерновик(frame, source);
             кадрыПроекта.Insert(кадр, frame);
             foreach (var layer in слои) layer.кадры.Insert(кадр, (Color32[])layer.кадры[previous].Clone());
             СохранитьГраницыИсходныхКадров(key, кадр);

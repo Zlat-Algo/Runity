@@ -306,7 +306,7 @@ namespace Runity.PlayModeChanges.Editor
                     }
                     if (before.IsArray && after.IsArray)
                     {
-                        if (before.ArraySize == after.ArraySize && !PlayModePropertyCodec.HasMovedArrayElement(before, after)) continue;
+                        if (before.ArraySize == after.ArraySize && !PlayModePropertyCodec.RequiresWholeArrayTransfer(before, after)) continue;
                         blockedPaths.Add(before.Path);
                     }
                     if (!PlayModePropertyCodec.Equal(before, after))
@@ -332,6 +332,68 @@ namespace Runity.PlayModeChanges.Editor
             public List<PlayModeChange> Fields;
             public Dictionary<string, PlayModeValue> Before;
             public void Dispose() => Serialized?.Dispose();
+        }
+
+        // OnValidate может изменить другой компонент или GameObject, в том числе в другой сцене.
+        // Снимок ограничен загруженными сценами. Произвольные внешние эффекты Unity не откатывает.
+        sealed class SceneState
+        {
+            public readonly Dictionary<Object, string> Values = new();
+            public readonly Dictionary<Object, string> Names = new();
+        }
+
+        static SceneState CaptureSceneState()
+        {
+            var state = new SceneState();
+            void Add(Object obj, string context)
+            {
+                if (obj == null || (obj.hideFlags & HideFlags.DontSaveInEditor) != 0) return;
+                string json = EditorJsonUtility.ToJson(obj);
+                if (string.IsNullOrEmpty(json))
+                    throw new InvalidOperationException("Не удалось проверить состояние: " + obj.name);
+                state.Values[obj] = context + "\n" + json;
+                state.Names[obj] = obj.name + " (" + obj.GetType().Name + ")";
+            }
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (!scene.IsValid() || !scene.isLoaded || EditorSceneManager.IsPreviewScene(scene)) continue;
+                foreach (var root in scene.GetRootGameObjects())
+                foreach (var tr in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (tr == null || (tr.gameObject.hideFlags & HideFlags.DontSaveInEditor) != 0) continue;
+                    var go = tr.gameObject;
+                    string context = scene.handle + "|" + tr.GetSiblingIndex() + "|" +
+                        (tr.parent != null ? tr.parent.GetEntityId().ToString() : "root") + "|" + go.name + "|" + go.activeSelf;
+                    Add(go, context);
+                    foreach (var component in go.GetComponents<Component>()) Add(component, context);
+                }
+            }
+            return state;
+        }
+
+        static string SceneDifference(SceneState before, SceneState after, HashSet<Object> selected = null)
+        {
+            foreach (var pair in before.Values)
+            {
+                if (pair.Key == null || !after.Values.TryGetValue(pair.Key, out string value))
+                    return before.Names[pair.Key];
+                if ((selected == null || !selected.Contains(pair.Key)) && pair.Value != value)
+                    return before.Names[pair.Key];
+            }
+            foreach (var pair in after.Values)
+                if (!before.Values.ContainsKey(pair.Key)) return after.Names[pair.Key];
+            return null;
+        }
+
+        static void MarkLoadedScenesDirty()
+        {
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene.IsValid() && scene.isLoaded && !EditorSceneManager.IsPreviewScene(scene))
+                    EditorSceneManager.MarkSceneDirty(scene);
+            }
         }
 
         static void CheckCurrent(PendingComponent pending, SceneIndex index, bool modified)
@@ -381,6 +443,7 @@ namespace Runity.PlayModeChanges.Editor
             if (selected.Count == 0) return "Изменения не выбраны.";
             var pending = new List<PendingComponent>();
             int undoGroup = -1;
+            SceneState sceneBefore = null;
             try
             {
                 if (selected.Any(c => c.FormatVersion != FormatVersion || string.IsNullOrEmpty(c.Id) ||
@@ -413,10 +476,17 @@ namespace Runity.PlayModeChanges.Editor
                 }
 
                 // Запись начинается только после проверки всех компонентов и ссылок.
+                sceneBefore = CaptureSceneState();
+                var selectedObjects = new HashSet<Object>(pending.Select(p => (Object)p.Component));
                 Undo.IncrementCurrentGroup();
                 undoGroup = Undo.GetCurrentGroup();
                 Undo.SetCurrentGroupName("Сохранить изменения Play Mode");
                 Undo.RegisterCompleteObjectUndo(pending.Select(p => (Object)p.Component).ToArray(), "Сохранить изменения Play Mode");
+                // Записываем изменения остальных объектов сцены через сравнение Undo.
+                // Это помогает откатить обычные сериализованные изменения OnValidate.
+                var otherObjects = sceneBefore.Values.Keys.Where(o => !selectedObjects.Contains(o) &&
+                    (o.hideFlags & HideFlags.NotEditable) == 0).ToArray();
+                if (otherObjects.Length > 0) Undo.RecordObjects(otherObjects, "Сохранить изменения Play Mode");
                 foreach (var item in pending)
                 {
                     // OnValidate предыдущего компонента мог изменить следующий.
@@ -430,6 +500,9 @@ namespace Runity.PlayModeChanges.Editor
                     CheckCurrent(item, index, true);
                     CheckUnselected(item, index);
                 }
+                string difference = SceneDifference(sceneBefore, CaptureSceneState(), selectedObjects);
+                if (difference != null)
+                    throw new InvalidOperationException("При переносе изменился другой объект сцены: " + difference);
                 foreach (var item in pending) EditorSceneManager.MarkSceneDirty(item.Component.gameObject.scene);
                 Undo.FlushUndoRecordObjects();
                 Undo.CollapseUndoOperations(undoGroup);
@@ -447,6 +520,19 @@ namespace Runity.PlayModeChanges.Editor
                         Undo.RevertAllDownToGroup(undoGroup);
                     }
                     catch (Exception rollbackError) { rollback = " Не удалось завершить откат Undo: " + rollbackError.Message; }
+                    if (sceneBefore != null)
+                    {
+                        try
+                        {
+                            string remaining = SceneDifference(sceneBefore, CaptureSceneState());
+                            if (remaining != null)
+                            {
+                                MarkLoadedScenesDirty();
+                                rollback += " После Undo состояние сцены отличается: " + remaining + ". Проверьте сцену вручную.";
+                            }
+                        }
+                        catch (Exception checkError) { rollback += " Не удалось проверить откат сцены: " + checkError.Message; }
+                    }
                 }
                 return $"Применено: 0. Пропущено: {selected.Count}. " + e.Message + rollback;
             }
