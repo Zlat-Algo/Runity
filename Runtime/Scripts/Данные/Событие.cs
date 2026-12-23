@@ -612,6 +612,74 @@ internal class СобытияDrawer : PropertyDrawer
     // Один drawer рисует все События из списка (например, в Читере), поэтому у каждого свой ReorderableList
     private readonly Dictionary<string, ReorderableList> lists = new Dictionary<string, ReorderableList>();
 
+    static string ИмяСписка(SerializedProperty property, GUIContent label)
+    {
+        string имя = string.IsNullOrEmpty(label.text) ? "События" : label.text;
+        int число = property.FindPropertyRelative("события").arraySize;
+        return число == 0 && EditorGUIUtility.currentViewWidth >= 360 ? имя + " · нет действий" : имя + " (" + число + ")";
+    }
+
+    static float ВысотаЗаголовка(SerializedProperty property, GUIContent label)
+    {
+        float ширина = Mathf.Max(70, EditorGUIUtility.currentViewWidth - 95 - EditorGUI.indentLevel * 15 - property.depth * 2);
+        return Mathf.Max(EditorGUIUtility.singleLineHeight,
+            EditorStyles.wordWrappedLabel.CalcHeight(new GUIContent(ИмяСписка(property, label)), ширина)) + 4;
+    }
+
+    static void Добавить(SerializedProperty items)
+    {
+        int индекс = items.arraySize++;
+        SerializedProperty новый = items.GetArrayElementAtIndex(индекс);
+        СобытиеDrawer.ОчиститьДействие(новый);
+        новый.FindPropertyRelative("логика").managedReferenceValue = null;
+        новый.FindPropertyRelative("объект").objectReferenceValue = null;
+        новый.FindPropertyRelative("сДругим").boolValue = false;
+        новый.FindPropertyRelative("поИмени").boolValue = false;
+        новый.FindPropertyRelative("имяОбъекта").stringValue = "";
+        ПодписиЛогикиСобытия.Раскрыть(новый, true);
+    }
+
+    static void Заголовок(Rect rect, SerializedProperty property, GUIContent label, bool раскрыто)
+    {
+        SerializedProperty items = property.FindPropertyRelative("события");
+        string имя = ИмяСписка(property, label);
+        Rect кнопка = new(rect.xMax - 23, rect.y, 23, EditorGUIUtility.singleLineHeight);
+        rect.width -= 26;
+        if (items.arraySize == 0) EditorGUI.LabelField(rect, new GUIContent(имя, "Нет действий. Нажмите +, чтобы добавить действие."), EditorStyles.wordWrappedLabel);
+        else
+        {
+            Rect стрелка = new(rect.x, rect.y, 18, EditorGUIUtility.singleLineHeight);
+            bool новое = EditorGUI.Foldout(стрелка, раскрыто, GUIContent.none, true);
+            Rect текст = new(rect.x + 18, rect.y, rect.width - 18, rect.height);
+            EditorGUI.LabelField(текст, new GUIContent(имя, label.tooltip), EditorStyles.wordWrappedLabel);
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && текст.Contains(Event.current.mousePosition))
+            { новое = !раскрыто; Event.current.Use(); }
+            if (новое != раскрыто) ПодписиЛогикиСобытия.Раскрыть(property, новое);
+        }
+        if (GUI.Button(кнопка, new GUIContent("+", "Добавить действие"), EditorStyles.miniButton))
+        {
+            Добавить(items);
+            ПодписиЛогикиСобытия.Раскрыть(property, true);
+        }
+    }
+
+    static void Удалить(SerializedProperty items, int индекс)
+    {
+        var цель = items.serializedObject.targetObject;
+        string путь = items.propertyPath;
+        string снимок = ПодписиЛогикиСобытия.СводкаСобытия(items.GetArrayElementAtIndex(индекс));
+        EditorApplication.delayCall += () =>
+        {
+            if (цель == null) return;
+            using var данные = new SerializedObject(цель);
+            var список = данные.FindProperty(путь);
+            if (список == null || индекс >= список.arraySize
+                || ПодписиЛогикиСобытия.СводкаСобытия(список.GetArrayElementAtIndex(индекс)) != снимок) return;
+            список.DeleteArrayElementAtIndex(индекс);
+            данные.ApplyModifiedProperties();
+        };
+    }
+
     private ReorderableList Init(SerializedProperty property, GUIContent label)
     {
         // Вложенный список может сменить владельца после переключения ветвления или отмены.
@@ -626,31 +694,22 @@ internal class СобытияDrawer : PropertyDrawer
         }
         if (lists.TryGetValue(ключ, out ReorderableList существующий) &&
             существующий.serializedProperty.serializedObject == property.serializedObject)
+        {
+            существующий.headerHeight = ВысотаЗаголовка(property, label);
             return существующий;
+        }
 
         var items = property.FindPropertyRelative("события");
 
         ReorderableList list = new ReorderableList(
             property.serializedObject,
             items,
-            true, true, true, true
+            true, true, false, false
         );
 
         GUIContent заголовок = new GUIContent(label.text, label.tooltip);
-        list.drawHeaderCallback = rect => EditorGUI.LabelField(rect, заголовок);
-        list.onAddCallback = список =>
-        {
-            int индекс = items.arraySize;
-            items.arraySize++;
-            SerializedProperty новый = items.GetArrayElementAtIndex(индекс);
-            СобытиеDrawer.ОчиститьДействие(новый);
-            новый.FindPropertyRelative("логика").managedReferenceValue = null;
-            новый.FindPropertyRelative("объект").objectReferenceValue = null;
-            новый.FindPropertyRelative("сДругим").boolValue = false;
-            новый.FindPropertyRelative("поИмени").boolValue = false;
-            новый.FindPropertyRelative("имяОбъекта").stringValue = "";
-            список.index = индекс;
-        };
+        list.headerHeight = ВысотаЗаголовка(property, заголовок);
+        list.drawHeaderCallback = rect => Заголовок(rect, property, заголовок, true);
 
         list.elementHeightCallback = index =>
         {
@@ -667,6 +726,9 @@ internal class СобытияDrawer : PropertyDrawer
 
             rect.y += 2f;
             rect.height = EditorGUI.GetPropertyHeight(element, true);
+            Rect удалить = new(rect.xMax - 22, rect.y, 22, EditorGUIUtility.singleLineHeight);
+            rect.width -= 24;
+            if (GUI.Button(удалить, new GUIContent("×", "Удалить действие"), EditorStyles.miniButton)) Удалить(items, index);
 
             EditorGUI.PropertyField(
                 rect,
@@ -688,12 +750,17 @@ internal class СобытияDrawer : PropertyDrawer
             EditorGUI.HelpBox(position, "События редактируются по одному объекту. Выберите один объект.", MessageType.Info);
             return;
         }
-        Init(property, label).DoList(position);
+        SerializedProperty items = property.FindPropertyRelative("события");
+        bool раскрыто = ПодписиЛогикиСобытия.Раскрыто(property, true);
+        if (items.arraySize == 0 || !раскрыто) Заголовок(position, property, label, раскрыто);
+        else Init(property, label).DoList(position);
     }
 
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
     {
         if (property.serializedObject.isEditingMultipleObjects) return EditorGUIUtility.singleLineHeight * 2 + 6;
+        if (property.FindPropertyRelative("события").arraySize == 0 || !ПодписиЛогикиСобытия.Раскрыто(property, true))
+            return ВысотаЗаголовка(property, label);
         return Init(property, label).GetHeight();
     }
 }
@@ -703,6 +770,16 @@ internal class СобытияDrawer : PropertyDrawer
 internal class СобытиеDrawer : PropertyDrawer
 {
     const int максимумПараметров = 5;
+
+    static bool Раскрыто(SerializedProperty поле) => ПодписиЛогикиСобытия.Раскрыто(поле,
+        string.IsNullOrEmpty(поле.FindPropertyRelative("компонент").stringValue)
+        && string.IsNullOrEmpty(поле.FindPropertyRelative("сигнатура").stringValue));
+
+    static float ВысотаСводки(SerializedProperty поле, string текст)
+    {
+        float ширина = Mathf.Max(70, EditorGUIUtility.currentViewWidth - 110 - EditorGUI.indentLevel * 15 - поле.depth * 2);
+        return Mathf.Max(EditorGUIUtility.singleLineHeight, EditorStyles.wordWrappedLabel.CalcHeight(new GUIContent(текст), ширина));
+    }
 
     // Значения общих полей хранятся отдельно для каждой позиции аргумента.
     static void НарисоватьЗначение(Rect rect, SerializedProperty поле, Type тип, string подпись)
@@ -806,7 +883,16 @@ internal class СобытиеDrawer : PropertyDrawer
         for (Type тип = цель.GetType(); тип != null && подпись == null; тип = тип.BaseType)
         {
             FieldInfo найденное = тип.GetField(поле, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-            if (найденное != null) подпись = найденное.GetCustomAttribute<КтоКоснулсяAttribute>()?.подпись;
+            if (найденное == null) continue;
+            foreach (CustomAttributeData атрибут in CustomAttributeData.GetCustomAttributes(найденное))
+            {
+                if (!typeof(КтоКоснулсяAttribute).IsAssignableFrom(атрибут.AttributeType)) continue;
+                // Пользовательский наследник может выполнять код в конструкторе.
+                подпись = атрибут.AttributeType == typeof(КтоКоснулсяAttribute) && атрибут.ConstructorArguments.Count > 0
+                    ? атрибут.ConstructorArguments[0].Value as string : "Участник события";
+                подпись ??= "Участник события";
+                break;
+            }
         }
         подписиДругого[ключ] = подпись;
         return подпись;
@@ -897,6 +983,36 @@ internal class СобытиеDrawer : PropertyDrawer
         if (!динамическое)
             return событие.ПопробоватьНайти(событие.объект, false, out выбор, out _, варианты);
         return событие.НайтиВыборКаталога(варианты, out выбор);
+    }
+
+    // Используем только метаданные. Поиск объекта по имени откладывается до вызова события.
+    internal static bool НайтиДляСводки(SerializedProperty поле, out Событие.Вариант выбор, out string сообщение)
+    {
+        выбор = default;
+        сообщение = null;
+        Событие событие = Прочитать(поле);
+        if (string.IsNullOrEmpty(событие.компонент) && string.IsNullOrEmpty(событие.сигнатура)) return false;
+        if (!событие.сДругим && !событие.поИмени && событие.объект == null)
+        { сообщение = "Выберите объект"; return false; }
+        if (событие.поИмени && !событие.сДругим && string.IsNullOrEmpty(событие.имяОбъекта))
+        { сообщение = "Укажите имя объекта"; return false; }
+        var варианты = событие.сДругим || событие.поИмени ? Событие.ВариантыПоТипам() : Варианты(событие.объект);
+        bool найдено;
+        if (событие.сДругим || событие.поИмени) найдено = событие.НайтиВыборКаталога(варианты, out выбор);
+        else найдено = событие.ПопробоватьНайти(событие.объект, false, out выбор, out сообщение, варианты);
+        if (!найдено)
+        {
+            сообщение ??= событие.поИмени && !событие.сДругим ? "Проверьте действие объекта по имени" :
+                "Действие недоступно или неоднозначно. Проверьте объект и выберите действие заново";
+            return false;
+        }
+        var значения = Значения(выбор.член);
+        for (int i = 0; i < значения.Count; i++)
+        {
+            сообщение = ОшибкаАргумента(поле, i, значения[i].тип);
+            if (сообщение != null) return true;
+        }
+        return true;
     }
 
     static bool ТотЖеВариант(Событие.Вариант а, Событие.Вариант б, bool динамическое) =>
@@ -990,16 +1106,62 @@ internal class СобытиеDrawer : PropertyDrawer
             return !МожноПередатьОбъект(тип) ? "Тип аргумента не принимает объект события." :
                 ПодписьДругого(событие) == null ? "Это событие не передаёт участника." : null;
         SerializedProperty источник = привязка.FindPropertyRelative("источник");
+        string состояние = ИсточникЗначенияDrawer.ПроверитьПривязку(источник);
+        if (состояние != null) return состояние;
         bool другой = источник.FindPropertyRelative("_сДругим").boolValue;
         if (другой && ПодписьДругого(событие) == null) return "Это событие не передаёт участника.";
         if (!другой && (источник.FindPropertyRelative("_объект").objectReferenceValue == null
             || источник.FindPropertyRelative("_компонент").objectReferenceValue == null)) return "Выберите объект и его поле или свойство.";
         Type типИсточника = ИсточникЗначения.ТипИзПодписи(источник.FindPropertyRelative("_сигнатура").stringValue);
         if (типИсточника == null) return "Выберите доступное поле или свойство.";
-        return Событие.МожноПривязать(типИсточника, тип) ? null : "Значение источника не подходит для аргумента «" + тип.Name + "».";
+        return Событие.МожноПривязать(типИсточника, тип) ? null :
+            "Значение источника не подходит для аргумента типа «" + ПодписиЛогикиСобытия.НазваниеТипа(тип) + "».";
     }
 
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+    {
+        if (property.serializedObject.isEditingMultipleObjects)
+        {
+            EditorGUI.HelpBox(position, "Выберите один объект для редактирования события.", MessageType.Info);
+            return;
+        }
+        EditorGUI.BeginProperty(position, label, property);
+        float шаг = EditorGUIUtility.singleLineHeight + 2;
+        bool открыто = Раскрыто(property);
+        Rect строка = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+        bool новое = EditorGUI.Foldout(строка, открыто, new GUIContent("Событие", "Раскрыть настройки действия и условия"), true);
+        if (новое != открыто) ПодписиЛогикиСобытия.Раскрыть(property, новое);
+        else if (открыто)
+        {
+            ПодписиЛогикиСобытия.Раскрыть(property, true);
+            position.y += шаг;
+            position.height -= шаг;
+            float ширина = EditorGUIUtility.labelWidth;
+            try
+            {
+                if (EditorGUIUtility.currentViewWidth < 360) EditorGUIUtility.labelWidth = 82;
+                НарисоватьДетали(position, property, GUIContent.none);
+            }
+            finally { EditorGUIUtility.labelWidth = ширина; }
+        }
+        else
+        {
+            string текст = ПодписиЛогикиСобытия.СводкаСобытия(property);
+            строка = new Rect(position.x + 14, position.y + шаг, position.width - 14, ВысотаСводки(property, текст));
+            if (ПодписиЛогикиСобытия.ЕстьПредупреждение(property))
+            {
+                ПодписиЛогикиСобытия.ЗначокПредупреждения(строка);
+                строка.x += 18;
+                строка.width -= 18;
+            }
+            EditorGUI.LabelField(строка, new GUIContent(текст, текст), EditorStyles.wordWrappedLabel);
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && строка.Contains(Event.current.mousePosition))
+            { ПодписиЛогикиСобытия.Раскрыть(property, true); Event.current.Use(); }
+        }
+        EditorGUI.EndProperty();
+    }
+
+    void НарисоватьДетали(Rect position, SerializedProperty property, GUIContent label)
     {
         if (property.serializedObject.isEditingMultipleObjects)
         {
@@ -1038,8 +1200,8 @@ internal class СобытиеDrawer : PropertyDrawer
 
         string подписьДругого = ПодписьДругого(property);
         string[] кому = подписьДругого != null
-            ? new[] { "Указанному объекту", "Объекту по имени", подписьДругого }
-            : new[] { "Указанному объекту", "Объекту по имени" };
+            ? new[] { "Объект", "По имени", подписьДругого }
+            : new[] { "Объект", "По имени" };
         int было = подписьДругого != null && сДругимProp.boolValue ? 2 : поИмениProp.boolValue ? 1 : 0;
         int стало = EditorGUI.Popup(Строка(), new GUIContent("Кому", "Как найти объект для действия"), было, кому.Select(имя => new GUIContent(имя)).ToArray());
         if (стало != было)
@@ -1048,14 +1210,19 @@ internal class СобытиеDrawer : PropertyDrawer
             поИмениProp.boolValue = стало == 1;
             ОчиститьДействие(property);
         }
+        bool узко = EditorGUIUtility.currentViewWidth < 360;
+        if (узко) EditorGUI.LabelField(Строка(), стало == 1 ? "Имя объекта" : "Объект");
         if (стало == 2)
-            EditorGUI.LabelField(Строка(), "Объект", подписьДругого + " появится в игре");
+        {
+            if (узко) EditorGUI.LabelField(Строка(), подписьДругого + " появится в игре");
+            else EditorGUI.LabelField(Строка(), "Объект", подписьДругого + " появится в игре");
+        }
         else if (стало == 1)
-            имяProp.stringValue = EditorGUI.TextField(Строка(), new GUIContent("Имя объекта", "Точное имя активного объекта во время игры"), имяProp.stringValue);
+            имяProp.stringValue = EditorGUI.TextField(Строка(), узко ? GUIContent.none : new GUIContent("Имя объекта", "Точное имя активного объекта во время игры"), имяProp.stringValue);
         else
         {
             EditorGUI.BeginChangeCheck();
-            EditorGUI.PropertyField(Строка(), objProp, new GUIContent("Объект"));
+            EditorGUI.PropertyField(Строка(), objProp, узко ? GUIContent.none : new GUIContent("Объект"));
             if (EditorGUI.EndChangeCheck()) ОчиститьДействие(property);
         }
 
@@ -1071,12 +1238,14 @@ internal class СобытиеDrawer : PropertyDrawer
             ? найдено ? "Служебное действие" : "Действие недоступно или неоднозначно"
             : "— Нет действия —";
         GUIContent[] названия = new[] { new GUIContent(первый) }.Concat(варианты.Select(Пункт)).ToArray();
+        if (узко) EditorGUI.LabelField(Строка(), "Действие");
         Rect строкаДействия = Строка();
         Rect кнопка = new Rect(строкаДействия.xMax - 23, строкаДействия.y, 23, строкаДействия.height);
         if (естьДействие) строкаДействия.width -= 25;
         EditorGUI.BeginDisabledGroup(все == null);
         EditorGUI.BeginChangeCheck();
-        int новый = EditorGUI.Popup(строкаДействия, new GUIContent(режимЛогики != 0 ? "Действие, если верно" : "Действие"), индекс + 1, названия);
+        int новый = EditorGUI.Popup(строкаДействия, узко ? GUIContent.none : new GUIContent(режимЛогики != 0 ? "Действие, если верно" : "Действие",
+            режимЛогики != 0 ? "Выполняется при выполненном условии" : "Действие для выбранного объекта"), индекс + 1, названия);
         if (EditorGUI.EndChangeCheck())
         {
             if (новый == 0) ОчиститьДействие(property);
@@ -1115,7 +1284,8 @@ internal class СобытиеDrawer : PropertyDrawer
                 {
                     Rect предупреждение = Строка();
                     предупреждение.height = высота * 2;
-                    EditorGUI.HelpBox(предупреждение, ошибкаАргумента, MessageType.Warning);
+                    EditorGUI.HelpBox(предупреждение, ошибкаАргумента,
+                        ошибкаАргумента.StartsWith("Выберите", StringComparison.Ordinal) ? MessageType.Info : MessageType.Warning);
                     добавочнаяВысота += высота;
                 }
             }
@@ -1131,12 +1301,19 @@ internal class СобытиеDrawer : PropertyDrawer
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
     {
         if (property.serializedObject.isEditingMultipleObjects) return EditorGUIUtility.singleLineHeight * 2 + 6;
+        float шаг = EditorGUIUtility.singleLineHeight + 2;
+        return шаг + (Раскрыто(property) ? ВысотаДеталей(property) : ВысотаСводки(property, ПодписиЛогикиСобытия.СводкаСобытия(property)) + 2);
+    }
+
+    float ВысотаДеталей(SerializedProperty property)
+    {
+        if (property.serializedObject.isEditingMultipleObjects) return EditorGUIUtility.singleLineHeight * 2 + 6;
         Событие событие = Прочитать(property);
         List<Событие.Вариант> варианты = ПолучитьВарианты(событие);
         Событие.Вариант выбор = default;
         bool найдено = варианты != null && НайтиВыбор(событие, варианты, out выбор);
         int аргументы = найдено ? Значения(выбор.член).Count : 0;
-        float высота = (EditorGUIUtility.singleLineHeight + 2f) * (4 + аргументы);
+        float высота = (EditorGUIUtility.singleLineHeight + 2f) * (4 + аргументы + (EditorGUIUtility.currentViewWidth < 360 ? 2 : 0));
         if (!найдено && (!string.IsNullOrEmpty(событие.компонент) || !string.IsNullOrEmpty(событие.сигнатура)))
             высота += 2 * (EditorGUIUtility.singleLineHeight + 2f);
         if (найдено)

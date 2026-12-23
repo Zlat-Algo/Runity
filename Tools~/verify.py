@@ -217,9 +217,9 @@ def main():
                 editor.mkdir(parents=True, exist_ok=True)
                 fixtures.mkdir(parents=True, exist_ok=True)
                 for names, dest in [(EDIT + ["Stage044PlayMode", "Stage050EditMode", "Stage053PlayModeChanges", "Stage053PlayModeLifecycle", "Stage053SafetyChecks", "AuditAnimatorRegressions", "AuditEventsRegression",
-                                              "Stage055DataAnimation", "Stage056ImageAudit", "Stage056ImageReload", "Stage057StateLifecycle", "Stage058EventSearch", "ImageCrashProbe"]
+                                              "Stage055DataAnimation", "Stage056ImageAudit", "Stage056ImageReload", "Stage057StateLifecycle", "Stage058EventSearch", "Stage060LogicPresentation", "ImageCrashProbe"]
                                      + (["Stage045WindowChecks", "Stage045DockChecks"] if args.interactive_animator else []), editor),
-                                    (FIXTURES + ["Stage053Fixture", "Stage053ManagedFixture", "Stage057StateFixture", "Stage058EventFixture"] + (["Stage052Player"] if args.il2cpp else []), fixtures)]:
+                                    (FIXTURES + ["Stage053Fixture", "Stage053ManagedFixture", "Stage057StateFixture", "Stage058EventFixture", "Stage060Probe"] + (["Stage052Player"] if args.il2cpp else []), fixtures)]:
                     for name in names:
                         shutil.copy2(TESTS / (name + ".cs"), dest / (name + ".cs"))
                 shutil.copytree(TESTS / "Stage051UserTypes", editor.parent / "Stage051UserTypes")
@@ -248,6 +248,9 @@ def main():
                     record(row["name"], row["status"], row.get("detail", ""))
                 for error in errors:
                     record("event-audit-results", "FAIL", error)
+                presentation_log = logs / "logic-presentation.log"
+                command("logic-presentation", base + ["-executeMethod", "Stage060LogicPresentation.Run", "-quit",
+                        "-logFile", presentation_log], args.timeout, presentation_log, "RUNITY_STAGE060_PRESENTATION_PASS")
                 playlog = logs / "play-unity.log"
                 if playlog.exists():
                     playlog.unlink()

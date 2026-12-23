@@ -32,6 +32,65 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
     {
         if (property == null || глубина >= 16 || property.propertyType == SerializedPropertyType.ManagedReference
             && property.managedReferenceValue == null) return Шаг;
+        bool открыто = ПодписиЛогикиСобытия.Раскрыто(property, ТребуетНастройки(property));
+        if (открыто) return Шаг + ВысотаДеталей(property, глубина);
+        return Шаг + ВысотаСводки(property, глубина) + 2;
+    }
+
+    static bool ТребуетНастройки(SerializedProperty property)
+    {
+        if (property.propertyType == SerializedPropertyType.ManagedReference && property.managedReferenceValue == null) return true;
+        int вид = property.FindPropertyRelative("вид").enumValueIndex;
+        return вид == 0 ? ОшибкаСравнения(property) != null : ОшибкаГруппы(вид, property.FindPropertyRelative("условия")) != null;
+    }
+
+    static float ВысотаСводки(SerializedProperty property, int глубина)
+    {
+        float ширина = Mathf.Max(70, EditorGUIUtility.currentViewWidth - 110 - EditorGUI.indentLevel * 15 - property.depth * 2 - глубина * 12);
+        return Mathf.Max(EditorGUIUtility.singleLineHeight,
+            EditorStyles.wordWrappedLabel.CalcHeight(new GUIContent(ТекстСводки(property)), ширина));
+    }
+
+    static MessageType ТипСообщения(string сообщение) => сообщение.StartsWith("Выберите", StringComparison.Ordinal)
+        || сообщение.StartsWith("Добавьте", StringComparison.Ordinal) ? MessageType.Info : MessageType.Warning;
+
+    internal static string ТекстСводки(SerializedProperty property)
+    {
+        string текст = ПодписиЛогикиСобытия.Условие(property);
+        string ошибка = ОшибкаВложений(property, 0, new System.Collections.Generic.HashSet<long>());
+        return ошибка == null ? текст : текст + " · " + ошибка;
+    }
+
+    internal static bool ЕстьПредупреждение(SerializedProperty property) =>
+        ОшибкаВложений(property, 0, new System.Collections.Generic.HashSet<long>()) != null;
+
+    static string ОшибкаВложений(SerializedProperty property, int глубина, System.Collections.Generic.HashSet<long> путь)
+    {
+        if (property == null || property.propertyType == SerializedPropertyType.ManagedReference && property.managedReferenceValue == null) return null;
+        if (глубина >= 16) return "Слишком глубокое условие";
+        long id = property.propertyType == SerializedPropertyType.ManagedReference ? property.managedReferenceId : -1;
+        if (id >= 0 && !путь.Add(id)) return "Цикл условий";
+        try
+        {
+            int вид = property.FindPropertyRelative("вид").enumValueIndex;
+            string ошибка = вид == 0 ? ОшибкаСравнения(property) : ОшибкаГруппы(вид, property.FindPropertyRelative("условия"));
+            if (ошибка != null && ТипСообщения(ошибка) == MessageType.Warning) return ошибка;
+            if (вид == 0) return null;
+            var дети = property.FindPropertyRelative("условия");
+            for (int i = 0; i < дети.arraySize; i++)
+            {
+                string вложенная = ОшибкаВложений(дети.GetArrayElementAtIndex(i), глубина + 1, путь);
+                if (вложенная != null) return "Условие " + (i + 1) + " · " + вложенная;
+            }
+            return null;
+        }
+        finally { if (id >= 0) путь.Remove(id); }
+    }
+
+    static float ВысотаДеталей(SerializedProperty property, int глубина)
+    {
+        if (property == null || глубина >= 16 || property.propertyType == SerializedPropertyType.ManagedReference
+            && property.managedReferenceValue == null) return Шаг;
         int вид = property.FindPropertyRelative("вид").enumValueIndex;
         if (вид == 0)
         {
@@ -115,6 +174,12 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
         SerializedProperty правый = property.FindPropertyRelative("правый");
         if ((НуженУчастник(левый) || НуженУчастник(правый)) && !ИсточникЗначенияDrawer.ЕстьУчастник(property))
             return "Это событие может не передавать участника. Проверьте, как оно вызывается.";
+        foreach (var операнд in new[] { левый, правый })
+        {
+            if (операнд.FindPropertyRelative("вид").enumValueIndex != (int)ВидОперандаУсловия.Источник) continue;
+            string сообщение = ИсточникЗначенияDrawer.ПроверитьПривязку(операнд.FindPropertyRelative("источник"));
+            if (сообщение != null) return сообщение;
+        }
         Type а = НормальныйТип(ТипОперанда(левый));
         Type б = НормальныйТип(ТипОперанда(правый));
         bool левоеПеречисление = левый.FindPropertyRelative("вид").enumValueIndex == (int)ВидОперандаУсловия.Перечисление;
@@ -156,6 +221,48 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
 
     static void Рисовать(Rect position, SerializedProperty property, GUIContent label, int глубина, Action удалить)
     {
+        if (property == null || глубина >= 16 || property.propertyType == SerializedPropertyType.ManagedReference
+            && property.managedReferenceValue == null)
+        {
+            РисоватьДетали(position, property, label, глубина, удалить);
+            return;
+        }
+        bool открыто = ПодписиЛогикиСобытия.Раскрыто(property, ТребуетНастройки(property));
+        Rect строка = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+        if (удалить != null)
+        {
+            Rect кнопка = new(строка.xMax - 23, строка.y, 23, строка.height);
+            строка.width -= 25;
+            if (GUI.Button(кнопка, new GUIContent("×", "Удалить условие"), EditorStyles.miniButton)) { удалить(); return; }
+        }
+        string имя = string.IsNullOrEmpty(label.text) ? "Условие" : label.text;
+        bool новое = EditorGUI.Foldout(строка, открыто, new GUIContent(имя, "Раскрыть настройки условия"), true);
+        if (новое != открыто) { ПодписиЛогикиСобытия.Раскрыть(property, новое); return; }
+        if (открыто)
+        {
+            ПодписиЛогикиСобытия.Раскрыть(property, true);
+            position.y += Шаг;
+            position.height -= Шаг;
+            РисоватьДетали(position, property, new GUIContent("Вид условия"), глубина, null);
+        }
+        else
+        {
+            string текст = ТекстСводки(property);
+            строка = new Rect(position.x + 14, position.y + Шаг, position.width - 14, ВысотаСводки(property, глубина));
+            if (ЕстьПредупреждение(property))
+            {
+                ПодписиЛогикиСобытия.ЗначокПредупреждения(строка);
+                строка.x += 18;
+                строка.width -= 18;
+            }
+            EditorGUI.LabelField(строка, new GUIContent(текст, текст), EditorStyles.wordWrappedLabel);
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && строка.Contains(Event.current.mousePosition))
+            { ПодписиЛогикиСобытия.Раскрыть(property, true); Event.current.Use(); }
+        }
+    }
+
+    static void РисоватьДетали(Rect position, SerializedProperty property, GUIContent label, int глубина, Action удалить)
+    {
         float y = position.y;
         Rect Строка(float высота = 0)
         {
@@ -195,7 +302,7 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
             операция.enumValueIndex = EditorGUI.Popup(Строка(), new GUIContent("Проверка"), операция.enumValueIndex, операции);
             РисоватьОперанд(Строка(), Строка, property.FindPropertyRelative("правый"), "Справа", ТипОперанда(property.FindPropertyRelative("левый")));
             string ошибка = ОшибкаСравнения(property);
-            if (ошибка != null) EditorGUI.HelpBox(Строка(2 * Шаг - 2), ошибка, MessageType.Warning);
+            if (ошибка != null) EditorGUI.HelpBox(Строка(2 * Шаг - 2), ошибка, ТипСообщения(ошибка));
             return;
         }
         for (int i = 0; i < дети.arraySize; i++)
@@ -212,7 +319,7 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
         using (new EditorGUI.DisabledScope(вид.enumValueIndex == (int)ВидУсловияСобытия.Не && дети.arraySize >= 1))
             if (GUI.Button(Строка(), "Добавить условие")) Добавить(дети);
         string ошибкаГруппы = ОшибкаГруппы(вид.enumValueIndex, дети);
-        if (ошибкаГруппы != null) EditorGUI.HelpBox(Строка(2 * Шаг - 2), ошибкаГруппы, MessageType.Warning);
+        if (ошибкаГруппы != null) EditorGUI.HelpBox(Строка(2 * Шаг - 2), ошибкаГруппы, ТипСообщения(ошибкаГруппы));
     }
 
     static void РисоватьОперанд(Rect первая, Func<float, Rect> строка, SerializedProperty операнд, string сторона, Type другойТип)
