@@ -32,7 +32,7 @@ public partial class РедакторКартинок
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path) || !File.Exists(path + ".meta"))
             throw new IOException("PNG или его метаданные не найдены.");
-        return Отпечаток(File.ReadAllBytes(path)) + ":" + Отпечаток(File.ReadAllBytes(path + ".meta"));
+        return RunityImageFileTransaction.HashFile(path) + ":" + RunityImageFileTransaction.HashFile(path + ".meta");
     }
 
     static ISpriteEditorDataProvider ДанныеСрезов(TextureImporter importer)
@@ -231,8 +231,8 @@ public partial class РедакторКартинок
         var check = ПрочитатьPNG(png, out int width, out int height);
         if (width != plan.ширина || height != plan.высота || !check.SequenceEqual(plan.пиксели))
             throw new IOException("Не удалось проверить пиксели атласа.");
-        File.WriteAllBytes(plan.путь, png);
-        AssetDatabase.ImportAsset(plan.путь, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+        ЗаписатьФайлТранзакции(plan.путь, png);
+        ВыполнитьЗаписьТранзакции(plan.путь, () => AssetDatabase.ImportAsset(plan.путь, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate));
         var importer = AssetImporter.GetAtPath(plan.путь) as TextureImporter;
         if (importer == null) throw new IOException("Не удалось импортировать атлас.");
         if (!plan.существующий)
@@ -243,12 +243,12 @@ public partial class РедакторКартинок
             if (plan.режим != РежимРедактораИзображений.Цвет) importer.sRGBTexture = false;
         }
         importer.maxTextureSize = Mathf.Max(importer.maxTextureSize, Mathf.NextPowerOfTwo(Mathf.Max(width, height)));
-        importer.SaveAndReimport();
+        ВыполнитьЗаписьТранзакции(plan.путь, () => importer.SaveAndReimport());
         importer = (TextureImporter)AssetImporter.GetAtPath(plan.путь);
         var provider = ДанныеСрезов(importer);
         provider.SetSpriteRects(plan.срезы.ToArray());
         provider.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs(plan.имена);
-        provider.Apply(); importer.SaveAndReimport();
+        ВыполнитьЗаписьТранзакции(plan.путь, () => { provider.Apply(); importer.SaveAndReimport(); });
         var sprites = AssetDatabase.LoadAllAssetsAtPath(plan.путь).OfType<Sprite>().ToList();
         foreach (var old in plan.прежниеID)
         {

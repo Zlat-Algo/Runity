@@ -100,16 +100,20 @@ public static class НарезкаАтласа
         импортёр.SaveAndReimport();
     }
 
-    public static void Импортировать(string путь, IReadOnlyList<(string имя, Rect область)> кадры, int ширина, int высота)
+    public static void Импортировать(string путь, IReadOnlyList<(string имя, Rect область)> кадры, int ширина, int высота) =>
+        Импортировать(путь, кадры, ширина, высота, null);
+
+    internal static void Импортировать(string путь, IReadOnlyList<(string имя, Rect область)> кадры, int ширина, int высота, Action<Action> запись)
     {
+        запись ??= действие => действие();
         if (кадры == null || кадры.Count == 0) throw new ArgumentException("Нет областей для нарезки.");
-        AssetDatabase.ImportAsset(путь, ImportAssetOptions.ForceSynchronousImport);
+        запись(() => AssetDatabase.ImportAsset(путь, ImportAssetOptions.ForceSynchronousImport));
         var импортёр = AssetImporter.GetAtPath(путь) as TextureImporter;
         if (импортёр == null) throw new InvalidOperationException("Unity не создала импортёр картинки.");
         импортёр.textureType = TextureImporterType.Sprite;
         импортёр.spriteImportMode = SpriteImportMode.Multiple;
         импортёр.maxTextureSize = Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.Max(ширина, высота)), 32, 8192);
-        импортёр.SaveAndReimport();
+        запись(() => импортёр.SaveAndReimport());
         импортёр = (TextureImporter)AssetImporter.GetAtPath(путь);
         var фабрика = new SpriteDataProviderFactories();
         фабрика.Init();
@@ -125,7 +129,6 @@ public static class НарезкаАтласа
         данные.SetSpriteRects(спрайты);
         var имена = данные.GetDataProvider<ISpriteNameFileIdDataProvider>();
         имена.SetNameFileIdPairs(спрайты.Select(с => new SpriteNameFileIdPair(с.name, с.spriteID)).ToList());
-        данные.Apply();
-        импортёр.SaveAndReimport();
+        запись(() => { данные.Apply(); импортёр.SaveAndReimport(); });
     }
 }

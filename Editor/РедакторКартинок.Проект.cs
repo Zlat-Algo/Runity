@@ -462,14 +462,18 @@ public partial class РедакторКартинок
         { EditorUtility.DisplayDialog("Экспорт", "Выберите новое имя.", "Закрыть"); return; }
         try
         {
-            File.WriteAllBytes(куда, КодироватьPNG(ш, в, ПикселиДляЭкспорта(КадрДляПросмотра)));
-            AssetDatabase.ImportAsset(куда, ImportAssetOptions.ForceSynchronousImport);
-            if (режимКартинки != РежимРедактораИзображений.Цвет && AssetImporter.GetAtPath(куда) is TextureImporter importer)
+            byte[] png = КодироватьPNG(ш, в, ПикселиДляЭкспорта(КадрДляПросмотра));
+            ТранзакцияАссетов(Array.Empty<string>(), new[] { куда }, () =>
             {
-                if (режимКартинки == РежимРедактораИзображений.Нормали) importer.textureType = TextureImporterType.NormalMap;
-                importer.sRGBTexture = false;
-                importer.SaveAndReimport();
-            }
+                ЗаписатьФайлТранзакции(куда, png);
+                ВыполнитьЗаписьТранзакции(куда, () => AssetDatabase.ImportAsset(куда, ImportAssetOptions.ForceSynchronousImport));
+                if (режимКартинки != РежимРедактораИзображений.Цвет && AssetImporter.GetAtPath(куда) is TextureImporter importer)
+                {
+                    if (режимКартинки == РежимРедактораИзображений.Нормали) importer.textureType = TextureImporterType.NormalMap;
+                    importer.sRGBTexture = false;
+                    ВыполнитьЗаписьТранзакции(куда, () => importer.SaveAndReimport());
+                }
+            });
         }
         catch (Exception e) { Debug.LogException(e); EditorUtility.DisplayDialog("Экспорт", e.Message, "Закрыть"); }
     }

@@ -51,6 +51,7 @@ public partial class РедакторКартинок
                 {
                     ТранзакцияАссетов(new[] { AssetDatabase.GetAssetPath(texture) }, Array.Empty<string>(), () =>
                     {
+                        ПроверитьВерсииСохранения();
                         if (областьАссета.width != ш || областьАссета.height != в)
                             hash = ЗаписатьИзменённыйРазмер(texture, record, отпечатокФайла);
                         else hash = ЗаписатьОбласти(texture, new List<Запись> { record }, отпечатокФайла);
@@ -128,6 +129,7 @@ public partial class РедакторКартинок
         {
             ТранзакцияАссетов(paths, created, () =>
             {
+                ПроверитьВерсииСохранения(original);
                 var drafts = ПрименитьУпаковку(plan);
                 if (plan != null)
                 {
@@ -162,8 +164,9 @@ public partial class РедакторКартинок
                 }
                 result.кадровВСекунду = частотаПроекта; result.повторять = повторятьКадры;
                 if (migrate) result.данныеРедактирования = null;
-                if (create) AssetDatabase.CreateAsset(result, animationPath);
-                EditorUtility.SetDirty(result); AssetDatabase.SaveAssetIfDirty(result);
+                if (create) ВыполнитьЗаписьТранзакции(animationPath, () => AssetDatabase.CreateAsset(result, animationPath), asset: true, meta: true);
+                EditorUtility.SetDirty(result);
+                ВыполнитьЗаписьТранзакции(animationPath, () => AssetDatabase.SaveAssetIfDirty(result), asset: true, meta: false);
                 ОтметитьСохранение("после-анимации");
             });
         }
@@ -189,6 +192,7 @@ public partial class РедакторКартинок
         {
             ТранзакцияАссетов(Array.Empty<string>(), new[] { png, asset }, () =>
             {
+                ПроверитьВерсииСохранения();
                 ЗаписатьИзображение(png, true); ОтметитьСохранение("после-атласа");
                 var sprites = AssetDatabase.LoadAllAssetsAtPath(png).OfType<Sprite>().ToDictionary(s => s.name);
                 animation = ScriptableObject.CreateInstance<КадроваяАнимация>();
@@ -196,7 +200,8 @@ public partial class РедакторКартинок
                 for (int i = 0; i < кадрыПроекта.Count; i++)
                     animation.кадры.Add(new КадрАнимации(кадрыПроекта[i].идентификатор, кадрыПроекта[i].длительность, sprites[$"Кадр_{i + 1:D3}"]));
                 animation.кадровВСекунду = частотаПроекта; animation.повторять = повторятьКадры;
-                AssetDatabase.CreateAsset(animation, asset); AssetDatabase.SaveAssetIfDirty(animation);
+                ВыполнитьЗаписьТранзакции(asset, () => AssetDatabase.CreateAsset(animation, asset), asset: true, meta: true);
+                ВыполнитьЗаписьТранзакции(asset, () => AssetDatabase.SaveAssetIfDirty(animation), asset: true, meta: false);
                 ОтметитьСохранение("после-анимации");
             });
         }
@@ -234,35 +239,26 @@ public partial class РедакторКартинок
         byte[] png = ДанныеPNG.Записать(КодироватьPNG(width, height, canvas), Упаковать(records));
         var check = ПрочитатьPNG(png, out int cw, out int ch);
         if (cw != width || ch != height || !check.SequenceEqual(canvas)) throw new IOException("Не удалось проверить PNG.");
-        try
+        ЗаписатьФайлТранзакции(destination, png);
+        ВыполнитьЗаписьТранзакции(destination, () => AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport));
+        var importer = (TextureImporter)AssetImporter.GetAtPath(destination);
+        if (count > 1)
         {
-            File.WriteAllBytes(destination, png);
-            AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(destination);
-            if (count > 1)
-            {
-                var cuts = Enumerable.Range(0, count).Select(k => ($"Кадр_{k + 1:D3}", new Rect(k * ш, 0, ш, в))).ToList();
-                НарезкаАтласа.Импортировать(destination, cuts, width, height);
-                if (режимКартинки != РежимРедактораИзображений.Цвет)
-                { importer = (TextureImporter)AssetImporter.GetAtPath(destination); importer.sRGBTexture = false; importer.SaveAndReimport(); }
-            }
-            else
-            {
-                importer.textureType = режимКартинки == РежимРедактораИзображений.Нормали
-                    ? TextureImporterType.NormalMap : TextureImporterType.Sprite;
-                if (importer.textureType == TextureImporterType.Sprite) importer.spriteImportMode = SpriteImportMode.Single;
-                importer.maxTextureSize = Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.Max(width, height)), 32, 8192);
-                if (режимКартинки != РежимРедактораИзображений.Цвет) importer.sRGBTexture = false;
-                importer.SaveAndReimport();
-            }
-            if (AssetDatabase.LoadAssetAtPath<Texture2D>(destination) == null) throw new IOException("Unity не импортировала PNG.");
+            var cuts = Enumerable.Range(0, count).Select(k => ($"Кадр_{k + 1:D3}", new Rect(k * ш, 0, ш, в))).ToList();
+            НарезкаАтласа.Импортировать(destination, cuts, width, height, a => ВыполнитьЗаписьТранзакции(destination, a));
+            if (режимКартинки != РежимРедактораИзображений.Цвет)
+            { importer = (TextureImporter)AssetImporter.GetAtPath(destination); importer.sRGBTexture = false; ВыполнитьЗаписьТранзакции(destination, () => importer.SaveAndReimport()); }
         }
-        catch
+        else
         {
-            if (AssetDatabase.LoadMainAssetAtPath(destination) != null) AssetDatabase.DeleteAsset(destination);
-            else if (File.Exists(destination)) File.Delete(destination);
-            throw;
+            importer.textureType = режимКартинки == РежимРедактораИзображений.Нормали
+                ? TextureImporterType.NormalMap : TextureImporterType.Sprite;
+            if (importer.textureType == TextureImporterType.Sprite) importer.spriteImportMode = SpriteImportMode.Single;
+            importer.maxTextureSize = Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.Max(width, height)), 32, 8192);
+            if (режимКартинки != РежимРедактораИзображений.Цвет) importer.sRGBTexture = false;
+            ВыполнитьЗаписьТранзакции(destination, () => importer.SaveAndReimport());
         }
+        if (AssetDatabase.LoadAssetAtPath<Texture2D>(destination) == null) throw new IOException("Unity не импортировала PNG.");
         областьАссета = new RectInt(0, 0, width, height);
         полосаАссета = false; выбранСпрайт = false; отпечатокФайла = Отпечаток(png);
     }
@@ -299,10 +295,14 @@ public partial class РедакторКартинок
         }
         if (!EditorUtility.DisplayDialog("Импорт данных",
             "Отключить sRGB для этой текстуры? В режиме нормалей Unity также изменит тип импорта.", "Настроить", "Отмена")) return;
-        Undo.RecordObject(importer, "Настроить импорт данных");
-        if (режимКартинки == РежимРедактораИзображений.Нормали) importer.textureType = TextureImporterType.NormalMap;
-        importer.sRGBTexture = false;
-        importer.SaveAndReimport();
+        string source = путь;
+        ТранзакцияАссетов(new[] { source }, () => ВыполнитьЗаписьТранзакции(source, () =>
+        {
+            Undo.RecordObject(importer, "Настроить импорт данных");
+            if (режимКартинки == РежимРедактораИзображений.Нормали) importer.textureType = TextureImporterType.NormalMap;
+            importer.sRGBTexture = false;
+            importer.SaveAndReimport();
+        }));
     }
 }
 #endif
