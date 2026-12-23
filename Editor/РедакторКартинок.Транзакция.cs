@@ -43,8 +43,8 @@ public partial class РедакторКартинок
         }
         if (string.IsNullOrEmpty(physical) || !File.Exists(physical))
             throw new IOException("Ассет перемещён или удалён. Откройте его заново. " + path);
-        return Отпечаток(File.ReadAllBytes(physical)) + "|" +
-            (File.Exists(physical + ".meta") ? Отпечаток(File.ReadAllBytes(physical + ".meta")) : "");
+        return RunityImageFileTransaction.HashFile(physical) + "|" +
+            (File.Exists(physical + ".meta") ? RunityImageFileTransaction.HashFile(physical + ".meta") : "");
     }
 
     static void ЗаписатьСсылку(BinaryWriter writer, Object obj)
@@ -170,80 +170,20 @@ public partial class РедакторКартинок
                 throw new IOException("Изображение, его нарезка или слои изменились вне редактора. Откройте источник заново.");
     }
 
-    sealed class СостояниеФайла
-    {
-        public string путь;
-        public byte[] файл, meta;
-        public bool новый;
-    }
-
-    static void ТранзакцияАссетов(IEnumerable<string> paths, Action action) =>
+    internal static void ТранзакцияАссетов(IEnumerable<string> paths, Action action) =>
         ТранзакцияАссетов(paths, Array.Empty<string>(), action);
 
-    static void ТранзакцияАссетов(IEnumerable<string> paths, IEnumerable<string> createdPaths, Action action)
-    {
-        var existing = (paths ?? Array.Empty<string>()).Select(ПутьФайла).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        var created = (createdPaths ?? Array.Empty<string>()).Select(ПутьФайла).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (existing.Intersect(created, StringComparer.OrdinalIgnoreCase).Any())
-            throw new IOException("Один путь указан как новый и существующий.");
-        var snapshots = new List<СостояниеФайла>();
-        foreach (string path in existing)
-        {
-            if (!File.Exists(path) || !AssetDatabase.IsOpenForEdit(path))
-                throw new IOException("Ассет недоступен для записи. " + path);
-            foreach (var obj in AssetDatabase.LoadAllAssetsAtPath(path))
-                if (obj != null && EditorUtility.IsDirty(obj))
-                    throw new IOException("Ассет содержит несохранённые изменения Unity. Сохраните их и откройте ассет заново. " + path);
-            var importer = AssetImporter.GetAtPath(path);
-            if (importer != null && EditorUtility.IsDirty(importer))
-                throw new IOException("Импортёр содержит несохранённые изменения. Сохраните их и откройте ассет заново. " + path);
-            snapshots.Add(new СостояниеФайла { путь = path, файл = File.ReadAllBytes(path),
-                meta = File.Exists(path + ".meta") ? File.ReadAllBytes(path + ".meta") : null });
-        }
-        foreach (string path in created)
-        {
-            if (File.Exists(path) || File.Exists(path + ".meta") || AssetDatabase.LoadMainAssetAtPath(path) != null ||
-                !Directory.Exists(Path.GetDirectoryName(path)))
-                throw new IOException("Выберите новый путь в существующей папке Assets. " + path);
-            snapshots.Add(new СостояниеФайла { путь = path, новый = true });
-        }
-        try
-        {
-            ОтметитьСохранение("до-записи");
-            action();
-        }
-        catch (Exception original)
-        {
-            var errors = new List<string>();
-            foreach (var snapshot in snapshots)
-            {
-                try
-                {
-                    if (snapshot.новый)
-                    {
-                        if (AssetDatabase.LoadMainAssetAtPath(snapshot.путь) != null) AssetDatabase.DeleteAsset(snapshot.путь);
-                        if (File.Exists(snapshot.путь)) File.Delete(snapshot.путь);
-                        if (File.Exists(snapshot.путь + ".meta")) File.Delete(snapshot.путь + ".meta");
-                        continue;
-                    }
-                    foreach (var obj in AssetDatabase.LoadAllAssetsAtPath(snapshot.путь))
-                        if (obj != null) EditorUtility.ClearDirty(obj);
-                    File.WriteAllBytes(snapshot.путь, snapshot.файл);
-                    if (snapshot.meta != null) File.WriteAllBytes(snapshot.путь + ".meta", snapshot.meta);
-                    else if (File.Exists(snapshot.путь + ".meta")) File.Delete(snapshot.путь + ".meta");
-                }
-                catch (Exception e) { errors.Add(snapshot.путь + " " + e.Message); }
-            }
-            foreach (var snapshot in snapshots.Where(s => !s.новый))
-            {
-                try { AssetDatabase.ImportAsset(snapshot.путь, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate); }
-                catch (Exception e) { errors.Add(snapshot.путь + " " + e.Message); }
-            }
-            if (errors.Count > 0) throw new IOException("Не удалось полностью восстановить ассеты. " +
-                string.Join("; ", errors), original);
-            throw;
-        }
-    }
+    internal static void ТранзакцияАссетов(IEnumerable<string> paths, IEnumerable<string> createdPaths, Action action) =>
+        RunityImageFileTransaction.Run((paths ?? Array.Empty<string>()).Select(ПутьФайла),
+            (createdPaths ?? Array.Empty<string>()).Select(ПутьФайла), action);
+
+    internal static void ЗаписатьФайлТранзакции(string path, byte[] bytes) =>
+        RunityImageFileTransaction.Write(ПутьФайла(path), bytes);
+
+    internal static void ВыполнитьЗаписьТранзакции(string path, Action action, bool asset = false, bool meta = true) =>
+        RunityImageFileTransaction.UnityWrite(ПутьФайла(path), action, asset, meta);
+
+    internal static string ВосстановитьТранзакцииИзображений() => RunityImageFileTransaction.RecoverAll();
 
     static void ПроверитьПересечения(IReadOnlyList<Запись> updates)
     {

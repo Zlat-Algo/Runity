@@ -132,11 +132,13 @@ public partial class РедакторКартинок
         КадроваяАнимация animation = null;
         ТранзакцияАссетов(Array.Empty<string>(), new[] { destination }, () =>
         {
+            ПроверитьВерсииСохранения(целевойАссет as КадроваяАнимация);
             animation = ScriptableObject.CreateInstance<КадроваяАнимация>();
             animation.кадры.Clear(); animation.кадры.AddRange(frames.Select(f => f.Копия()));
             animation.кадровВСекунду = rate; animation.повторять = loop;
             УстановитьПикселейНаЕдиницу(animation, ppu);
-            AssetDatabase.CreateAsset(animation, destination); AssetDatabase.SaveAssetIfDirty(animation);
+            ВыполнитьЗаписьТранзакции(destination, () => AssetDatabase.CreateAsset(animation, destination), asset: true, meta: true);
+            ВыполнитьЗаписьТранзакции(destination, () => AssetDatabase.SaveAssetIfDirty(animation), asset: true, meta: false);
             ОтметитьСохранение("после-анимации");
         });
         СброситьПоискАнимаций(); изменено = false;
@@ -617,16 +619,8 @@ public partial class РедакторКартинок
             var check = ПрочитатьPNG(result, out int cw, out int ch);
             if (cw != width || ch != height || !check.SequenceEqual(pixels))
                 throw new IOException("Не удалось проверить сохранённый PNG.");
-            try
-            {
-                File.WriteAllBytes(path, result);
-                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
-            }
-            catch
-            {
-                File.WriteAllBytes(path, raw);
-                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport); throw;
-            }
+            ЗаписатьФайлТранзакции(path, result);
+            ВыполнитьЗаписьТранзакции(path, () => AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate));
             return Отпечаток(result);
         }
         var replacement = new Texture2D(width, height, TextureFormat.RGBA32, texture.mipmapCount > 1, !texture.isDataSRGB)
@@ -642,11 +636,12 @@ public partial class РедакторКартинок
                 data = ScriptableObject.CreateInstance<ДанныеИзображенияRunity>();
                 data.name = "Слои Runity"; data.hideFlags = HideFlags.HideInHierarchy;
                 data.текстура = texture; data.данные = packed;
-                AssetDatabase.AddObjectToAsset(data, texture);
+                ВыполнитьЗаписьТранзакции(path, () => AssetDatabase.AddObjectToAsset(data, texture), asset: true, meta: false);
             }
             else { Undo.RegisterCompleteObjectUndo(data, "Изменить слои"); data.данные = packed; }
             EditorUtility.SetDirty(texture); EditorUtility.SetDirty(data);
-            AssetDatabase.SaveAssetIfDirty(texture); AssetDatabase.SaveAssetIfDirty(data);
+            ВыполнитьЗаписьТранзакции(path, () => AssetDatabase.SaveAssetIfDirty(texture), asset: true, meta: false);
+            ВыполнитьЗаписьТранзакции(path, () => AssetDatabase.SaveAssetIfDirty(data), asset: true, meta: false);
             return Отпечаток(БайтыПикселей(ПрочитатьНативную(texture)));
         }
         finally { DestroyImmediate(replacement); }
@@ -670,13 +665,13 @@ public partial class РедакторКартинок
         byte[] png = ДанныеPNG.Записать(КодироватьPNG(ш, в, pixels), Упаковать(new List<Запись> { record }), raw);
         var check = ПрочитатьPNG(png, out int cw, out int ch);
         if (cw != ш || ch != в || !check.SequenceEqual(pixels)) throw new IOException("Не удалось проверить PNG.");
-        File.WriteAllBytes(path, png);
+        ЗаписатьФайлТранзакции(path, png);
         if (importer.maxTextureSize < Mathf.Max(ш, в))
         {
             importer.maxTextureSize = Mathf.NextPowerOfTwo(Mathf.Max(ш, в));
-            importer.SaveAndReimport();
+            ВыполнитьЗаписьТранзакции(path, () => importer.SaveAndReimport());
         }
-        else AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+        else ВыполнитьЗаписьТранзакции(path, () => AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate));
         областьАссета = record.область;
         return Отпечаток(png);
     }
@@ -835,6 +830,8 @@ public partial class РедакторКартинок
         var paths = groups.Keys.Select(AssetDatabase.GetAssetPath).Append(AssetDatabase.GetAssetPath(animation));
         ТранзакцияАссетов(paths, () =>
         {
+            ПроверитьСтаруюАнимациюПередПереносом(animation);
+            ПроверитьВерсииСохранения(animation);
             foreach (var pair in groups)
             {
                 отпечаткиИсточников.TryGetValue(pair.Key, out string expected);
@@ -851,7 +848,8 @@ public partial class РедакторКартинок
             animation.кадровВСекунду = частотаПроекта; animation.повторять = повторятьКадры;
             animation.кадры.Clear(); animation.кадры.AddRange(кадрыПроекта.Select(f => f.Копия()));
             animation.данныеРедактирования = null;
-            EditorUtility.SetDirty(animation); AssetDatabase.SaveAssetIfDirty(animation);
+            EditorUtility.SetDirty(animation);
+            ВыполнитьЗаписьТранзакции(AssetDatabase.GetAssetPath(animation), () => AssetDatabase.SaveAssetIfDirty(animation), asset: true, meta: false);
         });
         СброситьПоискАнимаций();
     }

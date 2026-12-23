@@ -55,9 +55,23 @@ public static class Stage039Transactions
             FailureAt(window, atlas, animation, "после-анимации");
             Check(!File.Exists(atlas) && !File.Exists(atlas + ".meta") && !File.Exists(animation) &&
                 !File.Exists(animation + ".meta"), "новые файлы после второго отказа");
+            foreach (string point in new[] { "журнал-готов", "перед-записью", "после-записи" })
+            {
+                FailureAt(window, atlas, animation, point);
+                Check(!File.Exists(atlas) && !File.Exists(atlas + ".meta") && !File.Exists(animation) &&
+                    !File.Exists(animation + ".meta"), "новые файлы после отказа " + point);
+            }
             Check(Stage037Workflow.Save(window, atlas, animation), "повторное сохранение");
             var a = AssetDatabase.LoadAssetAtPath<КадроваяАнимация>(animation);
             var spriteId = Stage037Workflow.Id(a.кадры[0].спрайт);
+            string clipPath = Folder + "/Reference.anim";
+            var binding = EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite");
+            var clip = new AnimationClip();
+            AssetDatabase.CreateAsset(clip, clipPath);
+            AnimationUtility.SetObjectReferenceCurve(clip, binding,
+                new[] { new ObjectReferenceKeyframe { time = 0, value = a.кадры[0].спрайт } });
+            EditorUtility.SetDirty(clip); AssetDatabase.SaveAssetIfDirty(clip);
+            byte[] clipBytes = Bytes(clipPath), clipMeta = Bytes(clipPath + ".meta");
             byte[] png = Bytes(atlas), pngMeta = Bytes(atlas + ".meta"), asset = Bytes(animation), assetMeta = Bytes(animation + ".meta");
             Stage037Workflow.Call(window, "ДобавитьПустойЧерновик"); Stage037Workflow.Stroke(window, Color.green);
             FailureAt(window, atlas, null, "после-атласа");
@@ -65,6 +79,10 @@ public static class Stage039Transactions
             AssetDatabase.ImportAsset(atlas, ImportAssetOptions.ForceSynchronousImport);
             a = AssetDatabase.LoadAssetAtPath<КадроваяАнимация>(animation);
             Check(Stage037Workflow.Id(a.кадры[0].спрайт) == spriteId && a.кадры.Count == 2, "ссылки после отката");
+            Same(clipPath, clipBytes); Same(clipPath + ".meta", clipMeta);
+            clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
+            var referenced = AnimationUtility.GetObjectReferenceCurve(clip, binding)[0].value as Sprite;
+            Check(Stage037Workflow.Id(referenced) == spriteId, "ссылка AnimationClip после отката");
             ExternalAnimation(window, a, atlas, animation);
             Overlap(window, false); Overlap(window, true);
             NativeHiddenLayers(window, atlas);
@@ -72,6 +90,7 @@ public static class Stage039Transactions
             PartialOtherSprite(window);
             NewSession(window, animation);
             UndoSource(window, atlas);
+            ExternalDuringSave();
             Debug.Log("RUNITY_STAGE039_TRANSACTIONS_PASSED");
         }
         finally
@@ -80,6 +99,71 @@ public static class Stage039Transactions
             if (window != null) Object.DestroyImmediate(window);
             if (created) AssetDatabase.DeleteAsset(Folder);
         }
+    }
+
+    static void Recover()
+    {
+        var method = typeof(РедакторКартинок).GetMethod("ВосстановитьТранзакцииИзображений",
+            BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
+            ?? throw new MissingMethodException("ВосстановитьТранзакцииИзображений");
+        string problem = (string)method.Invoke(null, Array.Empty<object>());
+        Check(string.IsNullOrEmpty(problem), "восстановление тестовой транзакции: " + problem);
+    }
+
+    // Проверяем реальные записи атласа и анимации. Все внешние версии создаются
+    // только для файлов, которыми владеет эта проверка в изолированном проекте.
+    static void ExternalDuringSave()
+    {
+        string atlas = Folder + "/Conflict.png", path = Folder + "/Conflict.asset";
+        var window = ScriptableObject.CreateInstance<РедакторКартинок>();
+        try
+        {
+            Stage037Workflow.Call(window, "НачатьЧерновуюАнимацию", 8, 8, null, 64f);
+            Stage037Workflow.Stroke(window, Color.red);
+            Check(Stage037Workflow.Save(window, atlas, path), "исходный конфликтный набор");
+            byte[] png = Bytes(atlas), pngMeta = Bytes(atlas + ".meta");
+            byte[] asset = Bytes(path), assetMeta = Bytes(path + ".meta");
+            Stage037Workflow.Call(window, "ДобавитьПустойЧерновик");
+            Stage037Workflow.Stroke(window, Color.blue);
+            byte[] external = asset.Concat(System.Text.Encoding.UTF8.GetBytes("\n# external edit before write\n")).ToArray();
+            bool hit = false;
+            Fault.SetValue(null, (Action<string>)(point =>
+            {
+                if (point != "после-атласа") return;
+                hit = true; File.WriteAllBytes(path, external);
+            }));
+            try { Check(Rejected(() => Check(Stage037Workflow.Save(window, atlas, null), "ожидался конфликт")), "внешняя запись до записи анимации"); }
+            finally { Fault.SetValue(null, null); }
+            Check(hit, "точка внешней записи до записи анимации");
+            Same(atlas, png); Same(atlas + ".meta", pngMeta); Same(path, external); Same(path + ".meta", assetMeta);
+            // Считаем конфликт рассмотренным и возвращаем только собственную тестовую фикстуру.
+            File.WriteAllBytes(path, asset);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+            Recover();
+
+            var original = AssetDatabase.LoadAssetAtPath<КадроваяАнимация>(path);
+            window.GetType().GetProperty("изменено", Stage037Workflow.Hidden).SetValue(window, false);
+            Stage037Workflow.Call(window, "ЗагрузитьАссет", original);
+            Stage037Workflow.Call(window, "ДобавитьПустойЧерновик"); Stage037Workflow.Stroke(window, Color.green);
+            external = null; hit = false;
+            Fault.SetValue(null, (Action<string>)(point =>
+            {
+                if (point != "после-анимации") return;
+                hit = true;
+                Check(!Bytes(path).SequenceEqual(asset), "собственная запись анимации состоялась");
+                external = Bytes(path).Concat(System.Text.Encoding.UTF8.GetBytes("\n# external edit before rollback\n")).ToArray();
+                File.WriteAllBytes(path, external);
+                throw new IOException("Stage039 external edit");
+            }));
+            try { Check(Rejected(() => Check(Stage037Workflow.Save(window, atlas, null), "ожидался конфликт")), "внешняя запись перед откатом"); }
+            finally { Fault.SetValue(null, null); }
+            Check(hit && external != null, "точка внешней записи после собственной");
+            Same(atlas, png); Same(atlas + ".meta", pngMeta); Same(path, external); Same(path + ".meta", assetMeta);
+            File.WriteAllBytes(path, asset);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+            Recover();
+        }
+        finally { Fault.SetValue(null, null); Object.DestroyImmediate(window); }
     }
     static void ExternalAnimation(РедакторКартинок window, КадроваяАнимация animation, string atlas, string path)
     {

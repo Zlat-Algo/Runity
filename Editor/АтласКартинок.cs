@@ -178,8 +178,13 @@ public sealed class АтласКартинок : EditorWindow
             атлас = new Texture2D((int)ширина, (int)высота, TextureFormat.RGBA32, false);
             атлас.SetPixels32(пиксели);
             атлас.Apply();
-            File.WriteAllBytes(путь, атлас.EncodeToPNG());
-            НарезкаАтласа.Импортировать(путь, спрайты, (int)ширина, (int)высота);
+            byte[] png = атлас.EncodeToPNG();
+            РедакторКартинок.ТранзакцияАссетов(Array.Empty<string>(), new[] { путь }, () =>
+            {
+                РедакторКартинок.ЗаписатьФайлТранзакции(путь, png);
+                НарезкаАтласа.Импортировать(путь, спрайты, (int)ширина, (int)высота,
+                    a => РедакторКартинок.ВыполнитьЗаписьТранзакции(путь, a));
+            });
             Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(путь);
             EditorGUIUtility.PingObject(Selection.activeObject);
         РедакторКартинок.ОткрытьАссет(Selection.activeObject);
