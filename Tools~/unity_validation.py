@@ -166,14 +166,28 @@ _ERROR_LINE = re.compile(
     r"|(?:Unhandled|Uncaught) (?:exception|error)\b)",
     re.IGNORECASE,
 )
-_LOG_CALL = re.compile(r"\b(?:UnityEngine\.)?(?:Debug|Logger):(?:LogError(?:Format)?|LogException|LogAssertion(?:Format)?|Assert(?:Format)?)\s*\(")
+_LOG_CALL = re.compile(r"\b(?:UnityEngine\.)?(?:Debug|Logger)[:.](?:LogError(?:Format)?|LogException|LogAssertion(?:Format)?|Assert(?:Format)?)\s*\(", re.I)
 _STACK_LINE = re.compile(r"^(?:\s*at\s|\s*---|[\w.]+:[\w.]+\s*\(|\s*\(at\s)|\s\(at\s")
+_PREFIX = re.compile(r"^(?:(?:\d{4}-\d\d-\d\d[ T])?\d\d:\d\d:\d\d(?:[.,]\d+)?(?:Z|[+-]\d\d:?\d\d)?\s+|\[(?:\d{4}-\d\d-\d\d[^\]]*|(?:ERROR|EXCEPTION|ASSERT|FATAL))\]\s*)", re.I)
+_BARE_ERROR = re.compile(r"^(?:error|exception|assert(?:ion)?(?: failed)?|fatal(?: error)?|(?:unhandled|uncaught) (?:exception|error))\s*$", re.I)
+
+
+def required_unity_errors(results):
+    """Require one passing result for every mandatory stage and scenario."""
+    required = {"upm-import", "edit-mode", "event-audit", "play-mode"} | EXPECTED_EDIT | EXPECTED_EVENT_AUDIT
+    return [name for name in sorted(required)
+            if [r["status"] for r in results if r["name"] == name] != ["PASS"]]
 
 
 def unexpected_diagnostics(content, allow_expected=False):
     """Find error messages, including Unity's unprefixed Debug.LogError output."""
-    lines = content.splitlines()
-    candidates = {i for i, line in enumerate(lines) if _ERROR_LINE.search(line.strip())}
+    lines = [re.sub(r"^\[(ERROR|EXCEPTION|ASSERT|FATAL)\]\s*", r"\1: ",
+                    _PREFIX.sub("", line.strip()), flags=re.I)
+             if not re.match(r"^\[(ERROR|EXCEPTION|ASSERT|FATAL)\]", line.strip())
+             else re.sub(r"^\[(ERROR|EXCEPTION|ASSERT|FATAL)\]\s*", r"\1: ", line.strip(), flags=re.I)
+             for line in content.splitlines()]
+    candidates = {i for i, line in enumerate(lines)
+                  if _ERROR_LINE.search(line) or _BARE_ERROR.fullmatch(line)}
     for i, line in enumerate(lines):
         if not _LOG_CALL.search(line):
             continue
@@ -204,7 +218,11 @@ def unexpected_diagnostics(content, allow_expected=False):
         if i not in candidates:
             continue
         expected = EXPECTED_DIAGNOSTICS.get(active, ()) if allow_expected else ()
-        if stripped in expected and counts.get(active, 0) == 0:
+        continuation = (i + 1 < len(lines) and bool(lines[i + 1])
+                        and not _STACK_LINE.search(lines[i + 1])
+                        and not _LOG_CALL.search(lines[i + 1])
+                        and not lines[i + 1].startswith("RUNITY_SCENARIO_END "))
+        if stripped in expected and counts.get(active, 0) == 0 and not continuation:
             counts[active] = 1
         else:
             errors.append(f"Line {i + 1}: {stripped[:240]}")

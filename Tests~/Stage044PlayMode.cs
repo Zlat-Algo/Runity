@@ -184,6 +184,18 @@ public static class Stage044PlayMode
             {
                 Check(machine.текущееСостояние == "Готово" && fixture.журнал.Count == 3,
                     "Повторное включение вызвало повторный вход.");
+                machine.НайтиСостояние("Готово").приВходе.Вызвать();
+                Check(fixture.журнал.Count == 4 && fixture.журнал[3] == "вход:Готово",
+                    "Первый отдельный вызов события не выполнен.");
+                state.frame = Time.frameCount;
+                state.step = 7;
+                Save(state);
+            }
+            else if (state.step == 7 && Time.frameCount >= state.frame + 3)
+            {
+                machine.НайтиСостояние("Готово").приВходе.Вызвать();
+                Check(fixture.журнал.Count == 5 && fixture.журнал[4] == "вход:Готово",
+                    "Событие в следующем кадре не выполнено.");
                 state.step = 6;
                 Save(state);
                 EditorApplication.ExitPlaymode();

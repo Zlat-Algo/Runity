@@ -12,6 +12,26 @@ spec.loader.exec_module(validation)
 
 
 class UnityResults(unittest.TestCase):
+    def test_nonstandard_diagnostics(self):
+        for message in ("2026-12-23 12:00:00 ERROR: failure",
+                        "[ERROR] failure", "Error\n  details",
+                        "message\nUnityEngine.Debug.LogError (object)"):
+            with self.subTest(message=message):
+                self.assertTrue(validation.unexpected_diagnostics(message))
+        message = ("RUNITY_SCENARIO_BEGIN event-guard\n"
+                   "InvalidOperationException: AuditEventsGuard expected exception\n"
+                   "  additional failure\nRUNITY_SCENARIO_END event-guard")
+        self.assertTrue(validation.unexpected_diagnostics(message, True))
+
+    def test_required_unity_results(self):
+        names = ({"upm-import", "edit-mode", "event-audit", "play-mode"}
+                 | validation.EXPECTED_EDIT | validation.EXPECTED_EVENT_AUDIT)
+        rows = [dict(name=n, status="PASS") for n in names]
+        self.assertEqual(validation.required_unity_errors(rows), [])
+        self.assertTrue(validation.required_unity_errors(rows[:-1]))
+        self.assertTrue(validation.required_unity_errors(rows + rows[:1]))
+        rows[0]["status"] = "SKIP"
+        self.assertTrue(validation.required_unity_errors(rows))
     def test_reused_assets_reject_unknown_files(self):
         with temporary_directory() as folder:
             assets = Path(folder)

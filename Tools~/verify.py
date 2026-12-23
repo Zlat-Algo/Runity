@@ -318,8 +318,9 @@ def main():
         return 1
     if args.il2cpp and any(r["name"] == "il2cpp" and r["status"] != "PASS" for r in results):
         return 2
-    if args.require_unity and any(r["status"] == "SKIP" and r["name"] in
-                                 {"upm-import", "edit-mode", "play-mode"} for r in results):
+    if args.require_unity and unity_validation.required_unity_errors(results):
+        print("Required Unity results missing or unsuccessful:",
+              ", ".join(unity_validation.required_unity_errors(results)))
         return 2
     if args.interactive_animator and any(r["name"] in GRAPHICAL and r["status"] != "PASS" for r in results):
         return 2
