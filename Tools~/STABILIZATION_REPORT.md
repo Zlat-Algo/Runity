@@ -12,11 +12,12 @@
 - Edit Mode — FAIL. Сценарии migration и animator-sparse завершились ошибкой. Остальные сценарии, включая event-guard и infrastructure-log-probe, прошли.
 - Event-audit — FAIL. audit-event-reentry прошёл. audit-event-mutation, audit-event-dynamic-base и audit-state-priority завершились ошибками.
 - Play Mode — FAIL. В журнале обнаружены ошибка лицензирования и ArgumentOutOfRangeException.
-- IL2CPP High — сборка выполняется. Итоговый результат пока отсутствует.
+- IL2CPP High — сборка получила `RUNITY_IL2CPP_BUILD_PASS`, игрок завершился с кодом 0 и подтвердил сериализованные и динамические события и источники. Итог проверки FAIL из-за ошибки токена лицензии в журнале сборки.
 - Проверка исходников Python, 21 тест unittest и три набора .NET (Stage005Progress, Stage010Network, ZipRegression) прошли в повторном запуске `verify.py --skip-unity`, код выхода 0.
 - При сравнении с GitHub main обнаружено повреждение файла `Runtime/Scripts/Данные/Событие.cs`: его окончание содержит текст отчёта. Локальная версия содержит исходный код. Подготовленный снимок восстанавливает локальный файл.
 - Первый push отклонён GitHub с HTTP 403. Активная учётная запись AlopexStudio не имеет права записи. Для Zlat-Algo подтверждены права admin и push.
-- Повторная проверка Unity запущена в отдельном каталоге `Runity126Final`. До получения итогового отчёта её результат остаётся неподтверждённым.
+- Итоговый отчёт Unity находится в `Runity126Final/RunityValidation/report.json`. Общий запуск завершился с FAIL.
+- После восстановления main и upm повторный клон подтвердил совпадение 2279 файлов main и 2129 файлов upm с локальным пакетом с учётом LF/CRLF.
 
 Runity 1.23.5, база `9e0e85c`, Windows x64, Unity 6000.5.5f1, .NET SDK 10.0.401.
 
