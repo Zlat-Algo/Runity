@@ -69,11 +69,25 @@ public partial struct Событие
         return имя.Substring(0, начало + 1) + string.Join(",", параметры) + ")";
     }
 
+    static bool СовместимыйТип(Type тип, string имя)
+    {
+        for (; тип != null; тип = тип.BaseType)
+            if (имя == ИмяТипа(тип)) return true;
+        return false;
+    }
+
     internal bool Подходит(Вариант вариант, bool динамическая)
     {
         if (!string.IsNullOrEmpty(сигнатура))
         {
-            if (типЦели != ИмяТипа(вариант.типЦели) || сигнатура != Подпись(вариант)) return false;
+            if (сигнатура != Подпись(вариант)) return false;
+            if (типЦели != ИмяТипа(вариант.типЦели))
+            {
+                if (!динамическая) return false;
+                Type родитель = вариант.типЦели?.BaseType;
+                while (родитель != null && типЦели != ИмяТипа(родитель)) родитель = родитель.BaseType;
+                if (родитель == null) return false;
+            }
             if (динамическая) return true;
             if (вариант.типЦели == typeof(ДействияОбъекта)) return true;
             return компонентЦели != null && вариант.владелец == компонентЦели;
