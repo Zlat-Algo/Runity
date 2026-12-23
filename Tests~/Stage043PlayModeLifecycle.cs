@@ -167,7 +167,8 @@ public static class Stage043PlayModeLifecycle
                     changes.Any(c => c.ComponentId == state.ComponentId && c.PropertyPath == "health") &&
                     changes.Any(c => c.ComponentId == state.TransformId && c.PropertyPath == "m_LocalPosition"),
                     "Снимок не сопоставил объекты или поля после входа в Play Mode.");
-                Check(!changes.Any(c => c.ObjectName == state.SpawnName), "Созданный объект попал в снимок.");
+                Check(changes.Any(c => c.ObjectName == state.SpawnName && c.PropertyPath == "@structure.new" &&
+                    !string.IsNullOrEmpty(c.Problem)), "Созданный объект не показан как недоступный.");
                 state.Stage = 3; Save(state);
             }
             else if (state.Stage == 3 && EditorApplication.isPlaying)

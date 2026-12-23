@@ -83,7 +83,7 @@ def offline_lock(package, lock_file, overrides, snapshot):
 
 EXPECTED_EDIT = frozenset({
     "image-state", "shared-sprite", "image-workflow", "migration",
-    "transactions", "events", "inspector", "game-data", "play-mode-changes",
+    "transactions", "events", "inspector", "game-data", "play-mode-changes", "play-mode-transfer", "play-mode-safety",
     "state-machine", "component-search", "linker", "linker-signatures",
     "animator-sparse", "animator-workspace", "event-guard", "infrastructure-log-probe",
 })
@@ -178,7 +178,7 @@ _BARE_ERROR = re.compile(r"^(?:error|exception|assert(?:ion)?(?: failed)?|fatal(
 
 def required_unity_errors(results):
     """Require one passing result for every mandatory stage and scenario."""
-    required = {"upm-import", "edit-mode", "event-audit", "play-mode"} | EXPECTED_EDIT | EXPECTED_EVENT_AUDIT
+    required = {"upm-import", "edit-mode", "event-audit", "play-mode", "play-mode-lifecycle"} | EXPECTED_EDIT | EXPECTED_EVENT_AUDIT
     return [name for name in sorted(required)
             if [r["status"] for r in results if r["name"] == name] != ["PASS"]]
 

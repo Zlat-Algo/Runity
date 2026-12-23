@@ -160,14 +160,15 @@ public static class Stage043PlayModeChanges
             var managedChanges = PlayModeChangeSession.Compare(baseline);
             var coefficient = Find(managedChanges, firstId, "managed.coefficient");
             Check(string.IsNullOrEmpty(coefficient.Problem), "Поле SerializeReference недоступно.");
-            first.managed = new Stage043Fixture.OtherSettings();
-            var changedType = Find(PlayModeChangeSession.Compare(baseline), firstId, "managed");
-            Check(!string.IsNullOrEmpty(changedType.Problem), "Смена типа SerializeReference доступна для переноса.");
-            first.managed = new Stage043Fixture.ManagedSettings();
+            first.managed.coefficient = 2; first.managed.target = null;
             string managedResult = PlayModeChangeSession.ApplyChanges(new[] { coefficient });
             Check(first.managed.coefficient == 7 && first.managed.target == null, "Поле SerializeReference не восстановлено. " + managedResult);
             Undo.FlushUndoRecordObjects(); Undo.PerformUndo();
             Check(first.managed.coefficient == 2, "Undo поля SerializeReference не сработал.");
+            first.managed = new Stage043Fixture.OtherSettings();
+            var changedType = Find(PlayModeChangeSession.Compare(baseline), firstId, "managed");
+            Check(!string.IsNullOrEmpty(changedType.Problem), "Смена типа SerializeReference доступна для переноса.");
+            first.managed = new Stage043Fixture.ManagedSettings();
 
             // При неизменном размере массива выбирается отдельный элемент.
             first.values[0] = 12; first.values[1] = 13;
@@ -189,7 +190,8 @@ public static class Stage043PlayModeChanges
             spawned.speed = 99;
             second.link = spawned;
             var changes = PlayModeChangeSession.Compare(baseline);
-            Check(!changes.Any(c => c.ComponentId == Id(spawned)), "Созданный во время игры объект попал в снимок.");
+            Check(changes.Any(c => c.ObjectName == spawned.name && c.PropertyPath == "@structure.new" &&
+                !string.IsNullOrEmpty(c.Problem)), "Созданный объект не показан как недоступный.");
             var speed = Find(changes, firstId, "speed");
             var reference = Find(changes, firstId, "link");
             var position = Find(changes, transformId, "m_LocalPosition");
@@ -225,10 +227,11 @@ public static class Stage043PlayModeChanges
             first.settings = new Stage043Fixture.Settings { multiplier = 1 }; first.values.RemoveAt(2);
             second.speed = 3; second.link = null; other.speed = 3; collider.isTrigger = false;
             root.transform.localPosition = Vector3.zero; prefabComponent.speed = 3;
+            string victimObjectId = Id(victim.gameObject);
             Object.DestroyImmediate(spawned.gameObject); Object.DestroyImmediate(victim.gameObject);
-            var missing = PlayModeChangeSession.Compare(baseline).SingleOrDefault(c => c.ComponentId == victimId);
-            Check(missing != null && !string.IsNullOrEmpty(missing.Problem),
-                "Исчезнувший компонент не показан как недоступный.");
+            var missing = PlayModeChangeSession.Compare(baseline).SingleOrDefault(c =>
+                c.ObjectId == victimObjectId && c.PropertyPath == "@structure.missing");
+            Check(missing != null && !string.IsNullOrEmpty(missing.Problem), "Исчезнувший объект не показан как недоступный.");
 
             // Применяем лишь выбранные поля и проверяем единую отмену.
             Undo.IncrementCurrentGroup();

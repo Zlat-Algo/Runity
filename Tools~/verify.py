@@ -136,7 +136,7 @@ def main():
         unity = next((p for p in candidates if p.is_file()), None)
     if args.skip_unity or not unity:
         reason = "disabled" if args.skip_unity else "Unity editor unavailable"
-        for name in ["upm-import", "edit-mode", "event-audit", "play-mode", *GRAPHICAL, "il2cpp"]:
+        for name in ["upm-import", "edit-mode", "event-audit", "play-mode", "play-mode-lifecycle", *GRAPHICAL, "il2cpp"]:
             record(name, "SKIP", reason)
     else:
         registry = None
@@ -205,16 +205,16 @@ def main():
                 work / "import-unity.log", "Application.AssetDatabase Initial Refresh End", args.unity_version)
             unity_version = unity_version or "unverified"
             if not imported:
-                for name in ["edit-mode", "event-audit", "play-mode", *GRAPHICAL, "il2cpp"]:
+                for name in ["edit-mode", "event-audit", "play-mode", "play-mode-lifecycle", *GRAPHICAL, "il2cpp"]:
                     record(name, "SKIP", "UPM import failed")
             else:
                 editor = project / "Assets/RunityValidation/Editor"
                 fixtures = editor.parent / "Fixtures"
                 editor.mkdir(parents=True, exist_ok=True)
                 fixtures.mkdir(parents=True, exist_ok=True)
-                for names, dest in [(EDIT + ["Stage044PlayMode", "Stage050EditMode", "AuditAnimatorRegressions", "AuditEventsRegression"]
+                for names, dest in [(EDIT + ["Stage044PlayMode", "Stage050EditMode", "Stage053PlayModeChanges", "Stage053PlayModeLifecycle", "Stage053SafetyChecks", "AuditAnimatorRegressions", "AuditEventsRegression"]
                                      + (["Stage045WindowChecks", "Stage045DockChecks"] if args.interactive_animator else []), editor),
-                                    (FIXTURES + (["Stage052Player"] if args.il2cpp else []), fixtures)]:
+                                    (FIXTURES + ["Stage053Fixture", "Stage053ManagedFixture"] + (["Stage052Player"] if args.il2cpp else []), fixtures)]:
                     for name in names:
                         shutil.copy2(TESTS / (name + ".cs"), dest / (name + ".cs"))
                 shutil.copytree(TESTS / "Stage051UserTypes", editor.parent / "Stage051UserTypes")
@@ -248,6 +248,10 @@ def main():
                     playlog.unlink()
                 command("play-mode", base + ["-executeMethod", "Stage044PlayMode.Run",
                         "-logFile", playlog], args.timeout, playlog, "STAGE044 PLAYMODE PASS")
+                lifecycle_log = work / "play-mode-lifecycle.log"
+                unity_validation.clear_outputs(work, [lifecycle_log.name])
+                command("play-mode-lifecycle", base + ["-executeMethod", "Stage053PlayModeLifecycle.Run",
+                        "-logFile", lifecycle_log], args.timeout, lifecycle_log, "STAGE053 LIFECYCLE PASS")
                 if args.interactive_animator:
                     graphical_base = [unity, "-projectPath", project]
                     for name, method, marker_text in [

@@ -24,7 +24,7 @@ class UnityResults(unittest.TestCase):
         self.assertTrue(validation.unexpected_diagnostics(message, True))
 
     def test_required_unity_results(self):
-        names = ({"upm-import", "edit-mode", "event-audit", "play-mode"}
+        names = ({"upm-import", "edit-mode", "event-audit", "play-mode", "play-mode-lifecycle"}
                  | validation.EXPECTED_EDIT | validation.EXPECTED_EVENT_AUDIT)
         rows = [dict(name=n, status="PASS") for n in names]
         self.assertEqual(validation.required_unity_errors(rows), [])

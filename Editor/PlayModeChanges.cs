@@ -12,11 +12,13 @@ namespace Runity.PlayModeChanges.Editor
     [Serializable]
     public sealed class PlayModeChange
     {
+        public int FormatVersion;
         public string Id, ObjectId, ComponentId, ObjectName, ComponentName, SceneName;
         public string PropertyPath, Label, Before, After, Problem;
         public string ComponentType, ParentId;
         public bool Transform;
         public PlayModeValue Original, Modified;
+        public List<PlayModeValue> Guards = new();
         [NonSerialized] public bool Applied;
         public bool IsTransform => Transform;
     }
@@ -32,14 +34,17 @@ namespace Runity.PlayModeChanges.Editor
     [Serializable]
     public sealed class PlayModeBaseline
     {
+        public int FormatVersion;
         public List<string> SceneObjectIds = new();
         public List<PlayModeComponentSnapshot> Components = new();
+        [SerializeField] internal PlayModeStructureSnapshot Structure;
         public int SkippedScenes;
     }
 
     /// <summary>Сравнение сериализованных полей объектов, существовавших до запуска игры.</summary>
     public static class PlayModeChangeSession
     {
+        const int FormatVersion = 2;
         sealed class SceneIndex
         {
             public readonly Dictionary<Object, string> Ids = new();
@@ -50,7 +55,8 @@ namespace Runity.PlayModeChanges.Editor
 
         static bool SceneId(string id) =>
             !string.IsNullOrEmpty(id) && id.StartsWith("GlobalObjectId_V1-2-", StringComparison.Ordinal) &&
-            !id.StartsWith("GlobalObjectId_V1-2-00000000000000000000000000000000-", StringComparison.Ordinal);
+            !id.StartsWith("GlobalObjectId_V1-2-00000000000000000000000000000000-", StringComparison.Ordinal) &&
+            GlobalObjectId.TryParse(id, out var global) && global.targetObjectId != 0;
 
         static SceneIndex IndexScenes()
         {
@@ -77,10 +83,18 @@ namespace Runity.PlayModeChanges.Editor
             }
             var ids = new GlobalObjectId[objects.Count];
             if (objects.Count != 0) GlobalObjectId.GetGlobalObjectIdsSlow(objects.ToArray(), ids);
+            var collisions = new HashSet<string>(StringComparer.Ordinal);
             for (int i = 0; i < objects.Count; i++)
             {
                 string id = ids[i].ToString();
-                if (!SceneId(id)) continue;
+                if (!SceneId(id) || collisions.Contains(id)) continue;
+                if (index.Objects.TryGetValue(id, out var previous))
+                {
+                    index.Ids.Remove(previous);
+                    index.Objects.Remove(id);
+                    collisions.Add(id);
+                    continue;
+                }
                 index.Ids[objects[i]] = id;
                 index.Objects[id] = objects[i];
             }
@@ -176,7 +190,11 @@ namespace Runity.PlayModeChanges.Editor
         public static PlayModeBaseline CaptureBaseline()
         {
             var index = IndexScenes();
-            var baseline = new PlayModeBaseline { SkippedScenes = index.SkippedScenes };
+            var baseline = new PlayModeBaseline
+            {
+                FormatVersion = FormatVersion, SkippedScenes = index.SkippedScenes,
+                Structure = PlayModeStructureChanges.Capture(index.Ids)
+            };
             baseline.SceneObjectIds.AddRange(index.Objects.Keys);
             foreach (var component in index.Components)
             {
@@ -203,6 +221,7 @@ namespace Runity.PlayModeChanges.Editor
             string path = before?.Path ?? "@component";
             return new PlayModeChange
             {
+                FormatVersion = FormatVersion,
                 Id = component.ComponentId + "|" + path,
                 ObjectId = component.ObjectId, ComponentId = component.ComponentId,
                 ObjectName = component.ObjectName, ComponentName = component.ComponentName,
@@ -220,13 +239,22 @@ namespace Runity.PlayModeChanges.Editor
         {
             var changes = new List<PlayModeChange>();
             if (baseline == null) return changes;
+            if (baseline.FormatVersion != FormatVersion || baseline.Structure == null)
+                throw new InvalidOperationException("Снимок создан старой версией Runity. Повторите вход в Play Mode.");
             var index = IndexScenes();
             var allowed = new HashSet<string>(baseline.SceneObjectIds, StringComparer.Ordinal);
+            var structural = PlayModeStructureChanges.Compare(baseline.Structure, index.Ids);
+            changes.AddRange(structural);
+            var missingObjects = new HashSet<string>(structural.Where(c => c.PropertyPath == "@structure.missing")
+                .Select(c => c.ObjectId), StringComparer.Ordinal);
+            var missingComponents = new HashSet<string>(structural.Where(c => c.PropertyPath == "@structure.missingComponent")
+                .Select(c => c.ComponentId), StringComparer.Ordinal);
             foreach (var snapshot in baseline.Components)
             {
                 if (!index.Objects.TryGetValue(snapshot.ComponentId, out var obj) || !(obj is Component component) ||
                     component == null || component.GetType().AssemblyQualifiedName != snapshot.ComponentType)
                 {
+                    if (missingObjects.Contains(snapshot.ObjectId) || missingComponents.Contains(snapshot.ComponentId)) continue;
                     changes.Add(Change(snapshot, null, null, "Объект или компонент исчез во время игры."));
                     continue;
                 }
@@ -236,26 +264,53 @@ namespace Runity.PlayModeChanges.Editor
                 try { current = Read(component, o => Identify(o, index, allowed)); }
                 catch (Exception e) { changes.Add(Change(snapshot, null, null, "Не удалось прочитать компонент: " + e.Message)); continue; }
                 var byPath = current.ToDictionary(v => v.Path, StringComparer.Ordinal);
+                var originalByPath = snapshot.Values.ToDictionary(v => v.Path, StringComparer.Ordinal);
                 var blockedPaths = new List<string>();
+                void Add(PlayModeValue before, PlayModeValue after, string problem = null)
+                {
+                    var change = Change(snapshot, before, after, problem ?? structuralProblem);
+                    string path = before?.Path;
+                    while (!string.IsNullOrEmpty(path))
+                    {
+                        int dot = path.LastIndexOf('.');
+                        if (dot < 0) break;
+                        path = path.Substring(0, dot);
+                        if (originalByPath.TryGetValue(path, out var parent) && (parent.IsArray || parent.IsManaged))
+                            change.Guards.Add(parent);
+                    }
+                    changes.Add(change);
+                }
                 foreach (var before in snapshot.Values)
                 {
                     if (blockedPaths.Any(path => before.Path.StartsWith(path + ".", StringComparison.Ordinal))) continue;
                     if (!byPath.TryGetValue(before.Path, out var after))
                     {
-                        changes.Add(Change(snapshot, before, null, "Поле исчезло или изменило структуру."));
+                        Add(before, null, "Поле исчезло или изменило структуру.");
+                        continue;
+                    }
+                    if (before.Incomplete || after.Incomplete)
+                    {
+                        blockedPaths.Add(before.Path);
+                        Add(before, after, "Поле нельзя полностью сравнить. " +
+                            (before.Incomplete ? before.Problem : after.Problem));
                         continue;
                     }
                     if (before.IsManaged && after.IsManaged)
                     {
-                        if ((before.ManagedType ?? "") == (after.ManagedType ?? "")) continue;
+                        if ((before.ManagedType ?? "") == (after.ManagedType ?? "") &&
+                            before.ManagedId == after.ManagedId &&
+                            (string.IsNullOrEmpty(before.ManagedType) || before.ManagedId >= 0)) continue;
                         blockedPaths.Add(before.Path);
-                        changes.Add(Change(snapshot, before, after, "Тип SerializeReference изменился. Восстановите его вручную."));
+                        Add(before, after, "Ссылка или тип SerializeReference изменились. Восстановите их вручную.");
                         continue;
                     }
-                    if (before.IsArray && after.IsArray && before.ArraySize == after.ArraySize) continue;
-                    if (before.IsArray) blockedPaths.Add(before.Path);
+                    if (before.IsArray && after.IsArray)
+                    {
+                        if (before.ArraySize == after.ArraySize && !PlayModePropertyCodec.HasMovedArrayElement(before, after)) continue;
+                        blockedPaths.Add(before.Path);
+                    }
                     if (!PlayModePropertyCodec.Equal(before, after))
-                        changes.Add(Change(snapshot, before, after, structuralProblem));
+                        Add(before, after);
                 }
             }
             return changes;
@@ -270,80 +325,132 @@ namespace Runity.PlayModeChanges.Editor
             return asset != null && EditorUtility.IsPersistent(asset) ? asset : null;
         }
 
-        /// <summary>Применяет выбранные поля к загруженным сценам одной операцией Undo.</summary>
+        sealed class PendingComponent : IDisposable
+        {
+            public Component Component;
+            public SerializedObject Serialized;
+            public List<PlayModeChange> Fields;
+            public Dictionary<string, PlayModeValue> Before;
+            public void Dispose() => Serialized?.Dispose();
+        }
+
+        static void CheckCurrent(PendingComponent pending, SceneIndex index, bool modified)
+        {
+            var component = pending.Component;
+            if (component == null || !component.gameObject.scene.IsValid() || !component.gameObject.scene.isLoaded)
+                throw new InvalidOperationException("Компонент больше не находится в загруженной сцене.");
+            var current = Read(component, o => Identify(o, index)).ToDictionary(v => v.Path, StringComparer.Ordinal);
+            foreach (var field in pending.Fields)
+            {
+                if (component.GetType().AssemblyQualifiedName != field.ComponentType ||
+                    (component is Transform tr && Parent(tr, index) != field.ParentId))
+                    throw new InvalidOperationException("Компонент или родитель объекта изменился.");
+                var expected = modified ? field.Modified : field.Original;
+                if (!current.TryGetValue(field.PropertyPath, out var actual) || !PlayModePropertyCodec.Equal(expected, actual))
+                    throw new InvalidOperationException((modified ? "Не удалось подтвердить запись: " :
+                        "Исходное значение уже изменилось: ") + field.Label);
+                if (modified || field.Guards == null) continue;
+                foreach (var guard in field.Guards)
+                    if (guard == null || !current.TryGetValue(guard.Path, out var parent) ||
+                        !PlayModePropertyCodec.Equal(guard, parent))
+                        throw new InvalidOperationException("Изменился содержащий массив или ссылочная структура: " + field.Label);
+            }
+        }
+
+        static void CheckUnselected(PendingComponent pending, SceneIndex index)
+        {
+            bool Overlaps(string path) => pending.Fields.Any(f => path == f.PropertyPath ||
+                path.StartsWith(f.PropertyPath + ".", StringComparison.Ordinal) ||
+                f.PropertyPath.StartsWith(path + ".", StringComparison.Ordinal));
+            var current = Read(pending.Component, o => Identify(o, index)).ToDictionary(v => v.Path, StringComparer.Ordinal);
+            foreach (var path in pending.Before.Keys.Union(current.Keys, StringComparer.Ordinal))
+            {
+                if (Overlaps(path)) continue;
+                if (!pending.Before.TryGetValue(path, out var before) || !current.TryGetValue(path, out var after) ||
+                    !PlayModePropertyCodec.Equal(before, after))
+                    throw new InvalidOperationException("При переносе изменилось невыбранное поле: " + path);
+            }
+        }
+
+        /// <summary>Проверяет всю выборку и переносит её одной операцией Undo.</summary>
         public static string ApplyChanges(IEnumerable<PlayModeChange> changes)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return "Остановите игру перед сохранением.";
             var selected = (changes ?? Enumerable.Empty<PlayModeChange>()).Where(c => c != null && !c.Applied)
-                .GroupBy(c => c.Id).Select(g => g.First()).ToList();
+                .Distinct().ToList();
             if (selected.Count == 0) return "Изменения не выбраны.";
-            var index = IndexScenes();
-            int applied = 0, rejected = 0;
-            var errors = new List<string>();
-            Undo.IncrementCurrentGroup();
-            int undoGroup = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName("Сохранить изменения Play Mode");
+            var pending = new List<PendingComponent>();
+            int undoGroup = -1;
             try
             {
+                if (selected.Any(c => c.FormatVersion != FormatVersion || string.IsNullOrEmpty(c.Id) ||
+                    string.IsNullOrEmpty(c.ComponentId) || string.IsNullOrEmpty(c.PropertyPath) ||
+                    !string.IsNullOrEmpty(c.Problem) || c.Original == null || c.Modified == null) ||
+                    selected.Select(c => c.Id).Distinct(StringComparer.Ordinal).Count() != selected.Count)
+                    throw new InvalidOperationException("Выбрано недоступное поле или устаревший снимок. Повторите вход в Play Mode.");
+                var index = IndexScenes();
                 foreach (var group in selected.GroupBy(c => c.ComponentId))
                 {
+                    if (!(Resolve(group.Key, index) is Component component) || component == null ||
+                        !index.Ids.ContainsKey(component))
+                        throw new InvalidOperationException("Компонент отсутствует в загруженной сцене.");
                     var fields = group.ToList();
-                    string error = null;
+                    foreach (var field in fields)
+                        if (fields.Any(other => other != field &&
+                            other.PropertyPath.StartsWith(field.PropertyPath + ".", StringComparison.Ordinal)))
+                            throw new InvalidOperationException("Выбраны пересекающиеся поля.");
+                    var item = new PendingComponent
+                    {
+                        Component = component, Fields = fields,
+                        Before = Read(component, o => Identify(o, index)).ToDictionary(v => v.Path, StringComparer.Ordinal)
+                    };
+                    pending.Add(item);
+                    CheckCurrent(item, index, false);
+                    item.Serialized = new SerializedObject(component);
+                    foreach (var field in fields)
+                        if (!PlayModePropertyCodec.TryWrite(item.Serialized, field.Modified, id => Resolve(id, index), out string error))
+                            throw new InvalidOperationException(string.IsNullOrEmpty(error) ? "Не удалось подготовить поле." : error);
+                }
+
+                // Запись начинается только после проверки всех компонентов и ссылок.
+                Undo.IncrementCurrentGroup();
+                undoGroup = Undo.GetCurrentGroup();
+                Undo.SetCurrentGroupName("Сохранить изменения Play Mode");
+                Undo.RegisterCompleteObjectUndo(pending.Select(p => (Object)p.Component).ToArray(), "Сохранить изменения Play Mode");
+                foreach (var item in pending)
+                {
+                    // OnValidate предыдущего компонента мог изменить следующий.
+                    CheckCurrent(item, index, false);
+                    item.Serialized.ApplyModifiedProperties();
+                    if (PrefabUtility.IsPartOfPrefabInstance(item.Component))
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(item.Component);
+                }
+                foreach (var item in pending)
+                {
+                    CheckCurrent(item, index, true);
+                    CheckUnselected(item, index);
+                }
+                foreach (var item in pending) EditorSceneManager.MarkSceneDirty(item.Component.gameObject.scene);
+                Undo.FlushUndoRecordObjects();
+                Undo.CollapseUndoOperations(undoGroup);
+                foreach (var field in selected) field.Applied = true;
+                return $"Применено: {selected.Count}. Пропущено: 0.";
+            }
+            catch (Exception e)
+            {
+                string rollback = "";
+                if (undoGroup >= 0)
+                {
                     try
                     {
-                        if (fields.Any(c => !string.IsNullOrEmpty(c.Problem) || c.Original == null || c.Modified == null))
-                            error = "Выбрано недоступное поле.";
-                        else if (!(Resolve(group.Key, index) is Component component) || component == null ||
-                                 component.GetType().AssemblyQualifiedName != fields[0].ComponentType)
-                            error = "Компонент отсутствует в загруженной сцене.";
-                        else if (component is Transform tr && Parent(tr, index) != fields[0].ParentId)
-                            error = "Родитель объекта изменился.";
-                        else
-                        {
-                            using var so = new SerializedObject(component);
-                            var currentValues = Read(component, o => Identify(o, index))
-                                .ToDictionary(v => v.Path, StringComparer.Ordinal);
-                            // Сначала проверяем все поля относительно исходного состояния.
-                            foreach (var field in fields)
-                            {
-                                if (!currentValues.TryGetValue(field.PropertyPath, out var current) ||
-                                    !PlayModePropertyCodec.Equal(field.Original, current))
-                                { error = "Исходное значение уже изменилось: " + field.Label; break; }
-                            }
-                            if (error == null)
-                            {
-                                foreach (var field in fields)
-                                {
-                                    if (!PlayModePropertyCodec.TryWrite(so, field.Modified, id => Resolve(id, index), out string writeError))
-                                    { error = string.IsNullOrEmpty(writeError) ? "Не удалось записать поле." : writeError; break; }
-                                }
-                            }
-                            if (error == null)
-                            {
-                                bool changed = so.ApplyModifiedProperties();
-                                if (changed)
-                                {
-                                    if (PrefabUtility.IsPartOfPrefabInstance(component))
-                                        PrefabUtility.RecordPrefabInstancePropertyModifications(component);
-                                    EditorSceneManager.MarkSceneDirty(component.gameObject.scene);
-                                }
-                                foreach (var field in fields) field.Applied = true;
-                                applied += fields.Count;
-                            }
-                        }
+                        Undo.FlushUndoRecordObjects();
+                        Undo.RevertAllDownToGroup(undoGroup);
                     }
-                    catch (Exception e) { error = e.Message; }
-                    if (error != null)
-                    {
-                        rejected += fields.Count;
-                        if (!errors.Contains(error)) errors.Add(error);
-                    }
+                    catch (Exception rollbackError) { rollback = " Не удалось завершить откат Undo: " + rollbackError.Message; }
                 }
+                return $"Применено: 0. Пропущено: {selected.Count}. " + e.Message + rollback;
             }
-            finally { Undo.CollapseUndoOperations(undoGroup); }
-            string result = $"Применено: {applied}. Пропущено: {rejected}.";
-            if (errors.Count > 0) result += " " + string.Join(" ", errors.Take(3));
-            return result;
+            finally { foreach (var item in pending) item.Dispose(); }
         }
     }
 
