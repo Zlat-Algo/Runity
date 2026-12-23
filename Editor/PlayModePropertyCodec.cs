@@ -13,8 +13,9 @@ namespace Runity.PlayModeChanges.Editor
     public sealed class PlayModeValue
     {
         public string Path, Data, Display, Problem, Label, ManagedType, ManagedContext;
-        public bool IsArray, IsManaged;
+        public bool IsArray, IsManaged, Incomplete;
         public int ArraySize;
+        public long ManagedId;
     }
 
     /// <summary>Снимки сериализованных полей без ссылок на живые объекты Unity.</summary>
@@ -53,29 +54,37 @@ namespace Runity.PlayModeChanges.Editor
         static IEnumerable<SerializedProperty> Children(SerializedProperty p)
         {
             var it = p.Copy();
-            if (!it.NextVisible(true)) yield break;
+            if (!it.Next(true)) yield break;
             int depth = p.depth;
             do
             {
                 if (it.depth <= depth) yield break;
                 yield return it.Copy();
-            } while (it.NextVisible(false));
+            } while (it.Next(false));
         }
 
         public static List<PlayModeValue> Read(SerializedObject so, Func<Object, string> identify)
         {
             var result = new List<PlayModeValue>();
             var p = so.GetIterator();
-            if (!p.NextVisible(true)) return result;
+            // NextVisible пропускает поля с HideInInspector, хотя Unity их сериализует.
+            // Служебные поля компонента исключаются явно в Skip.
+            if (!p.Next(true)) return result;
+            var owners = new Dictionary<long, string>();
+            var shared = new HashSet<string>(StringComparer.Ordinal);
             do
             {
-                if (!Skip(p)) ReadField(p, identify, result, 0, "", new HashSet<long>());
-            } while (p.NextVisible(false));
+                if (!Skip(p)) ReadField(p, identify, result, 0, "", new HashSet<long>(), owners, shared);
+            } while (p.Next(false));
+            // Запись через один путь общей managed-ссылки изменила бы и другие поля.
+            foreach (var value in result)
+                if (shared.Any(path => value.Path.StartsWith(path + ".", StringComparison.Ordinal)))
+                    value.Problem = "Поле принадлежит общей ссылке SerializeReference. Измените его вручную.";
             return result;
         }
 
         static void ReadField(SerializedProperty p, Func<Object, string> identify, List<PlayModeValue> result,
-            int depth, string context, HashSet<long> managed)
+            int depth, string context, HashSet<long> managed, Dictionary<long, string> owners, HashSet<string> shared)
         {
             void Add()
             {
@@ -88,20 +97,31 @@ namespace Runity.PlayModeChanges.Editor
                 // Размер меняет индексы. Снимок массива позволяет перенести его целиком,
                 // а при неизменном размере элементы доступны для отдельного выбора.
                 Add();
-                if (p.arraySize <= MaxNodes && depth < MaxDepth)
+                // Неполный массив уже представлен недоступной записью.
+                if (!result[result.Count - 1].Incomplete && p.arraySize <= MaxNodes && depth < MaxDepth)
                     for (int i = 0; i < p.arraySize; i++)
-                        ReadField(p.GetArrayElementAtIndex(i), identify, result, depth + 1, context, managed);
+                        ReadField(p.GetArrayElementAtIndex(i), identify, result, depth + 1, context, managed, owners, shared);
                 return;
             }
             if (p.propertyType == SerializedPropertyType.ManagedReference)
             {
                 Add();
                 long id = p.managedReferenceId;
+                if (id >= 0)
+                {
+                    if (owners.TryGetValue(id, out string owner))
+                    {
+                        shared.Add(owner);
+                        shared.Add(p.propertyPath);
+                        return;
+                    }
+                    owners.Add(id, p.propertyPath);
+                }
                 if (id >= 0 && depth < MaxDepth && managed.Add(id))
                 {
-                    string childContext = context + "|" + p.propertyPath + "=" + p.managedReferenceFullTypename;
+                    string childContext = context + "|" + p.propertyPath + "=" + p.managedReferenceFullTypename + "#" + id;
                     foreach (var child in Children(p))
-                        ReadField(child, identify, result, depth + 1, childContext, managed);
+                        ReadField(child, identify, result, depth + 1, childContext, managed, owners, shared);
                     managed.Remove(id);
                 }
                 return;
@@ -111,7 +131,7 @@ namespace Runity.PlayModeChanges.Editor
                 var children = Children(p).ToList();
                 if (children.Count > 0)
                 {
-                    foreach (var child in children) ReadField(child, identify, result, depth + 1, context, managed);
+                    foreach (var child in children) ReadField(child, identify, result, depth + 1, context, managed, owners, shared);
                     return;
                 }
             }
@@ -120,7 +140,69 @@ namespace Runity.PlayModeChanges.Editor
 
         public static bool Equal(PlayModeValue a, PlayModeValue b) =>
             a != null && b != null && a.Data == b.Data && a.Problem == b.Problem &&
+            a.Incomplete == b.Incomplete &&
             (a.ManagedContext ?? "") == (b.ManagedContext ?? "");
+
+        // Unity не хранит устойчивые идентификаторы обычных элементов списка. Если
+        // неизменённый элемент оказался по другому изменившемуся индексу, переносим
+        // массив целиком. Это также консервативно обрабатывает часть перестановок с правками.
+        internal static bool HasMovedArrayElement(PlayModeValue before, PlayModeValue after) =>
+            CompareArrayElements(before, after, false);
+
+        /// <summary>Истинно, когда элементы совпадают с точностью до перестановки.</summary>
+        internal static bool IsPermutation(PlayModeValue before, PlayModeValue after) =>
+            CompareArrayElements(before, after, true);
+
+        static bool CompareArrayElements(PlayModeValue before, PlayModeValue after, bool requirePermutation)
+        {
+            if (before == null || after == null || !before.IsArray || !after.IsArray ||
+                before.ArraySize != after.ArraySize || before.ArraySize < 2 ||
+                before.Incomplete || after.Incomplete) return false;
+            try
+            {
+                string[] Elements(PlayModeValue value)
+                {
+                    var nodes = JsonUtility.FromJson<Nodes>(value.Data)?.nodes;
+                    if (nodes == null || nodes.Count < 2 || nodes.Count > MaxNodes || nodes[0].path != "")
+                        throw new InvalidOperationException();
+                    var elements = new string[value.ArraySize];
+                    var text = new StringBuilder();
+                    string prefix = null;
+                    int index = -1;
+                    for (int i = 1; i < nodes.Count; i++)
+                    {
+                        var n = nodes[i];
+                        if (n.depth == 1)
+                        {
+                            if (index >= 0) elements[index] = text.ToString();
+                            text.Clear();
+                            index++;
+                            prefix = ".Array.data[" + index.ToString(Inv) + "]";
+                            if (index >= elements.Length || n.path != prefix) throw new InvalidOperationException();
+                        }
+                        if (prefix == null || !n.path.StartsWith(prefix, StringComparison.Ordinal))
+                            throw new InvalidOperationException();
+                        string path = n.path.Substring(prefix.Length);
+                        string raw = n.raw ?? "";
+                        string type = n.type ?? "";
+                        text.Append(path.Length).Append(':').Append(path).Append('|')
+                            .Append(n.kind).Append('|').Append(type.Length).Append(':').Append(type).Append('|')
+                            .Append(n.size).Append('|').Append(raw.Length).Append(':').Append(raw).Append(';');
+                    }
+                    if (index >= 0) elements[index] = text.ToString();
+                    if (index != elements.Length - 1) throw new InvalidOperationException();
+                    return elements;
+                }
+                var a = Elements(before);
+                var b = Elements(after);
+                var changed = new HashSet<int>(Enumerable.Range(0, a.Length).Where(i => a[i] != b[i]));
+                if (requirePermutation && !a.OrderBy(x => x, StringComparer.Ordinal)
+                    .SequenceEqual(b.OrderBy(x => x, StringComparer.Ordinal), StringComparer.Ordinal)) return false;
+                var oldChanged = new HashSet<string>(changed.Select(i => a[i]), StringComparer.Ordinal);
+                return changed.Any(i => oldChanged.Contains(b[i]));
+            }
+            catch (Exception) { return false; }
+        }
 
         public static PlayModeValue Capture(SerializedProperty p, Func<Object, string> identify)
         {
@@ -129,13 +211,14 @@ namespace Runity.PlayModeChanges.Editor
                 Path = p.propertyPath, Label = p.displayName, Problem = "",
                 IsArray = Array(p), ArraySize = Array(p) ? p.arraySize : 0,
                 IsManaged = p.propertyType == SerializedPropertyType.ManagedReference,
-                ManagedType = p.propertyType == SerializedPropertyType.ManagedReference ? p.managedReferenceFullTypename : ""
+                ManagedType = p.propertyType == SerializedPropertyType.ManagedReference ? p.managedReferenceFullTypename : "",
+                ManagedId = p.propertyType == SerializedPropertyType.ManagedReference ? p.managedReferenceId : 0
             };
             try
             {
                 int count = 0;
                 var node = CaptureNode(p, p.propertyPath, identify, 0, ref count, ref value.Problem,
-                    new HashSet<long>());
+                    ref value.Incomplete, new HashSet<long>());
                 var flat = new Nodes();
                 Flatten(node, flat.nodes);
                 value.Data = JsonUtility.ToJson(flat);
@@ -143,6 +226,7 @@ namespace Runity.PlayModeChanges.Editor
                 {
                     value.Data = "large:" + value.Data.Length;
                     value.Problem = "Поле слишком велико для снимка.";
+                    value.Incomplete = true;
                 }
                 value.Display = Describe(p, node);
                 if (!p.editable && string.IsNullOrEmpty(value.Problem)) value.Problem = "Поле доступно только для чтения.";
@@ -152,6 +236,7 @@ namespace Runity.PlayModeChanges.Editor
                 value.Data = "error:" + p.type;
                 value.Display = "Недоступно";
                 value.Problem = "Не удалось прочитать поле: " + e.Message;
+                value.Incomplete = true;
             }
             return value;
         }
@@ -162,12 +247,13 @@ namespace Runity.PlayModeChanges.Editor
         }
 
         static Node CaptureNode(SerializedProperty p, string root, Func<Object, string> identify, int depth,
-            ref int count, ref string problem, HashSet<long> references)
+            ref int count, ref string problem, ref bool incomplete, HashSet<long> references)
         {
             var n = new Node { path = p.propertyPath.Substring(root.Length), type = p.type, kind = (int)p.propertyType, depth = depth };
             if (++count > MaxNodes || depth > MaxDepth)
             {
                 Problem(ref problem, "Поле превышает допустимый размер или глубину.");
+                incomplete = true;
                 n.raw = "limit";
                 return n;
             }
@@ -175,6 +261,7 @@ namespace Runity.PlayModeChanges.Editor
             if (p.isFixedBuffer)
             {
                 Problem(ref problem, "Фиксированный буфер нельзя безопасно восстановить.");
+                incomplete = true;
                 n.raw = "fixed:" + p.fixedBufferSize;
                 return n;
             }
@@ -184,12 +271,18 @@ namespace Runity.PlayModeChanges.Editor
                 if (n.size > MaxNodes - count)
                 {
                     Problem(ref problem, "Массив слишком велик для снимка.");
+                    incomplete = true;
                     return n;
                 }
                 n.children = new List<Node>();
                 for (int i = 0; i < n.size && count <= MaxNodes; i++)
                     n.children.Add(CaptureNode(p.GetArrayElementAtIndex(i), root, identify, depth + 1,
-                        ref count, ref problem, references));
+                        ref count, ref problem, ref incomplete, references));
+                if (n.children.Count != n.size)
+                {
+                    Problem(ref problem, "Массив превышает допустимый размер снимка.");
+                    incomplete = true;
+                }
                 return n;
             }
             if (p.propertyType == SerializedPropertyType.Generic || p.propertyType == SerializedPropertyType.ManagedReference)
@@ -198,24 +291,41 @@ namespace Runity.PlayModeChanges.Editor
                 long id = managed ? p.managedReferenceId : 0;
                 if (managed)
                 {
-                    n.raw = p.managedReferenceFullTypename;
+                    n.raw = p.managedReferenceFullTypename + "#" + id;
                     Problem(ref problem, "Ссылочный тип SerializeReference требует ручного редактирования.");
-                    if (id < 0 || !references.Add(id)) return n;
+                    if (id < 0) return n;
+                    if (!references.Add(id)) { incomplete = true; return n; }
                 }
                 n.children = new List<Node>();
                 foreach (var child in Children(p))
                 {
-                    n.children.Add(CaptureNode(child, root, identify, depth + 1, ref count, ref problem, references));
-                    if (count >= MaxNodes) break;
+                    n.children.Add(CaptureNode(child, root, identify, depth + 1, ref count, ref problem, ref incomplete, references));
+                    if (count >= MaxNodes)
+                    {
+                        Problem(ref problem, "Структура превышает допустимый размер снимка.");
+                        incomplete = true;
+                        break;
+                    }
                 }
                 if (managed) references.Remove(id);
-                if (!managed && n.children.Count == 0) Problem(ref problem, "У структуры нет доступных полей.");
+                if (!managed && n.children.Count == 0)
+                {
+                    Problem(ref problem, "У структуры нет доступных полей.");
+                    incomplete = true;
+                }
                 return n;
             }
-            n.raw = ReadRaw(p, identify, ref problem);
+            string rawProblem = "";
+            n.raw = ReadRaw(p, identify, ref rawProblem);
+            if (!string.IsNullOrEmpty(rawProblem))
+            {
+                Problem(ref problem, rawProblem);
+                incomplete = true;
+            }
             if (n.raw != null && n.raw.Length > MaxText)
             {
                 Problem(ref problem, "Строка слишком велика для снимка.");
+                incomplete = true;
                 n.raw = "large:" + n.raw.Length;
             }
             return n;
@@ -285,9 +395,16 @@ namespace Runity.PlayModeChanges.Editor
         static string Curve(AnimationCurve curve)
         {
             if (curve == null) return "";
-            var parts = new List<string> { VI((int)curve.preWrapMode, (int)curve.postWrapMode) };
-            foreach (var k in curve.keys)
-                parts.Add(V(k.time, k.value, k.inTangent, k.outTangent, k.inWeight, k.outWeight) + "," + (int)k.weightedMode);
+            var parts = new List<string> { VI(2, (int)curve.preWrapMode, (int)curve.postWrapMode) };
+            var keys = curve.keys;
+            for (int i = 0; i < keys.Length; i++)
+            {
+                var k = keys[i];
+                parts.Add(V(k.time, k.value, k.inTangent, k.outTangent, k.inWeight, k.outWeight) + "," +
+                    VI((int)k.weightedMode, AnimationUtility.GetKeyBroken(curve, i) ? 1 : 0,
+                        (int)AnimationUtility.GetKeyLeftTangentMode(curve, i),
+                        (int)AnimationUtility.GetKeyRightTangentMode(curve, i)));
+            }
             return string.Join(";", parts);
         }
 
@@ -295,12 +412,30 @@ namespace Runity.PlayModeChanges.Editor
         {
             if (string.IsNullOrEmpty(s)) return new AnimationCurve();
             var parts = s.Split(';'); var wrap = Ints(parts[0]); var keys = new Keyframe[parts.Length - 1];
+            if (wrap.Length != 3 || wrap[0] != 2) throw new InvalidOperationException("Неизвестный формат кривой.");
             for (int i = 1; i < parts.Length; i++)
             {
                 var f = Floats(parts[i]);
                 keys[i - 1] = new Keyframe(f[0], f[1], f[2], f[3], f[4], f[5]) { weightedMode = (WeightedMode)(int)f[6] };
             }
-            return new AnimationCurve(keys) { preWrapMode = (WrapMode)wrap[0], postWrapMode = (WrapMode)wrap[1] };
+            var curve = new AnimationCurve(keys) { preWrapMode = (WrapMode)wrap[1], postWrapMode = (WrapMode)wrap[2] };
+            for (int i = 0; i < keys.Length; i++)
+            {
+                var f = Floats(parts[i + 1]);
+                AnimationUtility.SetKeyBroken(curve, i, f[7] != 0);
+                AnimationUtility.SetKeyLeftTangentMode(curve, i, (AnimationUtility.TangentMode)(int)f[8]);
+                AnimationUtility.SetKeyRightTangentMode(curve, i, (AnimationUtility.TangentMode)(int)f[9]);
+            }
+            // Установка режимов может пересчитать касательные. Возвращаем значения ключей.
+            for (int i = 0; i < keys.Length; i++)
+            {
+                var k = curve.keys[i];
+                k.inTangent = keys[i].inTangent; k.outTangent = keys[i].outTangent;
+                k.inWeight = keys[i].inWeight; k.outWeight = keys[i].outWeight; k.weightedMode = keys[i].weightedMode;
+                curve.MoveKey(i, k);
+            }
+            if (Curve(curve) != s) throw new InvalidOperationException("Режимы касательных кривой нельзя точно восстановить.");
+            return curve;
         }
 
         static string GradientData(Gradient gradient)
@@ -366,7 +501,7 @@ namespace Runity.PlayModeChanges.Editor
         public static bool TryWrite(SerializedObject so, PlayModeValue value, Func<string, Object> resolve, out string error)
         {
             error = "";
-            if (value == null || !string.IsNullOrEmpty(value.Problem) || string.IsNullOrEmpty(value.Path) ||
+            if (value == null || value.Incomplete || !string.IsNullOrEmpty(value.Problem) || string.IsNullOrEmpty(value.Path) ||
                 string.IsNullOrEmpty(value.Data) || value.Data.Length > MaxText)
             {
                 error = value?.Problem ?? "Нет данных для поля.";
@@ -377,7 +512,17 @@ namespace Runity.PlayModeChanges.Editor
                 var nodes = JsonUtility.FromJson<Nodes>(value.Data)?.nodes;
                 if (nodes == null || nodes.Count == 0 || nodes.Count > MaxNodes || nodes[0].path != "")
                     throw new InvalidOperationException("Нет данных поля.");
-                foreach (var node in nodes) WriteNode(so, value.Path, node, resolve);
+                var byPath = new Dictionary<string, Node>(StringComparer.Ordinal);
+                foreach (var node in nodes)
+                {
+                    if (node == null || node.path == null || (node.path.Length != 0 && node.path[0] != '.') ||
+                        !byPath.TryAdd(node.path, node))
+                        throw new InvalidOperationException("Некорректная структура снимка.");
+                }
+                var visited = new HashSet<string>(StringComparer.Ordinal);
+                WriteTree(so, value.Path, "", 0, byPath, visited, resolve);
+                if (visited.Count != byPath.Count)
+                    throw new InvalidOperationException("Снимок содержит лишние поля.");
                 return true;
             }
             catch (Exception e)
@@ -387,22 +532,39 @@ namespace Runity.PlayModeChanges.Editor
             }
         }
 
-        static void WriteNode(SerializedObject so, string root, Node n, Func<string, Object> resolve)
+        // Запись выполняется только в буфер SerializedObject. Размер массива меняется
+        // до проверки его элементов, поэтому при ошибке вызывающий обязан отбросить буфер.
+        static void WriteTree(SerializedObject so, string root, string path, int depth,
+            Dictionary<string, Node> nodes, HashSet<string> visited, Func<string, Object> resolve)
         {
-            if (n == null || n.depth > MaxDepth || n.path == null ||
-                (n.path.Length != 0 && n.path[0] != '.')) throw new InvalidOperationException("Некорректный снимок поля.");
-            var p = so.FindProperty(root + n.path);
+            if (depth > MaxDepth || !nodes.TryGetValue(path, out Node n) || n.depth != depth || !visited.Add(path))
+                throw new InvalidOperationException("Снимок поля неполон: " + root + path);
+            var p = so.FindProperty(root + path);
             if (p == null || (int)p.propertyType != n.kind || p.type != n.type || !p.editable || p.isFixedBuffer)
-                throw new InvalidOperationException("Тип или доступность поля изменились: " + root + n.path);
+                throw new InvalidOperationException("Тип или доступность поля изменились: " + root + path);
             if (p.propertyType == SerializedPropertyType.ManagedReference)
                 throw new InvalidOperationException("SerializeReference нельзя безопасно восстановить.");
             if (Array(p))
             {
                 if (n.size < 0 || n.size > MaxNodes)
                     throw new InvalidOperationException("Некорректный размер массива.");
-                p.arraySize = n.size;
+                if (p.arraySize != n.size) p.arraySize = n.size;
+                for (int i = 0; i < n.size; i++)
+                {
+                    // Изменение размера вложенного массива может сделать старый итератор недействительным.
+                    var array = so.FindProperty(root + path);
+                    var element = array.GetArrayElementAtIndex(i);
+                    string childPath = element.propertyPath.Substring(root.Length);
+                    WriteTree(so, root, childPath, depth + 1, nodes, visited, resolve);
+                }
             }
-            else if (p.propertyType == SerializedPropertyType.Generic) { }
+            else if (p.propertyType == SerializedPropertyType.Generic)
+            {
+                var children = Children(p).Select(child => child.propertyPath.Substring(root.Length)).ToList();
+                if (children.Count == 0) throw new InvalidOperationException("У структуры нет доступных полей: " + root + path);
+                foreach (string childPath in children)
+                    WriteTree(so, root, childPath, depth + 1, nodes, visited, resolve);
+            }
             else
             {
                 WriteRaw(p, n.raw ?? "", resolve);

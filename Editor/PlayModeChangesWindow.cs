@@ -275,8 +275,8 @@ namespace Runity.PlayModeChanges.Editor
                 DrawValue("После игры", field.After);
                 EditorGUI.indentLevel--;
             }
-            if (field.Original?.IsArray == true && field.Modified?.IsArray == true)
-                EditorGUILayout.LabelField("Размер изменился. Будет перенесён весь массив.", EditorStyles.wordWrappedMiniLabel);
+            if (field.Original?.IsArray == true && field.Modified?.IsArray == true && available)
+                EditorGUILayout.LabelField("Будет перенесён весь массив с его элементами.", EditorStyles.wordWrappedMiniLabel);
             if (!available)
                 EditorGUILayout.LabelField(field.Problem, EditorStyles.wordWrappedMiniLabel);
         }
