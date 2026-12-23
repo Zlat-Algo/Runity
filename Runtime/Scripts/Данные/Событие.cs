@@ -414,79 +414,733 @@ public partial struct Событие
         string ошибка = null;
         if (логика.условие == null || !логика.условие.ПроверитьСТрассой(другой, трасса, out верно, out ошибка))
         {
-            Предупредить(другой != null ? другой : объект, "Не удалось провери…69632 tokens truncated…е запроса.
-- Тест — графический тест MouseDown на описании, затем Return, проверка выбранного Type и единственного добавления.
+            Предупредить(другой != null ? другой : объект, "Не удалось проверить условие события: " +
+                (логика.условие == null ? "условие отсутствует." : ошибка));
+            трасса.Записать("Пропуск", логика.условие == null ? "Условие отсутствует." : ошибка);
+            return;
+        }
+        if (ТрассаСобытий.Включена) трасса.Записать("Ветвь", верно
+            ? (логика.ветвление ? "Условие выполнено, выбрана ветвь «Далее»." : "Условие выполнено.")
+            : логика.ветвление ? "Выбрана ветвь «Иначе»." : "Условие ложно, действие пропущено.");
+        if (верно)
+        {
+            ВызватьДействие(другой, трасса);
+            if (логика.ветвление) логика.далее.Вызвать(другой, глубина + 1, трасса.Вложенный("Далее"));
+        }
+        else if (логика.ветвление) логика.иначе.Вызвать(другой, глубина + 1, трасса.Вложенный("Иначе"));
+    }
 
-#### CS-002 · P3 · Каталог не включает сторонние компоненты
-- Статус — подтверждённое ограничение области поиска. README описывает поиск только компонентов Runity, поэтому это пробел относительно требуемой в аудите полноты стороннего каталога, без заявления о регрессии заявленной функции.
-- Версия и коммит — 1.23.0, f9dda28.
-- Код — Editor/ComponentSearch.cs:133–160 (Build), 165–169 (IsRunityAssembly); Editor/ComponentSearchWindow.cs:29, 137–138.
-- Причина — каталог допускает только две сборки Runity и меню Runity/. Unity и пользовательские сборки фильтруются.
-- Воспроизведение — добавить сторонний MonoBehaviour с AddComponentMenu и искать его имя. Результата не будет.
-- Последствие — поиск не заменяет штатный Add Component для сторонних компонентов.
-- Рекомендация — сохранить текущую границу явно в интерфейсе. Если стратегия потребует стороннего каталога, проектировать отдельный источник метаданных и обработку дубликатов.
-- Тест — явная проверка заявленного охвата каталога и исключений.
+    void ВызватьДействие(GameObject другой, КонтекстТрассыСобытия трасса)
+    {
+        if (string.IsNullOrEmpty(компонент) && string.IsNullOrEmpty(сигнатура))
+        { трасса.Записать("Пропуск", "Действие не выбрано."); return; }
+        if (поИмени && !сДругим)
+        {
+            GameObject найденный = НайтиПоИмени(имяОбъекта);
+            if (найденный != null) ВызватьНа(найденный, true, другой, трасса);
+            else
+            {
+                Предупредить(null, $"Событие ищет объект «{имяОбъекта}», а его нет на сцене (или он выключен)");
+                трасса.Записать("Пропуск", "Объект по имени не найден.");
+            }
+            return;
+        }
+        if (!сДругим)
+        {
+            ВызватьНа(объект, false, другой, трасса);
+            return;
+        }
+        if (другой == null) { трасса.Записать("Пропуск", "Участник события не передан."); return; }
+        for (Transform часть = другой.transform; часть != null; часть = часть.parent)
+        {
+            if (НайтиНа(часть.gameObject, true, out Вариант действие, out string ошибка))
+            {
+                Выполнить(действие.цель, действие.член, часть.gameObject, другой, трасса);
+                return;
+            }
+            if (ошибка != null)
+            {
+                Предупредить(часть.gameObject, ошибка);
+                трасса.Записать("Пропуск", ошибка);
+                return;
+            }
+        }
+        трасса.Записать("Пропуск", "У участника события не найдено выбранное действие.");
+    }
 
-### Исторические исправления и проверенные сценарии
+    static readonly Dictionary<string, GameObject> поИменам = new Dictionary<string, GameObject>();
 
-- 1.22.1, 8bcc53c: выбор режима сустава и точные настройки возвращены. Текущие ветви выбора находятся в Editor/РабочееМестоАниматора.cs:188–197. Тест Stage045WindowChecks проверяет переключение части тела.
-- 1.22.2, 7f6e18f: Ctrl+C/V работают с выбранными ключами, копирование полной позы выделено отдельно. Подтверждение замены включает IK-only кадры (Editor/РедакторАнимацийГуманоидов.cs:690–714, 718–729). Stage045WindowChecks проверяет отмену подтверждения и Undo.
-- 1.23.1, 9a8ba45 и 1.23.2, 02e4044: обработка стрелок, Enter, сброс выбора при новом запросе и общая модель выбора исправлены в ComponentSearchWindow.cs:10–27, 67–72, 140–165. Stage048ComponentSearch проверяет модель, примеры русских запросов и групповой Undo/Redo. CS-001 относится к оставшемуся пути клика по описанию.
-- Stage043PlayModeChanges проверяет обычные поля, ссылки, префаб, две сцены, вложенные поля, частичный массив, Undo/Redo, конфликт исходного поля и исчезнувшие объекты. Stage043PlayModeLifecycle содержит реальные переходы с разными настройками перезагрузки. В AUDIT.md зафиксированы прежние успешные прогоны, текущий анализ их не повторял.
-- В актуальном ApplyChanges исходное значение сверяется до записи, ссылки разрешаются заново, изменения группируются по компоненту и Undo. Повторно применённые экземпляры помечаются Applied и исключаются из следующего вызова. Обычный Undo/Redo остаётся в Unity.
-- Preview создаёт отдельную иерархию без игровых скриптов, копирует материалы, освобождает граф, копию клипа, HumanPoseHandler, корень и материалы при Dispose. Editor/РедакторПозГуманоидов.cs:59–104, 177–203, 288–296. Окно снимает подписки и закрывает просмотр при выключении, перезагрузке, смене Play Mode и сохранении сцены (Editor/РедакторАнимацийГуманоидов.cs:207–249).
-- Поиск строится из TypeCache и атрибутов меню, использует уникальные Type; индекс и выбор сбрасываются при изменении запроса. Для множества объектов используется Undo.AddComponent и проверка DisallowMultipleComponent (ComponentSearchWindow.cs:74–110). Stage048 не проверяет RequireComponent, Prefab Overrides и графический клик.
+    static GameObject НайтиПоИмени(string имя)
+    {
+        if (string.IsNullOrEmpty(имя)) return null;
+        if (поИменам.TryGetValue(имя, out GameObject найденный) && найденный != null && найденный.name == имя && найденный.activeInHierarchy) return найденный;
+        найденный = GameObject.Find(имя);
+        if (поИменам.Count >= ПределКэша) поИменам.Clear();
+        поИменам[имя] = найденный;
+        return найденный;
+    }
 
-### Неподтвердившиеся гипотезы и ограничения
+    bool НайтиНа(GameObject где, bool динамическая, out Вариант действие, out string ошибка)
+    {
+        действие = default;
+        ошибка = null;
+        if (где == null) return false;
+        var ключ = (где, компонент, сигнатура, типЦели, компонентЦели, динамическая);
+        if (найденные.TryGetValue(ключ, out Вариант сохранённое))
+        {
+            if (сохранённое.владелец != null || сохранённое.типЦели == typeof(ДействияОбъекта))
+            {
+                if ((динамическая || string.IsNullOrEmpty(сигнатура)) && сохранённое.владелец != null
+                    && где.GetComponents(сохранённое.типЦели).Count(к => к != null && к.GetType() == сохранённое.типЦели) != 1)
+                {
+                    ошибка = "Привязка неоднозначна: на объекте несколько компонентов одного типа.";
+                    return false;
+                }
+                действие = сохранённое;
+                return true;
+            }
+            // Удалённый компонент нельзя заменять соседним компонентом того же типа.
+            ошибка = "Компонент выбранного действия удалён. Выберите действие заново.";
+            return false;
+        }
+        if (сДругим && промахи.TryGetValue(ключ, out var промах) && Time.unscaledTime - промах.время < 1)
+        {
+            ошибка = промах.ошибка;
+            return false;
+        }
+        if (!ПопробоватьНайти(где, динамическая, out действие, out ошибка))
+        {
+            if (сДругим)
+            {
+                if (промахи.Count > 1000) промахи.Clear();
+                промахи[ключ] = (Time.unscaledTime, ошибка);
+            }
+            return false;
+        }
+        промахи.Remove(ключ);
+        ОсвободитьКэшПриПереполнении();
+        найденные[ключ] = действие;
+        return true;
+    }
 
-- Не установлено, что смена типа SerializeReference может быть перенесена: код явно блокирует её и предлагает ручное восстановление. Совместное использование одной managed reference несколькими полями требует отдельного теста на изменение общей ссылки и изоляцию выбранного поля.
-- Не проверены реальные Prefab Variants, одновременное изменение нескольких сцен и повторное применение после Undo в графическом интерфейсе. Stage043 покрывает базовый prefab и две сцены.
-- Preview не копирует activeSelf и исходные blendShapeWeights (Editor/РедакторПозГуманоидов.cs:74–104, 161–174). Возможен визуально неверный предпросмотр выключенных частей или морфов. Нужен запуск на модели с такими настройками.
-- При исключении внутри конструктора Preview частично созданные объекты/материалы могут остаться без Dispose. Требуется контролируемое воспроизведение ошибки создания preview; статически есть риск, частота не измерена.
-- Проверка отключённых/нестандартных Avatar, IK на нулевой длине кости, визуальной точности root motion, частот 24/29,97/60, импортированных клипов и больших сцен требует Unity. Stage045 проверяет движение кисти на одном Humanoid и отмену, но не полный набор.
-- ComponentCatalog не имеет собственной процедуры инвалидирования, но доменная перезагрузка при компиляции обычно сбрасывает статическое поле. Установка пакета и изменения справки без перезагрузки требуют проверки. Не установлена воспроизводимая устаревшая запись.
-- Предыдущие результаты Stage045DockChecks охватывали программное докирование и максимизацию. Ручная проверка мышью и пользовательские исследования не проводились.
+    void ВызватьНа(GameObject объект, bool динамическая, GameObject другой, КонтекстТрассыСобытия трасса)
+    {
+        if (объект == null) { трасса.Записать("Пропуск", "Объект действия не назначен."); return; }
+        if (НайтиНа(объект, динамическая, out Вариант действие, out string ошибка))
+            Выполнить(действие.цель, действие.член, объект, другой, трасса);
+        else
+        {
+            string сообщение = ошибка ?? $"Не удалось найти выбранное действие: {компонент}";
+            Предупредить(объект, сообщение);
+            трасса.Записать("Пропуск", сообщение);
+        }
+    }
+
+    void Выполнить(object цель, MemberInfo член, GameObject объект, GameObject другой, КонтекстТрассыСобытия трасса)
+    {
+        {
+            try
+            {
+                if (член is PropertyInfo свойство)
+                {
+                    свойство.SetValue(свойство.SetMethod.IsStatic ? null : цель, ЗначениеАргумента(свойство.PropertyType, 0, другой));
+                }
+                else if (член is MethodInfo method)
+                {
+                    ParameterInfo[] parameters = method.GetParameters();
+                    object[] values = new object[parameters.Length];
+                    for (int i = 0; i < parameters.Length; i++)
+                        values[i] = ЗначениеАргумента(parameters[i].ParameterType, i, другой);
+
+                    method.Invoke(method.IsStatic ? null : цель, values);
+                }
+                трасса.Записать("Выполнено", член.Name);
+            }
+            catch (TargetInvocationException e)
+            {
+                Debug.LogException(e.InnerException ?? e, объект);
+                трасса.Записать("Ошибка действия", (e.InnerException ?? e).Message);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, объект);
+                трасса.Записать("Ошибка действия", e.Message);
+            }
+        }
+    }
+
+    // Отражение не применяет неявные преобразования, поэтому int в параметр Число нужно превратить самим
+    private static object ПреобразоватьВТипRunity(object value, Type type)
+    {
+        if (type == typeof(Строка)) return (Строка)(string)value;
+        if (type == typeof(Число)) return (Число)(int)value;
+        if (type == typeof(Флажок)) return (Флажок)(bool)value;
+        if (type == typeof(Дробное)) return (Дробное)(float)value;
+        if (type == typeof(Цвет)) return (Цвет)(Color)value;
+        if (type == typeof(Направление2D)) return (Направление2D)(Vector2)value;
+        if (type == typeof(Направление3D)) return (Направление3D)(Vector3)value;
+        if (type == typeof(Спрайт)) return (Спрайт)(Sprite)value;
+        if (type == typeof(Объект)) return (Объект)(GameObject)value;
+        if (type == typeof(Трансформация)) return (Трансформация)(Transform)value;
+        return value;
+    }
 
 
-## Инфраструктура и совместимость
 
-### INF-001 · P2 · Чистый проект не изолирует глобальный кеш UPM
+}
 
-Статически подтверждено. Введено при создании единой проверки, точный исходный коммит не установлен. `Tools~/verify.py:49–55, 119–169, 260–265`, `Tools~/unity_validation.py:24–54`. Без offline-lock скрипт очищает Library проекта, но не задаёт отдельный глобальный кеш UPM. Отчёт `project_cache=clean` относится к проекту. Первый запуск на машине с заполненным глобальным кешем может использовать старые пакеты.
+#if UNITY_EDITOR
+[CustomPropertyDrawer(typeof(События))]
+internal class СобытияDrawer : PropertyDrawer
+{
+    // Один drawer рисует все События из списка (например, в Читере), поэтому у каждого свой ReorderableList
+    private readonly Dictionary<string, ReorderableList> lists = new Dictionary<string, ReorderableList>();
 
-Воспроизведение — запустить проверку без offline-lock на машине с заполненным глобальным кешем, сравнить журнал UPM и расположение кеша. Это снижает доказательность чистой установки. Рекомендация — отдельный пустой UPM_CACHE_ROOT с явным контролем перекрывающих переменных и сохранением пути в отчёте. Тест — два запуска с контролируемым заполнением и проверкой журнала. Переменные и их приоритет описаны в [руководстве Unity](https://docs.unity3d.com/cn/6000.0/Manual/upm-config-cache.html).
+    private ReorderableList Init(SerializedProperty property, GUIContent label)
+    {
+        // Вложенный список может сменить владельца после переключения ветвления или отмены.
+        // Ключ учитывает идентификаторы всех управляемых ссылок на пути к списку.
+        string ключ = property.propertyPath;
+        string путь = property.propertyPath;
+        for (int i = путь.IndexOf('.'); i >= 0; i = путь.IndexOf('.', i + 1))
+        {
+            SerializedProperty предок = property.serializedObject.FindProperty(путь.Substring(0, i));
+            if (предок != null && предок.propertyType == SerializedPropertyType.ManagedReference)
+                ключ += "|" + предок.managedReferenceId;
+        }
+        if (lists.TryGetValue(ключ, out ReorderableList существующий) &&
+            существующий.serializedProperty.serializedObject == property.serializedObject)
+            return существующий;
 
-### INF-002 · P2 · Ошибка Unity может остаться незамеченной
+        var items = property.FindPropertyRelative("события");
 
-Статически подтверждено чтением кода. `Tools~/unity_validation.py:142–157` ищет только несколько шаблонов ошибок, `Tests~/Stage050EditMode.cs:28–34` считает сценарий успешным при отсутствии исключения. Вызов `Debug.LogError` или исключение, записанное Unity в журнал без выброса в вызывающий код, может сосуществовать с PASS.
+        ReorderableList list = new ReorderableList(
+            property.serializedObject,
+            items,
+            true, true, true, true
+        );
 
-Воспроизведение — передать read_log журнал с корректной версией, `NullReferenceException` и маркером завершения. Ожидается FAIL, текущий фильтр допускает такой журнал. Ошибки могут скрыть неполную проверку. Рекомендация — проверять неожиданные Unity Error/Exception/Assert, отдельно разрешать ожидаемые сообщения по сценарию. Тест — синтетические журналы с ошибкой и без неё, а также сценарий с намеренным Debug.LogError.
+        GUIContent заголовок = new GUIContent(label.text, label.tooltip);
+        list.drawHeaderCallback = rect => EditorGUI.LabelField(rect, заголовок);
+        list.onAddCallback = список =>
+        {
+            int индекс = items.arraySize;
+            items.arraySize++;
+            SerializedProperty новый = items.GetArrayElementAtIndex(индекс);
+            СобытиеDrawer.ОчиститьДействие(новый);
+            новый.FindPropertyRelative("логика").managedReferenceValue = null;
+            новый.FindPropertyRelative("объект").objectReferenceValue = null;
+            новый.FindPropertyRelative("сДругим").boolValue = false;
+            новый.FindPropertyRelative("поИмени").boolValue = false;
+            новый.FindPropertyRelative("имяОбъекта").stringValue = "";
+            список.index = индекс;
+        };
 
-### INF-003 · P2 · Стандартный запуск не проверяет рабочее место аниматора
+        list.elementHeightCallback = index =>
+        {
+            SerializedProperty element =
+                items.GetArrayElementAtIndex(index);
 
-Статически подтверждено. `Tools~/verify.py:25–30, 187–193` и `Tests~/Stage050EditMode.cs:18–25` не включают Stage045WindowChecks и Stage045DockChecks. Они существуют отдельно с 1.22.0. Выполнить стандартную команду и сравнить перечень сценариев. Регрессия переключения режимов, копирования и докирования может пройти общий запуск. Подключить подходящие автоматические проверки с отдельным статусом для графических сценариев. Тест — сверка обязательного списка и результатов запуска.
+            return EditorGUI.GetPropertyHeight(element, true) + 4f;
+        };
 
-### INF-004 · P3 · Причина зависания после сборки не установлена
+        list.drawElementCallback = (rect, index, active, focused) =>
+        {
+            SerializedProperty element =
+                items.GetArrayElementAtIndex(index);
 
-Гипотеза, подтверждён только факт зависания из предыдущего отчёта. `Tests~/Stage052Build.cs:58–67` пишет BUILD_PASS до блока finally, восстановления настроек и EditorApplication.Exit. Маркер не локализует остановку. `Tools~/verify.py:237–252` дополнительно требует завершения процесса и успешного игрока. Причина может находиться в восстановлении настроек или завершении редактора. Без дампа и журнала после маркера вывод о причине невозможен. Добавить временные метки вокруг finally и выхода, при повторе снять дамп процесса. Проверить самостоятельное завершение и код возврата.
+            rect.y += 2f;
+            rect.height = EditorGUI.GetPropertyHeight(element, true);
 
-Длительная компиляция URP/Lit указана в прошлом отчёте. Stage052Build использует CleanBuildCache и полный пакет, что может увеличивать работу по шейдерам. Фактическое число вариантов и вклад отдельных шейдеров в этом аудите не измерены. Масштабная оптимизация сборки не проводилась.
+            EditorGUI.PropertyField(
+                rect,
+                element,
+                GUIContent.none,
+                true
+            );
+        };
 
-Снимок `build_upm.py` сопоставлен с `runity/upm` (`bf7eb5c`) по 2129 файлам. После нормализации CRLF/LF различий, лишних и отсутствующих файлов нет. Синтетический журнал с NullReferenceException и BUILD_PASS был принят `read_log` без ошибки.
+        if (lists.Count > 200) lists.Clear();
+        lists[ключ] = list;
+        return list;
+    }
 
-Сопоставление GUID по Git для базы и HEAD показало 1122 исходных GUID, 1147 текущих, ноль удалённых, перемещённых или дублированных. Сравнение изменённых строк public/protected с учётом атрибутов не заменяет семантическую проверку бинарной совместимости. Проверены кандидаты изменений `Счётчик`, `Событие`, `ИсточникЗначения`, окна аниматора и справки. Сигнатуры первых четырёх сохранены, часть видимых различий обусловлена Preserve и изменением тела. У справки старый класс был internal. Полную совместимость всех пользовательских сборок и сериализованных данных этим способом доказать нельзя. Изменения 1.18 массово добавили Preserve, пользовательские типы и пользовательские сборки требуют отдельных тестов stripping.
+    public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+    {
+        if (property.serializedObject.isEditingMultipleObjects)
+        {
+            EditorGUI.HelpBox(position, "События редактируются по одному объекту. Выберите один объект.", MessageType.Info);
+            return;
+        }
+        Init(property, label).DoList(position);
+    }
 
-## Приоритетный план
+    public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
+    {
+        if (property.serializedObject.isEditingMultipleObjects) return EditorGUIUtility.singleLineHeight * 2 + 6;
+        return Init(property, label).GetHeight();
+    }
+}
 
-1. P1 IMG-001 и IMG-002. Высокая сложность. Общий журнал записи, проверка версии перед записью и безопасный откат. Затем тесты аварийного завершения и внешней записи.
-2. P1 EVT-001. Средняя сложность. Бюджет синхронных вызовов с восстановлением в finally, тест прямых и косвенных циклов. Не менять семантику независимых событий без проверки совместимости.
-3. P1 PM-001. Высокая сложность. Полный снимок сериализованных полей либо явный запрет неполного переноса, затем тесты Undo и вложенных списков.
-4. P2 DATA-001, DATA-002, AN-002, AN-003. Средняя или высокая сложность. Использовать общую проверку конфликтов и безопасную транзакцию после решения для изображений.
-5. P2 EVT-002, EVT-003, FSM-001, PM-002, PM-003, AN-001, IMG-003, IMG-004. Средняя сложность. Сначала определить поведение при ограничениях, затем проверить граничные случаи. Гипотезы IMG-005 и FSM-002 проверить перед исправлением.
-6. P2 INF-001–003. Низкая или средняя сложность. Уточнить изоляцию и результаты проверки до следующего выпуска. Затем P3, графический сценарий CS-001 и проверка ограничений каталога. Для новичков приоритетны явные сообщения о пропущенных изменениях и конфликтах.
 
-## Результаты новых воспроизведений
+[CustomPropertyDrawer(typeof(Событие))]
+internal class СобытиеDrawer : PropertyDrawer
+{
+    const int максимумПараметров = 5;
 
-Целевые Unity-пробы подготовлены в Tests~ и запускаются отдельно от стандартного набора. Первый запуск изолированного проекта остановлен из-за ошибочного адреса локального реестра. Повтор с исправленным локальным ответом UPM превысил лимит 240 секунд. Разрешение пакетов завершилось примерно за 176 секунд, но Unity не достигла вызова AuditRunner.Run до тайм-аута. Целевые проверки событий, Play Mode и аниматора не выполнены, аварийная проба отдельно не запускалась. Статические выводы выше сохраняют этот статус.
+    // Значения общих полей хранятся отдельно для каждой позиции аргумента.
+    static void НарисоватьЗначение(Rect rect, SerializedProperty поле, Type тип, string подпись)
+    {
+        if (Событие.ПолеДляТипа(тип) == Событие.ТипПоля._Object)
+            EditorGUI.ObjectField(rect, поле, тип, new GUIContent(подпись));
+        else
+            EditorGUI.PropertyField(rect, поле, new GUIContent(подпись));
+    }
 
-После отправки проверены удалённые ссылки main и upm. До заключительного уточнения отчёта main совпадал с локальным пакетом с учётом CRLF/LF, upm оставался на bf7eb5c.
+    // Что нужно заполнить у выбранного варианта: тип и подпись каждого значения
+    static List<(Type тип, string подпись)> Значения(MemberInfo член)
+    {
+        List<(Type, string)> значения = new List<(Type, string)>();
+        if (член is PropertyInfo свойство) значения.Add((свойство.PropertyType, "Значение"));
+        else if (член is MethodInfo метод)
+            foreach (ParameterInfo параметр in метод.GetParameters().Take(максимумПараметров))
+                значения.Add((параметр.ParameterType, параметр.Name));
+        return значения;
+    }
+
+    // Варианты запоминаются ненадолго: инспектор перерисовывается много раз в секунду, а перебор всех членов всех компонентов дорогой
+    static readonly Dictionary<GameObject, (double время, List<Событие.Вариант> варианты)> запомненные = new Dictionary<GameObject, (double, List<Событие.Вариант>)>();
+
+    static List<Событие.Вариант> Варианты(GameObject объект)
+    {
+        double сейчас = EditorApplication.timeSinceStartup;
+        if (запомненные.TryGetValue(объект, out var запись) && сейчас - запись.время < 1) return запись.варианты;
+        if (запомненные.Count > 200) запомненные.Clear();
+        List<Событие.Вариант> варианты = Событие.Варианты(объект).ToList();
+        запомненные[объект] = (сейчас, варианты);
+        return варианты;
+    }
+
+    // В списке показываются русские названия типов вместо названий C#: «Дробное» вместо «Single». Хранится всё равно исходное название
+    static readonly (string, string)[] русскиеТипы =
+    {
+        ("Single", "Дробное"), ("Boolean", "Флажок"), ("Int32", "Число"), ("String", "Строка"), ("Vector3", "Направление3D"),
+        ("Vector2", "Направление2D"), ("Color", "Цвет"), ("GameObject", "Объект"), ("Transform", "Трансформация"), ("Sprite", "Спрайт"),
+    };
+
+    // Раздел «Unity» - только для действий самих компонентов Unity. Свои методы с английскими именами остаются в разделе своего компонента
+    static string ПоРусскиДля(string название, MemberInfo член)
+    {
+        string готовое = ПоРусски(название);
+        if (!название.StartsWith("_/") || член?.DeclaringType == null) return готовое;
+        return Событие.СистемнаяСборка(член.DeclaringType.Assembly) ? готовое : готовое.Substring("Unity/".Length);
+    }
+
+    // Категория определяется каталогом, а отображаемое имя может содержать /.
+    // Сигнатуру варианта для сохранённых событий оставляем без изменений.
+    static GUIContent Пункт(Событие.Вариант вариант)
+    {
+        string путь = ПоРусскиДля(вариант.название, вариант.член);
+        int граница = путь.LastIndexOf('/');
+        string раздел = граница < 0 ? "" : путь.Substring(0, граница + 1);
+        string лист = путь.Substring(граница + 1).TrimStart();
+        string имя = вариант.член.Name.TrimStart('_');
+        GUIContent подпись = ПолитикаИнспектора.Подпись(вариант.типЦели, имя, ObjectNames.NicifyVariableName(имя), null);
+        if (вариант.член is PropertyInfo)
+        {
+            int пробел = лист.IndexOf(' ');
+            if (пробел >= 0) лист = лист.Substring(0, пробел) + " " + подпись.text;
+            else лист = подпись.text;
+        }
+        else
+        {
+            int аргументы = лист.IndexOf(" (", StringComparison.Ordinal);
+            лист = подпись.text + (аргументы < 0 ? "" : лист.Substring(аргументы));
+        }
+        return new GUIContent(раздел + ПолитикаИнспектора.ПунктМеню(лист), подпись.tooltip);
+    }
+
+    static string ПоРусски(string название)
+    {
+        foreach ((string было, string стало) in русскиеТипы)
+            название = System.Text.RegularExpressions.Regex.Replace(название, $@"(?<=[ (,]){было}(?= )", стало);
+        // Действия компонентов Unity лежат в разделе «Unity», а не «_»
+        return название.StartsWith("_/") ? "Unity/" + название.Substring(2) : название;
+    }
+
+    static GameObject ВыбранныйОбъект(SerializedProperty property)
+    {
+        UnityEngine.Object ссылка = property.FindPropertyRelative("объект").objectReferenceValue;
+        if (ссылка is GameObject g) return g;
+        if (ссылка is Component c) return c.gameObject;
+        return null;
+    }
+
+    // Подпись «другого» (того, кого коснулись), если это событие его знает. Иначе null
+    static readonly Dictionary<(Type, string), string> подписиДругого = new Dictionary<(Type, string), string>();
+
+    static string ПодписьДругого(SerializedProperty property)
+    {
+        UnityEngine.Object цель = property.serializedObject.targetObject;
+        if (цель == null) return null;
+        string поле = property.propertyPath.Split('.')[0];
+        var ключ = (цель.GetType(), поле);
+        if (подписиДругого.TryGetValue(ключ, out string подпись)) return подпись;
+        подпись = null;
+        for (Type тип = цель.GetType(); тип != null && подпись == null; тип = тип.BaseType)
+        {
+            FieldInfo найденное = тип.GetField(поле, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            if (найденное != null) подпись = найденное.GetCustomAttribute<КтоКоснулсяAttribute>()?.подпись;
+        }
+        подписиДругого[ключ] = подпись;
+        return подпись;
+    }
+
+    internal static Событие Прочитать(SerializedProperty поле)
+    {
+        return new Событие
+        {
+            объект = поле.FindPropertyRelative("объект").objectReferenceValue as GameObject,
+            компонент = поле.FindPropertyRelative("компонент").stringValue,
+            компонентЦели = поле.FindPropertyRelative("компонентЦели").objectReferenceValue as Component,
+            сигнатура = поле.FindPropertyRelative("сигнатура").stringValue,
+            типЦели = поле.FindPropertyRelative("типЦели").stringValue,
+            сДругим = поле.FindPropertyRelative("сДругим").boolValue,
+            поИмени = поле.FindPropertyRelative("поИмени").boolValue,
+            имяОбъекта = поле.FindPropertyRelative("имяОбъекта").stringValue
+        };
+    }
+
+    internal static void ОчиститьДействие(SerializedProperty поле)
+    {
+        поле.FindPropertyRelative("аргументыИзИсточников").arraySize = 0;
+        поле.FindPropertyRelative("компонент").stringValue = "";
+        поле.FindPropertyRelative("компонентЦели").objectReferenceValue = null;
+        поле.FindPropertyRelative("сигнатура").stringValue = "";
+        поле.FindPropertyRelative("типЦели").stringValue = "";
+        foreach (Событие.ТипПоля тип in Enum.GetValues(typeof(Событие.ТипПоля)))
+        {
+            if (тип == Событие.ТипПоля.Нет) continue;
+            for (int i = 0; i < максимумПараметров; i++)
+            {
+                SerializedProperty значение = поле.FindPropertyRelative(тип + (i == 0 ? "" : i.ToString()));
+                if (значение == null) continue;
+                switch (значение.propertyType)
+                {
+                    case SerializedPropertyType.String: значение.stringValue = ""; break;
+                    case SerializedPropertyType.Integer: значение.intValue = 0; break;
+                    case SerializedPropertyType.Boolean: значение.boolValue = false; break;
+                    case SerializedPropertyType.Float: значение.floatValue = 0; break;
+                    case SerializedPropertyType.Color: значение.colorValue = default; break;
+                    case SerializedPropertyType.Vector2: значение.vector2Value = default; break;
+                    case SerializedPropertyType.Vector3: значение.vector3Value = default; break;
+                    case SerializedPropertyType.ObjectReference: значение.objectReferenceValue = null; break;
+                }
+            }
+        }
+    }
+
+    internal static void ВыбратьДействие(SerializedProperty поле, Событие.Вариант вариант, bool динамическое)
+    {
+        ОчиститьДействие(поле);
+        ЗаписатьПривязку(поле, вариант, динамическое);
+    }
+
+    // При переносе старой записи аргументы должны остаться на месте.
+    internal static void ЗаписатьПривязку(SerializedProperty поле, Событие.Вариант вариант, bool динамическое)
+    {
+        поле.FindPropertyRelative("компонент").stringValue = вариант.название;
+        поле.FindPropertyRelative("сигнатура").stringValue = Событие.Подпись(вариант);
+        поле.FindPropertyRelative("типЦели").stringValue = Событие.ИмяТипа(вариант.типЦели);
+        if (!динамическое) поле.FindPropertyRelative("компонентЦели").objectReferenceValue = вариант.владелец;
+    }
+
+    static List<Событие.Вариант> ПолучитьВарианты(Событие событие)
+    {
+        if (событие.сДругим) return Событие.ВариантыПоТипам();
+        if (событие.поИмени)
+        {
+            // Каталог доступен и для ещё не созданного объекта. Для старых привязок
+            // добавляем действия найденного объекта, включая компоненты Unity.
+            List<Событие.Вариант> список = new List<Событие.Вариант>(Событие.ВариантыПоТипам());
+            GameObject найденный = string.IsNullOrEmpty(событие.имяОбъекта) ? null : GameObject.Find(событие.имяОбъекта);
+            if (найденный != null)
+                foreach (Событие.Вариант вариант in Варианты(найденный))
+                    if (!список.Any(в => в.типЦели == вариант.типЦели && Событие.Подпись(в) == Событие.Подпись(вариант)))
+                        список.Add(вариант);
+            return список;
+        }
+        return событие.объект != null ? Варианты(событие.объект) : null;
+    }
+
+    static bool НайтиВыбор(Событие событие, List<Событие.Вариант> варианты, out Событие.Вариант выбор)
+    {
+        выбор = default;
+        if (string.IsNullOrEmpty(событие.компонент) && string.IsNullOrEmpty(событие.сигнатура)) return false;
+        bool динамическое = событие.сДругим || событие.поИмени;
+        if (!динамическое)
+            return событие.ПопробоватьНайти(событие.объект, false, out выбор, out _, варианты);
+        int найдено = 0;
+        foreach (Событие.Вариант вариант in варианты)
+            if (событие.Подходит(вариант, true)) { выбор = вариант; найдено++; }
+        return найдено == 1;
+    }
+
+    static bool ТотЖеВариант(Событие.Вариант а, Событие.Вариант б, bool динамическое) =>
+        а.типЦели == б.типЦели && Событие.Подпись(а) == Событие.Подпись(б)
+        && (динамическое || а.владелец == б.владелец);
+
+    static int РежимЛогики(SerializedProperty логика) =>
+        логика.managedReferenceValue is ЛогикаСобытия данные ? (данные.ветвление ? 2 : 1) : 0;
+
+    static float ВысотаПоля(SerializedProperty поле) => EditorGUI.GetPropertyHeight(поле, true) + 2f;
+
+    static SerializedProperty Привязка(SerializedProperty событие, int номер)
+    {
+        SerializedProperty список = событие.FindPropertyRelative("аргументыИзИсточников");
+        return номер < список.arraySize ? список.GetArrayElementAtIndex(номер) : null;
+    }
+
+    static int РежимАргумента(SerializedProperty привязка) =>
+        привязка == null ? 0 : привязка.FindPropertyRelative("режим").enumValueIndex;
+
+    static bool МожноПередатьОбъект(Type тип) => тип == typeof(GameObject) || тип == typeof(Объект)
+        || тип == typeof(Transform) || тип == typeof(Трансформация) || тип == typeof(UnityEngine.Object)
+        || typeof(Component).IsAssignableFrom(тип);
+
+    static void ВыбратьРежимАргумента(UnityEngine.Object цель, string путь, int номер, int режим)
+    {
+        if (цель == null) return;
+        using var данные = new SerializedObject(цель);
+        SerializedProperty событие = данные.FindProperty(путь);
+        if (событие == null) return;
+        SerializedProperty список = событие.FindPropertyRelative("аргументыИзИсточников");
+        while (список.arraySize <= номер)
+        {
+            int индекс = список.arraySize;
+            список.arraySize++;
+            SerializedProperty новый = список.GetArrayElementAtIndex(индекс);
+            новый.FindPropertyRelative("режим").enumValueIndex = 0;
+            SerializedProperty источник = новый.FindPropertyRelative("источник");
+            источник.FindPropertyRelative("_объект").objectReferenceValue = null;
+            источник.FindPropertyRelative("_компонент").objectReferenceValue = null;
+            источник.FindPropertyRelative("_сигнатура").stringValue = "";
+            SerializedProperty другой = источник.FindPropertyRelative("_сДругим");
+            if (другой != null) другой.boolValue = false;
+            источник.FindPropertyRelative("_разрешёнДругой").boolValue = true;
+            источник.FindPropertyRelative("_типДругого").stringValue = "";
+        }
+        список.GetArrayElementAtIndex(номер).FindPropertyRelative("режим").enumValueIndex = режим;
+        данные.ApplyModifiedProperties();
+    }
+
+    static void НарисоватьАргумент(Rect rect, SerializedProperty событие, int номер, Type тип, string подпись)
+    {
+        SerializedProperty привязка = Привязка(событие, номер);
+        int режим = РежимАргумента(привязка);
+        Rect кнопка = new(rect.xMax - 23, rect.y, 23, EditorGUIUtility.singleLineHeight);
+        rect.width -= 25;
+        if (режим == 1)
+            EditorGUI.PropertyField(rect, привязка.FindPropertyRelative("источник"), new GUIContent(подпись), true);
+        else if (режим == 2)
+            EditorGUI.LabelField(rect, подпись, "Объект события");
+        else
+        {
+            Событие.ТипПоля поле = Событие.ПолеДляТипа(тип);
+            НарисоватьЗначение(rect, событие.FindPropertyRelative(поле + (номер == 0 ? "" : номер.ToString())), тип, подпись);
+        }
+        if (!GUI.Button(кнопка, new GUIContent("▾", "Выбрать, откуда взять значение аргумента"), EditorStyles.miniButton)) return;
+        var меню = new GenericMenu();
+        UnityEngine.Object цель = событие.serializedObject.targetObject;
+        string путь = событие.propertyPath;
+        void Пункт(string имя, int значение) => меню.AddItem(new GUIContent(имя), режим == значение,
+            () => ВыбратьРежимАргумента(цель, путь, номер, значение));
+        Пункт("Задать вручную", 0);
+        Пункт("Из поля или свойства", 1);
+        if (ПодписьДругого(событие) != null && МожноПередатьОбъект(тип)) Пункт("Объект события", 2);
+        меню.DropDown(кнопка);
+    }
+
+    static float ВысотаАргумента(SerializedProperty событие, int номер)
+    {
+        SerializedProperty привязка = Привязка(событие, номер);
+        return РежимАргумента(привязка) == 1
+            ? EditorGUI.GetPropertyHeight(привязка.FindPropertyRelative("источник"), true) - EditorGUIUtility.singleLineHeight : 0;
+    }
+
+    static string ОшибкаАргумента(SerializedProperty событие, int номер, Type тип)
+    {
+        SerializedProperty привязка = Привязка(событие, номер);
+        int режим = РежимАргумента(привязка);
+        if (режим == 0) return null;
+        if (режим == 2)
+            return !МожноПередатьОбъект(тип) ? "Тип аргумента не принимает объект события." :
+                ПодписьДругого(событие) == null ? "Это событие не передаёт участника." : null;
+        SerializedProperty источник = привязка.FindPropertyRelative("источник");
+        bool другой = источник.FindPropertyRelative("_сДругим").boolValue;
+        if (другой && ПодписьДругого(событие) == null) return "Это событие не передаёт участника.";
+        if (!другой && (источник.FindPropertyRelative("_объект").objectReferenceValue == null
+            || источник.FindPropertyRelative("_компонент").objectReferenceValue == null)) return "Выберите объект и его поле или свойство.";
+        Type типИсточника = ИсточникЗначения.ТипИзПодписи(источник.FindPropertyRelative("_сигнатура").stringValue);
+        if (типИсточника == null) return "Выберите доступное поле или свойство.";
+        return Событие.МожноПривязать(типИсточника, тип) ? null : "Значение источника не подходит для аргумента «" + тип.Name + "».";
+    }
+
+    public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+    {
+        if (property.serializedObject.isEditingMultipleObjects)
+        {
+            EditorGUI.HelpBox(position, "Выберите один объект для редактирования события.", MessageType.Info);
+            return;
+        }
+        EditorGUI.BeginProperty(position, label, property);
+        SerializedProperty objProp = property.FindPropertyRelative("объект");
+        SerializedProperty сДругимProp = property.FindPropertyRelative("сДругим");
+        SerializedProperty поИмениProp = property.FindPropertyRelative("поИмени");
+        SerializedProperty имяProp = property.FindPropertyRelative("имяОбъекта");
+        float высота = EditorGUIUtility.singleLineHeight + 2f;
+        int строка = 0;
+        float добавочнаяВысота = 0;
+        Rect Строка() => new Rect(position.x, position.y + строка++ * высота + добавочнаяВысота, position.width, EditorGUIUtility.singleLineHeight);
+
+        SerializedProperty логика = property.FindPropertyRelative("логика");
+        int режимЛогики = РежимЛогики(логика);
+        int новыйРежим = EditorGUI.Popup(Строка(), new GUIContent("Выполнить", "Условие проверяется при вызове события."),
+            режимЛогики, new[] { new GUIContent("Всегда"), new GUIContent("Если"), new GUIContent("Если — иначе") });
+        if (новыйРежим != режимЛогики)
+        {
+            if (новыйРежим == 0) логика.managedReferenceValue = null;
+            else if (режимЛогики == 0) логика.managedReferenceValue = new ЛогикаСобытия { ветвление = новыйРежим == 2 };
+            else логика.FindPropertyRelative("ветвление").boolValue = новыйРежим == 2;
+            режимЛогики = новыйРежим;
+        }
+        void Поле(SerializedProperty поле, GUIContent имя)
+        {
+            Rect строкаПоля = new(position.x, position.y + строка * высота + добавочнаяВысота, position.width, EditorGUI.GetPropertyHeight(поле, true));
+            EditorGUI.PropertyField(строкаПоля, поле, имя, true);
+            добавочнаяВысота += строкаПоля.height + 2;
+        }
+        if (режимЛогики != 0)
+            Поле(логика.FindPropertyRelative("условие"), new GUIContent("Условие"));
+
+        string подписьДругого = ПодписьДругого(property);
+        string[] кому = подписьДругого != null
+            ? new[] { "Указанному объекту", "Объекту по имени", подписьДругого }
+            : new[] { "Указанному объекту", "Объекту по имени" };
+        int было = подписьДругого != null && сДругимProp.boolValue ? 2 : поИмениProp.boolValue ? 1 : 0;
+        int стало = EditorGUI.Popup(Строка(), new GUIContent("Кому", "Как найти объект для действия"), было, кому.Select(имя => new GUIContent(имя)).ToArray());
+        if (стало != было)
+        {
+            сДругимProp.boolValue = стало == 2;
+            поИмениProp.boolValue = стало == 1;
+            ОчиститьДействие(property);
+        }
+        if (стало == 2)
+            EditorGUI.LabelField(Строка(), "Объект", подписьДругого + " появится в игре");
+        else if (стало == 1)
+            имяProp.stringValue = EditorGUI.TextField(Строка(), new GUIContent("Имя объекта", "Точное имя активного объекта во время игры"), имяProp.stringValue);
+        else
+        {
+            EditorGUI.BeginChangeCheck();
+            EditorGUI.PropertyField(Строка(), objProp, new GUIContent("Объект"));
+            if (EditorGUI.EndChangeCheck()) ОчиститьДействие(property);
+        }
+
+        Событие событие = Прочитать(property);
+        bool динамическое = событие.сДругим || событие.поИмени;
+        List<Событие.Вариант> все = ПолучитьВарианты(событие);
+        List<Событие.Вариант> варианты = все?.Where(Событие.ВидноВСписке).ToList() ?? new List<Событие.Вариант>();
+        Событие.Вариант выбор = default;
+        bool найдено = все != null && НайтиВыбор(событие, все, out выбор);
+        int индекс = найдено ? варианты.FindIndex(в => ТотЖеВариант(в, выбор, динамическое)) : -1;
+        bool естьДействие = !string.IsNullOrEmpty(событие.компонент) || !string.IsNullOrEmpty(событие.сигнатура);
+        string первый = естьДействие && индекс < 0
+            ? найдено ? "Служебное действие" : "Действие недоступно или неоднозначно"
+            : "— Нет действия —";
+        GUIContent[] названия = new[] { new GUIContent(первый) }.Concat(варианты.Select(Пункт)).ToArray();
+        Rect строкаДействия = Строка();
+        Rect кнопка = new Rect(строкаДействия.xMax - 23, строкаДействия.y, 23, строкаДействия.height);
+        if (естьДействие) строкаДействия.width -= 25;
+        EditorGUI.BeginDisabledGroup(все == null);
+        EditorGUI.BeginChangeCheck();
+        int новый = EditorGUI.Popup(строкаДействия, new GUIContent(режимЛогики != 0 ? "Действие, если верно" : "Действие"), индекс + 1, названия);
+        if (EditorGUI.EndChangeCheck())
+        {
+            if (новый == 0) ОчиститьДействие(property);
+            else ВыбратьДействие(property, варианты[новый - 1], динамическое);
+            найдено = false;
+        }
+        EditorGUI.EndDisabledGroup();
+        if (естьДействие && GUI.Button(кнопка, new GUIContent("×", "Очистить действие и его аргументы")))
+        {
+            ОчиститьДействие(property);
+            найдено = false;
+        }
+
+        if (естьДействие && !найдено)
+        {
+            Rect ошибка = Строка();
+            ошибка.height = высота * 2;
+            EditorGUI.HelpBox(ошибка, "Действие недоступно. Проверьте объект и выберите действие заново.", MessageType.Warning);
+            добавочнаяВысота += высота;
+        }
+        if (найдено)
+        {
+            List<(Type тип, string подпись)> значения = Значения(выбор.член);
+            for (int i = 0; i < значения.Count; i++)
+            {
+                var значение = значения[i];
+                Событие.ТипПоля тип = Событие.ПолеДляТипа(значение.тип);
+                if (тип == Событие.ТипПоля.Нет || i >= максимумПараметров) break;
+                Rect rect = Строка();
+                float добавка = ВысотаАргумента(property, i);
+                rect.height += добавка;
+                НарисоватьАргумент(rect, property, i, значение.тип, значение.подпись);
+                добавочнаяВысота += добавка;
+                string ошибкаАргумента = ОшибкаАргумента(property, i, значение.тип);
+                if (ошибкаАргумента != null)
+                {
+                    Rect предупреждение = Строка();
+                    предупреждение.height = высота * 2;
+                    EditorGUI.HelpBox(предупреждение, ошибкаАргумента, MessageType.Warning);
+                    добавочнаяВысота += высота;
+                }
+            }
+        }
+        if (режимЛогики == 2)
+        {
+            Поле(логика.FindPropertyRelative("далее"), new GUIContent("Далее, если верно"));
+            Поле(логика.FindPropertyRelative("иначе"), new GUIContent("Иначе"));
+        }
+        EditorGUI.EndProperty();
+    }
+
+    public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
+    {
+        if (property.serializedObject.isEditingMultipleObjects) return EditorGUIUtility.singleLineHeight * 2 + 6;
+        Событие событие = Прочитать(property);
+        List<Событие.Вариант> варианты = ПолучитьВарианты(событие);
+        Событие.Вариант выбор = default;
+        bool найдено = варианты != null && НайтиВыбор(событие, варианты, out выбор);
+        int аргументы = найдено ? Значения(выбор.член).Count : 0;
+        float высота = (EditorGUIUtility.singleLineHeight + 2f) * (4 + аргументы);
+        if (!найдено && (!string.IsNullOrEmpty(событие.компонент) || !string.IsNullOrEmpty(событие.сигнатура)))
+            высота += 2 * (EditorGUIUtility.singleLineHeight + 2f);
+        if (найдено)
+        {
+            var значения = Значения(выбор.член);
+            for (int i = 0; i < аргументы; i++)
+            {
+                высота += ВысотаАргумента(property, i);
+                if (ОшибкаАргумента(property, i, значения[i].тип) != null)
+                    высота += 2 * (EditorGUIUtility.singleLineHeight + 2f);
+            }
+        }
+        SerializedProperty логика = property.FindPropertyRelative("логика");
+        int режим = РежимЛогики(логика);
+        if (режим != 0) высота += ВысотаПоля(логика.FindPropertyRelative("условие"));
+        if (режим == 2) высота += ВысотаПоля(логика.FindPropertyRelative("далее")) + ВысотаПоля(логика.FindPropertyRelative("иначе"));
+        return высота;
+    }
+}
+#endif
