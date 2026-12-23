@@ -195,8 +195,16 @@ public static class AuditEventsRegression
         try
         {
             var f = go.AddComponent<AuditEventsDerived>();
-            Действие(go, nameof(f.Записать), true).Вызвать(go);
+            var действие = Действие(go, nameof(f.Записать), true);
+            действие.Вызвать(go);
             if (f.вызовы != 1) throw new Exception("Действие базового типа не найдено у наследника.");
+            var второй = go.AddComponent<AuditEventsOtherDerived>();
+            действие.Вызвать(go);
+            if (f.вызовы != 1 || второй.вызовы != 0)
+                throw new Exception("Кэш скрыл неоднозначность между наследниками.");
+            Object.DestroyImmediate(второй);
+            действие.Вызвать(go);
+            if (f.вызовы != 2) throw new Exception("Привязка не восстановилась после удаления компонента.");
         }
         finally { Object.DestroyImmediate(go); }
     }

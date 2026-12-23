@@ -16,6 +16,11 @@ public static class Stage050EditMode
         readonly string scenario;
         readonly object gate = new object();
         int expectedCount;
+        readonly System.Collections.Generic.HashSet<string> migrationErrors = new();
+        static readonly string[] MigrationErrors = {
+            "IOException: Изображение, его нарезка или слои изменились вне редактора. Откройте источник заново.",
+            "IOException: Кадровая анимация изменилась вне редактора. Откройте её заново."
+        };
         string unexpected;
         bool disposed;
 
@@ -35,6 +40,9 @@ public static class Stage050EditMode
                      message == "System.InvalidOperationException: AuditEventsGuard expected exception");
                 expected |= scenario == "infrastructure-log-probe" && type == LogType.Error &&
                     message == "Runity validation intentional error probe";
+                if (scenario == "migration" && type == LogType.Exception &&
+                    System.Array.IndexOf(MigrationErrors, message) >= 0 &&
+                    stack.Contains("СохранитьАссет") && migrationErrors.Add(message)) return;
                 if (expected && expectedCount == 0) expectedCount++;
                 else if (unexpected == null) unexpected = type + ": " + message;
             }
@@ -46,6 +54,8 @@ public static class Stage050EditMode
             lock (gate)
             {
                 if (unexpected != null) return unexpected;
+                if (scenario == "migration" && migrationErrors.Count != MigrationErrors.Length)
+                    return "Expected migration conflict diagnostics were not observed.";
                 if ((scenario == "event-guard" || scenario == "infrastructure-log-probe") && expectedCount != 1)
                     return "Expected diagnostic was not observed.";
                 return null;

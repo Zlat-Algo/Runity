@@ -297,14 +297,28 @@ public sealed class РедактированиеКлипа : IDisposable
 
     internal void ЗаписатьПозу(int кадр, float[] muscles, float[] before, НастройкиИКАнимации.Цель? цель, bool начать)
     {
-        if (muscles == null || muscles.Length != HumanTrait.MuscleCount) throw new ArgumentException("Неверная поза.");
+        if (muscles == null || muscles.Length != HumanTrait.MuscleCount ||
+            before != null && before.Length != muscles.Length) throw new ArgumentException("Неверная поза.");
         if (начать) НачатьИзменение();
+        float конецКлипа = Клип.length;
+        var существующие = new HashSet<EditorCurveBinding>(AnimationUtility.GetCurveBindings(Клип));
         var bs = new List<EditorCurveBinding>(); var cs = new List<AnimationCurve>();
         for (int i = 0; i < muscles.Length; i++)
         {
             if (before != null && Mathf.Abs(muscles[i] - before[i]) < .0005f) continue;
             var b = EditorCurveBinding.FloatCurve("", typeof(Animator), ГуманоидныеКости.ИмяКривойМышцы(i));
-            var c = AnimationUtility.GetEditorCurve(Клип, b) ?? new AnimationCurve();
+            var c = существующие.Contains(b) ? AnimationUtility.GetEditorCurve(Клип, b) : null;
+            if (c == null || c.length == 0)
+            {
+                c = new AnimationCurve();
+                if (before != null)
+                {
+                    float время = Время(кадр);
+                    if (время > 0) c.AddKey(new Keyframe(0, before[i]));
+                    if (конецКлипа > время && конецКлипа > 0)
+                        c.AddKey(new Keyframe(конецКлипа, before[i]));
+                }
+            }
             Вставить(c, кадр, muscles[i]);
             bs.Add(b); cs.Add(c);
         }

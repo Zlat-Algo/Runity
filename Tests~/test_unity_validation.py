@@ -149,6 +149,16 @@ class UnityResults(unittest.TestCase):
         self.assertEqual(validation.unexpected_diagnostics(probe, True), [])
         self.assertTrue(validation.unexpected_diagnostics(probe))
 
+    def test_migration_conflicts_are_distinct_and_scoped(self):
+        begin = "RUNITY_SCENARIO_BEGIN migration\n"
+        end = "RUNITY_SCENARIO_END migration\n"
+        first, second = validation.EXPECTED_DIAGNOSTICS["migration"]
+        stack = "\nUnityEngine.Debug:LogException (System.Exception)\n"
+        self.assertEqual(validation.unexpected_diagnostics(begin + first + stack + second + stack + end, True), [])
+        self.assertTrue(validation.unexpected_diagnostics(begin + first + "\n" + first + "\n" + end, True))
+        self.assertTrue(validation.unexpected_diagnostics(first + "\n" + begin + end, True))
+        self.assertTrue(validation.unexpected_diagnostics(begin + first + " changed\n" + end, True))
+
     def test_upm_cache_is_fresh_and_overrides_are_removed(self):
         with temporary_directory() as folder:
             env = {"UPM_CACHE_ROOT": "old", "UPM_NPM_CACHE_PATH": "other",

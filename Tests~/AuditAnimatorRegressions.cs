@@ -78,7 +78,8 @@ public static class AuditAnimatorRegressions
         document.ЗаписатьПозу(15, after, before);
         var binding = EditorCurveBinding.FloatCurve("", typeof(Animator), ГуманоидныеКости.ИмяКривойМышцы(0));
         var curve = AnimationUtility.GetEditorCurve(document.Клип, binding);
-        if (curve == null || Mathf.Abs(curve.Evaluate(0) - before[0]) > .0001f ||
+        if (curve == null || Mathf.Abs(curve.Evaluate(.5f) - after[0]) > .0001f ||
+            Mathf.Abs(curve.Evaluate(0) - before[0]) > .0001f ||
             Mathf.Abs(curve.Evaluate(1) - before[0]) > .0001f)
             throw new Exception("A newly created muscle curve changes the pose outside the edited frame.");
     }

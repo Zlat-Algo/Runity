@@ -93,6 +93,10 @@ EXPECTED_EVENT_AUDIT = frozenset({
 
 # Only these exact diagnostics are expected, once, in the named scenario.
 EXPECTED_DIAGNOSTICS = {
+    "migration": (
+        "IOException: Изображение, его нарезка или слои изменились вне редактора. Откройте источник заново.",
+        "IOException: Кадровая анимация изменилась вне редактора. Откройте её заново.",
+    ),
     "event-guard": ("InvalidOperationException: AuditEventsGuard expected exception",
                     "System.InvalidOperationException: AuditEventsGuard expected exception"),
     "infrastructure-log-probe": ("Runity validation intentional error probe",),
@@ -222,8 +226,9 @@ def unexpected_diagnostics(content, allow_expected=False):
                         and not _STACK_LINE.search(lines[i + 1])
                         and not _LOG_CALL.search(lines[i + 1])
                         and not lines[i + 1].startswith("RUNITY_SCENARIO_END "))
-        if stripped in expected and counts.get(active, 0) == 0 and not continuation:
-            counts[active] = 1
+        key = (active, stripped)
+        if stripped in expected and counts.get(key, 0) == 0 and not continuation:
+            counts[key] = 1
         else:
             errors.append(f"Line {i + 1}: {stripped[:240]}")
     if active is not None:
