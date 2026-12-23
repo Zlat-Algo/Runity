@@ -342,14 +342,20 @@ public partial struct Событие
         new Dictionary<(GameObject, string, string, string, Component, bool), (float, string)>();
     static readonly Dictionary<(GameObject, string), float> предупреждения = new Dictionary<(GameObject, string), float>();
 
+    static void ОсвободитьЧастьКэша<TKey, TValue>(Dictionary<TKey, TValue> кэш)
+    {
+        // Пакетное вытеснение оставляет остальные живые привязки доступными.
+        var ключи = кэш.Keys.Take(Math.Max(1, ПределКэша / 8)).ToArray();
+        foreach (TKey ключ in ключи) кэш.Remove(ключ);
+    }
+
     static void ОсвободитьКэшПриПереполнении()
     {
         if (найденные.Count < ПределКэша) return;
         foreach (var ключ in найденные.Keys.Where(к => к.Item1 == null ||
             (!object.ReferenceEquals(к.Item5, null) && к.Item5 == null)).ToArray())
             найденные.Remove(ключ);
-        // Если все объекты ещё живы, ограничение всё равно сохраняется.
-        if (найденные.Count >= ПределКэша) найденные.Clear();
+        if (найденные.Count >= ПределКэша) ОсвободитьЧастьКэша(найденные);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -482,7 +488,7 @@ public partial struct Событие
         if (string.IsNullOrEmpty(имя)) return null;
         if (поИменам.TryGetValue(имя, out GameObject найденный) && найденный != null && найденный.name == имя && найденный.activeInHierarchy) return найденный;
         найденный = GameObject.Find(имя);
-        if (поИменам.Count >= ПределКэша) поИменам.Clear();
+        if (поИменам.Count >= ПределКэша) ОсвободитьЧастьКэша(поИменам);
         поИменам[имя] = найденный;
         return найденный;
     }
@@ -890,10 +896,7 @@ internal class СобытиеDrawer : PropertyDrawer
         bool динамическое = событие.сДругим || событие.поИмени;
         if (!динамическое)
             return событие.ПопробоватьНайти(событие.объект, false, out выбор, out _, варианты);
-        int найдено = 0;
-        foreach (Событие.Вариант вариант in варианты)
-            if (событие.Подходит(вариант, true)) { выбор = вариант; найдено++; }
-        return найдено == 1;
+        return событие.НайтиВыборКаталога(варианты, out выбор);
     }
 
     static bool ТотЖеВариант(Событие.Вариант а, Событие.Вариант б, bool динамическое) =>

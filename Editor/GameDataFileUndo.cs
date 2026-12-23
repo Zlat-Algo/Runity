@@ -12,7 +12,7 @@ namespace Runity.GameData.Editor
     // участвует в Undo, а файлы перемещаются по GUID после Undo/Redo.
     internal sealed class GameDataFileUndoState : ScriptableObject
     {
-        public string guid, before, after, beforeName;
+        public string guid, before, after, beforeName, stagedVersion;
         public bool creation, applied;
     }
 
@@ -20,13 +20,18 @@ namespace Runity.GameData.Editor
     internal static class GameDataFileUndo
     {
         static readonly Dictionary<GameDataFileUndoState, bool> States = new();
+        static readonly Dictionary<GameDataFileUndoState, string> StagedVersions = new();
 
         static GameDataFileUndo()
         {
             Undo.undoRedoPerformed += Reconcile;
             // После перезагрузки домена Unity может сохранить скрытые объекты Undo.
             foreach (var state in Resources.FindObjectsOfTypeAll<GameDataFileUndoState>())
-                if (state != null) States[state] = state.applied;
+                if (state != null)
+                {
+                    States[state] = state.applied;
+                    if (!string.IsNullOrEmpty(state.stagedVersion)) StagedVersions[state] = state.stagedVersion;
+                }
         }
 
         static void Register(string guid, string before, string after, string beforeName, bool creation, string label)
@@ -40,6 +45,35 @@ namespace Runity.GameData.Editor
             state.applied = true;
             States[state] = true;
             Undo.FlushUndoRecordObjects();
+            ReleaseAbandoned();
+        }
+
+        // Новая запись Undo уничтожает ветвь Redo. До этой точки скрытые
+        // объекты и staged-файлы нужны Unity для возможного повтора.
+        internal static void ReleaseAbandoned()
+        {
+            foreach (var state in States.Keys.Where(s => s != null && !States[s]).ToArray())
+            {
+                if (state.creation)
+                {
+                    string path = StagePath(state.guid);
+                    try
+                    {
+                        if (!File.Exists(path) || !File.Exists(path + ".meta")) continue;
+                        string meta = File.ReadAllText(path + ".meta");
+                        if (!meta.Split('\n').Any(line => line.Trim() == "guid: " + state.guid)) continue;
+                        if (!StagedVersions.TryGetValue(state, out string version) || RunityAssetVersion.FileVersion(path) != version)
+                            continue;
+                        File.Delete(path); File.Delete(path + ".meta");
+                    }
+                    catch (IOException e) { Debug.LogWarning("Runity: очистка Undo отложена. " + e.Message); continue; }
+                    catch (UnauthorizedAccessException e) { Debug.LogWarning("Runity: " + e.Message); continue; }
+                }
+                Undo.ClearUndo(state);
+                States.Remove(state);
+                StagedVersions.Remove(state);
+                Object.DestroyImmediate(state);
+            }
         }
 
         internal static void Created(string path)
@@ -62,6 +96,7 @@ namespace Runity.GameData.Editor
             asset.name = name;
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
+            GameDataStore.Saved(path);
         }
 
         static string StagePath(string guid) => Path.Combine(GameDataStore.Absolute("Library/RunityGameDataUndo"), guid + ".asset");
@@ -95,24 +130,33 @@ namespace Runity.GameData.Editor
                     if ((!string.IsNullOrEmpty(current) && File.Exists(GameDataStore.Absolute(current))) ||
                         File.Exists(destination) || File.Exists(destination + ".meta") || Directory.Exists(destination))
                         throw new IOException("Путь созданного ассета уже занят.");
+                    if (!StagedVersions.TryGetValue(state, out string version) ||
+                        RunityAssetVersion.FileVersion(StagePath(state.guid)) != version)
+                        throw new IOException("Подготовленный файл Undo изменён. Redo остановлен.");
                     MovePair(StagePath(state.guid), destination);
                 }
                 else
                 {
                     if (current != state.after) throw new IOException("Ассет перемещён после создания.");
                     // Сохраняем результат предыдущих Undo полей перед переносом файла.
-                    GameDataStore.SaveFile(current);
+                    if (AssetDatabase.LoadAllAssetsAtPath(current).Any(a => a != null && EditorUtility.IsDirty(a)))
+                        GameDataStore.SaveFile(current);
                     MovePair(GameDataStore.Absolute(current), StagePath(state.guid));
+                    state.stagedVersion = RunityAssetVersion.FileVersion(StagePath(state.guid));
+                    StagedVersions[state] = state.stagedVersion;
                 }
                 return;
             }
             string from = applied ? state.before : state.after;
             string to = applied ? state.after : state.before;
             if (current != from) throw new IOException("Ассет перемещён после переименования.");
-            if (!string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(to)) ||
-                File.Exists(GameDataStore.Absolute(to)) || File.Exists(GameDataStore.Absolute(to) + ".meta"))
+            string destinationGuid = AssetDatabase.AssetPathToGUID(to);
+            bool sameName = string.Equals(from, to, StringComparison.OrdinalIgnoreCase);
+            if ((!string.IsNullOrEmpty(destinationGuid) || File.Exists(GameDataStore.Absolute(to)) ||
+                File.Exists(GameDataStore.Absolute(to) + ".meta")) && !(sameName &&
+                (destinationGuid == state.guid || string.IsNullOrEmpty(destinationGuid) && Application.platform == RuntimePlatform.WindowsEditor)))
                 throw new IOException("Путь переименованного ассета уже занят.");
-            string error = AssetDatabase.MoveAsset(from, to);
+            string error = GameDataStore.MoveAsset(from, to);
             if (!string.IsNullOrEmpty(error)) throw new IOException(error);
             SetName(to, applied ? Path.GetFileNameWithoutExtension(to) : state.beforeName);
         }

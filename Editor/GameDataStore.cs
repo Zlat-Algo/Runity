@@ -14,6 +14,7 @@ namespace Runity.GameData.Editor
     {
         static readonly string[] AssetsFolder = { "Assets" };
         static readonly Dictionary<(Type, string), FieldInfo> FieldCache = new();
+        static readonly Dictionary<string, string> Versions = new(StringComparer.Ordinal);
         const BindingFlags Fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
         public static List<Type> FindTypes()
@@ -60,6 +61,7 @@ namespace Runity.GameData.Editor
             if (asset == null || EditorApplication.isPlayingOrWillChangePlaymode ||
                 !EditorUtility.IsPersistent(asset) || (asset.hideFlags & HideFlags.NotEditable) != 0) return false;
             string path = AssetDatabase.GetAssetPath(asset);
+            Observe(path);
             return path.StartsWith("Assets/", StringComparison.Ordinal) &&
                 path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase) && AssetDatabase.IsOpenForEdit(path);
         }
@@ -89,10 +91,56 @@ namespace Runity.GameData.Editor
         internal static string Absolute(string path)
             => Path.GetFullPath(Path.Combine(Application.dataPath, "..", path));
 
+        // Запоминаем версию при первом показе или редактировании файла.
+        internal static void Observe(string path)
+        {
+            if (!string.IsNullOrEmpty(path) && !Versions.ContainsKey(path))
+                Versions[path] = RunityAssetVersion.FileVersion(path);
+        }
+
+        internal static void Imported(string path)
+        {
+            if (!Versions.ContainsKey(path)) return;
+            // Сохраняем прежний отпечаток, если в памяти остались несохранённые данные.
+            if (AssetDatabase.LoadAllAssetsAtPath(path).Any(a => a != null && EditorUtility.IsDirty(a))) return;
+            Versions[path] = RunityAssetVersion.FileVersion(path);
+        }
+
+        internal static void RequireCurrent(string path)
+        {
+            Observe(path);
+            string current = RunityAssetVersion.FileVersion(path);
+            if (current == null || !Versions.TryGetValue(path, out var previous) || previous != current)
+                throw new IOException("Файл игровых данных изменён вне Runity. Обновите ассет перед сохранением.");
+        }
+
+        internal static void Saved(string path) => Versions[path] = RunityAssetVersion.FileVersion(path);
+
         internal static void SaveFile(string path)
         {
+            RequireCurrent(path);
             foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
-                if (asset != null && EditorUtility.IsDirty(asset)) AssetDatabase.SaveAssetIfDirty(asset);
+                if (asset != null && EditorUtility.IsDirty(asset))
+                {
+                    RequireCurrent(path);
+                    AssetDatabase.SaveAssetIfDirty(asset);
+                    Versions[path] = RunityAssetVersion.FileVersion(path);
+                }
+        }
+
+        internal static string MoveAsset(string from, string to)
+        {
+            if (!string.Equals(from, to, StringComparison.OrdinalIgnoreCase) || from == to)
+                return AssetDatabase.MoveAsset(from, to);
+            // Windows может считать исходный и целевой путь одним файлом.
+            string temporary = AssetDatabase.GenerateUniqueAssetPath(Path.GetDirectoryName(from).Replace('\\', '/') +
+                "/RunityRename.asset");
+            string error = AssetDatabase.MoveAsset(from, temporary);
+            if (!string.IsNullOrEmpty(error)) return error;
+            error = AssetDatabase.MoveAsset(temporary, to);
+            if (string.IsNullOrEmpty(error)) return "";
+            string rollback = AssetDatabase.MoveAsset(temporary, from);
+            return string.IsNullOrEmpty(rollback) ? error : error + " Откат не удался: " + rollback + " Путь: " + temporary;
         }
 
         public static ScriptableObject Create(Type type, string path)
@@ -111,6 +159,7 @@ namespace Runity.GameData.Editor
                 AssetDatabase.CreateAsset(asset, path);
                 if (AssetDatabase.GetAssetPath(asset) != path) throw new IOException("Unity не создала ассет.");
                 AssetDatabase.SaveAssetIfDirty(asset);
+                Observe(path);
                 GameDataFileUndo.Created(path);
                 return asset;
             }
@@ -150,12 +199,19 @@ namespace Runity.GameData.Editor
             string oldPath = AssetDatabase.GetAssetPath(asset);
             string newPath = Path.GetDirectoryName(oldPath).Replace('\\', '/') + "/" + name + Path.GetExtension(oldPath);
             if (oldPath == newPath) return;
-            if (Occupied(newPath)) throw new InvalidOperationException("Файл с таким именем уже существует.");
+            string destinationGuid = AssetDatabase.AssetPathToGUID(newPath);
+            string sourceGuid = AssetDatabase.AssetPathToGUID(oldPath);
+            bool sameName = string.Equals(oldPath, newPath, StringComparison.OrdinalIgnoreCase);
+            if (Occupied(newPath) && !(sameName && (destinationGuid == sourceGuid ||
+                string.IsNullOrEmpty(destinationGuid) && Application.platform == RuntimePlatform.WindowsEditor)))
+                throw new InvalidOperationException("Файл с таким именем уже существует.");
             string guid = AssetDatabase.AssetPathToGUID(oldPath);
             string oldName = asset.name;
             SaveFile(oldPath);
-            string error = AssetDatabase.MoveAsset(oldPath, newPath);
+            string error = MoveAsset(oldPath, newPath);
             if (!string.IsNullOrEmpty(error)) throw new IOException(error);
+            Versions.Remove(oldPath);
+            Saved(newPath);
             GameDataFileUndo.Renamed(guid, oldPath, newPath, oldName);
         }
 
@@ -272,6 +328,7 @@ namespace Runity.GameData.Editor
                 foreach (var asset in assets)
                 {
                     if (!IsEditable(asset)) throw new InvalidOperationException("Один из ассетов недоступен для записи.");
+                    RequireCurrent(AssetDatabase.GetAssetPath(asset));
                     if (!seen.Add(asset)) continue;
                     var so = new SerializedObject(asset);
                     objects.Add(so);
@@ -294,11 +351,21 @@ namespace Runity.GameData.Editor
                 {
                     foreach (var so in objects) if (so.ApplyModifiedProperties()) count++;
                     Undo.CollapseUndoOperations(group);
+                    if (count > 0) GameDataFileUndo.ReleaseAbandoned();
                     return count;
                 }
                 catch { Undo.RevertAllDownToGroup(group); throw; }
             }
             finally { foreach (var so in objects) so.Dispose(); }
+        }
+    }
+
+    internal sealed class GameDataVersionImporter : AssetPostprocessor
+    {
+        static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
+        {
+            foreach (string path in imported.Concat(moved))
+                if (path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)) GameDataStore.Imported(path);
         }
     }
 }

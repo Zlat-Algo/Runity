@@ -143,7 +143,7 @@ public partial class РедакторКартинок
                 if (create)
                 {
                     result.name = Path.GetFileNameWithoutExtension(animationPath);
-                    if (original == null) УстановитьПикселейНаЕдиницу(result, пикселейНаЕдиницуЧерновика);
+                    if (original == null) УстановитьПикселейНаЕдиницу(result, plan?.ppu ?? пикселейНаЕдиницуЧерновика);
                 }
                 else Undo.RecordObject(result, "Изменить кадровую анимацию");
                 result.кадры.Clear();

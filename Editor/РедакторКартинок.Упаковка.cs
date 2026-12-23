@@ -24,6 +24,7 @@ public partial class РедакторКартинок
         public List<SpriteRect> срезы;
         public List<SpriteNameFileIdPair> имена;
         public Dictionary<string, SpriteRect> черновики = new();
+        public Dictionary<string, ГеометрияЧерновика> геометрия = new();
         public List<(string name, Rect rect, string guid, long id)> прежниеID = new();
         public IReadOnlyList<string> Пути => new[] { путь };
     }
@@ -154,6 +155,16 @@ public partial class РедакторКартинок
         bool existing = !string.IsNullOrEmpty(targetPath) && путьАтласа == targetPath;
         var plan = new ПланУпаковки { путь = путьАтласа, существующий = existing, ppu = пикселейНаЕдиницуЧерновика,
             режим = режимКартинки, записи = new List<Запись>(), срезы = new List<SpriteRect>(), имена = new List<SpriteNameFileIdPair>() };
+        bool заданоППЕ = existing;
+        foreach (var id in frames.Keys)
+        {
+            if (!геометрияЧерновиков.TryGetValue(id, out var geometry)) continue;
+            if (!string.IsNullOrEmpty(geometry.ошибка)) throw new IOException(geometry.ошибка);
+            if (!КадрАнимации.ВернаяДлительность(geometry.ppu)) throw new IOException("Некорректный PPU спрайта.");
+            if (заданоППЕ && !Mathf.Approximately(plan.ppu, geometry.ppu))
+                throw new IOException("PPU исходного спрайта отличается от атласа. Выберите новый атлас с подходящим PPU.");
+            plan.ppu = geometry.ppu; заданоППЕ = true;
+        }
         int oldWidth = 0, oldHeight = 0;
         Color32[] oldPixels = null;
         if (existing)
@@ -202,8 +213,9 @@ public partial class РедакторКартинок
             int x = area.x, y = area.y;
             string name;
             do { name = "Кадр_" + (suffix++).ToString("D3"); } while (!names.Add(name));
-            var sprite = new SpriteRect { name = name, spriteID = GUID.Generate(), rect = new Rect(x, y, ш, в),
-                alignment = SpriteAlignment.Center, pivot = new Vector2(.5f, .5f) };
+            геометрияЧерновиков.TryGetValue(pair.Key, out var geometry);
+            var sprite = СрезЧерновика(name, area, geometry);
+            if (geometry != null) plan.геометрия.Add(pair.Key, geometry);
             plan.срезы.Add(sprite); plan.имена.Add(new SpriteNameFileIdPair(name, sprite.spriteID));
             plan.черновики.Add(pair.Key, sprite);
             var record = ПолнаяЗаписьКадра(pair.Value);
@@ -248,6 +260,7 @@ public partial class РедакторКартинок
         var provider = ДанныеСрезов(importer);
         provider.SetSpriteRects(plan.срезы.ToArray());
         provider.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs(plan.имена);
+        foreach (var pair in plan.геометрия) ПеренестиКонтуры(provider, plan.черновики[pair.Key], pair.Value);
         ВыполнитьЗаписьТранзакции(plan.путь, () => { provider.Apply(); importer.SaveAndReimport(); });
         var sprites = AssetDatabase.LoadAllAssetsAtPath(plan.путь).OfType<Sprite>().ToList();
         foreach (var old in plan.прежниеID)

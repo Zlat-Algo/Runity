@@ -626,7 +626,10 @@ public partial class РедакторАнимацийГуманоидов : Edit
         ПодготовитьПросмотр();
         if (preview == null) return;
         HumanPose p = preview.ПолнаяПоза();
-        документ.ЗаписатьПозу(кадр, p.muscles);
+        preview.Сэмплировать(документ.Время(кадр));
+        float[] before = preview.Мышцы();
+        preview.Применить(ref p);
+        документ.ЗаписатьПолнуюПозу(кадр, p.muscles, before);
         // Полная ручная поза заменяет прежние цели этого кадра.
         документ.ИК.ключи.RemoveAll(k => k.кадр == кадр);
         выбранный = кадр; ИзменитьСписок();
@@ -638,10 +641,13 @@ public partial class РедакторАнимацийГуманоидов : Edit
         if (preview == null) return;
         HumanPose p = preview.ПолнаяПоза();
         var root = КореньИзПозы(p);
+        var originalRoot = КореньИзПозы(p);
+        preview.Сэмплировать(документ.Время(кадр));
+        float[] before = preview.Мышцы();
+        preview.Применить(ref p);
         root.pos.x *= -1;
         root.rot = new Quaternion(root.rot.x, -root.rot.y, -root.rot.z, root.rot.w);
-        документ.ЗаписатьПозу(кадр, РедактированиеКлипа.Зеркало(p.muscles));
-        var originalRoot = КореньИзПозы(p);
+        документ.ЗаписатьПолнуюПозу(кадр, РедактированиеКлипа.Зеркало(p.muscles), before);
         if (зеркалитьКорень) документ.ЗаписатьКорень(кадр, root.pos, root.rot, true, true, originalRoot.pos, originalRoot.rot);
         var k = документ.ИК.ключи.Find(x => x.кадр == кадр);
         if (k != null) for (int i = 0; i < k.цели.Count; i++) k.цели[i] = РедактированиеКлипа.Зеркало(k.цели[i]);

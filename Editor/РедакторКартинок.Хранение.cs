@@ -239,14 +239,38 @@ public partial class РедакторКартинок
         return result;
     }
 
+    static byte[] ПрочитатьФайлPNG(string путь)
+    {
+        if (new FileInfo(путь).Length > 256L * 1024 * 1024) throw new InvalidDataException("Слишком большой файл PNG.");
+        return File.ReadAllBytes(путь);
+    }
+
+    // Проверяем IHDR до передачи данных декодеру Unity. Большой атлас может
+    // содержать небольшой редактируемый спрайт, поэтому предел холста проверяется отдельно.
+    static Vector2Int РазмерPNG(byte[] bytes, int максимальнаяСторона = 8192, long максимумПикселей = пределПикселейПроекта * 4)
+    {
+        byte[] signature = { 137, 80, 78, 71, 13, 10, 26, 10 };
+        if (bytes == null || bytes.Length < 33 || !bytes.Take(8).SequenceEqual(signature) ||
+            bytes[8] != 0 || bytes[9] != 0 || bytes[10] != 0 || bytes[11] != 13 ||
+            bytes[12] != 'I' || bytes[13] != 'H' || bytes[14] != 'D' || bytes[15] != 'R')
+            throw new InvalidDataException("Некорректный заголовок PNG.");
+        uint Число(int i) => (uint)bytes[i] << 24 | (uint)bytes[i + 1] << 16 | (uint)bytes[i + 2] << 8 | bytes[i + 3];
+        uint width = Число(16), height = Число(20);
+        if (width == 0 || height == 0 || width > максимальнаяСторона || height > максимальнаяСторона ||
+            (ulong)width * height > (ulong)максимумПикселей)
+            throw new InvalidDataException("Слишком большой PNG.");
+        return new Vector2Int((int)width, (int)height);
+    }
+
     static Color32[] ПрочитатьPNG(byte[] bytes, out int width, out int height)
     {
+        Vector2Int size = РазмерPNG(bytes);
         var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
         try
         {
             if (!texture.LoadImage(bytes)) throw new InvalidDataException("Unity не прочитала PNG.");
             width = texture.width; height = texture.height;
-            if ((long)width * height > пределПикселейПроекта * 4) throw new InvalidDataException("Слишком большой PNG.");
+            if (width != size.x || height != size.y) throw new InvalidDataException("Размер PNG не соответствует заголовку.");
             return texture.GetPixels32();
         }
         finally { DestroyImmediate(texture); }
@@ -294,6 +318,10 @@ public partial class РедакторКартинок
             Texture2D texture = объект as Texture2D ?? (sprite == null ? null :
                 UnityEditor.Sprites.SpriteUtility.GetSpriteTexture(sprite, false) ?? sprite.texture);
             if (texture == null) throw new InvalidDataException("Выберите текстуру, спрайт или кадровую анимацию.");
+            int canvasWidth = sprite == null ? texture.width : Mathf.RoundToInt(sprite.rect.width);
+            int canvasHeight = sprite == null ? texture.height : Mathf.RoundToInt(sprite.rect.height);
+            if (!РазмерПроектаДопустим(canvasWidth, canvasHeight, 1, 1))
+                throw new InvalidDataException("Слишком большой холст. Выберите меньший спрайт или изображение.");
             if (path.StartsWith("Assets/", StringComparison.Ordinal) && path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)
                 && AssetDatabase.GetAssetPath(texture) == path && AssetDatabase.IsNativeAsset(texture))
             {
@@ -302,7 +330,12 @@ public partial class РедакторКартинок
                 return;
             }
             bool png = path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && path.StartsWith("Assets/", StringComparison.Ordinal);
-            byte[] raw = png ? File.ReadAllBytes(path) : null;
+            byte[] raw = png ? ПрочитатьФайлPNG(path) : null;
+            if (png && sprite == null)
+            {
+                var size = РазмерPNG(raw);
+                if (!РазмерПроектаДопустим(size.x, size.y, 1, 1)) throw new InvalidDataException("Слишком большой холст PNG.");
+            }
             List<Запись> records = png ? Распаковать(ДанныеPNG.Прочитать(raw)) : new List<Запись>();
             Color32[] pixels;
             int width, height;
