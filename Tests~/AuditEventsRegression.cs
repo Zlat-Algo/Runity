@@ -1,7 +1,10 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
+using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -41,6 +44,124 @@ public static class AuditEventsRegression
         };
     }
 
+    static События Список(params Событие[] события) => new События { события = new List<Событие>(события) };
+
+    static void Проверить(bool условие, string сообщение)
+    {
+        if (!условие) throw new Exception(сообщение);
+    }
+
+    [Serializable]
+    sealed class РезультатАудита { public string name, status, detail; }
+
+    // Отдельный диагностический запуск сохраняет результаты и для дефектов вне текущего выпуска.
+    public static void RunAudit()
+    {
+        Проверить(Application.isBatchMode && Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/"),
+            "Запускайте только в изолированном проекте RunityTemp.");
+        string путь = Environment.GetEnvironmentVariable("RUNITY_RESULTS");
+        Проверить(!string.IsNullOrEmpty(путь), "RUNITY_RESULTS is required.");
+        int ошибки = 0;
+        foreach (var тест in new (string имя, Action запуск)[] {
+            ("audit-event-reentry", Reentry), ("audit-event-mutation", Mutation),
+            ("audit-event-dynamic-base", DynamicBase), ("audit-state-priority", Priority) })
+        {
+            var результат = new РезультатАудита { name = тест.имя, status = "PASS", detail = "" };
+            var журнальныеОшибки = new List<string>();
+            void ПроверитьЖурнал(string текст, string стек, LogType тип)
+            {
+                if (тип == LogType.Error || тип == LogType.Exception || тип == LogType.Assert)
+                    журнальныеОшибки.Add(текст + "\n" + стек);
+            }
+            Application.logMessageReceived += ПроверитьЖурнал;
+            try { тест.запуск(); }
+            catch (Exception e) { результат.status = "FAIL"; результат.detail = e.ToString(); }
+            finally { Application.logMessageReceived -= ПроверитьЖурнал; }
+            if (журнальныеОшибки.Count != 0)
+            {
+                результат.status = "FAIL";
+                результат.detail += "\n" + string.Join("\n", журнальныеОшибки);
+            }
+            if (результат.status == "FAIL") ошибки++;
+            File.AppendAllText(путь, JsonUtility.ToJson(результат) + "\n");
+            Debug.Log("Runity event audit " + результат.name + " " + результат.status);
+        }
+        Debug.Log("RUNITY_EVENT_AUDIT_COMPLETE");
+        EditorApplication.Exit(ошибки == 0 ? 0 : 1);
+    }
+
+    // Проверяет повторный вход через обычные публичные вызовы, а не только через ветви логики.
+    public static void Guard()
+    {
+        var go = new GameObject("Audit events synchronous guard");
+        var сообщения = new List<(string текст, LogType тип)>();
+        void ЗаписатьЛог(string текст, string стек, LogType тип) => сообщения.Add((текст, тип));
+        Application.logMessageReceived += ЗаписатьЛог;
+        try
+        {
+            var f = go.AddComponent<AuditEventsFixture>();
+            var повторить = Действие(go, nameof(f.Повторить));
+            var а = Действие(go, nameof(f.ПереходА));
+            var б = Действие(go, nameof(f.ПереходБ));
+            var начать = Действие(go, nameof(f.Начать));
+            var продолжить = Действие(go, nameof(f.Продолжить));
+            var записать = Действие(go, nameof(f.Записать));
+            var бросить = Действие(go, nameof(f.Бросить));
+
+            bool Предупреждение(string действие) => сообщения.Exists(м => м.тип == LogType.Warning
+                && м.текст.Contains("Слишком глубокий синхронный вызов события") && м.текст.Contains(действие));
+
+            f.действия = Список(повторить);
+            f.действия.Вызвать();
+            Проверить(f.вызовы == 64 && Предупреждение(nameof(f.Повторить)),
+                "Прямой цикл не остановлен с указанием действия: " + f.вызовы);
+
+            сообщения.Clear();
+            f.вызовы = 0;
+            f.действия = Список(а);
+            f.вторые = Список(б);
+            f.действия.Вызвать();
+            Проверить(f.вызовы == 64 && Предупреждение(nameof(f.ПереходА)),
+                "Косвенный цикл не остановлен с указанием действия: " + f.вызовы);
+
+            // После полного выхода разрешена новая цепочка вплоть до предела.
+            сообщения.Clear();
+            f.вызовы = 0;
+            f.предел = 64;
+            f.действия = Список(повторить);
+            f.действия.Вызвать();
+            Проверить(f.вызовы == 64 && !Предупреждение(nameof(f.Повторить)),
+                "Состояние защиты сохранилось после цикла.");
+
+            // Обычная вложенность и последовательные вызовы независимы друг от друга.
+            f.вызовы = 0;
+            f.действия = Список(начать, записать);
+            f.вторые = Список(продолжить);
+            f.третьи = Список(записать);
+            for (int i = 0; i < 100; i++) f.действия.Вызвать();
+            Проверить(f.вызовы == 400, "Вложенные или последовательные вызовы были пропущены.");
+
+            сообщения.Clear();
+            Список(бросить).Вызвать();
+            int исключения = сообщения.FindAll(м => м.тип == LogType.Exception
+                && м.текст.Contains("InvalidOperationException: AuditEventsGuard expected exception")).Count;
+            Проверить(исключения == 1, "Исключение действия не зарегистрировано ровно один раз.");
+
+            // Исключение внутри действия не должно оставлять активный вызов.
+            сообщения.Clear();
+            f.вызовы = 0;
+            f.действия = Список(повторить);
+            f.действия.Вызвать();
+            Проверить(f.вызовы == 64 && !Предупреждение(nameof(f.Повторить)),
+                "Состояние защиты сохранилось после исключения.");
+        }
+        finally
+        {
+            Application.logMessageReceived -= ЗаписатьЛог;
+            Object.DestroyImmediate(go);
+        }
+    }
+
     public static void Reentry()
     {
         var go = new GameObject("Audit events reentry");
@@ -49,7 +170,7 @@ public static class AuditEventsRegression
             var f = go.AddComponent<AuditEventsFixture>();
             f.действия = new События { события = new System.Collections.Generic.List<Событие> { Действие(go, nameof(f.Повторить)) } };
             f.действия.Вызвать();
-            if (f.вызовы > 32) throw new Exception("Повторный вход обошёл предел глубины: " + f.вызовы);
+            if (f.вызовы != 64) throw new Exception("Повторный вход не остановлен на пределе: " + f.вызовы);
         }
         finally { Object.DestroyImmediate(go); }
     }

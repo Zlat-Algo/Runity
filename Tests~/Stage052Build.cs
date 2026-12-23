@@ -22,8 +22,10 @@ public static class Stage052Build
         var backend = PlayerSettings.GetScriptingBackend(target);
         var stripping = PlayerSettings.GetManagedStrippingLevel(target);
         var scenes = EditorBuildSettings.scenes;
+        int exitCode = 1;
         try
         {
+            Debug.Log("RUNITY_IL2CPP_BUILD_START");
             PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.High);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -56,15 +58,19 @@ public static class Stage052Build
             if (report.summary.result != BuildResult.Succeeded)
                 throw new Exception("IL2CPP build: " + report.summary.result + ", errors " + report.summary.totalErrors);
             Debug.Log("RUNITY_IL2CPP_BUILD_PASS");
+            exitCode = 0;
         }
-        catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); return; }
+        catch (Exception e) { Debug.LogException(e); }
         finally
         {
+            Debug.Log("RUNITY_IL2CPP_RESTORE_BEGIN");
             PlayerSettings.SetScriptingBackend(target, backend);
             PlayerSettings.SetManagedStrippingLevel(target, stripping);
             EditorBuildSettings.scenes = scenes;
+            Debug.Log("RUNITY_IL2CPP_RESTORE_END");
         }
-        EditorApplication.Exit(0);
+        Debug.Log("RUNITY_IL2CPP_EXIT_REQUESTED");
+        EditorApplication.Exit(exitCode);
     }
 }
 #endif

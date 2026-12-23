@@ -30,9 +30,14 @@ class UnityResults(unittest.TestCase):
 
     def test_harness_declares_every_expected_scenario(self):
         harness = (ROOT / "Tests~/Stage050EditMode.cs").read_text(encoding="utf-8-sig")
-        names = re.findall(r'\("([^"]+)", Stage\d+\w+\.Run\)', harness)
+        names = re.findall(r'\("([^"]+)",\s*[\w.]+\)', harness)
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual(set(names), validation.EXPECTED_EDIT)
+
+    def test_event_audit_declares_every_expected_scenario(self):
+        source = (ROOT / "Tests~/AuditEventsRegression.cs").read_text(encoding="utf-8-sig")
+        for name in validation.EXPECTED_EVENT_AUDIT:
+            self.assertIn('"' + name + '"', source)
 
     def test_offline_lock_preserves_builtin_and_uses_local_registry(self):
         with temporary_directory() as folder:
@@ -85,6 +90,96 @@ class UnityResults(unittest.TestCase):
             path = Path(folder) / "edit.log"
             path.write_text("Initialize engine version: 6000.5.5f1\nerror CS0246: missing", encoding="utf-8")
             self.assertIsNotNone(validation.read_log(path)[1])
+
+    def test_unexpected_errors_reject_even_with_pass_marker(self):
+        for diagnostic in (
+            "NullReferenceException: failure",
+            "System.InvalidOperationException: failure",
+            "Assertion failed on expression: 'value'",
+            "UnityEngine.Assertions.AssertionException: failure",
+            "Unhandled Exception: failure",
+            "[Package Manager] Error: failed",
+            "A message without a prefix\nUnityEngine.Debug:LogError (object)",
+            "A formatted message\nUnityEngine.Debug:LogErrorFormat (string,object[])",
+            "A failed assertion\nUnityEngine.Debug:Assert (bool)",
+        ):
+            with self.subTest(diagnostic=diagnostic), temporary_directory() as folder:
+                path = Path(folder) / "unity.log"
+                path.write_text("Initialize engine version: 6000.5.5f1\n" + diagnostic + "\nPASS",
+                                encoding="utf-8")
+                self.assertIsNotNone(validation.read_log(path, "PASS", "6000.5.5f1")[1])
+
+    def test_expected_diagnostic_is_exact_scoped_and_single(self):
+        begin = "RUNITY_SCENARIO_BEGIN event-guard\n"
+        end = "RUNITY_SCENARIO_END event-guard\n"
+        error = "InvalidOperationException: AuditEventsGuard expected exception\n"
+        self.assertEqual(validation.unexpected_diagnostics(begin + error + end, True), [])
+        stack = ("AuditEventsFixture:Бросить () (at Assets/Fixture.cs:1)\n"
+                 "  at System.Reflection.MethodBase.Invoke ()\n"
+                 "UnityEngine.Debug:LogException (System.Exception,UnityEngine.Object)\n")
+        self.assertEqual(validation.unexpected_diagnostics(begin + error + stack + end, True), [])
+        self.assertTrue(validation.unexpected_diagnostics(begin + error + end))
+        self.assertTrue(validation.unexpected_diagnostics(error + begin + end, True))
+        self.assertTrue(validation.unexpected_diagnostics(begin + error + error + end, True))
+        self.assertTrue(validation.unexpected_diagnostics(begin + error.replace("exception", "other") + end, True))
+        self.assertTrue(validation.unexpected_diagnostics(begin + error, True))
+        probe = ("RUNITY_SCENARIO_BEGIN infrastructure-log-probe\n"
+                 "Runity validation intentional error probe\nUnityEngine.Debug:LogError (object)\n"
+                 "RUNITY_SCENARIO_END infrastructure-log-probe\n")
+        self.assertEqual(validation.unexpected_diagnostics(probe, True), [])
+        self.assertTrue(validation.unexpected_diagnostics(probe))
+
+    def test_upm_cache_is_fresh_and_overrides_are_removed(self):
+        with temporary_directory() as folder:
+            env = {"UPM_CACHE_ROOT": "old", "UPM_NPM_CACHE_PATH": "other",
+                   "UPM_GIT_LFS_CACHE_PATH": "lfs", "UPM_CACHE_PATH": "legacy", "OTHER": "keep"}
+            first = validation.isolated_upm_environment(env, folder)
+            (first / "old-package").touch()
+            second = validation.isolated_upm_environment(env, folder)
+            self.assertNotEqual(first, second)
+            self.assertEqual(list(second.iterdir()), [])
+            self.assertEqual(env, {"UPM_CACHE_ROOT": str(second), "OTHER": "keep"})
+
+    def test_player_logs_and_stage_do_not_treat_marker_as_success(self):
+        with temporary_directory() as folder:
+            path = Path(folder) / "player.log"
+            self.assertIsNotNone(validation.player_log_error(path, "PASS"))
+            path.write_text("PASS\nNullReferenceException: failure", encoding="utf-8")
+            self.assertIsNotNone(validation.player_log_error(path, "PASS"))
+            path.write_text("RUNITY_IL2CPP_BUILD_PASS\nRUNITY_IL2CPP_RESTORE_BEGIN", encoding="utf-8")
+            self.assertIn("RESTORE_BEGIN", validation.last_stage(path))
+
+    def test_process_output_never_overwrites_unity_log(self):
+        with temporary_directory() as folder:
+            path = Path(folder) / "il2cpp-build.log"
+            path.write_text("RUNITY_IL2CPP_BUILD_PASS", encoding="utf-8")
+            validation.write_process_output(folder, "il2cpp-build", "process stdout")
+            self.assertEqual(path.read_text(encoding="utf-8"), "RUNITY_IL2CPP_BUILD_PASS")
+            self.assertEqual((Path(folder) / "il2cpp-build-stdout.log").read_text(encoding="utf-8"),
+                             "process stdout")
+
+    def test_import_readiness_does_not_waive_diagnostics(self):
+        with temporary_directory() as folder:
+            path = Path(folder) / "import.log"
+            prefix = "Initialize engine version: 6000.5.5f1\n"
+            refresh = "Application.AssetDatabase Initial Refresh End\n"
+            path.write_text(prefix + "[Licensing::Module] Error: Access token is unavailable\n" + refresh,
+                            encoding="utf-8")
+            self.assertTrue(validation.import_ready(path, "6000.5.5f1"))
+            self.assertIsNotNone(validation.read_log(path, expected_version="6000.5.5f1")[1])
+            path.write_text(prefix + "error CS0246: missing\n" + refresh, encoding="utf-8")
+            self.assertFalse(validation.import_ready(path, "6000.5.5f1"))
+            path.write_text(prefix, encoding="utf-8")
+            self.assertFalse(validation.import_ready(path, "6000.5.5f1"))
+
+    def test_build_readiness_does_not_waive_diagnostics(self):
+        with temporary_directory() as folder:
+            path = Path(folder) / "build.log"
+            path.write_text("Initialize engine version: 6000.5.5f1\n"
+                            "Error: unexpected\nRUNITY_IL2CPP_BUILD_PASS", encoding="utf-8")
+            self.assertTrue(validation.build_ready(path, "6000.5.5f1"))
+            self.assertIsNotNone(validation.read_log(path, "RUNITY_IL2CPP_BUILD_PASS", "6000.5.5f1")[1])
+            self.assertFalse(validation.build_ready(path, "other"))
 
 
 if __name__ == "__main__":

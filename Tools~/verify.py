@@ -27,7 +27,9 @@ EDIT = ["Stage035ImageState", "Stage036SharedSprite", "Stage037Workflow",
         "Stage041Editor", "Stage042GameData", "Stage043PlayModeChanges",
         "Stage044StateMachine", "Stage048ComponentSearch", "Stage050Linker", "Stage051Linker"]
 FIXTURES = ["Stage040Fixture", "Stage040Derived", "Stage041Fixture",
-            "Stage042Fixture", "Stage043Fixture", "Stage044Fixture"]
+            "Stage042Fixture", "Stage043Fixture", "Stage044Fixture",
+            "AuditEventsFixture", "AuditEventsDerived"]
+GRAPHICAL = ["animator-window", "animator-docking"]
 
 
 def main():
@@ -39,13 +41,17 @@ def main():
     parser.add_argument("--unity-only", action="store_true", help="Skip Python and .NET checks for Unity retries")
     parser.add_argument("--reuse-library", action="store_true", help="Keep the owned Unity Library for a retry")
     parser.add_argument("--il2cpp", action="store_true", help="Require a real IL2CPP build and player probe")
-    parser.add_argument("--timeout", type=int, default=600)
-    parser.add_argument("--import-timeout", type=int, default=300)
+    parser.add_argument("--interactive-animator", action="store_true",
+                        help="Also open the graphical editor for animator window and docking checks")
+    parser.add_argument("--timeout", type=int, default=7200)
+    parser.add_argument("--import-timeout", type=int, default=1800)
     parser.add_argument("--offline-lock", type=Path, help="Existing project's packages-lock.json")
     parser.add_argument("--package-cache", type=Path, help="Matching Library/PackageCache directory")
     args = parser.parse_args()
     if bool(args.offline_lock) != bool(args.package_cache):
         parser.error("--offline-lock and --package-cache must be supplied together")
+    if args.timeout <= 0 or args.import_timeout <= 0:
+        parser.error("Timeouts must be positive")
     root = temporary_root()
     work = root / "RunityValidation"
     marker = work / ".runity-validation"
@@ -55,6 +61,7 @@ def main():
     marker.write_text("RunityValidation v1")
     results = []
     unity_version = "unverified"
+    upm_cache = None
     env = dict(os.environ, RUNITY_TEMP=str(root), PYTHONDONTWRITEBYTECODE="1",
                RUNITY_RESULTS=str(work / "unity-results.jsonl"))
 
@@ -62,15 +69,33 @@ def main():
         results.append(dict(name=name, status=status, detail=str(detail)))
         print(f"{status}: {name} {detail}", flush=True)
 
-    def command(name, argv, timeout=120):
+    def command(name, argv, timeout=600, log=None, marker=None, allow_expected=False, player=False,
+                continue_if_import_ready=False, continue_if_build_ready=False):
         try:
             p = subprocess.run([str(x) for x in argv], cwd=ROOT, env=env,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                text=True, encoding="utf-8", errors="replace", timeout=timeout)
-            (work / (name + ".log")).write_text(p.stdout, encoding="utf-8")
-            record(name, "PASS" if p.returncode == 0 else "FAIL", f"exit {p.returncode}")
-            return p.returncode == 0
-        except (OSError, subprocess.TimeoutExpired) as exc:
+            unity_validation.write_process_output(work, name, p.stdout)
+            if p.returncode != 0:
+                record(name, "FAIL", f"exit {p.returncode}; {unity_validation.last_stage(log)}" if log else f"exit {p.returncode}")
+                return False
+            if log:
+                error = (unity_validation.player_log_error(log, marker) if player else
+                         unity_validation.read_log(log, marker, args.unity_version, allow_expected)[1])
+                if error:
+                    record(name, "FAIL", error)
+                    return ((continue_if_import_ready and unity_validation.import_ready(log, args.unity_version))
+                            or (continue_if_build_ready and unity_validation.build_ready(log, args.unity_version)))
+            record(name, "PASS", "exit 0")
+            return True
+        except subprocess.TimeoutExpired as exc:
+            output = exc.stdout or ""
+            if isinstance(output, bytes):
+                output = output.decode("utf-8", errors="replace")
+            unity_validation.write_process_output(work, name, output)
+            record(name, "FAIL", f"process timed out after {timeout}s; {unity_validation.last_stage(log)}")
+            return False
+        except OSError as exc:
             record(name, "FAIL", exc)
             return False
 
@@ -111,13 +136,15 @@ def main():
         unity = next((p for p in candidates if p.is_file()), None)
     if args.skip_unity or not unity:
         reason = "disabled" if args.skip_unity else "Unity editor unavailable"
-        for name in ["upm-import", "edit-mode", "play-mode", "il2cpp"]:
+        for name in ["upm-import", "edit-mode", "event-audit", "play-mode", *GRAPHICAL, "il2cpp"]:
             record(name, "SKIP", reason)
     else:
         registry = None
         try:
+            upm_cache = unity_validation.isolated_upm_environment(env, work)
             unity_validation.clear_outputs(work, [
                 "import-unity.log", "edit-unity.log", "play-unity.log",
+                "animator-window.log", "animator-docking.log", "event-audit-unity.log",
                 "il2cpp-build.log", "il2cpp-player.log", "unity-results.jsonl", "il2cpp-result.txt"])
             package = work / "package"
             owner = work / ".runity-package"
@@ -150,6 +177,8 @@ def main():
             project.mkdir(exist_ok=True)
             for directory in ["Assets", "Packages", "ProjectSettings"]:
                 (project / directory).mkdir(exist_ok=True)
+            # An offline run must never leave local package resolutions in a registry run.
+            unity_validation.clear_outputs(project / "Packages", ["packages-lock.json"])
             dependencies = {"com.zlatalgo.runity": "file:" + package.as_posix()}
             if args.offline_lock:
                 package_info = json.loads((ROOT / "package.json").read_text(encoding="utf-8-sig"))
@@ -169,22 +198,22 @@ def main():
             (project / "ProjectSettings/ProjectVersion.txt").write_text(
                 "m_EditorVersion: " + args.unity_version + "\n", encoding="utf-8")
             base = [unity, "-batchmode", "-nographics", "-projectPath", project]
-            imported = command("upm-import", base + ["-quit", "-logFile", work / "import-unity.log"], args.import_timeout)
+            imported = command("upm-import", base + ["-quit", "-logFile", work / "import-unity.log"],
+                               args.import_timeout, work / "import-unity.log", "Application.AssetDatabase Initial Refresh End",
+                               continue_if_import_ready=True)
             unity_version, error = unity_validation.read_log(
                 work / "import-unity.log", "Application.AssetDatabase Initial Refresh End", args.unity_version)
             unity_version = unity_version or "unverified"
-            if error:
-                record("upm-import-log", "FAIL", error)
-                imported = False
             if not imported:
-                for name in ["edit-mode", "play-mode", "il2cpp"]:
+                for name in ["edit-mode", "event-audit", "play-mode", *GRAPHICAL, "il2cpp"]:
                     record(name, "SKIP", "UPM import failed")
             else:
                 editor = project / "Assets/RunityValidation/Editor"
                 fixtures = editor.parent / "Fixtures"
                 editor.mkdir(parents=True, exist_ok=True)
                 fixtures.mkdir(parents=True, exist_ok=True)
-                for names, dest in [(EDIT + ["Stage044PlayMode", "Stage050EditMode"], editor),
+                for names, dest in [(EDIT + ["Stage044PlayMode", "Stage050EditMode", "AuditAnimatorRegressions", "AuditEventsRegression"]
+                                     + (["Stage045WindowChecks", "Stage045DockChecks"] if args.interactive_animator else []), editor),
                                     (FIXTURES + (["Stage052Player"] if args.il2cpp else []), fixtures)]:
                     for name in names:
                         shutil.copy2(TESTS / (name + ".cs"), dest / (name + ".cs"))
@@ -195,23 +224,42 @@ def main():
                 if result_file.exists():
                     result_file.unlink()
                 command("edit-mode", base + ["-executeMethod", "Stage050EditMode.Run",
-                        "-logFile", work / "edit-unity.log"], args.timeout)
-                _, error = unity_validation.read_log(work / "edit-unity.log", expected_version=args.unity_version)
-                if error:
-                    record("edit-log", "FAIL", error)
+                        "-logFile", work / "edit-unity.log"], args.timeout,
+                        work / "edit-unity.log", allow_expected=True)
                 rows, errors = unity_validation.read_scenarios(result_file)
                 for row in rows:
                     record(row["name"], row["status"], row.get("detail", ""))
                 for error in errors:
                     record("edit-results", "FAIL", error)
+                audit_file = work / "event-audit-results.jsonl"
+                unity_validation.clear_outputs(work, [audit_file.name])
+                env["RUNITY_RESULTS"] = str(audit_file)
+                command("event-audit", base + ["-executeMethod", "AuditEventsRegression.RunAudit",
+                        "-logFile", work / "event-audit-unity.log"], args.timeout,
+                        work / "event-audit-unity.log", "RUNITY_EVENT_AUDIT_COMPLETE")
+                env["RUNITY_RESULTS"] = str(result_file)
+                rows, errors = unity_validation.read_scenarios(audit_file, unity_validation.EXPECTED_EVENT_AUDIT)
+                for row in rows:
+                    record(row["name"], row["status"], row.get("detail", ""))
+                for error in errors:
+                    record("event-audit-results", "FAIL", error)
                 playlog = work / "play-unity.log"
                 if playlog.exists():
                     playlog.unlink()
                 command("play-mode", base + ["-executeMethod", "Stage044PlayMode.Run",
-                        "-logFile", playlog], args.timeout)
-                _, error = unity_validation.read_log(playlog, "STAGE044 PLAYMODE PASS", args.unity_version)
-                if error:
-                    record("play-results", "FAIL", error)
+                        "-logFile", playlog], args.timeout, playlog, "STAGE044 PLAYMODE PASS")
+                if args.interactive_animator:
+                    graphical_base = [unity, "-projectPath", project]
+                    for name, method, marker_text in [
+                        ("animator-window", "Stage045WindowChecks.Run", "STAGE045_PASS"),
+                        ("animator-docking", "Stage045DockChecks.Run", "STAGE045_DOCK_PASS"),
+                    ]:
+                        log = work / (name + ".log")
+                        command(name, graphical_base + ["-executeMethod", method, "-logFile", log],
+                                args.timeout, log, marker_text)
+                else:
+                    for name in GRAPHICAL:
+                        record(name, "SKIP", "requires --interactive-animator and a graphical editor")
                 if not args.il2cpp:
                     record("il2cpp", "SKIP", "not requested")
                 else:
@@ -235,20 +283,20 @@ def main():
                         env["RUNITY_PLAYER_RESULT"] = str(player_result)
                         # Build the complete installation, including the shipped resources.
                         built = command("il2cpp-build", base + ["-buildTarget", "Win64",
-                            "-executeMethod", "Stage052Build.Run", "-logFile", work / "il2cpp-build.log"], args.timeout)
-                        _, error = unity_validation.read_log(work / "il2cpp-build.log",
-                            "RUNITY_IL2CPP_BUILD_PASS", args.unity_version)
-                        if not built or error or not executable.is_file():
+                            "-executeMethod", "Stage052Build.Run", "-logFile", work / "il2cpp-build.log"], args.timeout,
+                            work / "il2cpp-build.log", "RUNITY_IL2CPP_BUILD_PASS", continue_if_build_ready=True)
+                        build_passed = results[-1]["status"] == "PASS"
+                        if not built or not executable.is_file():
                             record("il2cpp", "FAIL", unity_validation.il2cpp_failure(
-                                work / "il2cpp-build.log") if not built else error or
-                                "Player executable missing")
+                                work / "il2cpp-build.log") if not built else "Player executable missing")
                         else:
                             ran = command("il2cpp-player", [executable, "-batchmode", "-nographics",
-                                "-logFile", work / "il2cpp-player.log"], args.timeout)
+                                "-logFile", work / "il2cpp-player.log"], args.timeout,
+                                work / "il2cpp-player.log", "RUNITY_IL2CPP_PLAYER_PASS", player=True)
                             passed = player_result.is_file() and player_result.read_text(
                                 encoding="utf-8").startswith("PASS:")
-                            record("il2cpp", "PASS" if ran and passed else "FAIL",
-                                   "Windows x64, IL2CPP, High stripping" if ran and passed
+                            record("il2cpp", "PASS" if build_passed and ran and passed else "FAIL",
+                                   "Windows x64, IL2CPP, High stripping" if build_passed and ran and passed
                                    else "Player did not produce a passing result")
         except (OSError, ValueError, SystemExit, shutil.Error) as exc:
             record("unity-setup", "FAIL", exc)
@@ -261,6 +309,7 @@ def main():
               "requested_unity_version": args.unity_version, "platform": platform.platform(),
               "dependency_mode": "offline cache overrides" if args.offline_lock else "registry",
               "project_cache": "reused" if args.reuse_library else "clean",
+              "upm_global_cache": str(upm_cache) if upm_cache else "not used",
               "package": json.loads((ROOT / "package.json").read_text(encoding="utf-8-sig"))["version"],
               "checks": results}
     (work / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -271,6 +320,8 @@ def main():
         return 2
     if args.require_unity and any(r["status"] == "SKIP" and r["name"] in
                                  {"upm-import", "edit-mode", "play-mode"} for r in results):
+        return 2
+    if args.interactive_animator and any(r["name"] in GRAPHICAL and r["status"] != "PASS" for r in results):
         return 2
     return 0
 
