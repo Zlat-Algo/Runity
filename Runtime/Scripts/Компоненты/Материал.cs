@@ -214,7 +214,7 @@ internal class МатериалEditor : Editor
 
     public override void OnInspectorGUI()
     {
-        EditorGUILayout.HelpBox("Перетащите этот материал на объект в сцене или в поле Материал у Моделлера", MessageType.None);
+        EditorGUILayout.HelpBox("Для назначения в стандартное поле Unity раскройте ассет в Project и перетащите вложенный материал.", MessageType.None);
         EditorGUILayout.Space();
 
         serializedObject.Update();
@@ -249,7 +249,8 @@ internal class МатериалEditor : Editor
         if (материал.оригинал != null)
         {
             EditorGUILayout.Space();
-            Rect область = GUILayoutUtility.GetRect(64, 128, GUILayout.ExpandWidth(true));
+            float высота = Mathf.Clamp(EditorGUIUtility.currentViewWidth - 40f, 128f, 320f);
+            Rect область = GUILayoutUtility.GetRect(64f, высота, GUILayout.ExpandWidth(true));
             if (предпросмотр == null || предпросмотр.target != материал.оригинал)
             {
                 if (предпросмотр != null) DestroyImmediate(предпросмотр);
