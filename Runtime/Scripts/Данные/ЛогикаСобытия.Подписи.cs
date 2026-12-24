@@ -53,6 +53,26 @@ internal static class ПодписиЛогикиСобытия
         return цель + " / " + Имя(тип) + "." + Член(сигнатура) + (ошибка == null ? "" : " · " + ошибка);
     }
 
+    static GameObject Владелец(SerializedProperty поле)
+    {
+        var цель = поле.serializedObject.targetObject;
+        return цель is Component компонент ? компонент.gameObject : цель as GameObject;
+    }
+
+    internal static string КороткийИсточник(SerializedProperty поле)
+    {
+        if (поле == null) return "источник не выбран";
+        string подпись = поле.FindPropertyRelative("_сигнатура").stringValue;
+        if (string.IsNullOrEmpty(подпись)) return "источник не выбран";
+        string ошибка = ИсточникЗначенияDrawer.ПроверитьПривязку(поле);
+        if (ошибка != null) return "источник недоступен · " + ошибка;
+        bool другой = поле.FindPropertyRelative("_сДругим").boolValue;
+        var объект = поле.FindPropertyRelative("_объект");
+        string уточнение = другой ? " · участник" :
+            объект.objectReferenceValue != Владелец(поле) ? " · " + Объект(объект) : "";
+        return Член(подпись) + уточнение;
+    }
+
     static string Значение(SerializedProperty поле)
     {
         if (поле == null) return "не задано";
@@ -108,7 +128,7 @@ internal static class ПодписиЛогикиСобытия
         if (поле == null) return "не задано";
         switch ((ВидОперандаУсловия)поле.FindPropertyRelative("вид").enumValueIndex)
         {
-            case ВидОперандаУсловия.Источник: return Источник(поле.FindPropertyRelative("источник"));
+            case ВидОперандаУсловия.Источник: return КороткийИсточник(поле.FindPropertyRelative("источник"));
             case ВидОперандаУсловия.Число: return Значение(поле.FindPropertyRelative("число"));
             case ВидОперандаУсловия.Текст: return Значение(поле.FindPropertyRelative("текст"));
             case ВидОперандаУсловия.Флажок: return Значение(поле.FindPropertyRelative("флажок"));
@@ -180,7 +200,9 @@ internal static class ПодписиЛогикиСобытия
             типЦели = типЦели.Substring(типЦели.LastIndexOf(':') + 1);
             типЦели = типЦели.Substring(типЦели.LastIndexOf('.') + 1);
         }
-        if (!string.IsNullOrEmpty(типЦели) && типЦели != nameof(ДействияОбъекта))
+        bool свояЦель = !поле.FindPropertyRelative("сДругим").boolValue && !поле.FindPropertyRelative("поИмени").boolValue
+            && поле.FindPropertyRelative("объект").objectReferenceValue == Владелец(поле);
+        if (!string.IsNullOrEmpty(типЦели) && типЦели != nameof(ДействияОбъекта) && !свояЦель)
         {
             string название = Имя(типЦели);
             if (найдено && выбор.владелец != null)
@@ -203,7 +225,7 @@ internal static class ПодписиЛогикиСобытия
         {
             var привязка = i < аргументы.arraySize ? аргументы.GetArrayElementAtIndex(i) : null;
             int режим = привязка == null ? 0 : привязка.FindPropertyRelative("режим").enumValueIndex;
-            if (режим == 1) значения.Add("из " + Источник(привязка.FindPropertyRelative("источник")));
+            if (режим == 1) значения.Add("из " + КороткийИсточник(привязка.FindPropertyRelative("источник")));
             else if (режим == 2) значения.Add("участник события");
             else if (режим == 0)
             {
@@ -213,11 +235,12 @@ internal static class ПодписиЛогикиСобытия
                     Значение(поле.FindPropertyRelative(вид + (i == 0 ? "" : i.ToString()))));
             }
             else значения.Add("неизвестный источник");
-            if (части[2] == "M" && i < имена.Length) значения[i] = имена[i] + " = " + значения[i];
+            if (части[2] == "M" && число > 1 && i < имена.Length) значения[i] = имена[i] + " = " + значения[i];
         }
         string имя = Член(подпись);
-        string результат = цель + " → " + (части[2] == "P" ? имя + " = " + string.Join(", ", значения) :
-            имя + "(" + string.Join(", ", значения) + ")");
+        string действие = части[2] == "P" ? имя + " = " + string.Join(", ", значения) :
+            имя + (значения.Count == 0 ? "" : " (" + string.Join(", ", значения) + ")");
+        string результат = свояЦель ? действие : действие + " · " + цель;
         if (сообщение != null) результат += " · " + сообщение;
         return результат;
     }
@@ -228,15 +251,20 @@ internal static class ПодписиЛогикиСобытия
         if (поле == null) return "событие недоступно";
         string действие = Действие(поле);
         var логика = поле.FindPropertyRelative("логика");
-        if (логика == null || логика.managedReferenceValue == null) return действие;
+        if (логика == null || логика.managedReferenceValue == null)
+            return действие == "действие не выбрано" ? "Выберите объект и действие" : действие;
         if (глубина >= 32 || !путь.Add(логика.managedReferenceId)) return "цикл или слишком глубокая логика";
         try
         {
             string условие = УсловиеСобытияDrawer.ТекстСводки(логика.FindPropertyRelative("условие"));
-            string результат = "Если " + условие + ", то " + действие;
+            string результат = "Если " + условие + "\n  " + (действие == "действие не выбрано" ? "Выберите действие" : действие);
             if (логика.FindPropertyRelative("ветвление").boolValue)
-                результат += "; затем " + Список(логика.FindPropertyRelative("далее"), глубина + 1, путь)
-                    + "; иначе " + Список(логика.FindPropertyRelative("иначе"), глубина + 1, путь);
+            {
+                string далее = Список(логика.FindPropertyRelative("далее"), глубина + 1, путь);
+                string иначе = Список(логика.FindPropertyRelative("иначе"), глубина + 1, путь);
+                if (далее != null) результат += "\n  Затем\n" + далее;
+                if (иначе != null) результат += "\nиначе\n" + иначе;
+            }
             return результат;
         }
         finally { путь.Remove(логика.managedReferenceId); }
@@ -245,10 +273,11 @@ internal static class ПодписиЛогикиСобытия
     static string Список(SerializedProperty поле, int глубина, HashSet<long> путь)
     {
         var список = поле?.FindPropertyRelative("события");
-        if (список == null || список.arraySize == 0) return "нет действий";
+        if (список == null || список.arraySize == 0) return null;
         var части = new List<string>();
-        for (int i = 0; i < список.arraySize; i++) части.Add("" + (i + 1) + ". " + СводкаСобытия(список.GetArrayElementAtIndex(i), глубина, путь));
-        return "[" + string.Join("; ", части) + "]";
+        for (int i = 0; i < список.arraySize; i++)
+            части.Add("  " + (i + 1) + ". " + СводкаСобытия(список.GetArrayElementAtIndex(i), глубина, путь).Replace("\n", "\n  "));
+        return string.Join("\n", части);
     }
 
     internal static bool ЕстьПредупреждение(SerializedProperty поле) => ЕстьПредупреждение(поле, 0, new HashSet<long>());
@@ -278,6 +307,19 @@ internal static class ПодписиЛогикиСобытия
     }
 
     static GUIContent предупреждение;
+    // Foldout получает уже сдвинутый прямоугольник. Unity не должна применять отступ повторно.
+    internal static bool Раскрытие(Rect rect, bool открыто, GUIContent подпись)
+    {
+        rect = EditorGUI.IndentedRect(rect);
+        rect.height = EditorGUIUtility.singleLineHeight;
+        int отступ = EditorGUI.indentLevel;
+        try
+        {
+            EditorGUI.indentLevel = 0;
+            return EditorGUI.Foldout(rect, открыто, подпись, true);
+        }
+        finally { EditorGUI.indentLevel = отступ; }
+    }
     internal static void ЗначокПредупреждения(Rect rect)
     {
         предупреждение ??= EditorGUIUtility.IconContent("console.warnicon.sml");

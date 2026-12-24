@@ -180,7 +180,8 @@ _BARE_ERROR = re.compile(r"^(?:error|exception|assert(?:ion)?(?: failed)?|fatal(
 def required_unity_errors(results):
     """Require one passing result for every mandatory stage and scenario."""
     required = {"upm-import", "edit-mode", "event-audit", "play-mode", "play-mode-lifecycle",
-                "state-lifecycle", "image-reload", "image-crash"} | EXPECTED_EDIT | EXPECTED_EVENT_AUDIT
+                "state-lifecycle", "image-reload", "image-crash", "camera-movement", "camera-play",
+                "image-lifecycle", "texture-presentation"} | EXPECTED_EDIT | EXPECTED_EVENT_AUDIT
     return [name for name in sorted(required)
             if [r["status"] for r in results if r["name"] == name] != ["PASS"]]
 

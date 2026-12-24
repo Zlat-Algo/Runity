@@ -217,9 +217,9 @@ def main():
                 editor.mkdir(parents=True, exist_ok=True)
                 fixtures.mkdir(parents=True, exist_ok=True)
                 for names, dest in [(EDIT + ["Stage044PlayMode", "Stage050EditMode", "Stage053PlayModeChanges", "Stage053PlayModeLifecycle", "Stage053SafetyChecks", "AuditAnimatorRegressions", "AuditEventsRegression",
-                                              "Stage055DataAnimation", "Stage056ImageAudit", "Stage056ImageReload", "Stage057StateLifecycle", "Stage058EventSearch", "Stage060LogicPresentation", "Stage061EventDiagnostics", "Stage062PlayModeReview", "Stage063MovementDisplay", "Stage064MaterialReview", "ImageCrashProbe"]
+                                              "Stage055DataAnimation", "Stage056ImageAudit", "Stage056ImageReload", "Stage057StateLifecycle", "Stage058EventSearch", "Stage060LogicPresentation", "Stage061EventDiagnostics", "Stage062PlayModeReview", "Stage063MovementDisplay", "Stage064MaterialReview", "Stage065CameraMovement", "Stage066ImageLifecycle", "Stage066TexturePresentation", "ImageCrashProbe"]
                                      + (["Stage045WindowChecks", "Stage045DockChecks"] if args.interactive_animator else []), editor),
-                                    (FIXTURES + ["Stage053Fixture", "Stage053ManagedFixture", "Stage057StateFixture", "Stage058EventFixture", "Stage060Probe"] + (["Stage052Player"] if args.il2cpp else []), fixtures)]:
+                                    (FIXTURES + ["Stage053Fixture", "Stage053ManagedFixture", "Stage057StateFixture", "Stage058EventFixture", "Stage060Probe", "Stage065CameraPlayProbe"] + (["Stage052Player"] if args.il2cpp else []), fixtures)]:
                     for name in names:
                         shutil.copy2(TESTS / (name + ".cs"), dest / (name + ".cs"))
                 shutil.copytree(TESTS / "Stage051UserTypes", editor.parent / "Stage051UserTypes")
@@ -256,12 +256,19 @@ def main():
                     ("play-mode-review", "Stage062PlayModeReview.Run", "RUNITY_STAGE062_PLAYMODE_REVIEW_PASS"),
                     ("movement-display", "Stage063MovementDisplay.Run", "STAGE063 MOVEMENT DISPLAY PASS"),
                     ("material-review", "Stage064MaterialReview.Run", "RUNITY_STAGE064_MATERIAL_PASS"),
+                    ("camera-movement", "Stage065CameraMovement.Run", "STAGE065 CAMERA MOVEMENT PASS"),
+                    ("image-lifecycle", "Stage066ImageLifecycle.Run", "STAGE066 IMAGE LIFECYCLE PASS"),
+                    ("texture-presentation", "Stage066TexturePresentation.Run", "RUNITY_STAGE066_TEXTURE_PRESENTATION_PASS"),
                 ]:
                     log = logs / (name + ".log")
                     unity_validation.clear_outputs(logs, [log.name])
                     command(name, base + ["-executeMethod", method, "-quit", "-logFile", log],
                             args.timeout, log, marker_text)
                 playlog = logs / "play-unity.log"
+                camera_log = logs / "camera-play.log"
+                unity_validation.clear_outputs(logs, [camera_log.name])
+                command("camera-play", base + ["-executeMethod", "Stage065CameraMovement.RunPlay",
+                        "-logFile", camera_log], args.timeout, camera_log, "STAGE065 CAMERA PLAY PASS")
                 if playlog.exists():
                     playlog.unlink()
                 command("play-mode", base + ["-executeMethod", "Stage044PlayMode.Run",

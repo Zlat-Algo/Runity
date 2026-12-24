@@ -68,6 +68,22 @@ public static class Stage060LogicPresentation
             Check(text.IndexOf("Завершить", StringComparison.Ordinal) < text.LastIndexOf("Записать", StringComparison.Ordinal)
                 && text.Contains("иначе") && text.Contains("из "), "Branch or argument order: " + text);
             Check(Stage060Probe.reads == 0 && Stage060Probe.calls == 0, "Presentation executed user code.");
+            var groupProperty = item.FindPropertyRelative("логика").FindPropertyRelative("условие");
+            var comparison = groupProperty.FindPropertyRelative("условия").GetArrayElementAtIndex(1);
+            var drawer = typeof(Событие).Assembly.GetType("УсловиеСобытияDrawer");
+            var compactHeight = drawer.GetMethod("ВысотаКомпактногоПриШирине", Flags);
+            float height = (float)compactHeight.Invoke(null, new object[] { comparison, 420f });
+            Check(height <= 3 * (EditorGUIUtility.singleLineHeight + 2) + 0.1f,
+                "A simple comparison should fit in at most three rows: " + height);
+            float narrowHeight = (float)compactHeight.Invoke(null, new object[] { comparison, 280f });
+            Check(Mathf.Approximately(narrowHeight - height, 2 * (EditorGUIUtility.singleLineHeight + 2)),
+                "Narrow comparison should reserve two additional rows.");
+            Check(text.Contains("\n") && !text.Contains("нет действий"), "Summary should separate branches: " + text);
+            var secondItem = data.FindProperty("события").FindPropertyRelative("события").GetArrayElementAtIndex(1);
+            secondItem.FindPropertyRelative("логика").managedReferenceValue = new ЛогикаСобытия { ветвление = true };
+            string incomplete = (string)summary.Invoke(null, new object[] { secondItem });
+            Check(!incomplete.Contains("нет действий"), "Empty branches should stay out of the summary: " + incomplete);
+            data.Update();
             summary.Invoke(null, new object[] {
                 data.FindProperty("события").FindPropertyRelative("события").GetArrayElementAtIndex(1) });
             Check(Stage060Probe.attributes == 0, "Presentation constructed a user attribute.");

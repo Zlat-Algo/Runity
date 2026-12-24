@@ -244,17 +244,4 @@ namespace Runity.ComponentSearch
         }
     }
 
-    // Быстрый вход рядом с обычными средствами инспектора GameObject.
-    [InitializeOnLoad]
-    static class ComponentSearchHeader
-    {
-        static ComponentSearchHeader() => UnityEditor.Editor.finishedDefaultHeaderGUI += Draw;
-
-        static void Draw(UnityEditor.Editor editor)
-        {
-            if (editor == null || !(editor.target is GameObject go) || EditorUtility.IsPersistent(go)) return;
-            if (GUILayout.Button(new GUIContent("Поиск компонентов Runity", "Найти и добавить компонент к выбранным объектам"),
-                GUILayout.Height(24))) ComponentSearchWindow.Open();
-        }
-    }
 }

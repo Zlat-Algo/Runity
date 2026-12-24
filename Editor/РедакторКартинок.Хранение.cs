@@ -370,6 +370,7 @@ public partial class РедакторКартинок
                 областьАссета = area;
             }
             целевойАссет = png ? (Object)texture : null;
+            if (слои.Count == 1) панельОткрыта = false;
             открытыйОбъект = объект;
             исходная = texture; путь = path; выбранСпрайт = sprite != null;
             отпечатокФайла = png ? Отпечаток(raw) : null;

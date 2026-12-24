@@ -28,10 +28,181 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
 
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label) => Высота(property, 0);
 
+    // Сравнение редактируется прямо в строке. Настройки источника открываются отдельно.
+    static bool Сравнение(SerializedProperty p) => p != null
+        && !(p.propertyType == SerializedPropertyType.ManagedReference && p.managedReferenceValue == null)
+        && p.FindPropertyRelative("вид")?.enumValueIndex == 0;
+    static bool ДеталиИсточника(SerializedProperty p) =>
+        p.FindPropertyRelative("вид").enumValueIndex == (int)ВидОперандаУсловия.Источник
+        && SessionState.GetBool("Runity.Operand." + ПодписиЛогикиСобытия.Ключ(p), false);
+    static float ВысотаКомпактного(SerializedProperty p) =>
+        ВысотаКомпактногоПриШирине(p, EditorGUIUtility.currentViewWidth);
+
+    static float ВысотаКомпактногоПриШирине(SerializedProperty p, float ширина)
+    {
+        float h = Шаг;
+        if (ширина < 340) h += 2 * Шаг;
+        foreach (string имя in new[] { "левый", "правый" })
+        {
+            var операнд = p.FindPropertyRelative(имя);
+            if (ДеталиИсточника(операнд))
+            {
+                var источник = операнд.FindPropertyRelative("источник");
+                h += EditorGUI.GetPropertyHeight(источник, new GUIContent("Источник"), true) + 2;
+            }
+        }
+        string ошибка = ОшибкаСравнения(p);
+        if (ошибка != null && ТипСообщения(ошибка) == MessageType.Warning) h += 2 * Шаг;
+        return h;
+    }
+
+    static void РисоватьКомпактное(Rect position, SerializedProperty p, Action удалить)
+    {
+        position = EditorGUI.IndentedRect(position);
+        int отступ = EditorGUI.indentLevel;
+        try { EditorGUI.indentLevel = 0; РисоватьКомпактноеБезОтступа(position, p, удалить); }
+        finally { EditorGUI.indentLevel = отступ; }
+    }
+
+    static void РисоватьКомпактноеБезОтступа(Rect position, SerializedProperty p, Action удалить)
+    {
+        float y = position.y;
+        Rect Строка() { var r = new Rect(position.x, y, position.width, EditorGUIUtility.singleLineHeight); y += Шаг; return r; }
+        Rect верх = Строка();
+        if (удалить != null)
+        {
+            var кнопка = new Rect(верх.xMax - 22, верх.y, 22, верх.height);
+            верх.width -= 24;
+            if (GUI.Button(кнопка, new GUIContent("×", "Удалить условие"), EditorStyles.miniButton)) { удалить(); return; }
+        }
+        // Меню вида доступно без постоянной строки настройки.
+        var вид = new Rect(верх.x, верх.y, 19, верх.height);
+        if (GUI.Button(вид, new GUIContent("▾", "Вид условия"), EditorStyles.miniButton))
+        {
+            var меню = new GenericMenu();
+            var цели = p.serializedObject.targetObjects;
+            string путь = p.propertyPath;
+            for (int i = 0; i < виды.Length; i++)
+            {
+                int выбор = i;
+                меню.AddItem(виды[i], i == 0, () =>
+                {
+                    if (цели.Length == 0 || цели[0] == null) return;
+                    using var data = new SerializedObject(цели);
+                    data.Update();
+                    var условие = data.FindProperty(путь);
+                    if (условие == null) return;
+                    условие.FindPropertyRelative("вид").enumValueIndex = выбор;
+                    var дети = условие.FindPropertyRelative("условия");
+                    if (выбор != 0 && дети.arraySize == 0) Добавить(дети);
+                    ПодписиЛогикиСобытия.Раскрыть(условие, true);
+                    data.ApplyModifiedProperties();
+                });
+            }
+            меню.DropDown(вид);
+        }
+        верх.x += 21; верх.width -= 21;
+        bool узко = EditorGUIUtility.currentViewWidth < 340;
+        Rect лев, оп, прав;
+        if (узко)
+        {
+            лев = верх;
+            оп = Строка();
+            прав = Строка();
+        }
+        else
+        {
+            float w = Mathf.Min(112, Mathf.Max(70, верх.width * .32f));
+            лев = new Rect(верх.x, верх.y, Mathf.Max(30, (верх.width - w - 4) * .55f), верх.height);
+            оп = new Rect(лев.xMax + 2, верх.y, w, верх.height);
+            прав = new Rect(оп.xMax + 2, верх.y, Mathf.Max(20, верх.xMax - оп.xMax - 2), верх.height);
+        }
+        РисоватьКороткийОперанд(лев, p.FindPropertyRelative("левый"), ТипОперанда(p.FindPropertyRelative("правый")));
+        var операция = p.FindPropertyRelative("сравнение");
+        операция.enumValueIndex = EditorGUI.Popup(оп, GUIContent.none, операция.enumValueIndex, операции);
+        РисоватьКороткийОперанд(прав, p.FindPropertyRelative("правый"), ТипОперанда(p.FindPropertyRelative("левый")));
+        foreach (string имя in new[] { "левый", "правый" })
+        {
+            var операнд = p.FindPropertyRelative(имя);
+            if (!ДеталиИсточника(операнд)) continue;
+            var источник = операнд.FindPropertyRelative("источник");
+            var подпись = new GUIContent("Источник");
+            float h = EditorGUI.GetPropertyHeight(источник, подпись, true);
+            EditorGUI.PropertyField(new Rect(position.x, y, position.width, h), источник, подпись, true);
+            y += h + 2;
+        }
+        string ошибка = ОшибкаСравнения(p);
+        if (ошибка != null && ТипСообщения(ошибка) == MessageType.Warning)
+            EditorGUI.HelpBox(new Rect(position.x, y, position.width, 2 * Шаг - 2), ошибка, MessageType.Warning);
+    }
+
+    static void РисоватьКороткийОперанд(Rect r, SerializedProperty p, Type другойТип)
+    {
+        var вид = p.FindPropertyRelative("вид");
+        var менюRect = new Rect(r.x, r.y, 18, r.height);
+        r.x += 20; r.width = Mathf.Max(15, r.width - 20);
+        if (GUI.Button(менюRect, new GUIContent("▾", "Выбрать вид значения"), EditorStyles.miniButton))
+        {
+            var меню = new GenericMenu();
+            var цели = p.serializedObject.targetObjects;
+            string путь = p.propertyPath;
+            for (int i = 0; i < значения.Length; i++)
+            {
+                int выбор = i;
+                меню.AddItem(значения[i], вид.enumValueIndex == i, () =>
+                {
+                    if (цели.Length == 0 || цели[0] == null) return;
+                    using var data = new SerializedObject(цели);
+                    data.Update();
+                    var операнд = data.FindProperty(путь);
+                    if (операнд == null) return;
+                    операнд.FindPropertyRelative("вид").enumValueIndex = выбор;
+                    if (выбор == 0) SessionState.SetBool("Runity.Operand." + ПодписиЛогикиСобытия.Ключ(операнд), true);
+                    data.ApplyModifiedProperties();
+                });
+            }
+            меню.DropDown(менюRect);
+        }
+        switch ((ВидОперандаУсловия)вид.enumValueIndex)
+        {
+            case ВидОперандаУсловия.Источник:
+                var источник = p.FindPropertyRelative("источник");
+                string подпись = ПодписиЛогикиСобытия.Источник(источник);
+                string ключ = "Runity.Operand." + ПодписиЛогикиСобытия.Ключ(p);
+                bool открыто = SessionState.GetBool(ключ, false);
+                if (GUI.Button(r, new GUIContent(ПодписиЛогикиСобытия.КороткийИсточник(источник),
+                    подпись + " · Настроить источник"), EditorStyles.miniButton))
+                    SessionState.SetBool(ключ, !открыто);
+                break;
+            case ВидОперандаУсловия.УчастникСобытия: EditorGUI.LabelField(r, "Участник события"); break;
+            case ВидОперандаУсловия.Перечисление:
+                var имяВарианта = p.FindPropertyRelative("имяВарианта");
+                if (другойТип != null && другойТип.IsEnum)
+                {
+                    string[] имена = Enum.GetNames(другойТип);
+                    int выбран = EditorGUI.Popup(r, Array.IndexOf(имена, имяВарианта.stringValue), имена);
+                    if (выбран >= 0 && выбран < имена.Length) имяВарианта.stringValue = имена[выбран];
+                }
+                else EditorGUI.PropertyField(r, имяВарианта, GUIContent.none);
+                break;
+            default:
+                string имя = ((ВидОперандаУсловия)вид.enumValueIndex) switch
+                {
+                    ВидОперандаУсловия.Число => "число", ВидОперандаУсловия.Текст => "текст",
+                    ВидОперандаУсловия.Флажок => "флажок", ВидОперандаУсловия.Объект => "объект",
+                    ВидОперандаУсловия.Цвет => "цвет", ВидОперандаУсловия.Направление2D => "направление2D",
+                    ВидОперандаУсловия.Направление3D => "направление3D", _ => "имяВарианта"
+                };
+                EditorGUI.PropertyField(r, p.FindPropertyRelative(имя), GUIContent.none);
+                break;
+        }
+    }
+
     static float Высота(SerializedProperty property, int глубина)
     {
         if (property == null || глубина >= 16 || property.propertyType == SerializedPropertyType.ManagedReference
             && property.managedReferenceValue == null) return Шаг;
+        if (Сравнение(property)) return ВысотаКомпактного(property);
         bool открыто = ПодписиЛогикиСобытия.Раскрыто(property, ТребуетНастройки(property));
         if (открыто) return Шаг + ВысотаДеталей(property, глубина);
         return Шаг + ВысотаСводки(property, глубина) + 2;
@@ -227,6 +398,11 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
             РисоватьДетали(position, property, label, глубина, удалить);
             return;
         }
+        if (Сравнение(property))
+        {
+            РисоватьКомпактное(position, property, удалить);
+            return;
+        }
         bool открыто = ПодписиЛогикиСобытия.Раскрыто(property, ТребуетНастройки(property));
         Rect строка = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
         if (удалить != null)
@@ -236,7 +412,7 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
             if (GUI.Button(кнопка, new GUIContent("×", "Удалить условие"), EditorStyles.miniButton)) { удалить(); return; }
         }
         string имя = string.IsNullOrEmpty(label.text) ? "Условие" : label.text;
-        bool новое = EditorGUI.Foldout(строка, открыто, new GUIContent(имя, "Раскрыть настройки условия"), true);
+        bool новое = ПодписиЛогикиСобытия.Раскрытие(строка, открыто, new GUIContent(имя, "Раскрыть настройки условия"));
         if (новое != открыто) { ПодписиЛогикиСобытия.Раскрыть(property, новое); return; }
         if (открыто)
         {
