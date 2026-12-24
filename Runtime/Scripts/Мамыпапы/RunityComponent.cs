@@ -677,6 +677,17 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         EditorGUILayout.Space(ширина);
     }
 
+    // Поле принимает материал Unity и содержащий его ассет Runity.
+    protected Material ПолеМатериала(GUIContent title, Material value)
+    {
+        string path = value != null ? AssetDatabase.GetAssetPath(value) : null;
+        UnityEngine.Object owner = string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadMainAssetAtPath(path);
+        UnityEngine.Object shown = owner is Материал ? owner : value;
+        UnityEngine.Object next = EditorGUILayout.ObjectField(title, shown, typeof(UnityEngine.Object), false);
+        if (next is Материал runity) return runity.оригинал != null ? runity.оригинал : value;
+        return next == null ? null : next as Material ?? value;
+    }
+
     // Поле материала коллайдера: принимает и физический материал Unity, и Физический Материал Runity
     protected PhysicsMaterial ПолеФизическогоМатериала(GUIContent title, PhysicsMaterial value)
     {

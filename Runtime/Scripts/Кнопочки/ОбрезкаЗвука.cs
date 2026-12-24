@@ -38,7 +38,7 @@ public class ОбрезкаЗвука : EditorWindow
     [MenuItem("Assets/Runity/Звук/Редактировать звук", true)]
     static bool МожноОткрыть() => Selection.activeObject is AudioClip;
 
-    [MenuItem("Runity/Редакторы/Редактор звука", false, 50)]
+    [MenuItem("Runity/Звук/Редактор звука", false, 20)]
     static void ОткрытьПустое() => Открыть(null);
 
     /// <summary>

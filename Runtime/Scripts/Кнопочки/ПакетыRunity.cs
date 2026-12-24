@@ -23,6 +23,8 @@ internal sealed class ПакетыRunity : EditorWindow
     readonly List<string> неизвестные = new();
     Vector2 прокрутка;
     string поиск = "", сообщение = "";
+    string КлючУстановки => "Runity.ProBuilder.Install." + Application.dataPath;
+    bool проверяемУстановку;
 
     [MenuItem("Runity/Проект/Пакеты и зависимости")]
     static void Открыть() => GetWindow<ПакетыRunity>("Пакеты Runity");
@@ -42,6 +44,7 @@ internal sealed class ПакетыRunity : EditorWindow
     {
         корни.Clear();
         корни.AddRange(EditorPrefs.GetString(КлючКорней, "").Split('\n').Where(p => !string.IsNullOrEmpty(p)));
+        проверяемУстановку = !string.IsNullOrEmpty(SessionState.GetString(КлючУстановки, ""));
         ОбновитьПроектов();
         Обновить();
     }
@@ -71,7 +74,10 @@ internal sealed class ПакетыRunity : EditorWindow
         }
         if (добавление != null && добавление.IsCompleted)
         {
-            сообщение = добавление.Status == StatusCode.Success ? "Пакет установлен." : добавление.Error?.message;
+            bool успешно = добавление.Status == StatusCode.Success;
+            сообщение = успешно ? "Пакет получен. Ожидается импорт и перекомпиляция." :
+                "Ошибка установки: " + (добавление.Error?.message ?? "Проверьте Package Manager.");
+            if (!успешно) { проверяемУстановку = false; SessionState.EraseString(КлючУстановки); }
             добавление = null;
             обновить = true;
         }
@@ -82,7 +88,15 @@ internal sealed class ПакетыRunity : EditorWindow
             обновить = true;
         }
         if (обновить) { ОбновитьПроектов(); Обновить(); }
-        if (список == null && удаление == null && добавление == null && очистка == null) EditorApplication.update -= Шаг;
+        if (проверяемУстановку && список == null && добавление == null && !EditorApplication.isCompiling && !EditorApplication.isUpdating)
+        {
+            проверяемУстановку = false;
+            bool установлен = пакеты.Any(п => п.name == "com.unity.probuilder");
+            сообщение = установлен ? "ProBuilder установлен. Можно открыть редактор моделей." :
+                "Установка ProBuilder не подтверждена. Проверьте Console и Package Manager, затем повторите установку.";
+            SessionState.EraseString(КлючУстановки);
+        }
+        if (список == null && удаление == null && добавление == null && очистка == null && !проверяемУстановку) EditorApplication.update -= Шаг;
         Repaint();
     }
 
@@ -219,7 +233,17 @@ internal sealed class ПакетыRunity : EditorWindow
     {
         if (!EditorUtility.DisplayDialog("Установить ProBuilder?",
             "UPM добавит com.unity.probuilder и его зависимости в этот проект.", "Установить", "Отмена")) return;
-        добавление = Client.Add("com.unity.probuilder");
+        SessionState.SetString(КлючУстановки, "installing");
+        проверяемУстановку = true;
+        сообщение = "Установка ProBuilder началась. Выполняется запрос к Package Manager.";
+        try { добавление = Client.Add("com.unity.probuilder"); }
+        catch (Exception ошибка)
+        {
+            проверяемУстановку = false;
+            SessionState.EraseString(КлючУстановки);
+            сообщение = "Не удалось начать установку: " + ошибка.Message;
+            return;
+        }
         EditorApplication.update -= Шаг;
         EditorApplication.update += Шаг;
     }
@@ -268,6 +292,10 @@ internal sealed class ПакетыRunity : EditorWindow
                 if (!EditorApplication.ExecuteMenuItem("Tools/ProBuilder/ProBuilder Window"))
                     сообщение = "Откройте инструменты ProBuilder в меню Tools.";
         }
+        if (проверяемУстановку || добавление != null)
+            EditorGUILayout.HelpBox(EditorApplication.isCompiling || EditorApplication.isUpdating
+                ? "Ожидается импорт или перекомпиляция Unity."
+                : "Выполняется установка ProBuilder. После перезагрузки домена состояние будет проверено.", MessageType.Info);
         if (!string.IsNullOrEmpty(сообщение)) EditorGUILayout.HelpBox(сообщение, MessageType.None);
         if (неизвестные.Count > 0) EditorGUILayout.HelpBox("Не удалось прочитать: " + string.Join(", ", неизвестные), MessageType.Warning);
         поиск = EditorGUILayout.TextField("Поиск пакета", поиск);

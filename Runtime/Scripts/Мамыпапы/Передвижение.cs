@@ -7,8 +7,14 @@ using UnityEngine;
 /// Заготовка для всех компонентов, которые передвигают объект
 /// </summary>
 [DisallowMultipleComponent]
-public abstract class Передвижение : RunityComponent
+public abstract class Передвижение : RunityComponent, IУправляемаяСкорость
 {
+    readonly МодификаторыСкорости модификаторы = new();
+    public void УстановитьДобавку(UnityEngine.Object источник, float значение) => модификаторы.Установить(источник, значение);
+    public void УдалитьДобавку(UnityEngine.Object источник) => модификаторы.Удалить(источник);
+    /// <summary>Целевая скорость с учётом временных добавок.</summary>
+    public float целеваяСкорость => _скорость + модификаторы.сумма;
+
     [SerializeField] float _скорость = 5;
     /// <summary>
     /// С какой скоростью передвигается объект
@@ -44,6 +50,37 @@ public abstract class Передвижение : RunityComponent
         else
         {
             _приОстановке.ВызватьИз(this, "приОстановке");
+        }
+    }
+}
+
+/// <summary>Контракт движения с изменяемой целевой скоростью. Добавки не меняют базовую настройку.</summary>
+public interface IУправляемаяСкорость
+{
+    void УстановитьДобавку(UnityEngine.Object источник, float значение);
+    void УдалитьДобавку(UnityEngine.Object источник);
+}
+
+/// <summary>Независимые временные добавки, привязанные к их владельцам.</summary>
+public sealed class МодификаторыСкорости
+{
+    readonly System.Collections.Generic.Dictionary<UnityEngine.Object, float> значения = new();
+    public void Установить(UnityEngine.Object источник, float значение)
+    {
+        if (источник != null) значения[источник] = значение;
+    }
+    public void Удалить(UnityEngine.Object источник)
+    {
+        if (!ReferenceEquals(источник, null)) значения.Remove(источник);
+    }
+    public float сумма
+    {
+        get
+        {
+            float результат = 0;
+            foreach (var пара in значения)
+                if (пара.Key != null) результат += пара.Value;
+            return результат;
         }
     }
 }

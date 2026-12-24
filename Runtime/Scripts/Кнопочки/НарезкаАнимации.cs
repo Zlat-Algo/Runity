@@ -47,7 +47,7 @@ public class НарезкаАнимации : EditorWindow
     Vector2 поворотКамеры = new Vector2(150, 15);
     float приближение = 1;
 
-    [MenuItem("Runity/Редакторы/Нарезка анимации", false, 32)]
+    [MenuItem("Runity/Анимация/Нарезка анимации", false, 20)]
     static void Открыть() => GetWindow<НарезкаАнимации>("Нарезка анимации");
 
     [MenuItem("Assets/Runity/Анимация/Нарезать", false, -894)]

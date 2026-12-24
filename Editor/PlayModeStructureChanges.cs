@@ -143,6 +143,14 @@ namespace Runity.PlayModeChanges.Editor
 
             var uncertainScenes = new HashSet<string>(baseline.UnidentifiedScenes ?? new List<string>(), StringComparer.Ordinal);
             var uncertainOwners = new HashSet<string>(baseline.UnidentifiedComponentOwners ?? new List<string>(), StringComparer.Ordinal);
+            var loadedScenes = new HashSet<string>(current.Scenes, StringComparer.Ordinal);
+            foreach (string scene in baseline.Scenes)
+            {
+                if (loadedScenes.Contains(scene)) continue;
+                string id = "@scene:" + scene;
+                Add(changes, id, id, scene, "Сцена", "", scene, "@structure.unloadedScene", "Сцена загружена",
+                    "Загружена", "Выгружена", "Сцена выгружена во время игры. Откройте её и проверьте изменения вручную.");
+            }
             foreach (string scene in uncertainScenes)
             {
                 string id = "@scene:" + scene;
@@ -178,7 +186,7 @@ namespace Runity.PlayModeChanges.Editor
                     ObjectChange(changes, obj, "@structure.scene", "Сцена объекта", old.Scene, obj.Scene, manual);
             }
             foreach (var obj in baseline.Objects)
-                if (!newObjects.ContainsKey(obj.Id))
+                if (loadedScenes.Contains(obj.Scene) && !newObjects.ContainsKey(obj.Id))
                     ObjectChange(changes, obj, "@structure.missing", "Исчезнувший объект", obj.Name, "Отсутствует",
                         "Объект исчез, перемещён или его сцена выгружена. Восстановите изменение вручную.");
 

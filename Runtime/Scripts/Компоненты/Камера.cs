@@ -320,13 +320,6 @@ internal class КамераEditor : RunityEditor<Камера>
     protected override void Отрисовать()
     {
 
-        Синхрополе("Близость отрисовки", x => x.близостьОтрисовки,
-            (title, value) => EditorGUILayout.FloatField(title, value));
-        Синхрополе("Дальность отрисовки", x => x.дальностьОтрисовки,
-            (title, value) => EditorGUILayout.FloatField(title, value));
-
-        Пробел();
-
         Синхрополе("Перспектива", x => x.перспектива,
             (title, value) => EditorGUILayout.Toggle(title, value));
         if (!компонент.перспектива)
@@ -334,33 +327,15 @@ internal class КамераEditor : RunityEditor<Камера>
             Синхрополе("Размер", x => x.размер,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
-
-        Пробел();
-
-        Синхрополе("Отрисовка", x => x.отрисовка,
-            (title, value) => (ОтрисовкаКамеры)EditorGUILayout.EnumPopup(title, value));
-
-        if (компонент.перспектива)
+        else
         {
             Синхрополе("Угол обзора", x => x.уголОбзора,
                 (title, value) => EditorGUILayout.Slider(title, value, 1, 179));
         }
-        Синхрополе("Слои", x => x.слои,
-            (title, value) => ПолеСлоёв(title, value));
-        Синхрополе("Порядок", x => x.порядок,
+        Синхрополе("Дальность отрисовки", x => x.дальностьОтрисовки,
             (title, value) => EditorGUILayout.FloatField(title, value));
-        Синхрополе("Область экрана", x => x.областьЭкрана,
-            (title, value) => EditorGUILayout.RectField(title, value));
 
         Пробел();
-
-        Синхрополе("Постобработка", x => x.постобработка,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-        Синхрополе("Сглаживание", x => x.сглаживание,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-
-        Пробел();
-
         Синхрополе("Залить фон цветом", x => x.залитьФонЦветом,
             (title, value) => EditorGUILayout.Toggle(title, value));
         if (компонент.залитьФонЦветом)
@@ -368,6 +343,23 @@ internal class КамераEditor : RunityEditor<Камера>
             Синхрополе("Фоновый цвет", x => x.фоновыйЦвет,
                 (title, value) => EditorGUILayout.ColorField(title, value));
         }
+
+        Синхрополе("Отрисовка", x => x.отрисовка,
+            (title, value) => (ОтрисовкаКамеры)EditorGUILayout.EnumPopup(title, value));
+
+        Пробел();
+        Синхрополе("Близость отрисовки", x => x.близостьОтрисовки,
+            (title, value) => EditorGUILayout.FloatField(title, value));
+        Синхрополе("Слои", x => x.слои,
+            (title, value) => ПолеСлоёв(title, value));
+        Синхрополе("Порядок", x => x.порядок,
+            (title, value) => EditorGUILayout.FloatField(title, value));
+        Синхрополе("Область экрана", x => x.областьЭкрана,
+            (title, value) => EditorGUILayout.RectField(title, value));
+        Синхрополе("Постобработка", x => x.постобработка,
+            (title, value) => EditorGUILayout.Toggle(title, value));
+        Синхрополе("Сглаживание", x => x.сглаживание,
+            (title, value) => EditorGUILayout.Toggle(title, value));
     }
 }
 #endif

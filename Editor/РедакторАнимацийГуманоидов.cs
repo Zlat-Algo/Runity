@@ -58,6 +58,10 @@ public partial class РедакторАнимацийГуманоидов : Edit
     float расстояниеКамеры, азимут = 195, высота = 8;
     bool камераГотова, настройкиОткрыты;
     int действиеМыши, захваченнаяЧасть;
+    Режим режимДоКомбинации;
+    GameObject сеткаПола;
+    Mesh сеткаМеш;
+    Material сеткаМатериал;
     Vector2 началоМыши;
     НастройкиИКАнимации.Цель началоЦели;
     float[] буферПозы;
@@ -244,7 +248,12 @@ public partial class РедакторАнимацийГуманоидов : Edit
     void ЗакрытьПросмотр()
     {
         preview?.Dispose(); preview = null;
+        if (сеткаПола != null) DestroyImmediate(сеткаПола);
+        if (сеткаМеш != null) DestroyImmediate(сеткаМеш);
+        if (сеткаМатериал != null) DestroyImmediate(сеткаМатериал);
+        сеткаПола = null; сеткаМеш = null; сеткаМатериал = null;
         рендер?.Cleanup(); рендер = null; камераГотова = false; действиеМыши = 0;
+        if (комбинацияПоворота) { режим = режимДоКомбинации; комбинацияПоворота = false; }
         цельГотова = тянем = false; пересобрать = обновить = true;
         SceneView.RepaintAll();
     }
@@ -327,6 +336,7 @@ public partial class РедакторАнимацийГуманоидов : Edit
             preview = new ПредпросмотрПозы(гуманоид, отступ);
             рендер = new PreviewRenderUtility();
             рендер.AddSingleGO(preview.Корень.gameObject);
+            СоздатьСеткуПола();
             пересобрать = обновить = true;
         }
         if (пересобрать)
@@ -340,6 +350,38 @@ public partial class РедакторАнимацийГуманоидов : Edit
             if (тянем) ПрименитьЦель();
             обновить = false;
         }
+    }
+
+    bool комбинацияПоворота;
+
+    void СоздатьСеткуПола()
+    {
+        Shader shader = Shader.Find("Unlit/Color");
+        if (shader == null) return;
+        Transform foot = preview.Кость(HumanBodyBones.LeftFoot);
+        float size = Mathf.Max(.1f, preview.МасштабЧеловека) * .25f;
+        Vector3 origin = preview.Корень.position;
+        origin.y = foot != null ? foot.position.y - .015f : origin.y;
+        сеткаПола = new GameObject("Runity: сетка пола") { hideFlags = HideFlags.HideAndDontSave };
+        сеткаПола.transform.position = origin;
+        сеткаМеш = new Mesh { hideFlags = HideFlags.HideAndDontSave };
+        var points = new Vector3[21 * 4];
+        var indices = new int[points.Length];
+        for (int i = 0; i <= 20; i++)
+        {
+            float p = (i - 10) * size, extent = 10 * size;
+            points[i * 4] = new Vector3(-extent, 0, p);
+            points[i * 4 + 1] = new Vector3(extent, 0, p);
+            points[i * 4 + 2] = new Vector3(p, 0, -extent);
+            points[i * 4 + 3] = new Vector3(p, 0, extent);
+        }
+        for (int i = 0; i < indices.Length; i++) indices[i] = i;
+        сеткаМеш.vertices = points;
+        сеткаМеш.SetIndices(indices, MeshTopology.Lines, 0);
+        сеткаПола.AddComponent<MeshFilter>().sharedMesh = сеткаМеш;
+        сеткаМатериал = new Material(shader) { hideFlags = HideFlags.HideAndDontSave, color = new Color(.32f, .35f, .39f) };
+        сеткаПола.AddComponent<MeshRenderer>().sharedMaterial = сеткаМатериал;
+        рендер.AddSingleGO(сеткаПола);
     }
 
     void Перейти(int frame)
@@ -471,14 +513,17 @@ public partial class РедакторАнимацийГуманоидов : Edit
     {
         if (preview == null || !цельГотова) return;
         bool priorReady = !документ.КлючиБезЗапекания().Contains(кадр);
+        // Записываем именно позу, показанную при перетаскивании.
+        // Для полей настроек, где перетаскивания нет, вычисляем её ниже.
+        bool изПеретаскивания = тянем;
+        if (изПеретаскивания) ПодготовитьПросмотр();
+        HumanPose показанная = изПеретаскивания ? preview.ПолнаяПоза() : default;
         тянем = false;
         preview.Сэмплировать(документ.Время(кадр));
         HumanPose beforePose = preview.ПолнаяПоза();
         var beforeRoot = КореньИзПозы(beforePose);
-        if (!части[часть].конечность && цель.конец != HumanBodyBones.Hips)
-            preview.ПовернутьКость(цель.конец, preview.Корень.rotation * цель.поворот);
-        else ПрименитьЦель();
-        HumanPose after = preview.ПолнаяПоза();
+        if (!изПеретаскивания) ПрименитьЦель();
+        HumanPose after = изПеретаскивания ? показанная : preview.ПолнаяПоза();
         // Записываем изменённые мышцы, сохраняя независимые кривые частичной позы.
         документ.ЗаписатьПозу(кадр, after.muscles, beforePose.muscles, цель);
         if (цель.конец == HumanBodyBones.Hips)

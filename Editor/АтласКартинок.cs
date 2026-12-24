@@ -23,7 +23,7 @@ public sealed class АтласКартинок : EditorWindow
     [SerializeField] int отступ = 2;
     Vector2 прокрутка;
 
-    [MenuItem("Runity/Редакторы/Атлас картинок", false, 50)]
+    [MenuItem("Runity/Изображения/Атлас картинок", false, 21)]
     public static void Открыть() => GetWindow<АтласКартинок>("Атлас картинок");
 
     [MenuItem("Assets/Runity/Изображения/Создать атлас", false, -898)]

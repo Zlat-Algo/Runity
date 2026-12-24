@@ -6,6 +6,7 @@ using UnityEngine;
 
 public partial class РедакторАнимацийГуманоидов
 {
+    bool тянемШкалу;
     void НарисоватьРабочееМесто()
     {
         ГорячиеКлавиши();
@@ -121,9 +122,9 @@ public partial class РедакторАнимацийГуманоидов
         using (new EditorGUILayout.HorizontalScope())
         {
             using (new EditorGUI.DisabledScope(!документ.МожноОтменить))
-                if (GUILayout.Button("Отменить")) Отмена(false);
+                if (GUILayout.Button(new GUIContent("↶", "Отменить (Ctrl+Z)"), EditorStyles.miniButtonLeft, GUILayout.Width(30))) Отмена(false);
             using (new EditorGUI.DisabledScope(!документ.МожноПовторить))
-                if (GUILayout.Button("Повторить")) Отмена(true);
+                if (GUILayout.Button(new GUIContent("↷", "Повторить (Ctrl+Y)"), EditorStyles.miniButtonRight, GUILayout.Width(30))) Отмена(true);
             using (new EditorGUI.DisabledScope(выбранный < 0))
                 if (GUILayout.Button("Удалить ключ")) Удалить();
             GUILayout.Label(документ.Изменён ? "Изменено" : "", EditorStyles.miniLabel);
@@ -233,14 +234,31 @@ public partial class РедакторАнимацийГуманоидов
         }
         if (e.type == EventType.ScrollWheel && area.Contains(e.mousePosition))
         { расстояниеКамеры = Mathf.Clamp(расстояниеКамеры * Mathf.Exp(e.delta.y * .04f), .1f, 1000); e.Use(); Repaint(); }
-        if (e.type == EventType.MouseDown && area.Contains(e.mousePosition) && (e.button == 0 || e.button == 1 || e.button == 2))
+        if (e.type == EventType.MouseDown && GUIUtility.hotControl == id &&
+            ((действиеМыши == 1 && e.button == 1) || (действиеМыши == 2 && e.button == 0)))
+        {
+            if (действиеМыши == 2 && hit >= 0) ВыбратьЧасть(hit);
+            играет = false;
+            режимДоКомбинации = режим;
+            режим = Режим.Поворот;
+            комбинацияПоворота = true;
+            цельГотова = false;
+            ПодготовитьЦель();
+            началоЦели = цель;
+            захваченнаяЧасть = часть;
+            началоМыши = e.mousePosition;
+            действиеМыши = 1;
+            e.Use(); Repaint();
+        }
+        else if (e.type == EventType.MouseDown && area.Contains(e.mousePosition) && (e.button == 0 || e.button == 1 || e.button == 2))
         {
             действиеМыши = e.button == 2 ? 3 : e.button == 1 || e.alt ? 2 : hit >= 0 ? 1 : 0;
             if (действиеМыши != 0)
             {
-                началоМыши = e.mousePosition; GUIUtility.hotControl = id; играет = false;
+                началоМыши = e.mousePosition; GUIUtility.hotControl = id;
                 if (действиеМыши == 1)
                 {
+                    играет = false;
                     ВыбратьЧасть(hit);
                     захваченнаяЧасть = hit; цельГотова = false;
                     ПодготовитьЦель(); началоЦели = цель;
@@ -286,6 +304,7 @@ public partial class РедакторАнимацийГуманоидов
         {
             GUIUtility.hotControl = 0;
             if (действиеМыши == 1 && тянем) ЗаписатьЦель();
+            if (комбинацияПоворота) { режим = режимДоКомбинации; комбинацияПоворота = false; цельГотова = false; }
             действиеМыши = 0; e.Use(); Repaint();
         }
         if (e.type != EventType.Repaint) return;
@@ -305,7 +324,7 @@ public partial class РедакторАнимацийГуманоидов
         Handles.EndGUI();
         if (hit >= 0) GUI.Label(new Rect(e.mousePosition.x + 12, e.mousePosition.y + 8, 130, 20), части[hit].имя, EditorStyles.whiteMiniLabel);
         GUI.Label(new Rect(area.x + 8, area.yMax - 20, area.width - 16, 18),
-            "Тяните точки тела · ПКМ — обзор · колесо — масштаб", EditorStyles.whiteMiniLabel);
+            "ЛКМ — точка · ПКМ — обзор · ЛКМ + ПКМ — поворот · колесо — масштаб", EditorStyles.whiteMiniLabel);
     }
 
     void КомпактнаяШкала()
@@ -359,12 +378,22 @@ public partial class РедакторАнимацийГуманоидов
                 .OrderBy(k => Mathf.Abs(X(k) - e.mousePosition.x)).DefaultIfEmpty(-1).First() : -1;
             играет = false; выбранный = hit; Перейти(hit >= 0 ? hit : frame);
             if (hit >= 0) { перетаскиваем = назначение = hit; копияПеретаскивания = e.alt || e.control || e.command; GUIUtility.hotControl = id; }
+            else { тянемШкалу = true; GUIUtility.hotControl = id; }
             e.Use();
         }
         else if (GUIUtility.hotControl == id && e.type == EventType.MouseDrag)
-        { назначение = frame; e.Use(); Repaint(); }
+        {
+            if (тянемШкалу) Перейти(frame);
+            else назначение = frame;
+            e.Use(); Repaint();
+        }
         else if (GUIUtility.hotControl == id && e.type == EventType.MouseUp)
         {
+            if (тянемШкалу)
+            {
+                тянемШкалу = false; GUIUtility.hotControl = 0;
+                Перейти(frame); e.Use(); EditorGUILayout.EndScrollView(); return;
+            }
             GUIUtility.hotControl = 0; int from = перетаскиваем, to = назначение; перетаскиваем = назначение = -1;
             if (from != to) Перенести(from, to, копияПеретаскивания);
             e.Use();

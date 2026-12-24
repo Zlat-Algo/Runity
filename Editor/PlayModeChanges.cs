@@ -249,8 +249,11 @@ namespace Runity.PlayModeChanges.Editor
                 .Select(c => c.ObjectId), StringComparer.Ordinal);
             var missingComponents = new HashSet<string>(structural.Where(c => c.PropertyPath == "@structure.missingComponent")
                 .Select(c => c.ComponentId), StringComparer.Ordinal);
+            var unloadedScenes = new HashSet<string>(structural.Where(c => c.PropertyPath == "@structure.unloadedScene")
+                .Select(c => c.SceneName), StringComparer.Ordinal);
             foreach (var snapshot in baseline.Components)
             {
+                if (unloadedScenes.Contains(snapshot.SceneName)) continue;
                 if (!index.Objects.TryGetValue(snapshot.ComponentId, out var obj) || !(obj is Component component) ||
                     component == null || component.GetType().AssemblyQualifiedName != snapshot.ComponentType)
                 {

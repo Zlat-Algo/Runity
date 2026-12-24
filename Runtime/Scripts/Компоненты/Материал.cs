@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -184,6 +184,25 @@ public class Материал : ScriptableObject
 }
 
 #if UNITY_EDITOR
+// После сохранения ProjectWindowUtil ассет уже имеет путь. Создаём вложенный материал
+// независимо от того, открыт ли его Inspector.
+internal sealed class МатериалPostprocessor : AssetPostprocessor
+{
+    static void OnPostprocessAllAssets(string[] импортированы, string[] удалены, string[] перемещены, string[] старыеПути)
+    {
+        foreach (string путь in импортированы)
+        {
+            if (!путь.EndsWith(".asset", System.StringComparison.OrdinalIgnoreCase)) continue;
+            var материал = AssetDatabase.LoadAssetAtPath<Материал>(путь);
+            if (материал == null || материал.оригинал != null) continue;
+            EditorApplication.delayCall += () =>
+            {
+                if (материал != null) материал.СоздатьВнутреннийМатериал();
+            };
+        }
+    }
+}
+
 [CanEditMultipleObjects]
 [CustomEditor(typeof(Материал))]
 internal class МатериалEditor : Editor
@@ -214,7 +233,7 @@ internal class МатериалEditor : Editor
 
     public override void OnInspectorGUI()
     {
-        EditorGUILayout.HelpBox("Перетащите этот материал на объект в сцене или в поле Материал у Моделлера", MessageType.None);
+        EditorGUILayout.HelpBox("Перетащите материал на объект в сцене. Если у объекта несколько слотов, выберите нужный.", MessageType.None);
         EditorGUILayout.Space();
 
         serializedObject.Update();
@@ -223,9 +242,13 @@ internal class МатериалEditor : Editor
         Поле("Вид", "вид");
         Поле("Цвет", "цвет");
         Поле("Текстура", "текстура");
+        if (!serializedObject.isEditingMultipleObjects)
+            НастройкиТекстурыМатериала.Нарисовать(serializedObject.FindProperty("_текстура").objectReferenceValue as Texture2D, false);
         if (материал.вид == ВидМатериала.Обычный)
         {
             Поле("Карта неровностей", "картаНеровностей");
+            if (!serializedObject.isEditingMultipleObjects)
+                НастройкиТекстурыМатериала.Нарисовать(serializedObject.FindProperty("_картаНеровностей").objectReferenceValue as Texture2D, true);
         }
         if (материал.вид != ВидМатериала.Спрайт2D)
         {
@@ -249,7 +272,8 @@ internal class МатериалEditor : Editor
         if (материал.оригинал != null)
         {
             EditorGUILayout.Space();
-            Rect область = GUILayoutUtility.GetRect(64, 128, GUILayout.ExpandWidth(true));
+            float высота = Mathf.Clamp(EditorGUIUtility.currentViewWidth - 40f, 128f, 320f);
+            Rect область = GUILayoutUtility.GetRect(64f, высота, GUILayout.ExpandWidth(true));
             if (предпросмотр == null || предпросмотр.target != материал.оригинал)
             {
                 if (предпросмотр != null) DestroyImmediate(предпросмотр);

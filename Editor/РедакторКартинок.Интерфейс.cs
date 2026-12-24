@@ -203,7 +203,10 @@ public partial class РедакторКартинок
         float centerBottom = Mathf.Max(top + 30, bottom - dock);
         Rect center = new Rect(0, top, window.width, centerBottom - top);
         bool toolLabels = рабочие.инструменты && рабочие.подписи;
-        float railWidth = рабочие.инструменты ? (toolLabels ? Mathf.Clamp(рабочие.ширинаИнструментов, 90, Mathf.Min(210, window.width - 260)) : 42) : 0;
+        bool compactTools = center.height < ВысотаПанелиИнструментов(toolLabels);
+        float railWidth = рабочие.инструменты ? (toolLabels
+            ? Mathf.Clamp((compactTools ? Mathf.Max(190, рабочие.ширинаИнструментов) : рабочие.ширинаИнструментов), 90, Mathf.Min(210, Mathf.Max(90, window.width - 260)))
+            : compactTools ? 78 : 42) : 0;
         Rect rail = Полоса(center, railWidth);
         if (рабочие.инструменты) ПанельИнструментов(rail, toolLabels);
         float railSplit = рабочие.инструменты ? (toolLabels ? 5 : 1) : 0;
