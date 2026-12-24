@@ -252,13 +252,45 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         кэш[объект] = (сейчас, список);
         return список;
     }
+
+    // Проверка привязки не читает значение поля или свойства.
+    internal static string ПроверитьПривязку(SerializedProperty поле)
+    {
+        if (поле == null) return "Выберите источник значения";
+        string подпись = поле.FindPropertyRelative("_сигнатура").stringValue;
+        if (string.IsNullOrEmpty(подпись)) return "Выберите поле или свойство";
+        if (поле.FindPropertyRelative("_сДругим").boolValue)
+        {
+            string тип = поле.FindPropertyRelative("_типДругого").stringValue;
+            string[] части = подпись.Split('|');
+            Type цель = ПодписиЛогикиСобытия.Тип(тип);
+            Type объявляющий = ПодписиЛогикиСобытия.Тип(части[0]);
+            if (цель == null || объявляющий == null || !объявляющий.IsAssignableFrom(цель)
+                || части.Length != 4 || ИсточникЗначения.ТипИзПодписи(подпись) == null
+                || !объявляющий.GetMember(части[1], BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public
+                    | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Any(член =>
+                        (член is PropertyInfo || член is FieldInfo) && Событие.Подпись(new Событие.Вариант { член = член }) == подпись))
+                return "Привязка участника недоступна";
+            return null;
+        }
+        var объект = поле.FindPropertyRelative("_объект").objectReferenceValue as GameObject;
+        var компонент = поле.FindPropertyRelative("_компонент").objectReferenceValue as Component;
+        if (объект == null || компонент == null || компонент.gameObject != объект)
+            return "Объект или компонент источника недоступен";
+        if (!Варианты(объект).Any(в => в.владелец == компонент && Событие.Подпись(в) == подпись))
+            return "Поле или свойство источника недоступно";
+        return null;
+    }
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
     {
         bool другой = property.FindPropertyRelative("_сДругим")?.boolValue == true;
         bool разрешён = property.FindPropertyRelative("_разрешёнДругой")?.boolValue == true && (ЕстьУчастник(property) || другой);
         int строк = разрешён ? (другой ? 2 : 3) : 2;
+        if (Узко() && !string.IsNullOrEmpty(label.text)) строк++;
         return строк * (EditorGUIUtility.singleLineHeight + Отступ) - Отступ;
     }
+
+    static bool Узко() => EditorGUIUtility.currentViewWidth < 360;
 
     // Метаданные строятся по тем же правилам, что ВариантыЧтения, когда экземпляра ещё нет.
     static System.Collections.Generic.List<Событие.Вариант> каталогДругого;
@@ -327,6 +359,13 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         SerializedProperty сигнатура = property.FindPropertyRelative("_сигнатура");
         if (объект == null || компонент == null || сигнатура == null) return;
         EditorGUI.BeginProperty(position, label, property);
+        if (Узко() && !string.IsNullOrEmpty(label.text))
+        {
+            Rect заголовок = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+            EditorGUI.LabelField(заголовок, label);
+            position.y += заголовок.height + Отступ;
+            label = GUIContent.none;
+        }
         if (property.FindPropertyRelative("_разрешёнДругой")?.boolValue == true
             && (ЕстьУчастник(property) || property.FindPropertyRelative("_сДругим").boolValue))
         {
@@ -354,7 +393,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
                     && Событие.Подпись(в) == сигнатура.stringValue);
                 string текст = индексДругого >= 0 ? вариантыДругого[индексДругого].название :
                     string.IsNullOrEmpty(сигнатура.stringValue) ? "Выберите поле или свойство" : "Источник недоступен";
-                if (EditorGUI.DropdownButton(строкаВыбора, new GUIContent(текст), FocusType.Keyboard))
+                if (EditorGUI.DropdownButton(строкаВыбора, new GUIContent("Читать · " + текст, текст), FocusType.Keyboard))
                 {
                     var меню = new GenericMenu();
                     UnityEngine.Object[] цели = property.serializedObject.targetObjects;
@@ -399,7 +438,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
             string.IsNullOrEmpty(сигнатура.stringValue) ? (толькоЧисло ? "Выберите числовое поле" : "Выберите поле или свойство") : "Источник недоступен";
         using (new EditorGUI.DisabledScope(цель == null || смешано))
         {
-            if (EditorGUI.DropdownButton(строка, new GUIContent(подпись, индекс >= 0 ? варианты[индекс].член.Name :
+            if (EditorGUI.DropdownButton(строка, new GUIContent("Читать · " + подпись, индекс >= 0 ? варианты[индекс].член.Name :
                 "Выберите значение на указанном объекте. Если список пуст, проверьте компоненты объекта."), FocusType.Keyboard))
             {
                 UnityEngine.Object[] цели = property.serializedObject.targetObjects;
