@@ -11,6 +11,21 @@ internal static class СозданиеАссетовRunity
     [MenuItem("Assets/Create/Runity/Материалы/Материал", false, 14)]
     static void Материал() => Создать<Материал>("Новый материал");
 
+    [MenuItem("Assets/Runity/Материалы/Материал", false, -890)]
+    static void МатериалИзКонтекста()
+    {
+        Texture2D текстура = Selection.activeObject switch
+        {
+            Texture2D картинка => картинка,
+            Sprite спрайт => спрайт.texture,
+            _ => null
+        };
+        var материал = ScriptableObject.CreateInstance<global::Материал>();
+        материал.текстура = текстура;
+        ProjectWindowUtil.CreateAsset(материал, текстура != null ? текстура.name + " — материал.asset" : "Новый материал.asset");
+    }
+
+    [MenuItem("Assets/Runity/Материалы/Вода", false, -889)]
     [MenuItem("Assets/Create/Runity/Материалы/Вода", false, 14)]
     static void МатериалВоды()
     {
@@ -19,21 +34,27 @@ internal static class СозданиеАссетовRunity
         else Debug.LogError("Runity: материал воды не найден.");
     }
 
+    [MenuItem("Assets/Runity/Материалы/Физический материал", false, -888)]
     [MenuItem("Assets/Create/Runity/Материалы/Физический материал", false, 14)]
     static void ФизическийМатериал() => Создать<ФизическийМатериал>("Новый физический материал");
 
+    [MenuItem("Assets/Runity/Анимация/Кадровая анимация", false, -887)]
     [MenuItem("Assets/Create/Runity/Анимация/Кадровая анимация", false, 13)]
     static void КадроваяАнимация() => Создать<КадроваяАнимация>("Новая анимация");
 
+    [MenuItem("Assets/Runity/Игровые данные/Вещь", false, -886)]
     [MenuItem("Assets/Create/Runity/Игровые данные/Вещь", false, 15)]
     static void Вещь() => Создать<Вещь>("Новая вещь");
 
+    [MenuItem("Assets/Runity/Игровые данные/Диалог", false, -885)]
     [MenuItem("Assets/Create/Runity/Игровые данные/Диалог", false, 15)]
     static void Диалог() => Создать<Диалог>("Новый диалог");
 
+    [MenuItem("Assets/Runity/Игровые данные/Задание", false, -884)]
     [MenuItem("Assets/Create/Runity/Игровые данные/Задание", false, 15)]
     static void Задание() => Создать<Задание>("Новое задание");
 
+    [MenuItem("Assets/Runity/Сцены/Список сцен", false, -883)]
     [MenuItem("Assets/Create/Runity/Сцены/Список сцен", false, 12)]
     static void СписокСцен() => Создать<СписокСцен>("Список сцен");
 
