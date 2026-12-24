@@ -1179,7 +1179,7 @@ internal class СобытиеDrawer : PropertyDrawer
         float шаг = EditorGUIUtility.singleLineHeight + 2;
         bool открыто = Раскрыто(property);
         Rect строка = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
-        bool новое = EditorGUI.Foldout(строка, открыто, new GUIContent("Событие", "Раскрыть настройки действия и условия"), true);
+        bool новое = ПодписиЛогикиСобытия.Раскрытие(строка, открыто, new GUIContent("Событие", "Раскрыть настройки действия и условия"));
         if (новое != открыто) ПодписиЛогикиСобытия.Раскрыть(property, новое);
         else if (открыто)
         {
@@ -1230,8 +1230,10 @@ internal class СобытиеDrawer : PropertyDrawer
 
         SerializedProperty логика = property.FindPropertyRelative("логика");
         int режимЛогики = РежимЛогики(логика);
-        int новыйРежим = EditorGUI.Popup(Строка(), new GUIContent("Выполнить", "Условие проверяется при вызове события."),
-            режимЛогики, new[] { new GUIContent("Всегда"), new GUIContent("Если"), new GUIContent("Если — иначе") });
+        int новыйРежим = режимЛогики;
+        if (режимЛогики != 0)
+            новыйРежим = EditorGUI.Popup(Строка(), new GUIContent("Условие"),
+                режимЛогики, new[] { new GUIContent("Всегда"), new GUIContent("Если"), new GUIContent("Если — иначе") });
         if (новыйРежим != режимЛогики)
         {
             if (новыйРежим == 0) логика.managedReferenceValue = null;
@@ -1253,7 +1255,10 @@ internal class СобытиеDrawer : PropertyDrawer
             ? new[] { "Объект", "По имени", подписьДругого }
             : new[] { "Объект", "По имени" };
         int было = подписьДругого != null && сДругимProp.boolValue ? 2 : поИмениProp.boolValue ? 1 : 0;
-        int стало = EditorGUI.Popup(Строка(), new GUIContent("Кому", "Как найти объект для действия"), было, кому.Select(имя => new GUIContent(имя)).ToArray());
+        Rect цельСтрока = Строка();
+        Rect выборЦели = new(цельСтрока.xMax - 25, цельСтрока.y, 25, цельСтрока.height);
+        цельСтрока.width -= 27;
+        int стало = EditorGUI.Popup(выборЦели, GUIContent.none, было, кому.Select(имя => new GUIContent(имя)).ToArray());
         if (стало != было)
         {
             сДругимProp.boolValue = стало == 2;
@@ -1261,18 +1266,16 @@ internal class СобытиеDrawer : PropertyDrawer
             ОчиститьДействие(property);
         }
         bool узко = EditorGUIUtility.currentViewWidth < 360;
-        if (узко) EditorGUI.LabelField(Строка(), стало == 1 ? "Имя объекта" : "Объект");
         if (стало == 2)
         {
-            if (узко) EditorGUI.LabelField(Строка(), подписьДругого + " появится в игре");
-            else EditorGUI.LabelField(Строка(), "Объект", подписьДругого + " появится в игре");
+            EditorGUI.LabelField(цельСтрока, подписьДругого + " появится в игре");
         }
         else if (стало == 1)
-            имяProp.stringValue = EditorGUI.TextField(Строка(), узко ? GUIContent.none : new GUIContent("Имя объекта", "Точное имя активного объекта во время игры"), имяProp.stringValue);
+            имяProp.stringValue = EditorGUI.TextField(цельСтрока, new GUIContent("Имя", "Точное имя активного объекта во время игры"), имяProp.stringValue);
         else
         {
             EditorGUI.BeginChangeCheck();
-            EditorGUI.PropertyField(Строка(), objProp, узко ? GUIContent.none : new GUIContent("Объект"));
+            EditorGUI.PropertyField(цельСтрока, objProp, new GUIContent("Объект"));
             if (EditorGUI.EndChangeCheck()) ОчиститьДействие(property);
         }
 
@@ -1345,6 +1348,8 @@ internal class СобытиеDrawer : PropertyDrawer
             Поле(логика.FindPropertyRelative("далее"), new GUIContent("Далее, если верно"));
             Поле(логика.FindPropertyRelative("иначе"), new GUIContent("Иначе"));
         }
+        if (режимЛогики == 0 && GUI.Button(Строка(), "Добавить условие", EditorStyles.miniButton))
+            логика.managedReferenceValue = new ЛогикаСобытия();
         EditorGUI.EndProperty();
     }
 
@@ -1363,7 +1368,7 @@ internal class СобытиеDrawer : PropertyDrawer
         Событие.Вариант выбор = default;
         bool найдено = варианты != null && НайтиВыбор(событие, варианты, out выбор);
         int аргументы = найдено ? Значения(выбор.член).Count : 0;
-        float высота = (EditorGUIUtility.singleLineHeight + 2f) * (4 + аргументы + (EditorGUIUtility.currentViewWidth < 360 ? 2 : 0));
+        float высота = (EditorGUIUtility.singleLineHeight + 2f) * (3 + аргументы + (EditorGUIUtility.currentViewWidth < 360 ? 1 : 0));
         if (!найдено && (!string.IsNullOrEmpty(событие.компонент) || !string.IsNullOrEmpty(событие.сигнатура)))
             высота += 2 * (EditorGUIUtility.singleLineHeight + 2f);
         if (найдено)

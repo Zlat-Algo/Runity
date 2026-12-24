@@ -16,6 +16,7 @@ public partial class РедакторКартинок
     readonly Dictionary<(Texture2D, RectInt), Запись> исходныеЗаписи = new();
     readonly Dictionary<Texture2D, string> отпечаткиИсточников = new();
     readonly HashSet<string> известныеСлоиИсточников = new();
+    readonly HashSet<(Texture2D, RectInt)> разрешённыеИзмененияИсточников = new();
     const int выборИсточникаКадра = 72914;
 
     [InitializeOnLoadMethod]
@@ -30,6 +31,23 @@ public partial class РедакторКартинок
     void СброситьИсточники()
     {
         слоиИсточников.Clear(); исходныеЗаписи.Clear(); отпечаткиИсточников.Clear(); известныеСлоиИсточников.Clear();
+        разрешённыеИзмененияИсточников.Clear();
+    }
+
+    bool ПодготовитьРедактированиеКадра()
+    {
+        if (!(целевойАссет is КадроваяАнимация) && !черноваяАнимация) return true;
+        var frame = кадрыПроекта[кадр];
+        var key = ИсточникКадра(frame);
+        if (ЭтоЧерновик(frame) || key.texture == null || разрешённыеИзмененияИсточников.Contains(key)) return true;
+        if (Application.isBatchMode) return false;
+        int choice = EditorUtility.DisplayDialogComplex("Редактирование кадра",
+            "Кадр использует существующее изображение. Изменение источника может затронуть другие анимации и объекты.",
+            "Создать независимую копию", "Отмена", "Изменить источник");
+        if (choice == 1) return false;
+        if (choice == 2) { разрешённыеИзмененияИсточников.Add(key); return true; }
+        СоздатьНезависимыйЧерновикКадра();
+        return ЭтоЧерновик(кадрыПроекта[кадр]);
     }
 
     static (Texture2D texture, RectInt area) ИсточникКадра(КадрАнимации frame)
@@ -85,8 +103,37 @@ public partial class РедакторКартинок
         }
         if (изменено)
         {
-            int choice = EditorUtility.DisplayDialogComplex("Новая анимация", "Сохранить изменения текущего изображения перед созданием анимации?", "Сохранить", "Отмена", "Отбросить");
-            if (choice == 1 || choice == 0 && !СохранитьАссет(false)) return;
+            int choice = EditorUtility.DisplayDialogComplex("Новая анимация", "Сохраните текущие изменения перед созданием другой анимации.", "Сохранить", "Отмена", "");
+            if (choice != 0 || !СохранитьАссет(false)) return;
+        }
+        // Начинаем с ссылки на существующий спрайт. Новый ассет анимации будет
+        // создан только при сохранении; исходное изображение остаётся на месте.
+        if (целевойАссет is КадроваяАнимация && кадрыПроекта.Count > 0)
+        {
+            var frame = кадрыПроекта[кадр];
+            if (frame.спрайт != null || frame.картинка != null)
+                НачатьАнимациюСИсточником(frame.спрайт, frame.картинка);
+            return;
+        }
+        if (исходная != null)
+        {
+            var sprite = открытыйОбъект as Sprite;
+            string path = AssetDatabase.GetAssetPath(исходная);
+            var sourceImporter = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (sprite == null && sourceImporter != null && sourceImporter.spriteImportMode == SpriteImportMode.Multiple)
+            {
+                var menu = new GenericMenu();
+                foreach (var item in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().OrderBy(s => s.name))
+                {
+                    var selected = item;
+                    menu.AddItem(new GUIContent(selected.name.Replace("/", "∕")), false, () => НачатьАнимациюСИсточником(selected, null));
+                }
+                menu.ShowAsContext(); return;
+            }
+            if (sprite == null)
+                sprite = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
+            НачатьАнимациюСИсточником(sprite, sprite == null ? исходная : null);
+            return;
         }
         Texture2D texture = исходная;
         RectInt area = областьАссета;
@@ -122,6 +169,25 @@ public partial class РедакторКартинок
             }
         }
         НачатьЧерновуюАнимацию(width, height, atlas ? texture : null, ppu);
+    }
+
+    void НачатьАнимациюСИсточником(Sprite sprite, Texture2D texture)
+    {
+        if (sprite == null && texture == null) return;
+        var temporary = ScriptableObject.CreateInstance<КадроваяАнимация>();
+        try
+        {
+            temporary.кадры.Clear();
+            temporary.кадры.Add(new КадрАнимации(НовыйId(), 0, sprite, texture));
+            ЗагрузитьАнимацию(temporary);
+            var importer = texture == null ? null : AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(texture)) as TextureImporter;
+            пикселейНаЕдиницуЧерновика = sprite != null ? sprite.pixelsPerUnit : importer != null ? importer.spritePixelsPerUnit : 100f;
+            целевойАссет = открытыйОбъект = null;
+            путь = null; черноваяАнимация = true; изменено = true;
+            ЗапомнитьВерсииСохранения();
+        }
+        finally { DestroyImmediate(temporary); }
+        Repaint();
     }
 
     void СоздатьАссетАнимации(List<КадрАнимации> frames, string name, float rate, bool loop, float ppu = 100f)
@@ -749,6 +815,16 @@ public partial class РедакторКартинок
                 foreach (var region in all[pair.Key].Keys)
                     if (region != update.область && region.Overlaps(update.область))
                         throw new IOException("Кадры ссылаются на пересекающиеся области атласа. Создайте независимую копию.");
+        }
+        // Операции меню могут менять пиксели без начала мазка.
+        // Перед записью таких правок также запрашиваем согласие на изменение источников.
+        if (!Application.isBatchMode && changed.SelectMany(p => p.Value.Select(r => (p.Key, r.область)))
+            .Any(key => !разрешённыеИзмененияИсточников.Contains(key)))
+        {
+            if (!EditorUtility.DisplayDialog("Изменить исходные изображения?",
+                "Правки затронут изображения, на которые могут ссылаться другие объекты и анимации. " +
+                "Отмените сохранение, если нужны независимые копии кадров.", "Изменить источники", "Отмена"))
+                throw new OperationCanceledException();
         }
         return changed;
     }
