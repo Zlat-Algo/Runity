@@ -33,12 +33,12 @@ public struct События
         // Изменения списка во время вызова вступают в силу при следующем вызове.
         if (события.Count == 1)
         {
-            события[0].Вызвать(другой, глубина, ТрассаСобытий.Включена ? трасса.Вложенный("Действие 1") : default);
+            события[0].Вызвать(другой, глубина, трасса.Действие(1));
             return;
         }
         Событие[] снимок = события.ToArray();
         for (int i = 0; i < снимок.Length; i++)
-            снимок[i].Вызвать(другой, глубина, ТрассаСобытий.Включена ? трасса.Вложенный("Действие " + (i + 1)) : default);
+            снимок[i].Вызвать(другой, глубина, трасса.Действие(i + 1));
     }
 }
 
@@ -341,6 +341,29 @@ public partial struct Событие
     static readonly Dictionary<(GameObject, string, string, string, Component, bool), (float время, string ошибка)> промахи =
         new Dictionary<(GameObject, string, string, string, Component, bool), (float, string)>();
     static readonly Dictionary<(GameObject, string), float> предупреждения = new Dictionary<(GameObject, string), float>();
+    static readonly Dictionary<(UnityEngine.Object, string), string> ошибкиУсловий = new();
+
+    static void СообщитьОбОшибкеУсловия(КонтекстТрассыСобытия трасса, GameObject запасной, string ошибка)
+    {
+        if (ошибка == null && ошибкиУсловий.Count == 0) return;
+        UnityEngine.Object владелец = трасса.владелец != null ? трасса.владелец : запасной;
+        var ключ = (владелец, трасса.ПолноеИмя ?? "Событие");
+        if (ошибка == null) { ошибкиУсловий.Remove(ключ); return; }
+        if (ошибкиУсловий.TryGetValue(ключ, out string прежняя) && прежняя == ошибка) return;
+        if (ошибкиУсловий.Count >= 1000) ошибкиУсловий.Clear();
+        ошибкиУсловий[ключ] = ошибка;
+        Component компонентВладельца = владелец as Component;
+        Transform часть = компонентВладельца != null ? компонентВладельца.transform : (владелец as GameObject)?.transform;
+        string путь = "";
+        while (часть != null)
+        {
+            путь = часть.name + (путь.Length == 0 ? "" : " → " + путь);
+            часть = часть.parent;
+        }
+        if (компонентВладельца != null) путь += " → " + компонентВладельца.GetType().Name;
+        if (!string.IsNullOrEmpty(трасса.ПолноеИмя)) путь += (путь.Length == 0 ? "" : " → ") + трасса.ПолноеИмя.Replace("/", " → ");
+        Debug.LogWarning((путь.Length == 0 ? "" : путь + " → ") + "Не удалось проверить условие события: " + ошибка, владелец);
+    }
 
     static void ОсвободитьЧастьКэша<TKey, TValue>(Dictionary<TKey, TValue> кэш)
     {
@@ -364,6 +387,7 @@ public partial struct Событие
         найденные.Clear();
         промахи.Clear();
         предупреждения.Clear();
+        ошибкиУсловий.Clear();
         поИменам.Clear();
         UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= ПриВыгрузкеСцены;
         UnityEngine.SceneManagement.SceneManager.sceneUnloaded += ПриВыгрузкеСцены;
@@ -374,6 +398,7 @@ public partial struct Событие
         найденные.Clear();
         промахи.Clear();
         предупреждения.Clear();
+        ошибкиУсловий.Clear();
         поИменам.Clear();
     }
 
@@ -412,10 +437,24 @@ public partial struct Событие
     {
         if (ТрассаСобытий.Включена)
         {
-            if (string.IsNullOrEmpty(трасса.имя)) трасса = new КонтекстТрассыСобытия(объект, "Событие");
+            if (string.IsNullOrEmpty(трасса.ПолноеИмя)) трасса = new КонтекстТрассыСобытия(объект, "Событие");
             трасса.Записать("Вызов", string.IsNullOrEmpty(компонент) ? сигнатура ?? "" : компонент);
         }
-        if (логика == null) { ВызватьДействие(другой, трасса); return; }
+        if (логика == null)
+        {
+            if (ошибкиУсловий.Count != 0) СообщитьОбОшибкеУсловия(трасса, объект != null ? объект : другой, null);
+            ВызватьДействие(другой, трасса);
+            return;
+        }
+        // Пустая строка списка иногда содержит созданную Unity заготовку логики.
+        // Она не выполняет действий. Любая выбранная или повреждённая привязка
+        // остаётся предметом обычной проверки.
+        if (!логика.ветвление && string.IsNullOrEmpty(компонент) && string.IsNullOrEmpty(сигнатура)
+            && логика.условие != null && логика.условие.ИсходноеСостояние)
+        {
+            СообщитьОбОшибкеУсловия(трасса, объект, null);
+            return;
+        }
         // Защита от циклов, созданных через API или повреждённые данные.
         if (глубина >= 32)
         {
@@ -427,11 +466,12 @@ public partial struct Событие
         string ошибка = null;
         if (логика.условие == null || !логика.условие.ПроверитьСТрассой(другой, трасса, out верно, out ошибка))
         {
-            Предупредить(другой != null ? другой : объект, "Не удалось проверить условие события: " +
-                (логика.условие == null ? "условие отсутствует." : ошибка));
+            СообщитьОбОшибкеУсловия(трасса, объект != null ? объект : другой,
+                логика.условие == null ? "Условие отсутствует." : ошибка);
             трасса.Записать("Пропуск", логика.условие == null ? "Условие отсутствует." : ошибка);
             return;
         }
+        СообщитьОбОшибкеУсловия(трасса, объект != null ? объект : другой, null);
         if (ТрассаСобытий.Включена) трасса.Записать("Ветвь", верно
             ? (логика.ветвление ? "Условие выполнено, выбрана ветвь «Далее»." : "Условие выполнено.")
             : логика.ветвление ? "Выбрана ветвь «Иначе»." : "Условие ложно, действие пропущено.");
@@ -640,6 +680,16 @@ internal class СобытияDrawer : PropertyDrawer
     }
 
     static void Заголовок(Rect rect, SerializedProperty property, GUIContent label, bool раскрыто)
+    {
+        // Стрелка и подпись используют одну систему координат, в том числе
+        // внутри вложенного инспектора. Узкая область стрелки не получает второй отступ.
+        rect = EditorGUI.IndentedRect(rect);
+        int отступ = EditorGUI.indentLevel;
+        try { EditorGUI.indentLevel = 0; ЗаголовокБезОтступа(rect, property, label, раскрыто); }
+        finally { EditorGUI.indentLevel = отступ; }
+    }
+
+    static void ЗаголовокБезОтступа(Rect rect, SerializedProperty property, GUIContent label, bool раскрыто)
     {
         SerializedProperty items = property.FindPropertyRelative("события");
         string имя = ИмяСписка(property, label);

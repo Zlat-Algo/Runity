@@ -17,6 +17,7 @@ namespace Runity.ComponentSearch
         public string Description { get; }
         public string Hint { get; }
         public string[] Aliases { get; }
+        internal readonly string[] ShortNameWords, ShortAliasWords, ShortCategoryWords;
 
         public ComponentEntry(Type type, string name, string category, string description, string hint, string[] aliases)
         {
@@ -26,6 +27,9 @@ namespace Runity.ComponentSearch
             Description = description ?? "";
             Hint = hint ?? "";
             Aliases = aliases ?? Array.Empty<string>();
+            ShortNameWords = ComponentSearch.Normalize(name + " " + type.Name).Split(' ');
+            ShortAliasWords = Aliases.SelectMany(a => ComponentSearch.Normalize(a).Split(' ')).ToArray();
+            ShortCategoryWords = ComponentSearch.Normalize(category).Split(' ');
         }
     }
 
@@ -107,11 +111,36 @@ namespace Runity.ComponentSearch
             return 0;
         }
 
+        static int ShortScore(ComponentEntry entry, string query)
+        {
+            // Короткий ввод ищем по словам, включая однобуквенные запросы.
+            int Match(string[] words, int exact, int prefix, int contains)
+            {
+                int best = 0;
+                foreach (string word in words)
+                {
+                    if (word == query) best = Math.Max(best, exact);
+                    else if (word.StartsWith(query, StringComparison.Ordinal)) best = Math.Max(best, prefix);
+                    else if (query.Length == 2 && word.IndexOf(query, StringComparison.Ordinal) >= 0)
+                        best = Math.Max(best, contains);
+                }
+                return best;
+            }
+            return Math.Max(Match(entry.ShortNameWords, 1000, 800, 450),
+                Math.Max(Match(entry.ShortAliasWords, 700, 600, 300),
+                    Match(entry.ShortCategoryWords, 500, 400, 200)));
+        }
+
         public static List<ComponentEntry> Find(IEnumerable<ComponentEntry> entries, string query)
         {
             string normalized = Normalize(query);
             if (normalized.Length == 0)
                 return entries.OrderBy(e => e.Category, StringComparer.Ordinal).ThenBy(e => e.Name, StringComparer.Ordinal).ToList();
+            if (normalized.Length <= 2 && !normalized.Contains(" "))
+                return entries.Select(e => (entry: e, score: ShortScore(e, normalized)))
+                    .Where(m => m.score > 0).OrderByDescending(m => m.score)
+                    .ThenBy(m => m.entry.Name, StringComparer.Ordinal)
+                    .ThenBy(m => m.entry.Type.FullName, StringComparer.Ordinal).Select(m => m.entry).ToList();
             string[] terms = Terms(query);
             if (terms.Length == 0) return new List<ComponentEntry>();
             var matches = entries.Select(e => (entry: e, score: Score(e, normalized, terms)))

@@ -58,7 +58,7 @@ namespace Runity.GameData.Editor
         object bulkValue;
         string bulkValueField;
 
-        [MenuItem("Runity/Редакторы/Игровые данные", false, 52)]
+        [MenuItem("Runity/Игровые данные/Редактор", false, 20)]
         public static void Open()
         {
             var window = GetWindow<GameDataWindow>("Игровые данные");

@@ -31,6 +31,8 @@ public sealed class ИсточникЗначения
     public GameObject объект => _объект;
     public Component компонент => _компонент;
     public bool выбран => !string.IsNullOrEmpty(_сигнатура);
+    internal bool ПустойИсточник => _объект == null && _компонент == null
+        && string.IsNullOrEmpty(_сигнатура) && !_сДругим && string.IsNullOrEmpty(_типДругого);
     /// <summary>Источник читается у участника события.</summary>
     public bool сДругим => _сДругим;
 #if UNITY_EDITOR

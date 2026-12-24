@@ -17,12 +17,13 @@ internal static class СозданиеАссетовRunity
         Texture2D текстура = Selection.activeObject switch
         {
             Texture2D картинка => картинка,
-            Sprite спрайт => спрайт.texture,
+            Sprite спрайт => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GetAssetPath(спрайт)) ?? спрайт.texture,
             _ => null
         };
         var материал = ScriptableObject.CreateInstance<global::Материал>();
         материал.текстура = текстура;
-        ProjectWindowUtil.CreateAsset(материал, текстура != null ? текстура.name + " — материал.asset" : "Новый материал.asset");
+        string имя = Selection.activeObject is Sprite спрайтВыбора ? спрайтВыбора.name : текстура != null ? текстура.name : null;
+        ProjectWindowUtil.CreateAsset(материал, имя != null ? имя + " — материал.asset" : "Новый материал.asset");
     }
 
     [MenuItem("Assets/Runity/Материалы/Вода", false, -889)]

@@ -82,13 +82,24 @@ public partial class РедакторКартинок : EditorWindow
     bool показатьРазмер, показатьСоздание;
     int размерШирина, размерВысота;
 
-    [MenuItem("Assets/Runity/Изображения/Редактировать", false, -899)]
-    static void ОткрытьДляВыбранной() => ОткрытьАссет(Selection.activeObject);
+    [MenuItem("Assets/Runity/Редактор картинок", false, -899)]
+    static void ОткрытьДляВыбранной()
+    {
+        UnityEngine.Object выбранное = Selection.activeObject;
+        if (выбранное is Texture2D || выбранное is Sprite || выбранное is КадроваяАнимация)
+            ОткрытьАссет(выбранное);
+        else СоздатьКартинку();
+    }
 
-    [MenuItem("Assets/Runity/Изображения/Редактировать", true)]
-    static bool МожноОткрыть() => Selection.activeObject is Texture2D || Selection.activeObject is Sprite || Selection.activeObject is КадроваяАнимация;
+    [MenuItem("Assets/Runity/Редактор картинок", true)]
+    static bool МожноОткрыть()
+    {
+        UnityEngine.Object выбранное = Selection.activeObject;
+        return выбранное == null || выбранное is Texture2D || выбранное is Sprite
+            || выбранное is КадроваяАнимация || AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(выбранное));
+    }
 
-    [MenuItem("Runity/Редакторы/Редактор картинок", false, 49)]
+    [MenuItem("Runity/Изображения/Редактор картинок", false, 20)]
     static void ОткрытьПустой() => Открыть(null);
 
     [MenuItem("Assets/Create/Runity/Изображение", false, 17)]
@@ -146,6 +157,7 @@ public partial class РедакторКартинок : EditorWindow
 
     void OnDisable()
     {
+        ЗакрытьПредпросмотрФона();
         AssemblyReloadEvents.beforeAssemblyReload -= ПодготовитьПерезагрузку;
         EditorApplication.delayCall -= ВосстановитьПослеПерезагрузки;
         EditorApplication.update -= ОбновитьПроигрывание;
@@ -231,6 +243,7 @@ public partial class РедакторКартинок : EditorWindow
             холстВРазметке = пиксели != null;
             инструментВРазметке = инструмент;
         }
+        if (предпросмотрФонаОткрыт) { ПанельУдаленияФона(); return; }
         Клавиши();
         РабочееМесто();
     }
@@ -274,7 +287,7 @@ public partial class РедакторКартинок : EditorWindow
         меню.AddItem(new GUIContent("Изменить размер..."), false, () => { показатьРазмер = true; размерШирина = ш; размерВысота = в; });
         меню.AddItem(new GUIContent("Обрезать пустые края"), false, ОбрезатьПустое);
         меню.AddSeparator("");
-        меню.AddItem(new GUIContent("Убрать фон (как в окне Удаление фона)"), false, УбратьФон);
+        меню.AddItem(new GUIContent("Удалить фон…"), false, УбратьФон);
         меню.AddItem(new GUIContent("Обесцветить"), false, () => ИзменитьЦвета(c => { float g = c.grayscale; return new Color(g, g, g, c.a); }));
         меню.AddItem(new GUIContent("Обратить цвета"), false, () => ИзменитьЦвета(c => new Color(1 - c.r, 1 - c.g, 1 - c.b, c.a)));
         меню.AddItem(new GUIContent("Перекрасить в цвет ЛКМ"), false, () => ИзменитьЦвета(c => new Color(ОсновнойЦвет.r * c.grayscale * 1.5f, ОсновнойЦвет.g * c.grayscale * 1.5f, ОсновнойЦвет.b * c.grayscale * 1.5f, c.a)));
@@ -1324,19 +1337,7 @@ public partial class РедакторКартинок : EditorWindow
         Repaint();
     }
 
-    void УбратьФон()
-    {
-        Запомнить();
-        холст.SetPixels32(пиксели);
-        холст.Apply(false);
-        Texture2D без = УдалениеФона.УбратьФон(холст, new НастройкиФона { обрезатьКрая = false });
-        Color32[] итог = без.GetPixels32();
-        DestroyImmediate(без);
-        for (int i = 0; i < пиксели.Length; i++) if (Можно(i)) пиксели[i] = итог[i];
-        нужноОбновитьХолст = true;
-        изменено = true;
-        Repaint();
-    }
+    void УбратьФон() => ОткрытьПредпросмотрФона();
 
     #endregion
 

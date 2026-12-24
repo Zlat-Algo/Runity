@@ -11,12 +11,12 @@ namespace Runity.PlayModeChanges.Editor
     {
         sealed class Group
         {
-            public string Key, ObjectName, ComponentName, SceneName;
+            public string Key, ObjectId, ObjectName, ComponentName, SceneName;
             public readonly List<PlayModeChange> Fields = new();
         }
 
         const int GroupsPerPage = 60;
-        static readonly string[] Filters = { "Все", "Трансформации", "Компоненты" };
+        static readonly string[] Filters = { "Все изменения", "Значения", "Создание", "Удаление", "Структура", "Недоступные" };
         [SerializeField] string search = "", objectFilter = "";
         [SerializeField] int filter;
         [SerializeField] Vector2 scroll;
@@ -24,16 +24,17 @@ namespace Runity.PlayModeChanges.Editor
         readonly HashSet<string> selected = new();
         readonly HashSet<string> folded = new();
         readonly HashSet<string> details = new();
+        readonly HashSet<string> foldedScenes = new(), foldedObjects = new();
         List<PlayModeChange> fields = new();
         List<Group> groups = new();
         bool dirty = true;
         string notice = "";
 
-        [MenuItem("Runity/Редакторы/Изменения Play Mode", false, 53)]
+        [MenuItem("Runity/Изменения Play Mode", false, 22)]
         public static void Open()
         {
             var window = GetWindow<PlayModeChangesWindow>("Изменения Play Mode");
-            window.minSize = new Vector2(460, 300);
+            window.minSize = new Vector2(300, 240);
             window.objectFilter = "";
             if (PlayModeChanges.IsPlaying) PlayModeChanges.Refresh();
             window.Reload();
@@ -45,7 +46,13 @@ namespace Runity.PlayModeChanges.Editor
             Open();
             var window = GetWindow<PlayModeChangesWindow>();
             window.search = "";
-            window.objectFilter = target != null ? GlobalObjectId.GetGlobalObjectIdSlow(target).ToString() : "";
+            if (target == null) window.objectFilter = "";
+            else
+            {
+                var id = GlobalObjectId.GetGlobalObjectIdSlow(target);
+                window.objectFilter = id.identifierType == 2 && id.targetObjectId != 0
+                    ? id.ToString() : "runtime:" + target.GetEntityId();
+            }
             window.Invalidate();
         }
 
@@ -67,6 +74,8 @@ namespace Runity.PlayModeChanges.Editor
             selected.Clear();
             folded.Clear();
             details.Clear();
+            foldedScenes.Clear();
+            foldedObjects.Clear();
             notice = "";
             EditorApplication.delayCall -= Reload;
             EditorApplication.delayCall += Reload;
@@ -96,24 +105,39 @@ namespace Runity.PlayModeChanges.Editor
                 Has(field.Label) || Has(field.PropertyPath) || Has(field.Before) || Has(field.After);
         }
 
+        static int Kind(PlayModeChange field)
+        {
+            string path = field.PropertyPath ?? "";
+            if (path == "@structure.new" || path == "@structure.newComponent") return 2;
+            if (path == "@structure.missing" || path == "@structure.missingComponent") return 3;
+            if (path.StartsWith("@structure.", StringComparison.Ordinal)) return 4;
+            return 1;
+        }
+
+        static string KindLabel(PlayModeChange field) => Kind(field) switch
+        {
+            2 => "Создание", 3 => "Удаление", 4 => "Структура", _ => "Значение"
+        };
+
         void BuildGroups()
         {
             string query = (search ?? "").Trim();
             IEnumerable<PlayModeChange> shown = fields.Where(f =>
                 (string.IsNullOrEmpty(objectFilter) || f.ObjectId == objectFilter) &&
-                (filter == 0 || (filter == 1) == f.IsTransform) && Matches(f, query));
+                (filter == 0 || (filter == 5 ? !string.IsNullOrEmpty(f.Problem) : Kind(f) == filter)) && Matches(f, query));
             groups = shown.GroupBy(f => f.ComponentId).Select(g =>
             {
                 var first = g.First();
                 var group = new Group
                 {
-                    Key = g.Key, ObjectName = first.ObjectName, ComponentName = first.ComponentName,
+                    Key = g.Key, ObjectId = first.ObjectId, ObjectName = first.ObjectName, ComponentName = first.ComponentName,
                     SceneName = first.SceneName
                 };
                 group.Fields.AddRange(g);
                 return group;
             }).OrderBy(g => g.SceneName, StringComparer.CurrentCultureIgnoreCase)
               .ThenBy(g => g.ObjectName, StringComparer.CurrentCultureIgnoreCase)
+              .ThenBy(g => g.ObjectId, StringComparer.Ordinal)
               .ThenBy(g => g.ComponentName, StringComparer.CurrentCultureIgnoreCase)
               .ThenBy(g => g.Key, StringComparer.Ordinal).ToList();
             dirty = false;
@@ -154,9 +178,56 @@ namespace Runity.PlayModeChanges.Editor
                 }
             }
             scroll = EditorGUILayout.BeginScrollView(scroll);
-            foreach (var group in groups.Skip(page * GroupsPerPage).Take(GroupsPerPage)) DrawGroup(group, playing);
+            string scene = null, obj = null;
+            bool sceneOpen = true, objectOpen = true;
+            foreach (var group in groups.Skip(page * GroupsPerPage).Take(GroupsPerPage))
+            {
+                if (scene != group.SceneName)
+                {
+                    scene = group.SceneName;
+                    obj = null;
+                    sceneOpen = Section("Сцена · " + System.IO.Path.GetFileNameWithoutExtension(scene), scene ?? "", foldedScenes);
+                }
+                if (!sceneOpen) continue;
+                if (obj != group.ObjectId)
+                {
+                    obj = group.ObjectId;
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        objectOpen = Section("Объект · " + group.ObjectName, obj ?? "", foldedObjects);
+                        using (new EditorGUI.DisabledScope(!CanResolve(obj)))
+                            if (GUILayout.Button(new GUIContent("Найти", "Выделить объект в иерархии"), EditorStyles.miniButton, GUILayout.Width(54)))
+                                Navigate(obj);
+                    }
+                }
+                if (objectOpen)
+                {
+                    EditorGUI.indentLevel++;
+                    DrawGroup(group, playing);
+                    EditorGUI.indentLevel--;
+                }
+            }
             EditorGUILayout.EndScrollView();
             DrawFooter(playing);
+        }
+
+        static bool Section(string label, string key, HashSet<string> closed)
+        {
+            bool open = !closed.Contains(key);
+            bool next = EditorGUILayout.Foldout(open, new GUIContent(label, label), true, EditorStyles.foldoutHeader);
+            if (next != open) { if (next) closed.Remove(key); else closed.Add(key); }
+            return next;
+        }
+
+        static bool CanResolve(string id) => !string.IsNullOrEmpty(id) && GlobalObjectId.TryParse(id, out _);
+
+        void Navigate(string id)
+        {
+            if (!GlobalObjectId.TryParse(id, out var global)) return;
+            var target = GlobalObjectId.GlobalObjectIdentifierToObjectSlow(global);
+            if (target == null) { notice = "Объект отсутствует в открытых сценах."; return; }
+            Selection.activeObject = target;
+            EditorGUIUtility.PingObject(target);
         }
 
         void DrawToolbar()
@@ -211,7 +282,7 @@ namespace Runity.PlayModeChanges.Editor
                                 if (check) selected.Add(field.Id); else selected.Remove(field.Id);
                             }
                 }
-                var title = $"{group.SceneName} / {group.ObjectName} / {group.ComponentName}";
+                var title = group.ComponentName;
                 bool expanded = EditorGUILayout.Foldout(open, new GUIContent(title, title), true, EditorStyles.foldoutHeader);
                 if (expanded != open)
                 {
@@ -258,15 +329,20 @@ namespace Runity.PlayModeChanges.Editor
                     }
                 }
                 bool nextExpanded = EditorGUILayout.Foldout(expanded,
-                    new GUIContent(field.Label, field.PropertyPath), true);
+                    new GUIContent(KindLabel(field) + " · " + field.Label, field.PropertyPath), true);
                 if (nextExpanded != expanded)
                 {
                     if (nextExpanded) details.Add(field.Id); else details.Remove(field.Id);
                 }
-                GUILayout.Label(new GUIContent(Preview(field.Before), "До игры\n" + field.Before), EditorStyles.miniLabel, GUILayout.MinWidth(35));
-                GUILayout.Label("→", EditorStyles.centeredGreyMiniLabel, GUILayout.Width(16));
-                GUILayout.Label(new GUIContent(Preview(field.After), "После игры\n" + field.After), EditorStyles.miniLabel, GUILayout.MinWidth(35));
+                if (position.width >= 520)
+                {
+                    GUILayout.Label(new GUIContent(Preview(field.Before), "До игры\n" + field.Before), EditorStyles.miniLabel, GUILayout.MinWidth(35));
+                    GUILayout.Label("→", EditorStyles.centeredGreyMiniLabel, GUILayout.Width(16));
+                    GUILayout.Label(new GUIContent(Preview(field.After), "После игры\n" + field.After), EditorStyles.miniLabel, GUILayout.MinWidth(35));
+                }
             }
+            if (position.width < 520)
+                EditorGUILayout.LabelField(Preview(field.Before) + " → " + Preview(field.After), EditorStyles.wordWrappedMiniLabel);
             if (expanded)
             {
                 EditorGUI.indentLevel++;
@@ -283,9 +359,14 @@ namespace Runity.PlayModeChanges.Editor
 
         void DrawFooter(bool playing)
         {
-            using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
+            bool narrow = position.width < 520;
+            if (narrow) EditorGUILayout.BeginVertical(EditorStyles.toolbar);
+            else EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
             {
-                GUILayout.Label($"Выбрано {selected.Count}", EditorStyles.miniLabel);
+                int visible = groups.Sum(g => g.Fields.Count(f => selected.Contains(f.Id)));
+                GUILayout.Label(visible == selected.Count ? $"Выбрано {selected.Count}" :
+                    $"Выбрано {selected.Count} (вне фильтра {selected.Count - visible})", EditorStyles.miniLabel);
+                if (narrow) EditorGUILayout.BeginHorizontal();
                 GUILayout.FlexibleSpace();
                 using (new EditorGUI.DisabledScope(selected.Count == 0))
                     if (GUILayout.Button("Снять выбор", EditorStyles.toolbarButton)) selected.Clear();
@@ -301,10 +382,16 @@ namespace Runity.PlayModeChanges.Editor
                     if (GUILayout.Button("Сохранить выбранное", EditorStyles.toolbarButton))
                     {
                         var chosen = fields.Where(f => selected.Contains(f.Id) && string.IsNullOrEmpty(f.Problem)).ToList();
+                        var previous = new HashSet<string>(selected);
                         notice = PlayModeChanges.Apply(chosen);
                         Reload();
+                        foreach (var field in fields)
+                            if (previous.Contains(field.Id) && string.IsNullOrEmpty(field.Problem)) selected.Add(field.Id);
                     }
+                if (narrow) EditorGUILayout.EndHorizontal();
             }
+            if (narrow) EditorGUILayout.EndVertical();
+            else EditorGUILayout.EndHorizontal();
         }
     }
 

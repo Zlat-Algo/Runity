@@ -57,6 +57,11 @@ public static class Stage048ComponentSearch
         Check(ComponentSearch.Find(sample, "ходит по земле").Single().Type == typeof(Персонаж), "Description search");
         Check(ComponentSearch.Find(sample, "очки жизни").Single().Type == typeof(Здоровье), "Alias search");
         Check(ComponentSearch.Find(sample, "движение").Single().Type == typeof(Персонаж), "Category search");
+        Check(ComponentSearch.Find(sample, "п").First().Type == typeof(Персонаж), "One-letter prefix");
+        Check(ComponentSearch.Find(sample, "ЗД").First().Type == typeof(Здоровье), "Case-insensitive short prefix");
+        Check(ComponentSearch.Find(sample, "ро").Any(e => e.Type == typeof(Здоровье)), "Short internal match");
+        Check(ComponentSearch.Find(sample, "и").Count > 0, "One-letter stopword still searches");
+        Check(ComponentSearch.Find(sample, " ").Count == sample.Length, "Empty query lists catalog");
 
         var firstKey = ComponentSearchWindow.KeyboardResult(KeyCode.Return, 1, 3, false, true);
         Check(firstKey.add && firstKey.index == 0, "Enter adds first result");

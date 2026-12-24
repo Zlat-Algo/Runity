@@ -33,6 +33,34 @@ public static class Stage056ImageAudit
         var canvas = typeof(РедакторКартинок).GetMethod("РазмерПроектаДопустим", BindingFlags.NonPublic | BindingFlags.Static);
         Check(!(bool)canvas.Invoke(null, new object[] { 4097, 4097, 1, 1 }), "лимит холста");
     }
+    static void BackgroundChecks()
+    {
+        var window = ScriptableObject.CreateInstance<РедакторКартинок>();
+        try
+        {
+            window.Новая(12, 12);
+            var pixels = Stage037Workflow.Field<Color32[]>(window, "пиксели");
+            for (int y = 0; y < 12; y++)
+                for (int x = 0; x < 12; x++)
+                    pixels[y * 12 + x] = x >= 2 && x < 10 && y >= 2 && y < 10
+                        ? new Color32(255, 0, 0, 255) : new Color32(255, 255, 255, 255);
+            Stage037Workflow.Call(window, "ОткрытьПредпросмотрФона");
+            Check(pixels[0].a == 255, "предпросмотр не меняет исходник");
+            var preview = Stage037Workflow.Field<Texture2D>(window, "результатУдаления");
+            Check(preview != null && preview.GetPixels32()[0].a == 0 && preview.GetPixels32()[39].a == 255,
+                "прозрачный фон и сохранённая середина");
+            Stage037Workflow.Call(window, "ПрименитьУдалениеФона");
+            Check(Stage037Workflow.Field<Color32[]>(window, "пиксели")[0].a == 0, "применение");
+            Stage037Workflow.Call(window, "Отменить");
+            Check(Stage037Workflow.Field<Color32[]>(window, "пиксели")[0].a == 255, "отмена");
+            Stage037Workflow.Call(window, "Повторить");
+            Check(Stage037Workflow.Field<Color32[]>(window, "пиксели")[0].a == 0, "повтор");
+            Stage037Workflow.Call(window, "ОткрытьПредпросмотрФона");
+            Stage037Workflow.Call(window, "ЗакрытьПредпросмотрФона");
+            Check(Stage037Workflow.Field<Color32[]>(window, "пиксели")[0].a == 0, "закрытие без применения");
+        }
+        finally { Object.DestroyImmediate(window); }
+    }
     public static void Run()
     {
         Stage037Workflow.Guard();
@@ -41,6 +69,7 @@ public static class Stage056ImageAudit
         try
         {
             HeaderChecks();
+            BackgroundChecks();
             AssetDatabase.CreateFolder("Assets", "__RunityStage056"); created = true;
             string path = Folder + "/Source.png", atlas = Folder + "/Copy.png", animation = Folder + "/Copy.asset";
             var tex = new Texture2D(8, 8, TextureFormat.RGBA32, false);

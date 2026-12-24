@@ -89,7 +89,7 @@ internal class МоделлерEditor : RunityEditor<Моделлер>
             (title, value) => ПолеОбъекта<Mesh>(title, value));
 
         Синхрополе("Материал", x => x.материал,
-            (title, value) => ПолеОбъекта<Material>(title, value));
+            (title, value) => ПолеМатериала(title, value));
 
         Синхрополе("Отбрасывает тени", x => x.отбрасываетТени,
             (title, value) => EditorGUILayout.Toggle(title, value));

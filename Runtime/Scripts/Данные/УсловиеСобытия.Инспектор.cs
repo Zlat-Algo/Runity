@@ -297,10 +297,10 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
         }
         if (вид.enumValueIndex == 0)
         {
-            РисоватьОперанд(Строка(), Строка, property.FindPropertyRelative("левый"), "Слева", ТипОперанда(property.FindPropertyRelative("правый")));
+            РисоватьОперанд(Строка(), Строка, property.FindPropertyRelative("левый"), "Что проверяем", ТипОперанда(property.FindPropertyRelative("правый")));
             SerializedProperty операция = property.FindPropertyRelative("сравнение");
-            операция.enumValueIndex = EditorGUI.Popup(Строка(), new GUIContent("Проверка"), операция.enumValueIndex, операции);
-            РисоватьОперанд(Строка(), Строка, property.FindPropertyRelative("правый"), "Справа", ТипОперанда(property.FindPropertyRelative("левый")));
+            операция.enumValueIndex = EditorGUI.Popup(Строка(), new GUIContent("Условие"), операция.enumValueIndex, операции);
+            РисоватьОперанд(Строка(), Строка, property.FindPropertyRelative("правый"), "С чем сравниваем", ТипОперанда(property.FindPropertyRelative("левый")));
             string ошибка = ОшибкаСравнения(property);
             if (ошибка != null) EditorGUI.HelpBox(Строка(2 * Шаг - 2), ошибка, ТипСообщения(ошибка));
             return;

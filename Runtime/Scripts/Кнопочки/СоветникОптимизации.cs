@@ -31,7 +31,7 @@ public class СоветникОптимизации : EditorWindow
     Vector2 прокрутка;
     bool проверено;
 
-    [MenuItem("Runity/Советник по оптимизации", false, 3)]
+    [MenuItem("Runity/Диагностика/Советник по оптимизации", false, 41)]
     public static void Открыть()
     {
         СоветникОптимизации окно = GetWindow<СоветникОптимизации>("Советник по оптимизации");

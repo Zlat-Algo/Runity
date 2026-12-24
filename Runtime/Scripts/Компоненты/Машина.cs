@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -10,10 +10,16 @@ using UnityEngine;
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
 [AddComponentMenu("  Runity/Движение/Транспорт/Машина", 0)]
-public class Машина : RunityComponent
+public class Машина : RunityComponent, IУправляемаяСкорость
 {
     protected override void OnEnable() { }
     protected override void OnDisable() { }
+
+    readonly МодификаторыСкорости модификаторы = new();
+    public void УстановитьДобавку(UnityEngine.Object источник, float значение) => модификаторы.Установить(источник, значение);
+    public void УдалитьДобавку(UnityEngine.Object источник) => модификаторы.Удалить(источник);
+    /// <summary>Предел с учётом временных добавок. Разгон остаётся под управлением физики машины.</summary>
+    public float целеваяСкорость => Mathf.Max(0, (float)максимальнаяСкорость + модификаторы.сумма);
 
     [SerializeField] Дробное _максимальнаяСкорость = 20;
     /// <summary>
@@ -137,7 +143,7 @@ public class Машина : RunityComponent
             вперёд = Vector3.Cross(transform.right, вверхОсь).normalized;
         Vector3 праваяОсь = Vector3.Cross(вверхОсь, вперёд);
         float вдоль = Vector3.Dot(тело.linearVelocity, вперёд);
-        float предел = газСейчас < 0 ? (float)максимальнаяСкорость * 0.4f : (float)максимальнаяСкорость;
+        float предел = газСейчас < 0 ? целеваяСкорость * 0.4f : целеваяСкорость;
 
         // Газ разгоняет до предела, тормоз и отпущенный газ - замедляют
         if (тормоз) вдоль = Mathf.MoveTowards(вдоль, 0, (float)разгон * 2 * время);
@@ -151,7 +157,7 @@ public class Машина : RunityComponent
         тело.linearVelocity = вперёд * вдоль + вбок + вверх;
 
         // Поворачивает только едущая машина, а задним ходом руль работает наоборот, как у настоящей
-        float доля = Mathf.Clamp(вдоль / Mathf.Max(1, (float)максимальнаяСкорость * 0.3f), -1, 1);
+        float доля = Mathf.Clamp(вдоль / Mathf.Max(1, целеваяСкорость * 0.3f), -1, 1);
         тело.MoveRotation(Quaternion.AngleAxis(рульСейчас * (float)поворот * доля * время, вверхОсь) * тело.rotation);
     }
 }

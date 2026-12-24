@@ -47,7 +47,7 @@ public static class Stage034Menus
             !clips.Contains("Assets/Runity/Анимация/Создать клип") &&
             !clips.Contains("Assets/Runity/Анимация/Создать клип интерфейса"), "единый экспорт");
         var audio = Menus(typeof(ОбрезкаЗвука));
-        Check(audio.Contains("Assets/Runity/Звук/Редактировать звук") && audio.Contains("Runity/Редакторы/Редактор звука") &&
+        Check(audio.Contains("Assets/Runity/Звук/Редактировать звук") && audio.Contains("Runity/Звук/Редактор звука") &&
             !audio.Contains("Assets/Runity/Звук/Обрезать") && !audio.Contains("Assets/Runity/Звук/Открыть редактор звука"), "единый редактор звука");
 
         bool created = false;

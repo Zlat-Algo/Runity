@@ -171,45 +171,68 @@ public partial class РедакторКартинок
         }
     }
 
+    static int ГруппаИнструмента(int i) => i == 0 ? 1 :
+        кнопки[i].инструмент == ИнструментКартинки.Линия ? 2 :
+        кнопки[i].инструмент == ИнструментКартинки.Выделение ? 3 : 0;
+
+    static float ВысотаПанелиИнструментов(bool labels)
+        => 27 + кнопки.Length * 29 + 3 * (labels ? 20 : 8);
+
     void ПанельИнструментов(Rect r, bool labels)
     {
         Rect fold = new Rect(r.x + 2, r.y + 2, r.width - 4, 22);
         if (GUI.Button(fold, new GUIContent(labels ? "‹" : "›", "Показать или скрыть подписи инструментов"), EditorStyles.toolbarButton))
         { рабочие.подписи = !labels; СохранитьРабочееМесто(); }
-        float contentHeight = кнопки.Length * 29 + 3 * (labels ? 20 : 8);
         Rect view = new Rect(r.x, r.y + 27, r.width - 1, Mathf.Max(0, r.height - 27));
+        int columns = r.height < ВысотаПанелиИнструментов(labels) ? 2 : 1;
+        float innerWidth = Mathf.Max(1, r.width - 2);
+        // Group boundaries start a new row so that tools retain their order.
+        float contentHeight = 0;
+        int cell = 0;
+        for (int i = 0; i < кнопки.Length; i++)
+        {
+            if (ГруппаИнструмента(i) != 0)
+            {
+                if (cell != 0) { contentHeight += 29; cell = 0; }
+                contentHeight += labels ? 20 : 8;
+            }
+            if (++cell == columns) { contentHeight += 29; cell = 0; }
+        }
+        if (cell != 0) contentHeight += 29;
         bool scrolling = contentHeight > view.height;
-        float innerWidth = r.width - (scrolling ? 17 : 2);
+        if (scrolling) innerWidth = Mathf.Max(1, innerWidth - 16);
         Vector2 scroll = GUI.BeginScrollView(view, прокруткаИнструментов, new Rect(0, 0, innerWidth, contentHeight), false, scrolling);
         прокруткаИнструментов = scroll;
         float y = 0;
+        cell = 0;
         for (int i = 0; i < кнопки.Length; i++)
         {
-            if (кнопки[i].инструмент == ИнструментКартинки.Линия || кнопки[i].инструмент == ИнструментКартинки.Выделение || i == 0)
+            int group = ГруппаИнструмента(i);
+            if (group != 0)
             {
-                if (labels) GUI.Label(new Rect(5, y, r.width - 10, 19), i == 0 ? "Рисование" : кнопки[i].инструмент == ИнструментКартинки.Линия ? "Фигуры" : "Выделение и вид", EditorStyles.miniBoldLabel);
-                else Разделитель(new Rect(6, y + 4, r.width - 14, 1));
+                if (cell != 0) { y += 29; cell = 0; }
+                if (labels) GUI.Label(new Rect(5, y, innerWidth - 10, 19), group == 1 ? "Рисование" : group == 2 ? "Фигуры" : "Выделение и вид", EditorStyles.miniBoldLabel);
+                else Разделитель(new Rect(6, y + 4, innerWidth - 12, 1));
                 y += labels ? 20 : 8;
             }
             var b = кнопки[i];
             string name = b.инструмент == ИнструментКартинки.Перо ? "Многоугольник" :
                 b.инструмент == ИнструментКартинки.Прямоугольник ? "Прямоугольник" : b.надпись;
-            Rect button = new Rect(3, y + 1, innerWidth - 6, 26);
-            bool selected = инструмент == b.инструмент;
-            if (selected) Фон(button, ЦветВыбора);
-            if (GUI.Button(button, new GUIContent("", b.подсказка), GUIStyle.none)) ВыбратьИнструмент(b.инструмент);
+            float cellWidth = innerWidth / columns;
+            Rect button = new Rect(cell * cellWidth + 3, y + 1, Mathf.Max(1, cellWidth - 6), 26);
+            if (инструмент == b.инструмент) Фон(button, ЦветВыбора);
+            if (GUI.Button(button, new GUIContent("", name + " — " + b.подсказка), GUIStyle.none)) ВыбратьИнструмент(b.инструмент);
             Texture2D icon = b.инструмент == ИнструментКартинки.Палец || b.инструмент == ИнструментКартинки.Размытие ? null : ЗначокИнструмента(ИконкаИнструмента(b.инструмент));
-            Rect glyph = new Rect(button.x + 5, button.y + 4, 18, 18);
+            Rect glyph = new Rect(button.x + (labels ? 5 : Mathf.Max(1, (button.width - 18) / 2)), button.y + 4, 18, 18);
             if (b.инструмент == ИнструментКартинки.Палец || b.инструмент == ИнструментКартинки.Размытие)
                 ЗначокРетуши(glyph, b.инструмент == ИнструментКартинки.Палец);
             else if (icon != null) GUI.DrawTexture(glyph, icon, ScaleMode.ScaleToFit, true);
             else GUI.Label(glyph, "◆", EditorStyles.centeredGreyMiniLabel);
-            if (labels) GUI.Label(new Rect(button.x + 28, button.y, button.width - 30, 26), name, EditorStyles.label);
-            y += 29;
+            if (labels) GUI.Label(new Rect(button.x + 25, button.y, Mathf.Max(1, button.width - 26), 26), new GUIContent(name, b.подсказка), EditorStyles.miniLabel);
+            if (++cell == columns) { y += 29; cell = 0; }
         }
         GUI.EndScrollView();
     }
-
     float НастройкаПолзунка(Rect r, string title, string tip, float value, float min, float max)
     {
         float label = Mathf.Min(90, r.width * .46f);

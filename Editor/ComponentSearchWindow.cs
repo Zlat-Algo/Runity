@@ -39,7 +39,7 @@ namespace Runity.ComponentSearch
         GUIStyle descriptionStyle;
         Rect[] rowRects = Array.Empty<Rect>();
 
-        [MenuItem("Runity/Редакторы/Поиск компонентов", false, 54)]
+        [MenuItem("Runity/Поиск компонентов", false, 21)]
         [MenuItem("GameObject/Runity/Найти компонент…", false, 48)]
         public static void Open()
         {
@@ -140,7 +140,7 @@ namespace Runity.ComponentSearch
             GameObject[] targets = SceneSelection();
 
             EditorGUILayout.LabelField("Поиск компонентов Runity", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Введите задачу или название. Выберите результат мышью или стрелками и нажмите Enter.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Введите задачу или название, даже одну букву. Стрелки выбирают результат, Enter добавляет компонент.", EditorStyles.wordWrappedMiniLabel);
             // Обрабатываем клавиши до TextField, который может перехватить стрелки и Enter.
             Event current = Event.current;
             if (current.type == EventType.KeyDown)
@@ -253,11 +253,8 @@ namespace Runity.ComponentSearch
         static void Draw(UnityEditor.Editor editor)
         {
             if (editor == null || !(editor.target is GameObject go) || EditorUtility.IsPersistent(go)) return;
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Поиск компонентов Runity", EditorStyles.miniButton)) ComponentSearchWindow.Open();
-            }
+            if (GUILayout.Button(new GUIContent("Поиск компонентов Runity", "Найти и добавить компонент к выбранным объектам"),
+                GUILayout.Height(24))) ComponentSearchWindow.Open();
         }
     }
 }
