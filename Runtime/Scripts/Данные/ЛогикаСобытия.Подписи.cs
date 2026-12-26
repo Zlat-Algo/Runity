@@ -103,7 +103,7 @@ internal static class ПодписиЛогикиСобытия
             var вид = (ВидУсловияСобытия)поле.FindPropertyRelative("вид").enumValueIndex;
             if (вид == ВидУсловияСобытия.Сравнение)
             {
-                string[] операции = { "равно", "не равно", "больше", "меньше", "больше или равно", "меньше или равно", "содержит", "начинается с", "заканчивается на" };
+                string[] операции = { "=", "≠", ">", "<", "≥", "≤", "содержит", "начинается с", "заканчивается на" };
                 int op = поле.FindPropertyRelative("сравнение").enumValueIndex;
                 return Операнд(поле.FindPropertyRelative("левый")) + " " +
                     (op >= 0 && op < операции.Length ? операции[op] : "неизвестное сравнение") + " " + Операнд(поле.FindPropertyRelative("правый"));
@@ -113,12 +113,10 @@ internal static class ПодписиЛогикиСобытия
                 return вид == ВидУсловияСобытия.Не ? "НЕ (условие не задано)" :
                     вид == ВидУсловияСобытия.И ? "И (нет условий)" :
                     вид == ВидУсловияСобытия.Или ? "ИЛИ (нет условий)" : "неизвестный вид условия";
-            var части = new List<string>();
-            for (int i = 0; i < дети.arraySize; i++) части.Add(Условие(дети.GetArrayElementAtIndex(i), глубина + 1, путь));
             if (вид == ВидУсловияСобытия.Не)
-                return части.Count == 1 ? "НЕ (" + части[0] + ")" : "НЕ требует одного условия (" + string.Join("; ", части) + ")";
+                return дети.arraySize == 1 ? "Условие не выполнено" : "Для «Не» требуется одно условие";
             if (вид != ВидУсловияСобытия.И && вид != ВидУсловияСобытия.Или) return "неизвестный вид условия";
-            return "(" + string.Join(вид == ВидУсловияСобытия.И ? " И " : " ИЛИ ", части) + ")";
+            return (вид == ВидУсловияСобытия.И ? "Все условия" : "Хотя бы одно условие") + " · " + дети.arraySize;
         }
         finally { if (id >= 0) путь.Remove(id); }
     }
@@ -187,7 +185,18 @@ internal static class ПодписиЛогикиСобытия
     {
         string подпись = поле.FindPropertyRelative("сигнатура").stringValue;
         string старое = поле.FindPropertyRelative("компонент").stringValue;
-        if (string.IsNullOrEmpty(подпись) && string.IsNullOrEmpty(старое)) return "действие не выбрано";
+        if (string.IsNullOrEmpty(подпись) && string.IsNullOrEmpty(старое))
+        {
+            if (поле.FindPropertyRelative("сДругим").boolValue) return "Участник события → Выберите действие";
+            if (поле.FindPropertyRelative("поИмени").boolValue)
+            {
+                string имяЦели = поле.FindPropertyRelative("имяОбъекта").stringValue;
+                return string.IsNullOrEmpty(имяЦели) ? "Укажите имя объекта" : имяЦели + " → Выберите действие";
+            }
+            var объект = поле.FindPropertyRelative("объект");
+            if (объект.objectReferenceValue != null) return объект.objectReferenceValue.name + " → Выберите действие";
+            return объект.objectReferenceEntityIdValue.IsValid() ? "Ссылка на объект потеряна" : "действие не выбрано";
+        }
         bool найдено = СобытиеDrawer.НайтиДляСводки(поле, out var выбор, out string сообщение);
         if (найдено && string.IsNullOrEmpty(подпись)) подпись = Событие.Подпись(выбор);
         string цель = поле.FindPropertyRelative("сДругим").boolValue ? "участник события" :
@@ -240,71 +249,239 @@ internal static class ПодписиЛогикиСобытия
         string имя = Член(подпись);
         string действие = части[2] == "P" ? имя + " = " + string.Join(", ", значения) :
             имя + (значения.Count == 0 ? "" : " (" + string.Join(", ", значения) + ")");
-        string результат = свояЦель ? действие : действие + " · " + цель;
+        string результат = свояЦель ? действие : цель + " → " + действие;
         if (сообщение != null) результат += " · " + сообщение;
         return результат;
     }
 
-    internal static string СводкаСобытия(SerializedProperty поле) => СводкаСобытия(поле, 0, new HashSet<long>());
-    static string СводкаСобытия(SerializedProperty поле, int глубина, HashSet<long> путь)
+    // Сводка выбирает сведения до построения текста. Вложенные действия не форматируются.
+    sealed class Статистика
     {
-        if (поле == null) return "событие недоступно";
-        string действие = Действие(поле);
-        var логика = поле.FindPropertyRelative("логика");
-        if (логика == null || логика.managedReferenceValue == null)
-            return действие == "действие не выбрано" ? "Выберите объект и действие" : действие;
-        if (глубина >= 32 || !путь.Add(логика.managedReferenceId)) return "цикл или слишком глубокая логика";
-        try
+        public int условий, действий, незавершено, узлов;
+        public bool группа, ветви, предел;
+        public readonly HashSet<string> ошибки = new HashSet<string>();
+        public void Ошибка(string текст)
         {
-            string условие = УсловиеСобытияDrawer.ТекстСводки(логика.FindPropertyRelative("условие"));
-            string результат = "Если " + условие + "\n  " + (действие == "действие не выбрано" ? "Выберите действие" : действие);
-            if (логика.FindPropertyRelative("ветвление").boolValue)
-            {
-                string далее = Список(логика.FindPropertyRelative("далее"), глубина + 1, путь);
-                string иначе = Список(логика.FindPropertyRelative("иначе"), глубина + 1, путь);
-                if (далее != null) результат += "\n  Затем\n" + далее;
-                if (иначе != null) результат += "\nиначе\n" + иначе;
-            }
-            return результат;
+            if (!string.IsNullOrEmpty(текст) && ошибки.Count < 16) ошибки.Add(текст);
         }
-        finally { путь.Remove(логика.managedReferenceId); }
     }
 
-    static string Список(SerializedProperty поле, int глубина, HashSet<long> путь)
+    static readonly Dictionary<string, (uint hash, int dirty, string текст, bool ошибка)> сводки = new();
+    static readonly Dictionary<string, (float view, float width)> ширины = new();
+    static readonly Dictionary<(UnityEngine.Object target, string path), (int dirty, string key)> ключи = new();
+    static readonly Dictionary<(string key, int length), (uint hash, int dirty, string text)> примеры = new();
+    internal static void ОчиститьКэш()
     {
-        var список = поле?.FindPropertyRelative("события");
-        if (список == null || список.arraySize == 0) return null;
-        var части = new List<string>();
-        for (int i = 0; i < список.arraySize; i++)
-            части.Add("  " + (i + 1) + ". " + СводкаСобытия(список.GetArrayElementAtIndex(i), глубина, путь).Replace("\n", "\n  "));
-        return string.Join("\n", части);
+        сводки.Clear();
+        ключи.Clear();
+        примеры.Clear();
+    }
+    internal static float ШиринаОкна => Event.current == null ? 640 : EditorGUIUtility.currentViewWidth;
+    internal static int ВерсияРаскрытия { get; private set; }
+    internal static int ВерсияШирины { get; private set; }
+    internal static void ЗапомнитьШирину(SerializedProperty p, float width)
+    {
+        // GUILayout returns a placeholder rectangle during Layout. Its width
+        // must never replace the last real Inspector rectangle.
+        if (Event.current == null || Event.current.type == EventType.Layout
+            || Event.current.type == EventType.Used || width <= 40) return;
+        string ключ = Ключ(p);
+        float view = ШиринаОкна;
+        width = Mathf.Max(40, width);
+        if (ширины.TryGetValue(ключ, out var last) && last.view == view && last.width == width) return;
+        if (!ширины.ContainsKey(ключ) && ширины.Count >= 4096) return;
+        ширины[ключ] = (view, width);
+        ВерсияШирины++;
+    }
+    // Ширина передаётся от родителя при измерении и рисовании вложенных полей.
+    static float ширинаИзмерения = -1;
+    internal readonly struct ШиринаПоля : System.IDisposable
+    {
+        readonly float предыдущая;
+        internal ШиринаПоля(float ширина)
+        {
+            предыдущая = ширинаИзмерения;
+            ширинаИзмерения = Mathf.Max(40, ширина);
+        }
+        public void Dispose() => ширинаИзмерения = предыдущая;
+    }
+    internal static float ДоступнаяШирина(SerializedProperty p)
+    {
+        if (ширинаИзмерения >= 0) return ширинаИзмерения;
+        float view = ШиринаОкна;
+        if (ширины.TryGetValue(Ключ(p), out var last))
+            return Mathf.Max(40, last.width + view - last.view);
+        return Mathf.Max(40, view - 128 - EditorGUI.indentLevel * 15 - p.depth * 2);
+    }
+    static ПодписиЛогикиСобытия()
+    {
+        EditorApplication.hierarchyChanged += ОчиститьКэш;
+        EditorApplication.projectChanged += ОчиститьКэш;
+        Undo.undoRedoPerformed += ОчиститьКэш;
+        EditorApplication.playModeStateChanged += _ => ОчиститьКэш();
     }
 
-    internal static bool ЕстьПредупреждение(SerializedProperty поле) => ЕстьПредупреждение(поле, 0, new HashSet<long>());
-    static bool ЕстьПредупреждение(SerializedProperty поле, int глубина, HashSet<long> путь)
+    static void УсловиеСтатистика(SerializedProperty p, Статистика s, HashSet<long> путь, int глубина)
     {
-        if (поле == null || глубина >= 32) return глубина >= 32;
-        СобытиеDrawer.НайтиДляСводки(поле, out _, out string сообщение);
-        if (сообщение != null && !сообщение.StartsWith("Выберите", StringComparison.Ordinal)
-            && !сообщение.StartsWith("Укажите", StringComparison.Ordinal)) return true;
-        var логика = поле.FindPropertyRelative("логика");
-        if (логика == null || логика.managedReferenceValue == null) return false;
-        long id = логика.managedReferenceId;
-        if (!путь.Add(id)) return true;
+        if (p == null || p.propertyType == SerializedPropertyType.ManagedReference && p.managedReferenceValue == null)
+        { s.незавершено++; return; }
+        if (++s.узлов > 4096 || глубина >= 16) { s.предел = true; return; }
+        long id = p.propertyType == SerializedPropertyType.ManagedReference ? p.managedReferenceId : -1;
+        if (id >= 0 && !путь.Add(id)) { s.Ошибка("Цикл условий"); return; }
         try
         {
-            if (УсловиеСобытияDrawer.ЕстьПредупреждение(логика.FindPropertyRelative("условие"))) return true;
-            if (!логика.FindPropertyRelative("ветвление").boolValue) return false;
+            var вид = (ВидУсловияСобытия)p.FindPropertyRelative("вид").enumValueIndex;
+            if (вид == ВидУсловияСобытия.Сравнение)
+            {
+                s.условий++;
+                string ошибка = УсловиеСобытияDrawer.ОшибкаСравнения(p);
+                if (ошибка != null)
+                {
+                    if (УсловиеСобытияDrawer.ТипСообщения(ошибка) == MessageType.Warning) s.Ошибка(ошибка);
+                    else s.незавершено++;
+                }
+                return;
+            }
+            s.группа = true;
+            var дети = p.FindPropertyRelative("условия");
+            if (вид == ВидУсловияСобытия.Не && дети.arraySize > 1) s.Ошибка("Для «Не» требуется одно условие.");
+            if (дети.arraySize == 0) s.незавершено++;
+            for (int i = 0; i < дети.arraySize && !s.предел; i++)
+                УсловиеСтатистика(дети.GetArrayElementAtIndex(i), s, путь, глубина + 1);
+        }
+        finally { if (id >= 0) путь.Remove(id); }
+    }
+
+    static void СобытиеСтатистика(SerializedProperty p, Статистика s, HashSet<long> путь, int глубина)
+    {
+        if (p == null) { s.незавершено++; return; }
+        if (++s.узлов > 4096 || глубина >= 32) { s.предел = true; return; }
+        var объект = p.FindPropertyRelative("объект");
+        if (объект.objectReferenceValue == null && объект.objectReferenceEntityIdValue.IsValid()
+            && !p.FindPropertyRelative("поИмени").boolValue && !p.FindPropertyRelative("сДругим").boolValue)
+            s.Ошибка("Ссылка на объект потеряна");
+        if (string.IsNullOrEmpty(p.FindPropertyRelative("сигнатура").stringValue)
+            && string.IsNullOrEmpty(p.FindPropertyRelative("компонент").stringValue)) s.незавершено++;
+        else
+        {
+            s.действий++;
+            СобытиеDrawer.НайтиДляСводки(p, out _, out string сообщение);
+            if (сообщение != null && !сообщение.StartsWith("Выберите", StringComparison.Ordinal)
+                && !сообщение.StartsWith("Укажите", StringComparison.Ordinal)) s.Ошибка(сообщение);
+        }
+        var логика = p.FindPropertyRelative("логика");
+        if (логика == null || логика.managedReferenceValue == null) return;
+        long id = логика.managedReferenceId;
+        if (id >= 0 && !путь.Add(id)) { s.Ошибка("Цикл событий"); return; }
+        try
+        {
+            УсловиеСтатистика(логика.FindPropertyRelative("условие"), s, путь, 0);
+            if (!логика.FindPropertyRelative("ветвление").boolValue) return;
+            s.ветви = true;
             foreach (string ветвь in new[] { "далее", "иначе" })
             {
                 var список = логика.FindPropertyRelative(ветвь).FindPropertyRelative("события");
-                for (int i = 0; i < список.arraySize; i++)
-                    if (ЕстьПредупреждение(список.GetArrayElementAtIndex(i), глубина + 1, путь)) return true;
+                for (int i = 0; i < список.arraySize && !s.предел; i++)
+                    СобытиеСтатистика(список.GetArrayElementAtIndex(i), s, путь, глубина + 1);
             }
-            return false;
         }
-        finally { путь.Remove(id); }
+        finally { if (id >= 0) путь.Remove(id); }
     }
+
+    static string Ограничить(string текст, int длина) => текст.Length <= длина ? текст : текст.Substring(0, длина - 1) + "…";
+
+    internal static string ПримерУсловия(SerializedProperty p, int длина)
+    {
+        if (p == null) return "…";
+        var ключ = (Ключ(p), длина);
+        uint hash = p.contentHash;
+        int dirty = EditorUtility.GetDirtyCount(p.serializedObject.targetObject);
+        if (примеры.TryGetValue(ключ, out var запись) && запись.hash == hash && запись.dirty == dirty)
+            return запись.text;
+        string текст = ПримерУсловияВнутри(p, длина, 0);
+        if (примеры.Count < 1024) примеры[ключ] = (hash, dirty, текст);
+        return текст;
+    }
+
+    static string ПримерУсловияВнутри(SerializedProperty p, int длина, int глубина)
+    {
+        if (p == null || глубина >= 3 || p.propertyType == SerializedPropertyType.ManagedReference
+            && p.managedReferenceValue == null) return "…";
+        var вид = (ВидУсловияСобытия)p.FindPropertyRelative("вид").enumValueIndex;
+        if (вид == ВидУсловияСобытия.Сравнение) return Ограничить(Условие(p), длина);
+        var дети = p.FindPropertyRelative("условия");
+        if (дети.arraySize == 0) return "условие не задано";
+        string пример = ПримерУсловияВнутри(дети.GetArrayElementAtIndex(0), длина, глубина + 1);
+        string префикс = вид == ВидУсловияСобытия.Не ? "Не " :
+            вид == ВидУсловияСобытия.И ? "Все: " : "Любое: ";
+        return Ограничить(префикс + пример + (дети.arraySize > 1 ? " …" : ""), длина);
+    }
+
+    static (string текст, bool ошибка) ПостроитьСводку(SerializedProperty поле, int длина)
+    {
+        var s = new Статистика();
+        СобытиеСтатистика(поле, s, new HashSet<long>(), 0);
+        var логика = поле.FindPropertyRelative("логика");
+        bool естьЛогика = логика != null && логика.managedReferenceValue != null;
+        string текст;
+        if (!s.группа && !s.ветви && s.условий <= 1 && s.действий <= 1 && !s.предел)
+        {
+            string действие = Ограничить(Действие(поле), длина);
+            if (действие == "действие не выбрано") действие = "Выберите объект и действие";
+            текст = естьЛогика
+                ? "Если " + Ограничить(Условие(логика.FindPropertyRelative("условие")), длина)
+                    + "\nТогда " + действие
+                : действие;
+        }
+        else
+        {
+            var условие = логика?.FindPropertyRelative("условие");
+            var вид = условие == null ? ВидУсловияСобытия.Сравнение :
+                (ВидУсловияСобытия)условие.FindPropertyRelative("вид").enumValueIndex;
+            текст = s.ветви ? "Если — иначе" : вид == ВидУсловияСобытия.И ? "Если выполнены все условия" :
+                вид == ВидУсловияСобытия.Или ? "Если выполнено хотя бы одно условие" :
+                вид == ВидУсловияСобытия.Не ? "Если условие не выполнено" : "Если выполнено условие";
+            текст += "\n" + ПримерУсловия(условие, длина);
+            if (s.ветви)
+            {
+                string тогда = Действие(поле);
+                if (тогда != "действие не выбрано") текст += "\nТогда " + Ограничить(тогда, длина);
+                var иначе = логика.FindPropertyRelative("иначе").FindPropertyRelative("события");
+                if (иначе.arraySize > 0)
+                    текст += "\nИначе " + Ограничить(Действие(иначе.GetArrayElementAtIndex(0)), длина);
+            }
+            текст += "\n" + s.условий + " усл. · " + s.действий + " действ." + (s.предел ? " · просмотр ограничен" : "");
+            if (s.незавершено > 0) текст += " · не завершено: " + s.незавершено;
+        }
+        if (s.ошибки.Count > 0)
+        {
+            var ошибки = new List<string>(s.ошибки);
+            ошибки.Sort(StringComparer.Ordinal);
+            for (int i = 0; i < Math.Min(2, ошибки.Count); i++) текст += "\n⚠ " + Ограничить(ошибки[i], длина);
+            if (ошибки.Count > 2) текст += "\nДругих видов ошибок: " + (ошибки.Count - 2);
+        }
+        if (s.предел) { текст += "\n⚠ Проверьте глубину и циклы логики"; }
+        return (текст, s.ошибки.Count > 0 || s.предел);
+    }
+
+    static (string текст, bool ошибка) Сводка(SerializedProperty поле)
+    {
+        if (поле == null) return ("Событие недоступно", true);
+        int длина = ДоступнаяШирина(поле) < 300 ? 48 : 100;
+        string ключ = Ключ(поле) + ":" + длина;
+        uint hash = поле.contentHash;
+        int dirty = EditorUtility.GetDirtyCount(поле.serializedObject.targetObject);
+        if (сводки.TryGetValue(ключ, out var запись) && запись.hash == hash && запись.dirty == dirty)
+            return (запись.текст, запись.ошибка);
+        var результат = ПостроитьСводку(поле, длина);
+        if (сводки.Count >= 256) сводки.Clear();
+        сводки[ключ] = (hash, dirty, результат.текст, результат.ошибка);
+        return результат;
+    }
+
+    internal static string СводкаСобытия(SerializedProperty поле) => Сводка(поле).текст;
+
+    internal static bool ЕстьПредупреждение(SerializedProperty поле) => Сводка(поле).ошибка;
 
     static GUIContent предупреждение;
     // Foldout получает уже сдвинутый прямоугольник. Unity не должна применять отступ повторно.
@@ -329,13 +506,15 @@ internal static class ПодписиЛогикиСобытия
     internal static string Ключ(SerializedProperty поле)
     {
         var цель = поле.serializedObject.targetObject;
+        string путь = поле.propertyPath;
+        int dirty = EditorUtility.GetDirtyCount(цель);
+        if (ключи.TryGetValue((цель, путь), out var готовый) && готовый.dirty == dirty) return готовый.key;
 #if UNITY_6000_5_OR_NEWER
         string id = цель.GetEntityId().ToString();
 #else
         string id = цель.GetInstanceID().ToString();
 #endif
         string ключ = "Runity.Logic." + id + "." + поле.propertyPath;
-        string путь = поле.propertyPath;
         for (int i = путь.IndexOf('.'); i >= 0; i = путь.IndexOf('.', i + 1))
         {
             var предок = поле.serializedObject.FindProperty(путь.Substring(0, i));
@@ -343,9 +522,29 @@ internal static class ПодписиЛогикиСобытия
                 ключ += "|" + предок.managedReferenceId;
         }
         if (поле.propertyType == SerializedPropertyType.ManagedReference) ключ += "|" + поле.managedReferenceId;
+        if (ключи.Count < 4096 || ключи.ContainsKey((цель, путь))) ключи[(цель, путь)] = (dirty, ключ);
         return ключ;
     }
     internal static bool Раскрыто(SerializedProperty поле, bool поУмолчанию) => SessionState.GetBool(Ключ(поле), поУмолчанию);
-    internal static void Раскрыть(SerializedProperty поле, bool значение) => SessionState.SetBool(Ключ(поле), значение);
+    static bool ожидаетсяОбновление;
+    internal static void ОбновитьРаскладку()
+    {
+        if (Event.current != null) GUI.changed = true;
+        if (ожидаетсяОбновление) return;
+        ожидаетсяОбновление = true;
+        EditorApplication.delayCall += () =>
+        {
+            ожидаетсяОбновление = false;
+            UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
+        };
+    }
+    internal static void Раскрыть(SerializedProperty поле, bool значение)
+    {
+        string ключ = Ключ(поле);
+        if (SessionState.GetBool(ключ, !значение) == значение) return;
+        SessionState.SetBool(ключ, значение);
+        ВерсияРаскрытия++;
+        ОбновитьРаскладку();
+    }
 }
 #endif

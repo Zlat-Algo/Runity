@@ -234,24 +234,39 @@ public sealed class ИсточникЗначения
 [CustomPropertyDrawer(typeof(ИсточникЗначения))]
 internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
 {
+    // Контекст действует только во время рисования поля правого операнда.
+    internal static Type ОжидаемыйТип;
     const float Отступ = 2;
-    static readonly System.Collections.Generic.Dictionary<GameObject, (double время, System.Collections.Generic.List<Событие.Вариант> список)> кэш = new();
+    static readonly System.Collections.Generic.Dictionary<GameObject, System.Collections.Generic.List<Событие.Вариант>> кэш = new();
+    static readonly System.Collections.Generic.Dictionary<GameObject, System.Collections.Generic.HashSet<(Component, string)>> привязки = new();
+    static readonly System.Collections.Generic.Dictionary<(Type, MemberInfo, string), GUIContent> подписи = new();
+    internal static void ОчиститьКэш()
+    {
+        кэш.Clear();
+        привязки.Clear();
+    }
 
     static GUIContent Подпись(Событие.Вариант вариант)
     {
+        var ключ = (вариант.типЦели, вариант.член, вариант.название);
+        if (подписи.TryGetValue(ключ, out var готовая)) return готовая;
         string раздел = вариант.название.Substring(0, вариант.название.LastIndexOf('/'));
         string имя = вариант.член.Name.TrimStart('_');
         GUIContent название = ПолитикаИнспектора.Подпись(вариант.типЦели, имя, ObjectNames.NicifyVariableName(имя), имя);
-        return new GUIContent(ПолитикаИнспектора.ПунктМеню(раздел) + "/" + ПолитикаИнспектора.ПунктМеню(название.text), название.tooltip);
+        готовая = new GUIContent(ПолитикаИнспектора.ПунктМеню(раздел) + "/" + ПолитикаИнспектора.ПунктМеню(название.text), название.tooltip);
+        if (подписи.Count < 32768) подписи[ключ] = готовая;
+        return готовая;
     }
 
     static System.Collections.Generic.List<Событие.Вариант> Варианты(GameObject объект)
     {
-        double сейчас = EditorApplication.timeSinceStartup;
-        if (кэш.TryGetValue(объект, out var запись) && сейчас - запись.время < 1) return запись.список;
-        if (кэш.Count > 200) кэш.Clear();
+        if (кэш.TryGetValue(объект, out var запись)) return запись;
+        if (кэш.Count >= 64) ОчиститьКэш();
         var список = Событие.ВариантыЧтения(объект).ToList();
-        кэш[объект] = (сейчас, список);
+        кэш[объект] = список;
+        var ключи = new System.Collections.Generic.HashSet<(Component, string)>();
+        foreach (var вариант in список) ключи.Add((вариант.владелец, Событие.Подпись(вариант)));
+        привязки[объект] = ключи;
         return список;
     }
 
@@ -279,7 +294,8 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         var компонент = поле.FindPropertyRelative("_компонент").objectReferenceValue as Component;
         if (объект == null || компонент == null || компонент.gameObject != объект)
             return "Объект или компонент источника недоступен";
-        if (!Варианты(объект).Any(в => в.владелец == компонент && Событие.Подпись(в) == подпись))
+        Варианты(объект);
+        if (!привязки[объект].Contains((компонент, подпись)))
             return "Поле или свойство источника недоступно";
         return null;
     }
@@ -356,6 +372,18 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
 
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
     {
+        position.width = Mathf.Min(position.width, 640);
+        float labelWidth = EditorGUIUtility.labelWidth;
+        try
+        {
+            EditorGUIUtility.labelWidth = Mathf.Min(labelWidth, Mathf.Max(75, position.width * .38f));
+            РисоватьИсточник(position, property, label);
+        }
+        finally { EditorGUIUtility.labelWidth = labelWidth; }
+    }
+
+    void РисоватьИсточник(Rect position, SerializedProperty property, GUIContent label)
+    {
         SerializedProperty объект = property.FindPropertyRelative("_объект");
         SerializedProperty компонент = property.FindPropertyRelative("_компонент");
         SerializedProperty сигнатура = property.FindPropertyRelative("_сигнатура");
@@ -404,6 +432,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
                     foreach (var в in вариантыДругого)
                     {
                         var выбор = в;
+                        if (!УсловиеСобытияDrawer.ПодходитИсточник(выбор, ОжидаемыйТип)) continue;
                         меню.AddItem(Подпись(выбор), индексДругого >= 0 && Событие.ИмяТипа(выбор.типЦели) == тип.stringValue
                             && Событие.Подпись(выбор) == сигнатура.stringValue, () => ЗаписатьДругого(цели, путь, выбор));
                     }
@@ -450,6 +479,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
                 foreach (var вариант in варианты)
                 {
                     var выбор = вариант;
+                    if (!УсловиеСобытияDrawer.ПодходитИсточник(выбор, ОжидаемыйТип)) continue;
                     меню.AddItem(Подпись(выбор), индекс >= 0 &&
                         варианты[индекс].владелец == выбор.владелец && Событие.Подпись(варианты[индекс]) == Событие.Подпись(выбор),
                         () => Записать(цели, путь, выбор));
