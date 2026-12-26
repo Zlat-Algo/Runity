@@ -83,6 +83,9 @@ def main():
     p.add_argument('--root', type=Path, default=Path(__file__).resolve().parent.parent)
     p.add_argument('--output', type=Path, required=True)
     a = p.parse_args()
+    existing = a.output / "components.json"
+    if existing.exists() and json.loads(existing.read_text(encoding="utf-8")).get("schema", 1) >= 2:
+        raise SystemExit("Используйте technical_inventory.py для каталога схемы 2.")
     data = inventory(a.root)
     a.output.mkdir(parents=True, exist_ok=True)
     (a.output / 'components.json').write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
