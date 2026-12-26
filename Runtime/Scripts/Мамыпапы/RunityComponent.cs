@@ -304,6 +304,8 @@ internal static class СвязиСUnity
 
 internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 {
+    readonly System.Collections.Generic.Dictionary<string, float> шириныСобытий = new();
+
     /// <summary>
     /// Здесь каждый компонент рисует свои поля. Справка добавляется под ними автоматически
     /// </summary>
@@ -724,13 +726,13 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
     protected void ОтобразитьСобытие(string отображаемоеНазвание, string названиеСобытия)
     {
-        ОтобразитьСвойство(отображаемоеНазвание, названиеСобытия);
+        ОтобразитьСвойство(отображаемоеНазвание, названиеСобытия, true);
     }
 
     /// <summary>
     /// Рисует сериализованное поле или список полей стандартным способом Unity
     /// </summary>
-    protected void ОтобразитьСвойство(string отображаемоеНазвание, string названиеПоля)
+    protected void ОтобразитьСвойство(string отображаемоеНазвание, string названиеПоля, bool событие = false)
     {
         if (ПеренестиВПрочее(названиеПоля, () =>
         {
@@ -740,7 +742,48 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         })) return;
         if (!отрисованныеПоля.Add(названиеПоля)) return;
         видимые.Add(названиеПоля.TrimStart('_'));
-        EditorGUILayout.PropertyField(serializedObject.FindProperty(названиеПоля), Подпись(отображаемоеНазвание, названиеПоля.TrimStart('_')), true);
+        var поле = serializedObject.FindProperty(названиеПоля);
+        var подпись = Подпись(отображаемоеНазвание, названиеПоля.TrimStart('_'));
+        if (поле != null && событие)
+        {
+            // Width belongs to this editor instance. The same target can be
+            // displayed in several inspectors with different available widths.
+            var drawer = new СобытияDrawer();
+            if (!шириныСобытий.TryGetValue(названиеПоля, out float ширина))
+                ширина = Mathf.Max(40, EditorGUIUtility.currentViewWidth - 128 - EditorGUI.indentLevel * 15);
+            using (new ПодписиЛогикиСобытия.ШиринаПоля(ширина))
+            {
+                float высота = drawer.GetPropertyHeight(поле, подпись);
+                Rect rect = EditorGUILayout.GetControlRect(false, высота);
+                if (Event.current.type != EventType.Layout)
+                {
+                    float фактическая = EditorGUI.IndentedRect(rect).width;
+                    if (фактическая > 40)
+                    {
+                        if (Mathf.Abs(ширина - фактическая) > .5f)
+                        {
+                            шириныСобытий[названиеПоля] = фактическая;
+                            ПодписиЛогикиСобытия.ОбновитьРаскладку();
+                        }
+                        using (new ПодписиЛогикиСобытия.ШиринаПоля(фактическая))
+                        {
+                            float нужно = drawer.GetPropertyHeight(поле, подпись);
+                            if (Mathf.Abs(нужно - rect.height) > .5f)
+                            {
+                                if (EventGeometryAudit.Deferred != null && Event.current.type == EventType.Repaint)
+                                    EventGeometryAudit.Deferred.Invoke(поле.propertyPath);
+                                ПодписиЛогикиСобытия.ОбновитьРаскладку();
+                                return;
+                            }
+                            drawer.OnGUI(rect, поле, подпись);
+                        }
+                        return;
+                    }
+                }
+                drawer.OnGUI(rect, поле, подпись);
+            }
+        }
+        else EditorGUILayout.PropertyField(поле, подпись, true);
     }
 
     /// <summary>

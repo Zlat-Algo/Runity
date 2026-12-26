@@ -64,20 +64,34 @@ public static class Stage060LogicPresentation
             var type = typeof(Событие).Assembly.GetType("ПодписиЛогикиСобытия");
             var summary = type.GetMethod("СводкаСобытия", Flags, null, new[] { typeof(SerializedProperty) }, null);
             string text = (string)summary.Invoke(null, new object[] { item });
-            Check(text.Contains("НЕ (") && text.Contains(" ИЛИ ") && text.Contains("Опасное чтение"), "Condition summary: " + text);
-            Check(text.IndexOf("Завершить", StringComparison.Ordinal) < text.LastIndexOf("Записать", StringComparison.Ordinal)
-                && text.Contains("иначе") && text.Contains("из "), "Branch or argument order: " + text);
+            Check(text.Contains("Если — иначе") && text.Contains("Не ") && text.Contains("Опасное чтение"),
+                "Condition summary: " + text);
+            Check(text.Contains("Тогда ") && text.Contains("Иначе ") && text.Length < 400,
+                "Branch summary should remain compact: " + text);
             Check(Stage060Probe.reads == 0 && Stage060Probe.calls == 0, "Presentation executed user code.");
             var groupProperty = item.FindPropertyRelative("логика").FindPropertyRelative("условие");
             var comparison = groupProperty.FindPropertyRelative("условия").GetArrayElementAtIndex(1);
             var drawer = typeof(Событие).Assembly.GetType("УсловиеСобытияDrawer");
             var compactHeight = drawer.GetMethod("ВысотаКомпактногоПриШирине", Flags);
-            float height = (float)compactHeight.Invoke(null, new object[] { comparison, 420f });
+            float height = (float)compactHeight.Invoke(null, new object[] { comparison, 1000f });
             Check(height <= 3 * (EditorGUIUtility.singleLineHeight + 2) + 0.1f,
                 "A simple comparison should fit in at most three rows: " + height);
             float narrowHeight = (float)compactHeight.Invoke(null, new object[] { comparison, 280f });
             Check(Mathf.Approximately(narrowHeight - height, 2 * (EditorGUIUtility.singleLineHeight + 2)),
                 "Narrow comparison should reserve two additional rows.");
+            string comparisonPath = comparison.propertyPath;
+            Undo.IncrementCurrentGroup();
+            drawer.GetMethod("Обернуть", Flags).Invoke(null, new object[] {
+                new UnityEngine.Object[] { probe }, comparisonPath, ВидУсловияСобытия.И, true });
+            data.Update();
+            var wrapped = data.FindProperty(comparisonPath);
+            Check(wrapped.FindPropertyRelative("вид").enumValueIndex == (int)ВидУсловияСобытия.И
+                && wrapped.FindPropertyRelative("условия").arraySize == 2, "AND did not wrap the condition.");
+            Check(wrapped.FindPropertyRelative("условия").GetArrayElementAtIndex(0)
+                .FindPropertyRelative("левый").FindPropertyRelative("число").doubleValue == 1,
+                "Wrapping lost the original operand.");
+            Undo.PerformUndo();
+            data.Update();
             Check(text.Contains("\n") && !text.Contains("нет действий"), "Summary should separate branches: " + text);
             var secondItem = data.FindProperty("события").FindPropertyRelative("события").GetArrayElementAtIndex(1);
             secondItem.FindPropertyRelative("логика").managedReferenceValue = new ЛогикаСобытия { ветвление = true };
