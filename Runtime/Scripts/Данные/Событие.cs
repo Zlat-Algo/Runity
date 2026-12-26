@@ -299,33 +299,48 @@ public partial struct Событие
 
     // Тот же каталог компонентов и подписей, что у событий. Для чтения доступны
     // свойства без сеттера и поля, открытые пользователю.
-    internal static IEnumerable<Вариант> ВариантыЧтения(GameObject объект)
+    static readonly Dictionary<Type, MemberInfo[]> читаемыеЧлены = new();
+
+    // Общий каталог метаданных для конкретных объектов и будущих участников.
+    // Значения свойств при построении каталога не читаются.
+    internal static IEnumerable<MemberInfo> ЧитаемыеЧлены(Type тип)
     {
-        foreach (var (компонент, раздел) in КомпонентыСНазваниями(объект))
+        if (тип == null || !typeof(Component).IsAssignableFrom(тип)) yield break;
+        if (!читаемыеЧлены.TryGetValue(тип, out var результат))
         {
-            Type тип = компонент.GetType();
+            var список = new List<MemberInfo>();
             for (Type текущий = тип; текущий != null && текущий != typeof(RunityComponent)
                 && текущий != typeof(Компонент) && текущий != typeof(MonoBehaviour)
                 && текущий != typeof(Behaviour) && текущий != typeof(Component)
                 && текущий != typeof(UnityEngine.Object); текущий = текущий.BaseType)
             {
                 const BindingFlags флаги = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-                foreach (PropertyInfo свойство in текущий.GetProperties(флаги))
+                var свойства = текущий.GetProperties(флаги);
+                foreach (PropertyInfo свойство in свойства)
                     if (свойство.GetGetMethod(false) != null && свойство.GetIndexParameters().Length == 0
                         && !свойство.IsDefined(typeof(ObsoleteAttribute), true) && МожноЧитать(свойство.PropertyType))
-                        yield return new Вариант { название = раздел + "/" + свойство.Name, цель = компонент,
-                            член = свойство, владелец = компонент, типЦели = тип };
+                        список.Add(свойство);
                 foreach (FieldInfo поле in текущий.GetFields(флаги))
                     if (!поле.IsStatic && !поле.IsDefined(typeof(HideInInspector), true)
                         && (поле.IsPublic || !СистемнаяСборка(текущий.Assembly)
                         && поле.IsDefined(typeof(SerializeField), true))
-                        && (поле.IsPublic || !текущий.GetProperties(флаги).Any(п => п.GetGetMethod(false) != null
+                        && (поле.IsPublic || !свойства.Any(п => п.GetGetMethod(false) != null
                             && string.Equals(п.Name, поле.Name.TrimStart('_'), StringComparison.OrdinalIgnoreCase)))
                         && !поле.IsDefined(typeof(ObsoleteAttribute), true) && МожноЧитать(поле.FieldType))
-                        yield return new Вариант { название = раздел + "/" + поле.Name.TrimStart('_'), цель = компонент,
-                            член = поле, владелец = компонент, типЦели = тип };
+                        список.Add(поле);
             }
+            результат = список.ToArray();
+            if (читаемыеЧлены.Count < 512) читаемыеЧлены[тип] = результат;
         }
+        foreach (MemberInfo член in результат) yield return член;
+    }
+
+    internal static IEnumerable<Вариант> ВариантыЧтения(GameObject объект)
+    {
+        foreach (var (компонент, раздел) in КомпонентыСНазваниями(объект))
+            foreach (MemberInfo член in ЧитаемыеЧлены(компонент.GetType()))
+                yield return new Вариант { название = раздел + "/" + член.Name.TrimStart('_'),
+                    цель = компонент, член = член, владелец = компонент, типЦели = компонент.GetType() };
     }
 
     // Для произвольных пользовательских значений вывод использует ToString().
@@ -848,7 +863,12 @@ internal class СобытиеDrawer : PropertyDrawer
         string.IsNullOrEmpty(поле.FindPropertyRelative("компонент").stringValue)
         && string.IsNullOrEmpty(поле.FindPropertyRelative("сигнатура").stringValue));
 
-    static float ВысотаСводки(SerializedProperty поле, string текст) => EditorGUIUtility.singleLineHeight;
+    static float ВысотаСводки(SerializedProperty поле, string текст)
+    {
+        float ширина = Mathf.Max(40, ПодписиЛогикиСобытия.ДоступнаяШирина(поле) - 18);
+        return Mathf.Max(EditorGUIUtility.singleLineHeight,
+            EditorStyles.wordWrappedLabel.CalcHeight(new GUIContent(текст), ширина));
+    }
 
     static string Заголовок(string сводка)
     {
@@ -1345,7 +1365,10 @@ internal class СобытиеDrawer : PropertyDrawer
         Rect кнопка = new(rect.xMax - 23, rect.y, 23, EditorGUIUtility.singleLineHeight);
         rect.width -= 25;
         if (режим == 1)
+        {
+            using var контекст = new ИсточникЗначенияDrawer.КонтекстТипа(тип, true);
             EditorGUI.PropertyField(rect, привязка.FindPropertyRelative("источник"), new GUIContent(подпись), true);
+        }
         else if (режим == 2)
             EditorGUI.LabelField(rect, подпись, "Объект события");
         else
@@ -1449,7 +1472,7 @@ internal class СобытиеDrawer : PropertyDrawer
             {
                 string текст = сводка.Substring(перенос + 1);
                 строка = new Rect(position.x + 18, position.y + высотаЗаголовка + 2, position.width - 18, ВысотаСводки(property, текст));
-                EditorGUI.LabelField(строка, new GUIContent(текст, текст), EditorStyles.label);
+                EditorGUI.LabelField(строка, new GUIContent(текст, текст), EditorStyles.wordWrappedLabel);
             }
         }
         EditorGUI.EndProperty();

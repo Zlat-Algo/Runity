@@ -134,13 +134,9 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
             var операнд = p.FindPropertyRelative(имя);
             var источник = операнд.FindPropertyRelative("источник");
             var подпись = new GUIContent("Источник");
-            Type прежнийТип = ИсточникЗначенияDrawer.ОжидаемыйТип;
-            try
-            {
-                if (имя == "правый") ИсточникЗначенияDrawer.ОжидаемыйТип = НормальныйТип(ТипОперанда(p.FindPropertyRelative("левый")));
+            using (new ИсточникЗначенияDrawer.КонтекстТипа(
+                имя == "правый" ? НормальныйТип(ТипОперанда(p.FindPropertyRelative("левый"))) : null, false))
                 EditorGUI.PropertyField(new Rect(position.x, y, position.width, reserved - 2), источник, подпись, true);
-            }
-            finally { ИсточникЗначенияDrawer.ОжидаемыйТип = прежнийТип; }
             y += reserved;
         }
         if (план.Ошибка != null)
@@ -795,7 +791,9 @@ internal sealed class УсловиеСобытияDrawer : PropertyDrawer
             case ВидОперандаУсловия.Источник:
                 SerializedProperty источник = операнд.FindPropertyRelative("источник");
                 float h = EditorGUI.GetPropertyHeight(источник, new GUIContent("Источник"), true);
-                EditorGUI.PropertyField(строка(h), источник, new GUIContent("Источник"), true);
+                using (new ИсточникЗначенияDrawer.КонтекстТипа(
+                    сторона == "С чем сравниваем" ? НормальныйТип(другойТип) : null, false))
+                    EditorGUI.PropertyField(строка(h), источник, new GUIContent("Источник"), true);
                 break;
             case ВидОперандаУсловия.Число: Поле("число"); break;
             case ВидОперандаУсловия.Текст: Поле("текст"); break;
