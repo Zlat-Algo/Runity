@@ -104,6 +104,8 @@ public static class Stage073EventGeometryStress
     public sealed class StressWindow : EditorWindow
     {
         int widthIndex, samples, errors, depth = 3;
+        float lastDrawWidth;
+        int lastDrawWidthIndex = -1, lastDrawDepth = -1;
         bool expanded = true, fullInspectors = true;
         Vector2 scroll;
         FieldInfo sampleField, neighborField, deferredField;
@@ -212,7 +214,7 @@ public static class Stage073EventGeometryStress
             {
                 // Width is constrained at the actual GUI group, so GUILayout and
                 // PropertyDrawer receive the same available space.
-                EditorGUILayout.BeginVertical(GUILayout.Width(Widths[widthIndex]));
+                Rect drawArea = EditorGUILayout.BeginVertical(GUILayout.Width(Widths[widthIndex]));
                 if (fullInspectors)
                 {
                     EnsureEditors(go);
@@ -240,6 +242,12 @@ public static class Stage073EventGeometryStress
                     data.ApplyModifiedProperties();
                 }
                 EditorGUILayout.EndVertical();
+                if (Event.current.type == EventType.Repaint)
+                {
+                    lastDrawWidth = drawArea.width;
+                    lastDrawWidthIndex = widthIndex;
+                    lastDrawDepth = depth;
+                }
             }
             finally { Detach(); }
             EditorGUILayout.EndScrollView();

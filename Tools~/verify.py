@@ -217,7 +217,7 @@ def main():
                 editor.mkdir(parents=True, exist_ok=True)
                 fixtures.mkdir(parents=True, exist_ok=True)
                 for names, dest in [(EDIT + ["Stage044PlayMode", "Stage050EditMode", "Stage053PlayModeChanges", "Stage053PlayModeLifecycle", "Stage053SafetyChecks", "AuditAnimatorRegressions", "AuditEventsRegression",
-                                              "Stage055DataAnimation", "Stage056ImageAudit", "Stage056ImageReload", "Stage057StateLifecycle", "Stage058EventSearch", "Stage060LogicPresentation", "Stage061EventDiagnostics", "Stage062PlayModeReview", "Stage063MovementDisplay", "Stage064MaterialReview", "Stage065CameraMovement", "Stage066ImageLifecycle", "Stage066TexturePresentation", "ImageCrashProbe"]
+                                              "Stage055DataAnimation", "Stage056ImageAudit", "Stage056ImageReload", "Stage057StateLifecycle", "Stage058EventSearch", "Stage060LogicPresentation", "Stage061EventDiagnostics", "Stage062PlayModeReview", "Stage063MovementDisplay", "Stage064MaterialReview", "Stage065CameraMovement", "Stage066ImageLifecycle", "Stage066TexturePresentation", "Stage075EventTypes", "ImageCrashProbe"]
                                      + (["Stage045WindowChecks", "Stage045DockChecks"] if args.interactive_animator else []), editor),
                                     (FIXTURES + ["Stage053Fixture", "Stage053ManagedFixture", "Stage057StateFixture", "Stage058EventFixture", "Stage060Probe", "Stage065CameraPlayProbe"] + (["Stage052Player"] if args.il2cpp else []), fixtures)]:
                     for name in names:
@@ -252,6 +252,7 @@ def main():
                 command("logic-presentation", base + ["-executeMethod", "Stage060LogicPresentation.Run", "-quit",
                         "-logFile", presentation_log], args.timeout, presentation_log, "RUNITY_STAGE060_PRESENTATION_PASS")
                 for name, method, marker_text in [
+                    ("event-types", "Stage075EventTypes.Run", "RUNITY_075_EVENT_TYPES_PASS"),
                     ("event-diagnostics", "Stage061EventDiagnostics.Run", "RUNITY_STAGE061_EVENT_DIAGNOSTICS_PASS"),
                     ("play-mode-review", "Stage062PlayModeReview.Run", "RUNITY_STAGE062_PLAYMODE_REVIEW_PASS"),
                     ("movement-display", "Stage063MovementDisplay.Run", "STAGE063 MOVEMENT DISPLAY PASS"),

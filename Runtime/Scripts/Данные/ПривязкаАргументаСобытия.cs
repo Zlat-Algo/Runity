@@ -92,6 +92,9 @@ public partial struct Событие
         назначение = ОбычныйТипАргумента(назначение);
         if (источник == null || назначение == null) return false;
         if (назначение.IsAssignableFrom(источник)) return true;
+        // Объявленный базовый ссылочный тип может содержать нужный экземпляр.
+        // Фактическое значение проверяется при вызове события.
+        if (!источник.IsValueType && !назначение.IsValueType && источник.IsAssignableFrom(назначение)) return true;
         if (источник == typeof(GameObject) && typeof(Component).IsAssignableFrom(назначение)) return true;
         bool Числовой(Type т) => т == typeof(byte) || т == typeof(sbyte) || т == typeof(short) || т == typeof(ushort)
             || т == typeof(int) || т == typeof(uint) || т == typeof(long) || т == typeof(ulong)

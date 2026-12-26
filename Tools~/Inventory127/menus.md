@@ -1,0 +1,744 @@
+# Меню Runity
+
+Иерархии объявлений исходников. Проверочные методы MenuItem также перечислены. Фактическая доступность зависит от контекста Unity и условной компиляции.
+
+## AddComponentMenu
+
+- (пустой путь)
+  - `[AddComponentMenu("")]` — Runtime/Scripts/Компоненты/ComponentKiller.cs:5
+  - `[AddComponentMenu("")]` — Runtime/Scripts/Компоненты/ВыводЗначения.cs:17
+  - `[AddComponentMenu("")]` — Runtime/Scripts/Компоненты/Сохраняемый.cs:456
+  - `[AddComponentMenu("")]` — Runtime/Scripts/Компоненты/Трасса.cs:139
+  - `[AddComponentMenu("")]` — Runtime/Scripts/Мамыпапы/Коллайдер2D.cs:8
+  - `[AddComponentMenu("")]` — Runtime/Scripts/Мамыпапы/Коллайдер3D.cs:11
+  - `[AddComponentMenu("")]` — Runtime/Scripts/Сеть/ВладельческаяСинхронизация.cs:7
+  - `[AddComponentMenu("")]` — Runtime/Scripts/Сеть/СетевойМост.cs:8
+  - `[AddComponentMenu("")]` — Runtime/Scripts/Статика/Сохранения.cs:196
+- Runity
+  - Анимация
+    - Аниматор
+      - `[AddComponentMenu("  Runity/Анимация/Аниматор", 0)]` — Runtime/Scripts/Компоненты/Аниматор.cs:11
+    - Аниматор Игрока
+      - `[AddComponentMenu("  Runity/Анимация/Аниматор Игрока", 0)]` — Runtime/Scripts/Компоненты/АниматорИгрока.cs:54
+    - Проигрыватель Кадров
+      - `[AddComponentMenu("  Runity/Анимация/Проигрыватель Кадров", 0)]` — Runtime/Scripts/Компоненты/ПроигрывательКадров.cs:12
+  - Бой
+    - Аптечка
+      - `[AddComponentMenu("  Runity/Бой/Аптечка", 0)]` — Runtime/Scripts/Компоненты/Аптечка.cs:12
+    - Атакер
+      - `[AddComponentMenu("  Runity/Бой/Атакер", 0)]` — Runtime/Scripts/Компоненты/Атакер.cs:25
+    - Здоровье
+      - `[AddComponentMenu("  Runity/Бой/Здоровье", 0)]` — Runtime/Scripts/Компоненты/Здоровье.cs:14
+    - Зона Здоровья
+      - `[AddComponentMenu("  Runity/Бой/Зона Здоровья", 0)]` — Runtime/Scripts/Компоненты/ЗонаЗдоровья.cs:13
+    - Луч
+      - `[AddComponentMenu("  Runity/Бой/Луч", 0)]` — Runtime/Scripts/Компоненты/Луч.cs:21
+    - Снаряд
+      - `[AddComponentMenu("  Runity/Бой/Снаряд", 0)]` — Runtime/Scripts/Компоненты/Снаряд.cs:15
+    - Чекпоинт
+      - `[AddComponentMenu("  Runity/Бой/Чекпоинт", 0)]` — Runtime/Scripts/Компоненты/Чекпоинт.cs:12
+  - Ввод
+    - Курсор
+      - `[AddComponentMenu("  Runity/Ввод/Курсор", 0)]` — Runtime/Scripts/Компоненты/Курсор.cs:10
+    - Реакция На Клавишу
+      - `[AddComponentMenu("  Runity/Ввод/Реакция На Клавишу", 0)]` — Runtime/Scripts/Компоненты/РеакцияНаКлавишу.cs:10
+    - Реакция На Мышь
+      - `[AddComponentMenu("  Runity/Ввод/Реакция На Мышь", 0)]` — Runtime/Scripts/Компоненты/РеакцияНаМышь.cs:10
+    - Управление
+      - `[AddComponentMenu("  Runity/Ввод/Управление", 0)]` — Runtime/Scripts/Компоненты/Управление.cs:16
+    - Читер
+      - `[AddComponentMenu("  Runity/Ввод/Читер", 0)]` — Runtime/Scripts/Компоненты/Читер.cs:38
+  - Графика
+    - Видео
+      - `[AddComponentMenu("  Runity/Графика/Видео", 0)]` — Runtime/Scripts/Компоненты/Видео.cs:19
+    - Моделлер
+      - `[AddComponentMenu("  Runity/Графика/Моделлер", 0)]` — Runtime/Scripts/Компоненты/Моделлер.cs:16
+    - Оптимизация
+      - Скрытие Вдали
+        - `[AddComponentMenu("  Runity/Графика/Оптимизация/Скрытие Вдали", 0)]` — Runtime/Scripts/Компоненты/СкрытиеВдали.cs:11
+      - Скрытие За Препятствиями
+        - `[AddComponentMenu("  Runity/Графика/Оптимизация/Скрытие За Препятствиями", 0)]` — Runtime/Scripts/Компоненты/СкрытиеЗаПрепятствиями.cs:13
+    - Свет
+      - `[AddComponentMenu("  Runity/Графика/Свет", 0)]` — Runtime/Scripts/Компоненты/Свет.cs:28
+    - Свет 2D
+      - `[AddComponentMenu("  Runity/Графика/Свет 2D", 0)]` — Runtime/Scripts/Компоненты/Свет2D.cs:29
+    - Смена Материала
+      - `[AddComponentMenu("  Runity/Графика/Смена Материала", 0)]` — Runtime/Scripts/Компоненты/СменаМатериала.cs:37
+    - Спрайтер
+      - `[AddComponentMenu("  Runity/Графика/Спрайтер", 0)]` — Runtime/Scripts/Компоненты/Спрайтер.cs:14
+    - Тайлер
+      - `[AddComponentMenu("  Runity/Графика/Тайлер", 0)]` — Runtime/Scripts/Компоненты/Тайлер.cs:12
+  - Движение
+    - Банни Хоп
+      - `[AddComponentMenu("  Runity/Движение/Банни Хоп", 0)]` — Runtime/Scripts/Компоненты/БанниХоп.cs:10
+    - Бег
+      - `[AddComponentMenu("  Runity/Движение/Бег", 0)]` — Runtime/Scripts/Компоненты/Бег.cs:11
+    - Брождение
+      - `[AddComponentMenu("  Runity/Движение/Брождение", 0)]` — Runtime/Scripts/Компоненты/Брождение.cs:9
+    - Вращение
+      - `[AddComponentMenu("  Runity/Движение/Вращение", 0)]` — Runtime/Scripts/Компоненты/Вращение.cs:15
+    - Камера Вокруг Игрока
+      - `[AddComponentMenu("  Runity/Движение/Камера Вокруг Игрока", 0)]` — Runtime/Scripts/Компоненты/КамераВокругИгрока.cs:12
+    - Лестница
+      - `[AddComponentMenu("  Runity/Движение/Лестница", 0)]` — Runtime/Scripts/Компоненты/Лестница.cs:12
+    - Масштабирование
+      - `[AddComponentMenu("  Runity/Движение/Масштабирование", 0)]` — Runtime/Scripts/Компоненты/Масштабирование.cs:10
+    - Наведение
+      - `[AddComponentMenu("  Runity/Движение/Наведение", 0)]` — Runtime/Scripts/Компоненты/Наведение.cs:15
+    - Навигация
+      - Выбор Ближайшей Цели
+        - `[AddComponentMenu("  Runity/Движение/Навигация/Выбор Ближайшей Цели", 0)]` — Runtime/Scripts/Компоненты/ВыборБлижайшейЦели.cs:12
+      - Навигационная Карта
+        - `[AddComponentMenu("  Runity/Движение/Навигация/Навигационная Карта", 0)]` — Runtime/Scripts/Компоненты/НавигационнаяКарта.cs:14
+      - Навигационное Брождение
+        - `[AddComponentMenu("  Runity/Движение/Навигация/Навигационное Брождение", 0)]` — Runtime/Scripts/Компоненты/НавигационноеБрождение.cs:11
+      - Навигационное Патрулирование
+        - `[AddComponentMenu("  Runity/Движение/Навигация/Навигационное Патрулирование", 0)]` — Runtime/Scripts/Компоненты/НавигационноеПатрулирование.cs:11
+      - Навигационный Агент
+        - `[AddComponentMenu("  Runity/Движение/Навигация/Навигационный Агент", 0)]` — Runtime/Scripts/Компоненты/НавигационныйАгент.cs:12
+      - Препятствие Навигации
+        - `[AddComponentMenu("  Runity/Движение/Навигация/Препятствие Навигации", 0)]` — Runtime/Scripts/Компоненты/ПрепятствиеНавигации.cs:17
+    - Обзор Мышкой
+      - `[AddComponentMenu("  Runity/Движение/Обзор Мышкой", 0)]` — Runtime/Scripts/Компоненты/ОбзорМышкой.cs:10
+    - Патрулирование
+      - `[AddComponentMenu("  Runity/Движение/Патрулирование", 0)]` — Runtime/Scripts/Компоненты/Патрулирование.cs:15
+    - Передвижение 2D
+      - `[AddComponentMenu("  Runity/Движение/Передвижение 2D", 0)]` — Runtime/Scripts/Компоненты/Передвижение2D.cs:11
+    - Передвижение 3D
+      - `[AddComponentMenu("  Runity/Движение/Передвижение 3D", 0)]` — Runtime/Scripts/Компоненты/Передвижение3D.cs:17
+    - Перемещение
+      - `[AddComponentMenu("  Runity/Движение/Перемещение", 0)]` — Runtime/Scripts/Компоненты/Перемещение.cs:10
+    - Перетаскивание
+      - `[AddComponentMenu("  Runity/Движение/Перетаскивание", 0)]` — Runtime/Scripts/Компоненты/Перетаскивание.cs:11
+    - Персонаж
+      - `[AddComponentMenu("  Runity/Движение/Персонаж", 0)]` — Runtime/Scripts/Компоненты/Персонаж.cs:11
+    - Плавное Движение
+      - `[AddComponentMenu("  Runity/Движение/Плавное Движение", 0)]` — Runtime/Scripts/Компоненты/ПлавноеДвижение.cs:11
+    - Покачивание
+      - `[AddComponentMenu("  Runity/Движение/Покачивание", 0)]` — Runtime/Scripts/Компоненты/Покачивание.cs:9
+    - Преследователь
+      - `[AddComponentMenu("  Runity/Движение/Преследователь", 0)]` — Runtime/Scripts/Компоненты/Преследователь.cs:11
+    - Прыжок
+      - `[AddComponentMenu("  Runity/Движение/Прыжок", 0)]` — Runtime/Scripts/Компоненты/Прыжок.cs:12
+    - Следование
+      - `[AddComponentMenu("  Runity/Движение/Следование", 0)]` — Runtime/Scripts/Компоненты/Следование.cs:10
+    - Тело от первого лица
+      - `[AddComponentMenu("  Runity/Движение/Тело от первого лица", 0)]` — Runtime/Scripts/Компоненты/ТелоОтПервогоЛица.cs:12
+    - Транспорт
+      - Лодка
+        - `[AddComponentMenu("  Runity/Движение/Транспорт/Лодка", 0)]` — Runtime/Scripts/Компоненты/Лодка.cs:10
+      - Машина
+        - `[AddComponentMenu("  Runity/Движение/Транспорт/Машина", 0)]` — Runtime/Scripts/Компоненты/Машина.cs:12
+  - Задания
+    - Журнал Заданий
+      - `[AddComponentMenu("  Runity/Задания/Журнал Заданий", 0)]` — Runtime/Scripts/Компоненты/ЖурналЗаданий.cs:15
+    - Отметка Задания
+      - `[AddComponentMenu("  Runity/Задания/Отметка Задания", 0)]` — Runtime/Scripts/Компоненты/ОтметкаЗадания.cs:9
+  - Звук
+    - Источник звука
+      - `[AddComponentMenu("  Runity/Звук/Источник звука", 0)]` — Runtime/Scripts/Компоненты/ИсточникЗвука.cs:11
+    - Слушатель звука
+      - `[AddComponentMenu("  Runity/Звук/Слушатель звука", 0)]` — Runtime/Scripts/Компоненты/СлушательЗвука.cs:11
+  - Инвентарь
+    - Блок Инвентаря
+      - `[AddComponentMenu("  Runity/Инвентарь/Блок Инвентаря", 0)]` — Runtime/Scripts/Компоненты/БлокИнвентаря.cs:11
+    - Инвентарь
+      - `[AddComponentMenu("  Runity/Инвентарь/Инвентарь", 0)]` — Runtime/Scripts/Компоненты/Инвентарь.cs:58
+    - Подбираемое
+      - `[AddComponentMenu("  Runity/Инвентарь/Подбираемое", 0)]` — Runtime/Scripts/Компоненты/Подбираемое.cs:10
+    - Проверка предмета
+      - `[AddComponentMenu("  Runity/Инвентарь/Проверка предмета", 0)]` — Runtime/Scripts/Компоненты/ПроверкаПредмета.cs:9
+    - Ячейка Инвентаря
+      - `[AddComponentMenu("  Runity/Инвентарь/Ячейка Инвентаря", 0)]` — Runtime/Scripts/Компоненты/ЯчейкаИнвентаря.cs:17
+  - Интерфейс
+    - Группа Интерфейса
+      - `[AddComponentMenu("  Runity/Интерфейс/Группа Интерфейса", 0)]` — Runtime/Scripts/Компоненты/ГруппаИнтерфейса.cs:12
+    - Группа Элементов
+      - `[AddComponentMenu("  Runity/Интерфейс/Группа Элементов", 0)]` — Runtime/Scripts/Компоненты/ГруппаЭлементов.cs:16
+    - Игровое Меню
+      - `[AddComponentMenu("  Runity/Интерфейс/Игровое Меню", 0)]` — Runtime/Scripts/Компоненты/ИгровоеМеню.cs:12
+    - Интерфейс
+      - `[AddComponentMenu("  Runity/Интерфейс/Интерфейс", 0)]` — Runtime/Scripts/Компоненты/Интерфейс.cs:25
+    - Прокрутка
+      - `[AddComponentMenu("  Runity/Интерфейс/Прокрутка", 0)]` — Runtime/Scripts/Компоненты/Прокрутка.cs:12
+    - Расположение
+      - `[AddComponentMenu("  Runity/Интерфейс/Расположение", 0)]` — Runtime/Scripts/Компоненты/Расположение.cs:21
+    - Экран Загрузки
+      - `[AddComponentMenu("  Runity/Интерфейс/Экран Загрузки", 0)]` — Runtime/Scripts/Компоненты/ЭкранЗагрузки.cs:17
+    - Элементы
+      - Ввод Текста
+        - `[AddComponentMenu("  Runity/Интерфейс/Элементы/Ввод Текста", 0)]` — Runtime/Scripts/Компоненты/ВводТекста.cs:12
+      - Видео С Камеры
+        - `[AddComponentMenu("  Runity/Интерфейс/Элементы/Видео С Камеры", 0)]` — Runtime/Scripts/Компоненты/ВидеоСКамеры.cs:13
+      - Выпадающий Список
+        - `[AddComponentMenu("  Runity/Интерфейс/Элементы/Выпадающий Список", 0)]` — Runtime/Scripts/Компоненты/ВыпадающийСписок.cs:14
+      - Галочка
+        - `[AddComponentMenu("  Runity/Интерфейс/Элементы/Галочка", 0)]` — Runtime/Scripts/Компоненты/Галочка.cs:12
+      - Картинка
+        - `[AddComponentMenu("  Runity/Интерфейс/Элементы/Картинка", 0)]` — Runtime/Scripts/Компоненты/Картинка.cs:39
+      - Кнопка Интерфейса
+        - `[AddComponentMenu("  Runity/Интерфейс/Элементы/Кнопка Интерфейса", 0)]` — Runtime/Scripts/Компоненты/КнопкаИнтерфейса.cs:12
+      - Окно Диалога
+        - `[AddComponentMenu("  Runity/Интерфейс/Элементы/Окно Диалога", 0)]` — Runtime/Scripts/Компоненты/ОкноДиалога.cs:27
+      - Слайдер
+        - `[AddComponentMenu("  Runity/Интерфейс/Элементы/Слайдер", 0)]` — Runtime/Scripts/Компоненты/Слайдер.cs:12
+      - Текст
+        - `[AddComponentMenu("  Runity/Интерфейс/Элементы/Текст", 0)]` — Runtime/Scripts/Компоненты/Текст.cs:17
+  - Камера
+    - `[AddComponentMenu("  Runity/Камера", 0)]` — Runtime/Scripts/Компоненты/Камера.cs:20
+  - Механики
+    - Взаимодействие
+      - `[AddComponentMenu("  Runity/Механики/Взаимодействие", 0)]` — Runtime/Scripts/Компоненты/Взаимодействие.cs:12
+    - Касание
+      - `[AddComponentMenu("  Runity/Механики/Касание", 0)]` — Runtime/Scripts/Компоненты/Касание.cs:11
+    - Поле Зрения
+      - `[AddComponentMenu("  Runity/Механики/Поле Зрения", 0)]` — Runtime/Scripts/Компоненты/ПолеЗрения.cs:11
+    - Порог Координаты
+      - `[AddComponentMenu("  Runity/Механики/Порог Координаты", 0)]` — Runtime/Scripts/Компоненты/ПорогКоординаты.cs:21
+    - Префабы сохранений
+      - `[AddComponentMenu("  Runity/Механики/Префабы сохранений", 0)]` — Runtime/Scripts/Компоненты/ПрефабыСохранений.cs:10
+    - Секундомер
+      - `[AddComponentMenu("  Runity/Механики/Секундомер", 0)]` — Runtime/Scripts/Компоненты/Секундомер.cs:12
+    - Слот
+      - `[AddComponentMenu("  Runity/Механики/Слот", 0)]` — Runtime/Scripts/Компоненты/Слот.cs:13
+    - Сохраняемый
+      - `[AddComponentMenu("  Runity/Механики/Сохраняемый", 0)]` — Runtime/Scripts/Компоненты/Сохраняемый.cs:14
+    - Счётчик
+      - `[AddComponentMenu("  Runity/Механики/Счётчик", 0)]` — Runtime/Scripts/Компоненты/Счётчик.cs:11
+    - Таблица Рекордов
+      - `[AddComponentMenu("  Runity/Механики/Таблица Рекордов", 0)]` — Runtime/Scripts/Компоненты/ТаблицаРекордов.cs:36
+    - Трасса
+      - `[AddComponentMenu("  Runity/Механики/Трасса", 0)]` — Runtime/Scripts/Компоненты/Трасса.cs:12
+  - Окружение
+    - Ветер
+      - `[AddComponentMenu("  Runity/Окружение/Ветер")]` — Runtime/Scripts/Компоненты/Ветер.cs:20
+    - Вода 2D
+      - `[AddComponentMenu("  Runity/Окружение/Вода 2D", 0)]` — Runtime/Scripts/Компоненты/Вода2D.cs:10
+    - Вода 3D
+      - `[AddComponentMenu("  Runity/Окружение/Вода 3D", 0)]` — Runtime/Scripts/Компоненты/Вода.cs:17
+    - Небо
+      - `[AddComponentMenu("  Runity/Окружение/Небо", 0)]` — Runtime/Scripts/Компоненты/Небо.cs:13
+    - Ткань
+      - `[AddComponentMenu("  Runity/Окружение/Ткань")]` — Runtime/Scripts/Компоненты/Ткань.cs:31
+    - Туман
+      - `[AddComponentMenu("  Runity/Окружение/Туман", 0)]` — Runtime/Scripts/Компоненты/Туман.cs:11
+  - Персонажи
+    - Крепление к гуманоиду
+      - `[AddComponentMenu("  Runity/Персонажи/Крепление к гуманоиду")]` — Runtime/Scripts/Компоненты/КреплениеКГуманоиду.cs:8
+  - Работа с объектами
+    - Выбор
+      - `[AddComponentMenu("  Runity/Работа с объектами/Выбор", 0)]` — Runtime/Scripts/Компоненты/Выбор.cs:17
+    - Машина состояний
+      - `[AddComponentMenu("  Runity/Работа с объектами/Машина состояний")]` — Runtime/Scripts/Компоненты/МашинаСостояний.cs:67
+    - Создание и удаление
+      - Разрушитель
+        - `[AddComponentMenu("  Runity/Работа с объектами/Создание и удаление/Разрушитель", 0)]` — Runtime/Scripts/Компоненты/Разрушитель.cs:9
+      - Спавнер
+        - `[AddComponentMenu("  Runity/Работа с объектами/Создание и удаление/Спавнер", 0)]` — Runtime/Scripts/Компоненты/Спавнер.cs:10
+    - Таймер
+      - `[AddComponentMenu("  Runity/Работа с объектами/Таймер", 0)]` — Runtime/Scripts/Компоненты/Таймер.cs:22
+  - Сеть
+    - Сетевой Объект
+      - `[AddComponentMenu("  Runity/Сеть/Сетевой Объект", 0)]` — Runtime/Scripts/Сеть/СетевойОбъект.cs:14
+    - Сетевой Чат
+      - `[AddComponentMenu("  Runity/Сеть/Сетевой Чат", 0)]` — Runtime/Scripts/Сеть/СетевойЧат.cs:35
+    - Сеть
+      - `[AddComponentMenu("  Runity/Сеть/Сеть", 0)]` — Runtime/Scripts/Сеть/Сеть.cs:16
+  - Собеседник
+    - `[AddComponentMenu("  Runity/Собеседник", 0)]` — Runtime/Scripts/Компоненты/Собеседник.cs:10
+  - Сцены
+    - `[AddComponentMenu("  Runity/Сцены", 0)]` — Runtime/Scripts/Компоненты/Сцены.cs:12
+  - Физика
+    - Зоны
+      - Зона силы
+        - `[AddComponentMenu("  Runity/Физика/Зоны/Зона силы", 0)]` — Runtime/Scripts/Компоненты/ЗонаСилы.cs:10
+      - Конвейер
+        - `[AddComponentMenu("  Runity/Физика/Зоны/Конвейер", 0)]` — Runtime/Scripts/Компоненты/Конвейер.cs:10
+      - Односторонняя платформа
+        - `[AddComponentMenu("  Runity/Физика/Зоны/Односторонняя платформа", 0)]` — Runtime/Scripts/Компоненты/ОдносторонняяПлатформа.cs:11
+      - Притяжение 2D
+        - `[AddComponentMenu("  Runity/Физика/Зоны/Притяжение 2D", 0)]` — Runtime/Scripts/Компоненты/Притяжение2D.cs:10
+    - Коллайдеры
+      - Коллайдер капсула 2D
+        - `[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер капсула 2D", 0)]` — Runtime/Scripts/Компоненты/КоллайдерКапсула2D.cs:10
+      - Коллайдер капсула 3D
+        - `[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер капсула 3D", 0)]` — Runtime/Scripts/Компоненты/КоллайдерКапсула.cs:10
+      - Коллайдер круг 2D
+        - `[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер круг 2D", 0)]` — Runtime/Scripts/Компоненты/КоллайдерКруг2D.cs:10
+      - Коллайдер куб 3D
+        - `[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер куб 3D", 0)]` — Runtime/Scripts/Компоненты/КоллайдерКуб.cs:10
+      - Коллайдер линия 2D
+        - `[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер линия 2D", 0)]` — Runtime/Scripts/Компоненты/КоллайдерЛиния2D.cs:10
+      - Коллайдер модели 3D
+        - `[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер модели 3D", 0)]` — Runtime/Scripts/Компоненты/КоллайдерМодели.cs:11
+      - Коллайдер полигональный 2D
+        - `[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер полигональный 2D", 0)]` — Runtime/Scripts/Компоненты/КоллайдерПолигональный2D.cs:10
+      - Коллайдер прямоугольник 2D
+        - `[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер прямоугольник 2D", 0)]` — Runtime/Scripts/Компоненты/КоллайдерПрямоугольник2D.cs:10
+      - Коллайдер сфера 3D
+        - `[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер сфера 3D", 0)]` — Runtime/Scripts/Компоненты/КоллайдерСфера.cs:10
+    - Объём плавучести
+      - `[AddComponentMenu("  Runity/Физика/Объём плавучести", 0)]` — Runtime/Scripts/Компоненты/ОбъёмПлавучести.cs:9
+    - Соединения
+      - Верёвка 2D
+        - `[AddComponentMenu("  Runity/Физика/Соединения/Верёвка 2D", 0)]` — Runtime/Scripts/Компоненты/Верёвка2D.cs:11
+      - Жёсткое соединение 3D
+        - `[AddComponentMenu("  Runity/Физика/Соединения/Жёсткое соединение 3D", 0)]` — Runtime/Scripts/Компоненты/ЖёсткоеСоединение.cs:11
+      - Пружина 2D
+        - `[AddComponentMenu("  Runity/Физика/Соединения/Пружина 2D", 0)]` — Runtime/Scripts/Компоненты/Пружина2D.cs:11
+      - Пружина 3D
+        - `[AddComponentMenu("  Runity/Физика/Соединения/Пружина 3D", 0)]` — Runtime/Scripts/Компоненты/Пружина.cs:11
+      - Шарнир 2D
+        - `[AddComponentMenu("  Runity/Физика/Соединения/Шарнир 2D", 0)]` — Runtime/Scripts/Компоненты/Шарнир2D.cs:11
+      - Шарнир 3D
+        - `[AddComponentMenu("  Runity/Физика/Соединения/Шарнир 3D", 0)]` — Runtime/Scripts/Компоненты/Шарнир.cs:11
+    - Физическое тело 2D
+      - `[AddComponentMenu("  Runity/Физика/Физическое тело 2D", 0)]` — Runtime/Scripts/Компоненты/ФизическоеТело2D.cs:15
+    - Физическое тело 3D
+      - `[AddComponentMenu("  Runity/Физика/Физическое тело 3D", 0)]` — Runtime/Scripts/Компоненты/ФизическоеТело.cs:12
+  - Эффекты
+    - Линия
+      - `[AddComponentMenu("  Runity/Эффекты/Линия", 0)]` — Runtime/Scripts/Компоненты/Линия.cs:12
+    - Мигание
+      - `[AddComponentMenu("  Runity/Эффекты/Мигание", 0)]` — Runtime/Scripts/Компоненты/Мигание.cs:11
+    - След
+      - `[AddComponentMenu("  Runity/Эффекты/След", 0)]` — Runtime/Scripts/Компоненты/След.cs:11
+    - Частицы
+      - `[AddComponentMenu("  Runity/Эффекты/Частицы", 0)]` — Runtime/Scripts/Компоненты/Частицы.cs:16
+    - Эффекты Экрана
+      - `[AddComponentMenu("  Runity/Эффекты/Эффекты Экрана", 0)]` — Runtime/Scripts/Компоненты/ЭффектыЭкрана.cs:26
+
+## MenuItem
+
+- Assets
+  - Create
+    - Runity
+      - Анимация
+        - Кадровая анимация
+          - `[MenuItem("Assets/Create/Runity/Анимация/Кадровая анимация", false, 13)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:43
+      - Игровые данные
+        - Вещь
+          - `[MenuItem("Assets/Create/Runity/Игровые данные/Вещь", false, 15)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:47
+        - Диалог
+          - `[MenuItem("Assets/Create/Runity/Игровые данные/Диалог", false, 15)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:51
+        - Задание
+          - `[MenuItem("Assets/Create/Runity/Игровые данные/Задание", false, 15)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:55
+      - Изображение
+        - `[MenuItem("Assets/Create/Runity/Изображение", false, 17)]` — Editor/РедакторКартинок.cs:105
+      - Интерфейс
+        - Экран загрузки
+          - `[MenuItem("Assets/Create/Runity/Интерфейс/Экран загрузки", false, 16)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:638
+      - Материалы
+        - Вода
+          - `[MenuItem("Assets/Create/Runity/Материалы/Вода", false, 14)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:30
+        - Материал
+          - `[MenuItem("Assets/Create/Runity/Материалы/Материал", false, 14)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:11
+        - Физический материал
+          - `[MenuItem("Assets/Create/Runity/Материалы/Физический материал", false, 14)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:39
+      - Папка
+        - `[MenuItem("Assets/Create/Runity/Папка", false, 11)]` — Runtime/Scripts/Кнопочки/FolderCreator.cs:9
+      - Префаб
+        - `[MenuItem("Assets/Create/Runity/Префаб", false, 11)]` — Runtime/Scripts/Кнопочки/PrefabCreator.cs:9
+      - Скрипт
+        - `[MenuItem("Assets/Create/Runity/Скрипт", false, 10)]` — Runtime/Scripts/Кнопочки/RunityScriptCreator.cs:26
+        - `[MenuItem("Assets/Create/Runity/Скрипт", true)]` — Runtime/Scripts/Кнопочки/RunityScriptCreator.cs:51
+      - Сцены
+        - Список сцен
+          - `[MenuItem("Assets/Create/Runity/Сцены/Список сцен", false, 12)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:59
+        - Сцена
+          - `[MenuItem("Assets/Create/Runity/Сцены/Сцена", false, 12)]` — Runtime/Scripts/Кнопочки/SceneCreator.cs:10
+  - Runity
+    - Анимация
+      - Импорт GIF
+        - `[MenuItem("Assets/Runity/Анимация/Импорт GIF", false, -895)]` — Runtime/Scripts/Кнопочки/ИмпортГифки.cs:15
+      - Кадровая анимация
+        - `[MenuItem("Assets/Runity/Анимация/Кадровая анимация", false, -887)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:42
+      - Нарезать
+        - `[MenuItem("Assets/Runity/Анимация/Нарезать", false, -894)]` — Runtime/Scripts/Кнопочки/НарезкаАнимации.cs:53
+        - `[MenuItem("Assets/Runity/Анимация/Нарезать", true)]` — Runtime/Scripts/Кнопочки/НарезкаАнимации.cs:60
+      - Экспорт в клип Unity…
+        - `[MenuItem("Assets/Runity/Анимация/Экспорт в клип Unity…", false, -893)]` — Runtime/Scripts/Кнопочки/АнимацияВКлип.cs:13
+        - `[MenuItem("Assets/Runity/Анимация/Экспорт в клип Unity…", true)]` — Runtime/Scripts/Кнопочки/АнимацияВКлип.cs:23
+    - Звук
+      - Редактировать звук
+        - `[MenuItem("Assets/Runity/Звук/Редактировать звук", false, -889)]` — Runtime/Scripts/Кнопочки/ОбрезкаЗвука.cs:35
+        - `[MenuItem("Assets/Runity/Звук/Редактировать звук", true)]` — Runtime/Scripts/Кнопочки/ОбрезкаЗвука.cs:38
+    - Игровые данные
+      - Вещь
+        - `[MenuItem("Assets/Runity/Игровые данные/Вещь", false, -886)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:46
+      - Диалог
+        - `[MenuItem("Assets/Runity/Игровые данные/Диалог", false, -885)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:50
+      - Задание
+        - `[MenuItem("Assets/Runity/Игровые данные/Задание", false, -884)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:54
+    - Изображения
+      - Создать атлас
+        - `[MenuItem("Assets/Runity/Изображения/Создать атлас", false, -898)]` — Editor/АтласКартинок.cs:29
+        - `[MenuItem("Assets/Runity/Изображения/Создать атлас", true)]` — Editor/АтласКартинок.cs:36
+      - Убрать фон
+        - `[MenuItem("Assets/Runity/Изображения/Убрать фон", false, -897)]` — Editor/РедакторКартинок.УдалениеФона.cs:7
+        - `[MenuItem("Assets/Runity/Изображения/Убрать фон", true)]` — Editor/РедакторКартинок.УдалениеФона.cs:17
+    - Материалы
+      - Вода
+        - `[MenuItem("Assets/Runity/Материалы/Вода", false, -889)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:29
+      - Материал
+        - `[MenuItem("Assets/Runity/Материалы/Материал", false, -890)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:14
+      - Физический материал
+        - `[MenuItem("Assets/Runity/Материалы/Физический материал", false, -888)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:38
+    - Настройки
+      - Графика
+        - `[MenuItem("Assets/Runity/Настройки/Графика", false, -870)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:62
+      - Проект
+        - `[MenuItem("Assets/Runity/Настройки/Проект", false, -869)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:65
+    - Персонажи
+      - Поставить на сцену как персонажа
+        - `[MenuItem("Assets/Runity/Персонажи/Поставить на сцену как персонажа", false, -885)]` — Runtime/Scripts/Кнопочки/МанекенRunity.cs:306
+        - `[MenuItem("Assets/Runity/Персонажи/Поставить на сцену как персонажа", true)]` — Runtime/Scripts/Кнопочки/МанекенRunity.cs:314
+    - Распаковать
+      - `[MenuItem("Assets/Runity/Распаковать", false, -845)]` — Runtime/Scripts/Кнопочки/ДействияRunity.cs:114
+      - `[MenuItem("Assets/Runity/Распаковать", true)]` — Runtime/Scripts/Кнопочки/ДействияRunity.cs:126
+    - Редактировать анимацию
+      - `[MenuItem("Assets/Runity/Редактировать анимацию", false, 2000)]` — Editor/РедакторАнимацийГуманоидов.cs:103
+      - `[MenuItem("Assets/Runity/Редактировать анимацию", true)]` — Editor/РедакторАнимацийГуманоидов.cs:114
+    - Редактор картинок
+      - `[MenuItem("Assets/Runity/Редактор картинок", false, -899)]` — Editor/РедакторКартинок.cs:85
+      - `[MenuItem("Assets/Runity/Редактор картинок", true)]` — Editor/РедакторКартинок.cs:94
+    - Сцены
+      - Список сцен
+        - `[MenuItem("Assets/Runity/Сцены/Список сцен", false, -883)]` — Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs:58
+- CONTEXT
+  - Animator
+    - Редактировать анимацию
+      - `[MenuItem("CONTEXT/Animator/Редактировать анимацию")]` — Editor/РедакторАнимацийГуманоидов.cs:95
+  - Component
+    - Выбрать все объекты с этим компонентом
+      - `[MenuItem("CONTEXT/Component/Выбрать все объекты с этим компонентом", false, 1000)]` — Runtime/Scripts/Кнопочки/ДействияRunity.cs:16
+  - Transform
+    - Добавить аналоги Runity
+      - `[MenuItem("CONTEXT/Transform/Добавить аналоги Runity")]` — Runtime/Scripts/Кнопочки/АналогиRunity.cs:163
+  - КоллайдерМодели
+    - Удалить пустые Коллайдеры Модели
+      - `[MenuItem("CONTEXT/КоллайдерМодели/Удалить пустые Коллайдеры Модели")]` — Runtime/Scripts/Кнопочки/ДействияRunity.cs:137
+- Edit
+  - Выбрать всё внутри
+    - `[MenuItem("Edit/Выбрать всё внутри", false, 150)]` — Runtime/Scripts/Кнопочки/ДействияRunity.cs:92
+    - `[MenuItem("Edit/Выбрать всё внутри", true)]` — Runtime/Scripts/Кнопочки/ДействияRunity.cs:95
+- GameObject
+  - Runity
+    - 2D
+      - Враг
+        - `[MenuItem("GameObject/Runity/2D/Враг", false, -460)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:223
+      - Графика
+        - Спрайтер
+          - `[MenuItem("GameObject/Runity/2D/Графика/Спрайтер", false, -440)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:47
+        - Спрайтер с физикой
+          - `[MenuItem("GameObject/Runity/2D/Графика/Спрайтер с физикой", false, -440)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:55
+        - Тайлер
+          - `[MenuItem("GameObject/Runity/2D/Графика/Тайлер", false, -440)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:260
+      - Игровые предметы
+        - Аптечка
+          - `[MenuItem("GameObject/Runity/2D/Игровые предметы/Аптечка", false, -458)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:463
+        - Монета
+          - `[MenuItem("GameObject/Runity/2D/Игровые предметы/Монета", false, -458)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:145
+        - Пуля
+          - `[MenuItem("GameObject/Runity/2D/Игровые предметы/Пуля", false, -458)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:322
+      - Игроки
+        - Игрок (вид сверху)
+          - `[MenuItem("GameObject/Runity/2D/Игроки/Игрок (вид сверху)", false, -481)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:153
+        - Игрок (платформер)
+          - `[MenuItem("GameObject/Runity/2D/Игроки/Игрок (платформер)", false, -481)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:122
+      - Камера 2D
+        - `[MenuItem("GameObject/Runity/2D/Камера 2D", false, -482)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:170
+      - Ловушка
+        - `[MenuItem("GameObject/Runity/2D/Ловушка", false, -457)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:217
+      - Окружение
+        - Вода
+          - `[MenuItem("GameObject/Runity/2D/Окружение/Вода", false, -459)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:504
+        - Земля
+          - `[MenuItem("GameObject/Runity/2D/Окружение/Земля", false, -459)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:432
+        - Лестница
+          - `[MenuItem("GameObject/Runity/2D/Окружение/Лестница", false, -459)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:408
+        - Односторонняя платформа
+          - `[MenuItem("GameObject/Runity/2D/Окружение/Односторонняя платформа", false, -459)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:340
+        - Чекпоинт
+          - `[MenuItem("GameObject/Runity/2D/Окружение/Чекпоинт", false, -459)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:189
+      - Свет
+        - Глобальный
+          - `[MenuItem("GameObject/Runity/2D/Свет/Глобальный", false, -439)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:334
+        - Из точки
+          - `[MenuItem("GameObject/Runity/2D/Свет/Из точки", false, -439)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:328
+    - 3D
+      - Игровые предметы
+        - Аптечка
+          - `[MenuItem("GameObject/Runity/3D/Игровые предметы/Аптечка", false, -398)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:466
+        - Монета
+          - `[MenuItem("GameObject/Runity/3D/Игровые предметы/Монета", false, -398)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:148
+        - Пуля
+          - `[MenuItem("GameObject/Runity/3D/Игровые предметы/Пуля", false, -398)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:325
+      - Игроки
+        - Сетевой игрок
+          - `[MenuItem("GameObject/Runity/3D/Игроки/Сетевой игрок", false, -421)]` — Runtime/Scripts/Сеть/СетьМеню.cs:83
+      - Камера 3D
+        - `[MenuItem("GameObject/Runity/3D/Камера 3D", false, -422)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:182
+      - Капсула
+        - `[MenuItem("GameObject/Runity/3D/Капсула", false, -420)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:287
+      - Куб
+        - `[MenuItem("GameObject/Runity/3D/Куб", false, -420)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:281
+      - Ловушка
+        - `[MenuItem("GameObject/Runity/3D/Ловушка", false, -397)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:220
+      - Моделлер
+        - `[MenuItem("GameObject/Runity/3D/Моделлер", false, -380)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:225
+      - Навигация
+        - Агент-патрульный
+          - `[MenuItem("GameObject/Runity/3D/Навигация/Агент-патрульный", false, -395)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:105
+        - Бродячий агент
+          - `[MenuItem("GameObject/Runity/3D/Навигация/Бродячий агент", false, -395)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:97
+        - Навигационная карта
+          - `[MenuItem("GameObject/Runity/3D/Навигация/Навигационная карта", false, -395)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:81
+        - Навигационный агент
+          - `[MenuItem("GameObject/Runity/3D/Навигация/Навигационный агент", false, -395)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:89
+        - Препятствие навигации
+          - `[MenuItem("GameObject/Runity/3D/Навигация/Препятствие навигации", false, -395)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:274
+      - Окружение
+        - Ветер
+          - `[MenuItem("GameObject/Runity/3D/Окружение/Ветер", false, -399)]` — Runtime/Scripts/Компоненты/Ветер.cs:391
+        - Вода
+          - `[MenuItem("GameObject/Runity/3D/Окружение/Вода", false, -399)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:470
+        - Земля
+          - `[MenuItem("GameObject/Runity/3D/Окружение/Земля", false, -399)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:435
+        - Лестница
+          - `[MenuItem("GameObject/Runity/3D/Окружение/Лестница", false, -399)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:411
+        - Ткань
+          - `[MenuItem("GameObject/Runity/3D/Окружение/Ткань", false, -398)]` — Runtime/Scripts/Компоненты/Ткань.cs:507
+        - Чекпоинт
+          - `[MenuItem("GameObject/Runity/3D/Окружение/Чекпоинт", false, -399)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:192
+      - Персонажи
+        - Великан
+          - `[MenuItem("GameObject/Runity/3D/Персонажи/Великан", false, -400)]` — Runtime/Scripts/Кнопочки/МанекенRunity.cs:334
+        - Враг
+          - `[MenuItem("GameObject/Runity/3D/Персонажи/Враг", false, -400)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:252
+        - Гном-женщина
+          - `[MenuItem("GameObject/Runity/3D/Персонажи/Гном-женщина", false, -400)]` — Runtime/Scripts/Кнопочки/МанекенRunity.cs:332
+        - Гном-мужчина
+          - `[MenuItem("GameObject/Runity/3D/Персонажи/Гном-мужчина", false, -400)]` — Runtime/Scripts/Кнопочки/МанекенRunity.cs:330
+        - Зомби
+          - `[MenuItem("GameObject/Runity/3D/Персонажи/Зомби", false, -400)]` — Runtime/Scripts/Кнопочки/МанекенRunity.cs:338
+        - Манекен-женщина
+          - `[MenuItem("GameObject/Runity/3D/Персонажи/Манекен-женщина", false, -400)]` — Runtime/Scripts/Кнопочки/МанекенRunity.cs:328
+        - Манекен-мужчина
+          - `[MenuItem("GameObject/Runity/3D/Персонажи/Манекен-мужчина", false, -400)]` — Runtime/Scripts/Кнопочки/МанекенRunity.cs:326
+        - Простой манекен
+          - `[MenuItem("GameObject/Runity/3D/Персонажи/Простой манекен", false, -400)]` — Runtime/Scripts/Кнопочки/МанекенRunity.cs:340
+        - Скелет
+          - `[MenuItem("GameObject/Runity/3D/Персонажи/Скелет", false, -400)]` — Runtime/Scripts/Кнопочки/МанекенRunity.cs:336
+      - Плоскость
+        - `[MenuItem("GameObject/Runity/3D/Плоскость", false, -420)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:293
+      - Свет
+        - Из точки
+          - `[MenuItem("GameObject/Runity/3D/Свет/Из точки", false, -379)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:310
+        - Конус
+          - `[MenuItem("GameObject/Runity/3D/Свет/Конус", false, -379)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:316
+        - Направленный (солнце)
+          - `[MenuItem("GameObject/Runity/3D/Свет/Направленный (солнце)", false, -379)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:313
+      - Сфера
+        - `[MenuItem("GameObject/Runity/3D/Сфера", false, -420)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:284
+      - Транспорт
+        - Лодка
+          - `[MenuItem("GameObject/Runity/3D/Транспорт/Лодка", false, -396)]` — Runtime/Scripts/Компоненты/Лодка.cs:191
+        - Машина
+          - `[MenuItem("GameObject/Runity/3D/Транспорт/Машина", false, -396)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:328
+      - Цилиндр
+        - `[MenuItem("GameObject/Runity/3D/Цилиндр", false, -420)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:290
+    - Ввод
+      - Управление
+        - `[MenuItem("GameObject/Runity/Ввод/Управление", false, -349)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:73
+      - Читер
+        - `[MenuItem("GameObject/Runity/Ввод/Читер", false, -349)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:404
+    - Интерфейс
+      - Инвентарь
+        - Блок инвентаря
+          - `[MenuItem("GameObject/Runity/Интерфейс/Инвентарь/Блок инвентаря", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:886
+        - Ячейка инвентаря
+          - `[MenuItem("GameObject/Runity/Интерфейс/Инвентарь/Ячейка инвентаря", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:879
+      - Основа
+        - Игровое меню
+          - `[MenuItem("GameObject/Runity/Интерфейс/Основа/Игровое меню", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:765
+        - Интерфейс
+          - `[MenuItem("GameObject/Runity/Интерфейс/Основа/Интерфейс", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:478
+        - Панель
+          - `[MenuItem("GameObject/Runity/Интерфейс/Основа/Панель", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:625
+        - Прокрутка
+          - `[MenuItem("GameObject/Runity/Интерфейс/Основа/Прокрутка", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:607
+        - Экран загрузки
+          - `[MenuItem("GameObject/Runity/Интерфейс/Основа/Экран загрузки", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:639
+      - Элементы
+        - Ввод текста
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Ввод текста", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:509
+        - Видео с камеры
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Видео с камеры", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:896
+        - Выпадающий список
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Выпадающий список", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:597
+        - Галочка
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Галочка", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:588
+        - Журнал заданий
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Журнал заданий", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:856
+        - Картинка
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Картинка", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:562
+        - Кнопка
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Кнопка", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:497
+        - Окно диалога
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Окно диалога", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:717
+        - Прицел
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Прицел", false, -330)]` — Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs:516
+        - Прогрессбар
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Прогрессбар", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:530
+        - Слайдер
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Слайдер", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:520
+        - Текст
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Текст", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:484
+        - Фоновая картинка
+          - `[MenuItem("GameObject/Runity/Интерфейс/Элементы/Фоновая картинка", false, -330)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:571
+    - Механики
+      - Брождение
+        - `[MenuItem("GameObject/Runity/Механики/Брождение", false, -350)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:233
+      - Патрулирование
+        - `[MenuItem("GameObject/Runity/Механики/Патрулирование", false, -350)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:242
+      - Спавнер
+        - `[MenuItem("GameObject/Runity/Механики/Спавнер", false, -350)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:65
+    - Найти компонент…
+      - `[MenuItem("GameObject/Runity/Найти компонент…", false, 48)]` — Editor/ComponentSearchWindow.cs:43
+    - Пустой объект
+      - `[MenuItem("GameObject/Runity/Пустой объект", false, -500)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:41
+    - Редактировать анимацию
+      - `[MenuItem("GameObject/Runity/Редактировать анимацию", false, 49)]` — Editor/РедакторАнимацийГуманоидов.cs:89
+      - `[MenuItem("GameObject/Runity/Редактировать анимацию", true)]` — Editor/РедакторАнимацийГуманоидов.cs:92
+    - Сеть
+      - Сеть с меню
+        - `[MenuItem("GameObject/Runity/Сеть/Сеть с меню", false, -329)]` — Runtime/Scripts/Сеть/СетьМеню.cs:9
+      - Чат
+        - `[MenuItem("GameObject/Runity/Сеть/Чат", false, -329)]` — Runtime/Scripts/Сеть/СетьМеню.cs:102
+    - Эффекты
+      - Видео
+        - `[MenuItem("GameObject/Runity/Эффекты/Видео", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:392
+      - Источник звука
+        - `[MenuItem("GameObject/Runity/Эффекты/Источник звука", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:398
+      - Линия
+        - `[MenuItem("GameObject/Runity/Эффекты/Линия", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:384
+      - Частицы
+        - Взрыв
+          - `[MenuItem("GameObject/Runity/Эффекты/Частицы/Взрыв", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:360
+        - Волшебство
+          - `[MenuItem("GameObject/Runity/Эффекты/Частицы/Волшебство", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:372
+        - Дождь
+          - `[MenuItem("GameObject/Runity/Эффекты/Частицы/Дождь", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:366
+        - Дым
+          - `[MenuItem("GameObject/Runity/Эффекты/Частицы/Дым", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:354
+        - Искры
+          - `[MenuItem("GameObject/Runity/Эффекты/Частицы/Искры", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:357
+        - Огонь
+          - `[MenuItem("GameObject/Runity/Эффекты/Частицы/Огонь", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:351
+        - Пыль
+          - `[MenuItem("GameObject/Runity/Эффекты/Частицы/Пыль", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:369
+        - Снег
+          - `[MenuItem("GameObject/Runity/Эффекты/Частицы/Снег", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:363
+      - Эффекты экрана
+        - `[MenuItem("GameObject/Runity/Эффекты/Эффекты экрана", false, -310)]` — Runtime/Scripts/Кнопочки/RunityCustomObjects.cs:381
+- Runity
+  - Аналоги Runity
+    - Добавить выделенным объектам
+      - `[MenuItem("Runity/Аналоги Runity/Добавить выделенным объектам", false, 200)]` — Runtime/Scripts/Кнопочки/АналогиRunity.cs:140
+      - `[MenuItem("Runity/Аналоги Runity/Добавить выделенным объектам", true)]` — Runtime/Scripts/Кнопочки/АналогиRunity.cs:148
+    - Добавить на всю сцену
+      - `[MenuItem("Runity/Аналоги Runity/Добавить на всю сцену", false, 201)]` — Runtime/Scripts/Кнопочки/АналогиRunity.cs:151
+  - Анимация
+    - Нарезка анимации
+      - `[MenuItem("Runity/Анимация/Нарезка анимации", false, 20)]` — Runtime/Scripts/Кнопочки/НарезкаАнимации.cs:50
+  - Диагностика
+    - Проверить сцену
+      - `[MenuItem("Runity/Диагностика/Проверить сцену", false, 40)]` — Runtime/Scripts/Кнопочки/ДиагностикаСцены.cs:105
+    - Советник по оптимизации
+      - `[MenuItem("Runity/Диагностика/Советник по оптимизации", false, 41)]` — Runtime/Scripts/Кнопочки/СоветникОптимизации.cs:34
+  - Звук
+    - Редактор звука
+      - `[MenuItem("Runity/Звук/Редактор звука", false, 20)]` — Runtime/Scripts/Кнопочки/ОбрезкаЗвука.cs:41
+  - Игровые данные
+    - Редактор
+      - `[MenuItem("Runity/Игровые данные/Редактор", false, 20)]` — Editor/GameDataWindow.cs:61
+  - Изменения Play Mode
+    - `[MenuItem("Runity/Изменения Play Mode", false, 22)]` — Editor/PlayModeChangesWindow.cs:33
+  - Изображения
+    - Атлас картинок
+      - `[MenuItem("Runity/Изображения/Атлас картинок", false, 21)]` — Editor/АтласКартинок.cs:26
+    - Редактор картинок
+      - `[MenuItem("Runity/Изображения/Редактор картинок", false, 20)]` — Editor/РедакторКартинок.cs:102
+  - Настройки
+    - Графика
+      - `[MenuItem("Runity/Настройки/Графика", false, 30)]` — Runtime/Scripts/Компоненты/НастройкиГрафики.cs:239
+    - Проект
+      - `[MenuItem("Runity/Настройки/Проект", false, 31)]` — Runtime/Scripts/Компоненты/НастройкиПроекта.cs:273
+  - Обновить каталог вещей
+    - `[MenuItem("Runity/Обновить каталог вещей")]` — Runtime/Scripts/Компоненты/КаталогВещей.cs:106
+  - Подготовить префабы сохранений
+    - `[MenuItem("Runity/Подготовить префабы сохранений")]` — Runtime/Scripts/Компоненты/ПрефабыСохранений.cs:48
+  - Подготовка и сборка игры
+    - `[MenuItem("Runity/Подготовка и сборка игры", false, 1)]` — Editor/ПодготовкаСборки.cs:23
+  - Поиск компонентов
+    - `[MenuItem("Runity/Поиск компонентов", false, 21)]` — Editor/ComponentSearchWindow.cs:42
+  - Проверить зависимости Unity
+    - `[MenuItem("Runity/Проверить зависимости Unity", false, 53)]` — Runtime/Scripts/Установщик/УстановщикЗависимостей.cs:51
+  - Проект
+    - Обновить проект
+      - `[MenuItem("Runity/Проект/Обновить проект", false, 43)]` — Runtime/Scripts/Кнопочки/ОбновлениеПроекта.cs:56
+    - Пакеты и зависимости
+      - `[MenuItem("Runity/Проект/Пакеты и зависимости")]` — Runtime/Scripts/Кнопочки/ПакетыRunity.cs:29
+    - Повторить обновление версии
+      - `[MenuItem("Runity/Проект/Повторить обновление версии", false, 45)]` — Runtime/Scripts/Кнопочки/ОбновлениеRunity.cs:50
+    - Список сцен
+      - `[MenuItem("Runity/Проект/Список сцен", false, 20)]` — Runtime/Scripts/Компоненты/СписокСцен.cs:47
+    - Стереть сохранения
+      - `[MenuItem("Runity/Проект/Стереть сохранения", false, 44)]` — Runtime/Scripts/Кнопочки/ОбновлениеПроекта.cs:42
+  - Редакторы
+    - Модели и ProBuilder
+      - `[MenuItem("Runity/Редакторы/Модели и ProBuilder")]` — Runtime/Scripts/Кнопочки/ПакетыRunity.cs:32
+  - Справка
+    - `[MenuItem("Runity/Справка", false, 100)]` — Runtime/Scripts/Мамыпапы/Справка.cs:340
+- Tools
+  - Runity
+    - Восстановить сохранение изображений
+      - `[MenuItem("Tools/Runity/Восстановить сохранение изображений")]` — Editor/RunityImageFileTransaction.cs:546
+- Window
+  - Runity
+    - Восстановить анимацию
+      - `[MenuItem("Window/Runity/Восстановить анимацию")]` — Editor/РедакторАнимацийГуманоидов.cs:147
+    - Редактор анимаций гуманоидов
+      - `[MenuItem("Window/Runity/Редактор анимаций гуманоидов")]` — Editor/РедакторАнимацийГуманоидов.cs:82
+    - Редактор поз гуманоидов
+      - `[MenuItem("Window/Runity/Редактор поз гуманоидов")]` — Editor/РедакторПозГуманоидов.cs:302
+
+## Неразрешённые выражения и атрибуты без пути
+
+- `[MenuItem(пунктМеню, false, 51)]` — Runtime/Scripts/Кнопочки/АвтораспаковкаМоделей.cs:27
+- `[MenuItem(пунктМеню, true)]` — Runtime/Scripts/Кнопочки/АвтораспаковкаМоделей.cs:30
+- `[MenuItem(первое + "Без модели", false, -421)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:121
+- `[MenuItem(первое + "Манекен-мужчина", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:122
+- `[MenuItem(первое + "Манекен-женщина", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:123
+- `[MenuItem(первое + "Гном-мужчина", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:124
+- `[MenuItem(первое + "Гном-женщина", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:125
+- `[MenuItem(первое + "Великан", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:126
+- `[MenuItem(первое + "Скелет", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:127
+- `[MenuItem(первое + "Зомби", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:128
+- `[MenuItem(первое + "Простой манекен", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:129
+- `[MenuItem(третье + "Без модели", false, -421)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:131
+- `[MenuItem(третье + "Манекен-мужчина", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:132
+- `[MenuItem(третье + "Манекен-женщина", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:133
+- `[MenuItem(третье + "Гном-мужчина", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:134
+- `[MenuItem(третье + "Гном-женщина", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:135
+- `[MenuItem(третье + "Великан", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:136
+- `[MenuItem(третье + "Скелет", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:137
+- `[MenuItem(третье + "Зомби", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:138
+- `[MenuItem(третье + "Простой манекен", false, -410)]` — Runtime/Scripts/Кнопочки/ИгрокиRunity.cs:139
+- `[MenuItem(пунктМеню, false, 51)]` — Runtime/Scripts/Кнопочки/КонвертацияФорматов.cs:31
+- `[MenuItem(пунктМеню, true)]` — Runtime/Scripts/Кнопочки/КонвертацияФорматов.cs:34
+- `[MenuItem(пунктМеню, false, 50)]` — Runtime/Scripts/Кнопочки/РаспаковкаАрхивов.cs:31
+- `[MenuItem(пунктМеню, true)]` — Runtime/Scripts/Кнопочки/РаспаковкаАрхивов.cs:34
+- `[MenuItem(пунктМеню, false, 52)]` — Runtime/Scripts/Установщик/УстановщикЗависимостей.cs:37
+- `[MenuItem(пунктМеню, true)]` — Runtime/Scripts/Установщик/УстановщикЗависимостей.cs:44

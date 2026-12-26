@@ -236,6 +236,27 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
 {
     // Контекст действует только во время рисования поля правого операнда.
     internal static Type ОжидаемыйТип;
+    static bool типАргумента;
+    internal readonly struct КонтекстТипа : IDisposable
+    {
+        readonly Type прежний;
+        readonly bool прежнийАргумент;
+        internal КонтекстТипа(Type тип, bool аргумент)
+        {
+            прежний = ОжидаемыйТип;
+            прежнийАргумент = типАргумента;
+            ОжидаемыйТип = тип;
+            типАргумента = аргумент;
+        }
+        public void Dispose() { ОжидаемыйТип = прежний; типАргумента = прежнийАргумент; }
+    }
+    static bool Подходит(Событие.Вариант вариант)
+    {
+        if (ОжидаемыйТип == null) return true;
+        Type тип = вариант.член is PropertyInfo п ? п.PropertyType : (вариант.член as FieldInfo)?.FieldType;
+        return типАргумента ? Событие.МожноПривязать(тип, ОжидаемыйТип)
+            : УсловиеСобытияDrawer.ПодходитИсточник(вариант, ОжидаемыйТип);
+    }
     const float Отступ = 2;
     static readonly System.Collections.Generic.Dictionary<GameObject, System.Collections.Generic.List<Событие.Вариант>> кэш = new();
     static readonly System.Collections.Generic.Dictionary<GameObject, System.Collections.Generic.HashSet<(Component, string)>> привязки = new();
@@ -304,11 +325,11 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         bool другой = property.FindPropertyRelative("_сДругим")?.boolValue == true;
         bool разрешён = property.FindPropertyRelative("_разрешёнДругой")?.boolValue == true && (ЕстьУчастник(property) || другой);
         int строк = разрешён ? (другой ? 2 : 3) : 2;
-        if (Узко() && !string.IsNullOrEmpty(label.text)) строк++;
+        if (Узко(property) && !string.IsNullOrEmpty(label.text)) строк++;
         return строк * (EditorGUIUtility.singleLineHeight + Отступ) - Отступ;
     }
 
-    static bool Узко() => EditorGUIUtility.currentViewWidth < 360;
+    static bool Узко(SerializedProperty property) => ПодписиЛогикиСобытия.ДоступнаяШирина(property) < 260;
 
     // Метаданные строятся по тем же правилам, что ВариантыЧтения, когда экземпляра ещё нет.
     static System.Collections.Generic.List<Событие.Вариант> каталогДругого;
@@ -326,25 +347,8 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
                     || т == typeof(Animator) || т == typeof(ParticleSystem)))
             .OrderBy(т => т.FullName))
         {
-            for (Type текущий = тип; текущий != null && текущий != typeof(RunityComponent)
-                && текущий != typeof(Компонент) && текущий != typeof(MonoBehaviour)
-                && текущий != typeof(Behaviour) && текущий != typeof(Component)
-                && текущий != typeof(UnityEngine.Object); текущий = текущий.BaseType)
-            {
-                const BindingFlags флаги = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-                foreach (PropertyInfo свойство in текущий.GetProperties(флаги))
-                    if (свойство.GetGetMethod(false) != null && свойство.GetIndexParameters().Length == 0
-                        && !свойство.IsDefined(typeof(ObsoleteAttribute), true) && МожноЧитать(свойство.PropertyType))
-                        Добавить(тип, свойство);
-                foreach (FieldInfo поле in текущий.GetFields(флаги))
-                    if (!поле.IsStatic && !поле.IsDefined(typeof(HideInInspector), true)
-                        && (поле.IsPublic || !текущий.Assembly.GetName().Name.StartsWith("Unity", StringComparison.Ordinal)
-                            && поле.IsDefined(typeof(SerializeField), true))
-                        && (поле.IsPublic || !текущий.GetProperties(флаги).Any(п => п.GetGetMethod(false) != null
-                            && string.Equals(п.Name, поле.Name.TrimStart('_'), StringComparison.OrdinalIgnoreCase)))
-                        && !поле.IsDefined(typeof(ObsoleteAttribute), true) && МожноЧитать(поле.FieldType))
-                        Добавить(тип, поле);
-            }
+            foreach (MemberInfo член in Событие.ЧитаемыеЧлены(тип))
+                Добавить(тип, член);
         }
         return каталогДругого;
         void Добавить(Type тип, MemberInfo член)
@@ -389,15 +393,16 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         SerializedProperty сигнатура = property.FindPropertyRelative("_сигнатура");
         if (объект == null || компонент == null || сигнатура == null) return;
         EditorGUI.BeginProperty(position, label, property);
-        if (Узко() && !string.IsNullOrEmpty(label.text))
+        if (Узко(property) && !string.IsNullOrEmpty(label.text))
         {
             Rect заголовок = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
             EditorGUI.LabelField(заголовок, label);
             position.y += заголовок.height + Отступ;
             label = GUIContent.none;
         }
-        if (property.FindPropertyRelative("_разрешёнДругой")?.boolValue == true
-            && (ЕстьУчастник(property) || property.FindPropertyRelative("_сДругим").boolValue))
+        bool показанРежим = property.FindPropertyRelative("_разрешёнДругой")?.boolValue == true
+            && (ЕстьУчастник(property) || property.FindPropertyRelative("_сДругим").boolValue);
+        if (показанРежим)
         {
             SerializedProperty другой = property.FindPropertyRelative("_сДругим");
             SerializedProperty тип = property.FindPropertyRelative("_типДругого");
@@ -432,7 +437,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
                     foreach (var в in вариантыДругого)
                     {
                         var выбор = в;
-                        if (!УсловиеСобытияDrawer.ПодходитИсточник(выбор, ОжидаемыйТип)) continue;
+                        if (!Подходит(выбор)) continue;
                         меню.AddItem(Подпись(выбор), индексДругого >= 0 && Событие.ИмяТипа(выбор.типЦели) == тип.stringValue
                             && Событие.Подпись(выбор) == сигнатура.stringValue, () => ЗаписатьДругого(цели, путь, выбор));
                     }
@@ -445,7 +450,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         Rect строкаОбъекта = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
         EditorGUI.BeginChangeCheck();
         var выбранный = (GameObject)EditorGUI.ObjectField(строкаОбъекта,
-            new GUIContent(label.text, "Объект, на котором находится нужный компонент."), объект.objectReferenceValue, typeof(GameObject), true);
+            new GUIContent(показанРежим ? "Объект" : label.text, "Объект, на котором находится нужный компонент."), объект.objectReferenceValue, typeof(GameObject), true);
         if (EditorGUI.EndChangeCheck())
         {
             объект.objectReferenceValue = выбранный;
@@ -479,7 +484,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
                 foreach (var вариант in варианты)
                 {
                     var выбор = вариант;
-                    if (!УсловиеСобытияDrawer.ПодходитИсточник(выбор, ОжидаемыйТип)) continue;
+                    if (!Подходит(выбор)) continue;
                     меню.AddItem(Подпись(выбор), индекс >= 0 &&
                         варианты[индекс].владелец == выбор.владелец && Событие.Подпись(варианты[индекс]) == Событие.Подпись(выбор),
                         () => Записать(цели, путь, выбор));
