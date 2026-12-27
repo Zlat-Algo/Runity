@@ -38,6 +38,8 @@ namespace Runity.ComponentSearch
         bool scrollToSelection;
         GUIStyle descriptionStyle;
         Rect[] rowRects = Array.Empty<Rect>();
+        readonly HashSet<string> expandedCategories = new HashSet<string>();
+        readonly HashSet<Type> expandedDescriptions = new HashSet<Type>();
 
         [MenuItem("Runity/Поиск компонентов", false, 100)]
         [MenuItem("GameObject/Runity/Найти компонент…", false, 48)]
@@ -145,7 +147,7 @@ namespace Runity.ComponentSearch
             Event current = Event.current;
             if (current.type == EventType.KeyDown)
             {
-                var action = selection.HandleKey(current.keyCode, results.Count);
+                var action = selection.HandleKey(current.keyCode, string.IsNullOrWhiteSpace(query) ? 0 : results.Count);
                 if (action.moved)
                 {
                     scrollToSelection = true;
@@ -194,9 +196,27 @@ namespace Runity.ComponentSearch
                 return;
             }
             scroll = EditorGUILayout.BeginScrollView(scroll);
+            // Keep the entire catalog available while presenting a compact overview.
+            // Filtering still uses the same result indices for keyboard and mouse.
+            bool overview = string.IsNullOrWhiteSpace(query);
+            string category = null;
+            bool categoryOpen = false;
             for (int i = 0; i < results.Count; i++)
             {
                 ComponentEntry entry = results[i];
+                if (overview && category != entry.Category)
+                {
+                    category = entry.Category;
+                    var members = results.Where(e => e.Category == category).ToList();
+                    string examples = string.Join(", ", members.Take(3).Select(e => e.Name));
+                    categoryOpen = EditorGUILayout.Foldout(expandedCategories.Contains(category),
+                        new GUIContent(category + " (" + members.Count + ")", examples), true);
+                    if (categoryOpen) expandedCategories.Add(category);
+                    else expandedCategories.Remove(category);
+                    if (!categoryOpen)
+                        EditorGUILayout.LabelField(examples, EditorStyles.wordWrappedMiniLabel);
+                }
+                if (overview && !categoryOpen) continue;
                 Color background = GUI.backgroundColor;
                 if (i == selection.Index) GUI.backgroundColor = new Color(.55f, .75f, 1f);
                 using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -219,10 +239,17 @@ namespace Runity.ComponentSearch
                             }
                         }
                     }
-                    EditorGUILayout.LabelField(entry.Category + "  ·  " + entry.Type.Name, EditorStyles.miniLabel);
                     EditorGUILayout.LabelField(entry.Description, descriptionStyle);
                     if (!string.IsNullOrEmpty(entry.Hint))
-                        EditorGUILayout.LabelField(entry.Hint, EditorStyles.wordWrappedMiniLabel);
+                    {
+                        bool expanded = EditorGUILayout.Foldout(expandedDescriptions.Contains(entry.Type), "Пример", true);
+                        if (expanded)
+                        {
+                            expandedDescriptions.Add(entry.Type);
+                            EditorGUILayout.LabelField(entry.Hint, EditorStyles.wordWrappedMiniLabel);
+                        }
+                        else expandedDescriptions.Remove(entry.Type);
+                    }
                 }
                 // GetLastRect is valid during Repaint. Mouse events use that same
                 // layout, in the scroll view's local coordinates.
