@@ -180,6 +180,61 @@ public class ГруппаЭлементов : RunityComponent
 [CustomEditor(typeof(ГруппаЭлементов))]
 internal class ГруппаЭлементовEditor : RunityEditor<ГруппаЭлементов>
 {
+    void СменитьРежим(РежимГруппы режим, bool толькоБезРаскладки)
+    {
+        foreach (var группа in components)
+        {
+            var старая = группа.оригинал;
+            if (толькоБезРаскладки && старая != null) continue;
+            if (старая != null && старая.GetType() != typeof(HorizontalLayoutGroup) &&
+                старая.GetType() != typeof(VerticalLayoutGroup) && старая.GetType() != typeof(GridLayoutGroup))
+            {
+                Текст("На одном из объектов используется нестандартная раскладка. Замените её вручную.", MessageType.Warning);
+                return;
+            }
+        }
+        Undo.IncrementCurrentGroup();
+        int номер = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Изменить раскладку");
+        foreach (var группа in components)
+        {
+            var старая = группа.оригинал;
+            if (толькоБезРаскладки && старая != null || старая != null && группа.режим == режим) continue;
+            RectOffset поля = старая == null ? null :
+                new RectOffset(старая.padding.left, старая.padding.right, старая.padding.top, старая.padding.bottom);
+            TextAnchor выравнивание = старая == null ? TextAnchor.UpperLeft : старая.childAlignment;
+            Vector2 расстояние = старая is GridLayoutGroup сетка ? сетка.spacing :
+                старая is HorizontalOrVerticalLayoutGroup линия ? Vector2.one * линия.spacing : Vector2.zero;
+            var прежняяЛиния = старая as HorizontalOrVerticalLayoutGroup;
+            bool управлятьX = прежняяЛиния != null && прежняяЛиния.childControlWidth;
+            bool управлятьY = прежняяЛиния != null && прежняяЛиния.childControlHeight;
+            bool растягиватьX = прежняяЛиния != null && прежняяЛиния.childForceExpandWidth;
+            bool растягиватьY = прежняяЛиния != null && прежняяЛиния.childForceExpandHeight;
+            Undo.RecordObject(группа, "Изменить раскладку");
+            группа.режим = режим;
+            var новая = группа.оригинал;
+            if (новая != null && поля != null)
+            {
+                Undo.RecordObject(новая, "Настроить раскладку");
+                новая.padding = поля;
+                новая.childAlignment = выравнивание;
+                if (новая is GridLayoutGroup сеткаНовая) сеткаНовая.spacing = расстояние;
+                if (новая is HorizontalOrVerticalLayoutGroup линияНовая)
+                {
+                    линияНовая.spacing = режим == РежимГруппы.Горизонтально ? расстояние.x : расстояние.y;
+                    линияНовая.childControlWidth = управлятьX;
+                    линияНовая.childControlHeight = управлятьY;
+                    линияНовая.childForceExpandWidth = растягиватьX;
+                    линияНовая.childForceExpandHeight = растягиватьY;
+                }
+                PrefabUtility.RecordPrefabInstancePropertyModifications(новая);
+            }
+            PrefabUtility.RecordPrefabInstancePropertyModifications(группа);
+            EditorUtility.SetDirty(группа);
+        }
+        Undo.CollapseUndoOperations(номер);
+        GUIUtility.ExitGUI();
+    }
     protected override void Отрисовать()
     {
         Отметить(nameof(ГруппаЭлементов.размерКлетки), nameof(ГруппаЭлементов.столбцов),
@@ -187,17 +242,9 @@ internal class ГруппаЭлементовEditor : RunityEditor<Группа�
         if (ЕстьВыбранный(x => x.оригинал == null))
         {
             Текст("Для настройки нужна раскладка Unity. Выберите режим на объекте без раскладки.", MessageType.Info);
-            if (GUILayout.Button("Включить вертикальную группу"))
-            {
-                foreach (var x in components)
-                    if (x.оригинал == null)
-                    {
-                        Undo.RecordObject(x, "Включить группу");
-                        x.режим = РежимГруппы.Вертикально;
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(x);
-                    }
-                GUIUtility.ExitGUI();
-            }
+            if (GUILayout.Button("Вертикально")) СменитьРежим(РежимГруппы.Вертикально, true);
+            if (GUILayout.Button("Горизонтально")) СменитьРежим(РежимГруппы.Горизонтально, true);
+            if (GUILayout.Button("Сеткой")) СменитьРежим(РежимГруппы.Сеткой, true);
             if (!ЕстьВыбранный(x => x.оригинал != null)) return;
         }
         EditorGUI.showMixedValue = IsChanged(x => x.режим);
@@ -205,14 +252,7 @@ internal class ГруппаЭлементовEditor : RunityEditor<Группа�
         var режим = (РежимГруппы)EditorGUILayout.EnumPopup(Подпись("Режим", nameof(ГруппаЭлементов.режим)), компонент.режим);
         if (EditorGUI.EndChangeCheck())
         {
-            foreach (var x in components)
-            {
-                Undo.RecordObject(x, "Режим группы");
-                x.режим = режим;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(x);
-                EditorUtility.SetDirty(x);
-            }
-            GUIUtility.ExitGUI();
+            СменитьРежим(режим, false);
         }
         EditorGUI.showMixedValue = false;
         СинхрополеДля(x => x.оригинал != null, "Отступ между", x => x.отступМежду,

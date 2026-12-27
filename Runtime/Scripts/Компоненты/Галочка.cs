@@ -113,12 +113,24 @@ internal class ГалочкаEditor : RunityEditor<Галочка>
             });
         EditorGUI.showMixedValue = false;
         if (ЕстьВыбранный(x => Найти(x) == null))
-            Текст("Для надписи добавьте дочерний Text или TextMeshPro. Галочка продолжит работать без надписи.", MessageType.Info);
+        {
+            Текст("Надпись необязательна. Для неё нужен дочерний Text или TextMeshPro.", MessageType.Info);
+            if (targets.Length == 1 && GUILayout.Button("Создать надпись"))
+            {
+                if (Найти(компонент) == null)
+                {
+                    var текст = СозданиеПодписиИнспектора.Создать(компонент.transform, "Надпись");
+                    текст.text = "Галочка";
+                    текст.color = Color.white;
+                    GUIUtility.ExitGUI();
+                }
+            }
+        }
 
         Синхрополе("Включена", x => x.включена,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        Синхрополе("Активна", x => x.активна,
+        Синхрополе("Доступна для взаимодействия", x => x.активна,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
         Пробел();

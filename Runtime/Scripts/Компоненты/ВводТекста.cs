@@ -98,6 +98,38 @@ public class ВводТекста : RunityComponent
 }
 
 #if UNITY_EDITOR
+internal static class СозданиеПодписиИнспектора
+{
+    internal static Text Создать(Transform родитель, string имя, Text образец = null)
+    {
+        var объект = new GameObject(имя, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+        Undo.RegisterCreatedObjectUndo(объект, "Создать подпись");
+        Undo.SetTransformParent(объект.transform, родитель, "Создать подпись");
+        var область = (RectTransform)объект.transform;
+        var текст = объект.GetComponent<Text>();
+        Undo.RecordObject(текст, "Настроить подпись");
+        текст.font = образец != null ? образец.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        текст.fontSize = образец != null ? образец.fontSize : 14;
+        текст.alignment = образец != null ? образец.alignment : TextAnchor.MiddleLeft;
+        текст.color = new Color(.5f, .5f, .5f, 1);
+        текст.raycastTarget = false;
+        область.anchorMin = Vector2.zero;
+        область.anchorMax = Vector2.one;
+        область.offsetMin = Vector2.zero;
+        область.offsetMax = Vector2.zero;
+        if (образец != null)
+        {
+            RectTransform исходная = образец.rectTransform;
+            область.anchorMin = исходная.anchorMin;
+            область.anchorMax = исходная.anchorMax;
+            область.pivot = исходная.pivot;
+            область.sizeDelta = исходная.sizeDelta;
+            область.anchoredPosition = исходная.anchoredPosition;
+        }
+        return текст;
+    }
+}
+
 [CanEditMultipleObjects]
 [CustomEditor(typeof(ВводТекста))]
 internal class ВводТекстаEditor : RunityEditor<ВводТекста>
@@ -119,7 +151,26 @@ internal class ВводТекстаEditor : RunityEditor<ВводТекста>
                 PrefabUtility.RecordPrefabInstancePropertyModifications(Найти(x));
             });
         EditorGUI.showMixedValue = false;
-        if (ЕстьВыбранный(x => x.оригинал != null && !ЗаписьТекста.Подходит(x.оригинал.placeholder)))
+        if (targets.Length == 1 && компонент.оригинал != null && компонент.оригинал.placeholder == null &&
+            GUILayout.Button("Создать подсказку"))
+        {
+            var поле = компонент.оригинал;
+            if (поле.placeholder == null)
+            {
+                Undo.IncrementCurrentGroup();
+                int группа = Undo.GetCurrentGroup();
+                Undo.SetCurrentGroupName("Создать подсказку");
+                var текст = СозданиеПодписиИнспектора.Создать(
+                    поле.textComponent != null ? поле.textComponent.transform.parent : поле.transform, "Подсказка", поле.textComponent);
+                текст.text = "Введите текст";
+                Undo.RecordObject(поле, "Назначить подсказку");
+                поле.placeholder = текст;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(поле);
+                Undo.CollapseUndoOperations(группа);
+                GUIUtility.ExitGUI();
+            }
+        }
+        if (ЕстьВыбранный(x => x.оригинал != null && x.оригинал.placeholder != null && !ЗаписьТекста.Подходит(x.оригинал.placeholder)))
             Текст("Для подсказки назначьте текстовый объект в поле Placeholder компонента Input Field.", MessageType.Info);
 
         // Unity хранит режим в InputField. Не изменяем нестандартные режимы до явного выбора.
