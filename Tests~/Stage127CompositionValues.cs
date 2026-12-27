@@ -17,6 +17,7 @@ public static class Stage127CompositionValues
         Check(Application.isBatchMode && Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/"), "isolated project required");
         var go = new GameObject("Composition");
         var ui = new GameObject("UI", typeof(RectTransform), typeof(CanvasRenderer));
+        var toggleObject = new GameObject("Toggle", typeof(RectTransform), typeof(CanvasRenderer));
         try
         {
             var scale = go.AddComponent<Масштабирование>();
@@ -62,8 +63,8 @@ public static class Stage127CompositionValues
 
             var slider = ui.AddComponent<Slider>();
             var wrapper = ui.AddComponent<Слайдер>();
-            var toggle = ui.AddComponent<Toggle>();
-            var toggleWrapper = ui.AddComponent<Галочка>();
+            var toggle = toggleObject.AddComponent<Toggle>();
+            var toggleWrapper = toggleObject.AddComponent<Галочка>();
             int sliderEvents = 0, toggleEvents = 0;
             slider.onValueChanged.AddListener(_ => sliderEvents++);
             toggle.onValueChanged.AddListener(_ => toggleEvents++);
@@ -80,6 +81,7 @@ public static class Stage127CompositionValues
         {
             UnityEngine.Object.DestroyImmediate(go);
             UnityEngine.Object.DestroyImmediate(ui);
+            UnityEngine.Object.DestroyImmediate(toggleObject);
         }
     }
 }

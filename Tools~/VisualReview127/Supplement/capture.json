@@ -1,0 +1,52 @@
+{
+    "rows": [
+        {
+            "component": "Бег",
+            "inspector": "БегEditor",
+            "state": "Связанные данные",
+            "theme": "Тёмная",
+            "commit": "5e0020cf42802dcd8ecf75f3bf5c2fa93ae32904",
+            "file": "Бег-800-detail-dark.png",
+            "error": "",
+            "width": 800,
+            "height": 900,
+            "pixelsPerPoint": 1.0
+        },
+        {
+            "component": "Здоровье",
+            "inspector": "ЗдоровьеEditor",
+            "state": "Связанные данные",
+            "theme": "Тёмная",
+            "commit": "5e0020cf42802dcd8ecf75f3bf5c2fa93ae32904",
+            "file": "Здоровье-800-detail-dark.png",
+            "error": "",
+            "width": 800,
+            "height": 900,
+            "pixelsPerPoint": 1.0
+        },
+        {
+            "component": "ВыводЗначения",
+            "inspector": "ВыводЗначенияEditor",
+            "state": "Связанные данные",
+            "theme": "Тёмная",
+            "commit": "5e0020cf42802dcd8ecf75f3bf5c2fa93ae32904",
+            "file": "ВыводЗначения-800-detail-dark.png",
+            "error": "",
+            "width": 800,
+            "height": 900,
+            "pixelsPerPoint": 1.0
+        },
+        {
+            "component": "МашинаСостояний",
+            "inspector": "МашинаСостоянийEditor",
+            "state": "Связанные данные",
+            "theme": "Тёмная",
+            "commit": "5e0020cf42802dcd8ecf75f3bf5c2fa93ae32904",
+            "file": "МашинаСостояний-800-detail-dark.png",
+            "error": "",
+            "width": 800,
+            "height": 900,
+            "pixelsPerPoint": 1.0
+        }
+    ]
+}

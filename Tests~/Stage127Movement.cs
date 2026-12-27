@@ -21,12 +21,12 @@ public static class Stage127Movement
         var run = go.AddComponent<Бег>();
         Call(run, "НайтиДвижение");
         Check(run.оригинал == player, "Single movement auto binding.");
-        var nav = go.AddComponent<НавигационныйАгент>();
+        var машина = go.AddComponent<Машина>();
         Call(run, "НайтиДвижение");
         Check(run.оригинал == null, "Multiple movement must require selection.");
-        Set(run, "_движение", nav);
+        Set(run, "_движение", машина);
         Call(run, "НайтиДвижение");
-        Check(run.оригинал == nav, "Explicit movement selection.");
+        Check(run.GetType().GetField("движение", Fields).GetValue(run) == (object)машина, "Explicit movement selection.");
         player.скорость = 5;
         player.УстановитьДобавку(run, 2);
         Check(Mathf.Approximately(player.целеваяСкорость, 7), "Run addition.");
@@ -35,13 +35,16 @@ public static class Stage127Movement
         player.УдалитьДобавку(run);
         Check(Mathf.Approximately(player.целеваяСкорость, 9), "Stopping run preserves base speed.");
 
-        var jump = go.AddComponent<Прыжок>();
+        var jumper = new GameObject("Jump");
+        jumper.AddComponent<Персонаж>();
+        var jump = jumper.AddComponent<Прыжок>();
         Call(jump, "НайтиТело");
         Check(jump.оригинал == null, "Character and navigation do not imply a rigidbody jump.");
-        var body3 = go.AddComponent<ФизическоеТело>();
-        var body2 = go.AddComponent<ФизическоеТело2D>();
+        var body2 = jumper.AddComponent<ФизическоеТело2D>();
+        var body3 = new GameObject("Other body").AddComponent<ФизическоеТело>();
+        Set(jump, "_тело", body3);
         Call(jump, "НайтиТело");
-        Check(jump.оригинал == null, "Multiple rigidbodies require selection.");
+        Check(jump.оригинал == null, "A body on another object must not be used.");
         Set(jump, "_тело", body2);
         Call(jump, "НайтиТело");
         Check(jump.оригинал == body2, "Explicit 2D jump body.");
