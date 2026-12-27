@@ -222,7 +222,7 @@ internal abstract class ПлавноеИзменениеEditor<T> : RunityEditor
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Плавность", x => x.плавность,
-            (title, value) => (ВидПлавности)EditorGUILayout.EnumPopup(title, value));
+            (title, value) => (ВидПлавности)ПолитикаИнспектора.ВыборЗначения(title, value));
 
         if (ЕстьВыбранный(x => x.плавность == ВидПлавности.СвояКривая))
         {
@@ -232,7 +232,7 @@ internal abstract class ПлавноеИзменениеEditor<T> : RunityEditor
 
         Отметить(nameof(ПлавноеИзменение.своя));
         Поле("Повтор", x => x.повтор,
-            (title, value) => (ВидПовтора)EditorGUILayout.EnumPopup(title, value));
+            (title, value) => (ВидПовтора)ПолитикаИнспектора.ВыборЗначения(title, value));
 
         if (ЕстьВыбранный(x => x.повтор != ВидПовтора.НеПовторять))
         {

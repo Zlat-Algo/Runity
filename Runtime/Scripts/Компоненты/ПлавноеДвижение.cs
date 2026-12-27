@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -180,7 +180,7 @@ internal class ПлавноеДвижениеEditor : RunityEditor<Плавно�
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Плавность", x => x.плавность,
-            (title, value) => (ВидПлавности)EditorGUILayout.EnumPopup(title, value));
+            (title, value) => (ВидПлавности)ПолитикаИнспектора.ВыборЗначения(title, value));
 
         if (ЕстьВыбранный(x => x.плавность == ВидПлавности.СвояКривая))
             ПолеДля(x => x.плавность == ВидПлавности.СвояКривая, "Своя кривая", x => x.своя, (title, value) => EditorGUILayout.CurveField(title, value));

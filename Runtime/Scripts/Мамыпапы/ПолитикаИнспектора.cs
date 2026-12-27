@@ -377,12 +377,53 @@ internal static class ПолитикаИнспектора
     // Сохраняем разделители, которые добавляет сам код меню, и экранируем каждый отображаемый пункт.
     internal static string ПунктМеню(string текст) => (текст ?? "").Replace("/", "∕").Replace("\r", " ").Replace("\n", " ").Replace("\t", " ");
 
+    // Display names only. Enum values and serialized identifiers remain unchanged.
+    internal static string НазваниеЗначения(Enum значение)
+    {
+        if (значение == null) return "";
+        return (значение.GetType().Name, значение.ToString()) switch
+        {
+            ("ВидПлавности", "ПлавноСОбеихСторон") => "Плавное начало и конец",
+            ("ВидПовтора", "ТудаСюда") => "Туда и обратно",
+            ("ОтносительноЧегоДвижение", "ОтносительноСебя") => "Относительно объекта",
+            ("РежимФизическогоТела", "ПодчиняетсяТолькоКоду") => "Управляемое (кинематическое)",
+            ("ДействиеПриПотереЗдоровья", "УказанноеДействие") => "Выполнить действие",
+            _ => UnityEditor.ObjectNames.NicifyVariableName(значение.ToString())
+        };
+    }
+
+    static readonly Dictionary<Type, (Array значения, GUIContent[] подписи)> вариантыПеречислений = new();
+
+    internal static Enum ВыборЗначения(GUIContent подпись, Enum значение)
+    {
+        Type тип = значение.GetType();
+        if (Attribute.IsDefined(тип, typeof(FlagsAttribute)))
+            return UnityEditor.EditorGUILayout.EnumPopup(подпись, значение);
+        if (!вариантыПеречислений.TryGetValue(тип, out var набор))
+        {
+            Array значения = Enum.GetValues(тип);
+            набор = (значения, значения.Cast<Enum>().Select(v => new GUIContent(НазваниеЗначения(v))).ToArray());
+            вариантыПеречислений[тип] = набор;
+        }
+        int индекс = Array.IndexOf(набор.значения, значение);
+        int выбор = UnityEditor.EditorGUILayout.Popup(подпись, индекс, набор.подписи);
+        return выбор >= 0 && выбор < набор.значения.Length ? (Enum)набор.значения.GetValue(выбор) : значение;
+    }
     static string ПолноеНазвание(Type тип, string имя, string исходное)
     {
         if (Найти(тип, имя, out var запись)) return запись.название;
-        for (; тип != null; тип = тип.BaseType)
-            if (названия.TryGetValue((тип.Name, имя.TrimStart('_')), out string название)) return название;
-        return исходное;
+        for (Type текущий = тип; текущий != null; текущий = текущий.BaseType)
+            if (названия.TryGetValue((текущий.Name, имя.TrimStart('_')), out string название)) return название;
+        if (имя.TrimStart('_') == "активна" &&
+            (тип == typeof(Галочка) || тип == typeof(КнопкаИнтерфейса) || тип == typeof(ГруппаИнтерфейса)) && исходное == "Активна") return "Доступна для взаимодействия";
+        return исходное switch
+        {
+            "Добавка к скорости (м/с)" => "Прибавка к скорости (м/с)",
+            "Автоцентр тяжести" => "Автоматический центр тяжести",
+            "Пауза сброса (с)" => "Время до сброса ввода (с)",
+            "Связан с" => "Объект соединения",
+            _ => исходное
+        };
     }
 
     internal static string Название(Type тип, string имя, string исходное) =>
@@ -437,8 +478,8 @@ internal static class ПолитикаИнспектора
 
     static bool Найти(Type тип, string имя, out (string название, string подсказка) запись)
     {
-        for (; тип != null; тип = тип.BaseType)
-            if (подписи.TryGetValue((тип.Name, имя.TrimStart('_')), out запись)) return true;
+        for (Type текущий = тип; текущий != null; текущий = текущий.BaseType)
+            if (подписи.TryGetValue((текущий.Name, имя.TrimStart('_')), out запись)) return true;
         запись = default;
         return false;
     }

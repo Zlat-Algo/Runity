@@ -377,7 +377,7 @@ internal class ПерсонажEditor : ПередвижениеEditor<Перс�
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Вперёд считается", x => x.относительноЧего,
-            (title, value) => (ОтносительноЧегоДвижение)EditorGUILayout.EnumPopup(title, value));
+            (title, value) => (ОтносительноЧегоДвижение)ПолитикаИнспектора.ВыборЗначения(title, value));
 
         Поле("Поворачивать по движению", x => x.поворачиватьПоДвижению,
             (title, value) => EditorGUILayout.Toggle(title, value));

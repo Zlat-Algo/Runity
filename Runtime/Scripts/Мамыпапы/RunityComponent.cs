@@ -384,10 +384,18 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         отрисованныеПоля.Clear();
         дополнительныеПоля.Clear();
         главноеСейчас.Clear();
-        Отрисовать();
-        Пробел();
-        ОтрисоватьПрочее();
-        Справка.ОтобразитьВИнспекторе(target.GetType(), видимые);
+        // Unity defaults to a fixed label width. Restore the caller's GUI state.
+        float прежняяШирина = EditorGUIUtility.labelWidth;
+        float доступно = Mathf.Max(0, EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15);
+        EditorGUIUtility.labelWidth = Mathf.Clamp(доступно * .45f, 64, 280);
+        try
+        {
+            Отрисовать();
+            Пробел();
+            ОтрисоватьПрочее();
+            Справка.ОтобразитьВИнспекторе(target.GetType(), видимые);
+        }
+        finally { EditorGUIUtility.labelWidth = прежняяШирина; }
     }
 
     // Три уровня настроек: сверху - главное (рисует сам компонент), в «Прочем» - все остальные настройки этого компонента
@@ -854,9 +862,74 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
                 drawer.OnGUI(rect, поле, подпись);
             }
         }
-        else EditorGUILayout.PropertyField(поле, подпись, true);
+        else if (!НарисоватьАдаптивноеПоле(поле, подпись))
+            EditorGUILayout.PropertyField(поле, подпись, true);
     }
 
+    // Native property drawers retain their own height and expansion rules. For
+    // single-line values, use the same measured plan for height and rendering.
+    readonly System.Collections.Generic.Dictionary<string, float> шириныПолей =
+        new System.Collections.Generic.Dictionary<string, float>();
+
+    bool НарисоватьАдаптивноеПоле(SerializedProperty поле, GUIContent подпись)
+    {
+        if (поле.hasVisibleChildren || поле.isArray && поле.propertyType != SerializedPropertyType.String)
+            return false;
+        switch (поле.propertyType)
+        {
+            case SerializedPropertyType.Integer:
+            case SerializedPropertyType.Boolean:
+            case SerializedPropertyType.Float:
+            case SerializedPropertyType.String:
+            case SerializedPropertyType.Enum:
+            case SerializedPropertyType.ObjectReference:
+                break;
+            default: return false;
+        }
+        float строка = EditorGUIUtility.singleLineHeight;
+        if (EditorGUI.GetPropertyHeight(поле, GUIContent.none, true) > строка + .5f) return false;
+        string ключ = поле.propertyPath;
+        if (!шириныПолей.TryGetValue(ключ, out float ширина))
+            ширина = Mathf.Max(40, EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15);
+        float минимумЗначения = поле.propertyType == SerializedPropertyType.Boolean ? 22 :
+            поле.propertyType == SerializedPropertyType.Integer || поле.propertyType == SerializedPropertyType.Float ? 65 : 110;
+        GUIStyle стиль = EditorStyles.wordWrappedLabel;
+        float текст = EditorStyles.label.CalcSize(подпись).x + 4;
+        float колонка = Mathf.Min(Mathf.Max(64, ширина * .45f), 280);
+        bool ниже = ширина - Mathf.Min(текст, колонка) < минимумЗначения || текст > колонка;
+        float высотаПодписи = ниже ? Mathf.Max(строка, стиль.CalcHeight(подпись, ширина)) : строка;
+        float высота = ниже ? высотаПодписи + EditorGUIUtility.standardVerticalSpacing + строка : строка;
+        Rect область = EditorGUILayout.GetControlRect(false, высота);
+        Rect r = Event.current.type == EventType.Layout ? new Rect(0, 0, ширина, высота) : EditorGUI.IndentedRect(область);
+        if (Event.current.type != EventType.Layout && r.width > 40 && Mathf.Abs(r.width - ширина) > .5f)
+        {
+            шириныПолей[ключ] = r.width;
+            Repaint();
+        }
+        int отступ = EditorGUI.indentLevel;
+        EditorGUI.indentLevel = 0;
+        EditorGUI.BeginProperty(r, подпись, поле);
+        try
+        {
+            if (ниже)
+            {
+                GUI.Label(new Rect(r.x, r.y, r.width, высотаПодписи), подпись, стиль);
+                EditorGUI.PropertyField(new Rect(r.x, r.y + высотаПодписи + EditorGUIUtility.standardVerticalSpacing, r.width, строка), поле, GUIContent.none);
+            }
+            else
+            {
+                float ширинаПодписи = колонка;
+                GUI.Label(new Rect(r.x, r.y, ширинаПодписи, строка), подпись, EditorStyles.label);
+                EditorGUI.PropertyField(new Rect(r.x + ширинаПодписи, r.y, Mathf.Max(0, r.width - ширинаПодписи), строка), поле, GUIContent.none);
+            }
+        }
+        finally
+        {
+            EditorGUI.EndProperty();
+            EditorGUI.indentLevel = отступ;
+        }
+        return true;
+    }
     /// <summary>
     /// Рисует выбор нескольких тегов для поля типа Теги
     /// </summary>
@@ -1313,7 +1386,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
         EditorGUI.BeginChangeCheck();
 
-        TEnum value = (TEnum)EditorGUILayout.EnumPopup(
+        TEnum value = (TEnum)ПолитикаИнспектора.ВыборЗначения(
             подпись,
             getter(компонент)
         );
