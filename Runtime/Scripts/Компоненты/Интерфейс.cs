@@ -259,7 +259,19 @@ internal class ИнтерфейсEditor : RunityEditor<Интерфейс>
         {
             ОсновноеЕсли(true, nameof(Интерфейс.эталонноеРазрешение), nameof(Интерфейс.подстройка));
             СинхрополеДля(x => x.подстраиватьПодЭкран, "Размер макета (пикс.)", x => x.эталонноеРазрешение,
-                (title, value) => EditorGUILayout.Vector2Field(title, value));
+                (title, value) =>
+                {
+                    Vector2 размер = value;
+                    EditorGUILayout.LabelField(title);
+                    EditorGUI.indentLevel++;
+                    try
+                    {
+                        размер.x = EditorGUILayout.FloatField("Ширина", размер.x);
+                        размер.y = EditorGUILayout.FloatField("Высота", размер.y);
+                    }
+                    finally { EditorGUI.indentLevel--; }
+                    return (Направление2D)размер;
+                });
             СинхрополеДля(x => x.подстраиватьПодЭкран, "Подстройка", x => x.подстройка,
                 (title, value) => (ПодстройкаПодЭкран)EditorGUILayout.EnumPopup(title, value));
         }

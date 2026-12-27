@@ -100,7 +100,7 @@ internal class ОтметкаЗаданияEditor : RunityEditor<Отметка�
         Поле("Выдать задание", x => x.выдатьЗадание, (title, value) => ПолеОбъекта<Задание>(title, value));
         if (ЕстьВыбранный(x => x.выдатьЗадание == null))
         {
-            ПолеДля(x => x.выдатьЗадание == null, "Метка", x => x.метка, (title, value) => EditorGUILayout.TextField(title, value));
+            ПолеДля(x => x.выдатьЗадание == null, "Метка прогресса", x => x.метка, (title, value) => EditorGUILayout.TextField(title, value));
         }
 
         Пробел();
