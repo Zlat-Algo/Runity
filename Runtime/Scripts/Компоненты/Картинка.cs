@@ -649,8 +649,25 @@ internal class КартинкаEditor : RunityEditor<Картинка>
 
         Пробел();
 
-        Поле("Размер", x => x.размер,
-            (title, value) => (РазмерКартинки)EditorGUILayout.EnumPopup(title, value));
+        EditorGUI.showMixedValue = ЕстьВыбранный(x => x.размер != компонент.размер);
+        EditorGUI.BeginChangeCheck();
+        РазмерКартинки новыйРазмер = (РазмерКартинки)EditorGUILayout.EnumPopup("Размер", компонент.размер);
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.IncrementCurrentGroup();
+            int группа = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("Изменить размер картинок");
+            foreach (Картинка картинка in components)
+            {
+                Undo.RecordObjects(new Object[] { картинка, картинка.transform }, "Изменить размер картинки");
+                картинка.размер = новыйРазмер;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(картинка);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(картинка.transform);
+            }
+            Undo.CollapseUndoOperations(группа);
+        }
+        EditorGUI.showMixedValue = false;
+        Отметить(nameof(Картинка.размер));
         // Отрисовка не меняет RectTransform. При выборе размера setter подстраивает его сам.
         if (!Application.isPlaying && ЕстьВыбранный(x => x.размер != РазмерКартинки.Свой))
         {
