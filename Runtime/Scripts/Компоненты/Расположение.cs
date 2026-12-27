@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using UnityEditor;
+using System.Linq;
 #endif
 using UnityEngine;
 
@@ -163,43 +164,54 @@ internal class РасположениеEditor : RunityEditor<Расположе�
 
         ПривязкаПоШирине ширина = компонент.поШирине;
         ПривязкаПоВысоте высота = компонент.поВысоте;
-
-        Rect область = GUILayoutUtility.GetRect(220, 5 * 26);
-        float клетка = Mathf.Clamp((область.width - 60) / 4, 12, 52);
-        float x0 = область.x + 60;
-
-        for (int столбец = 0; столбец < 4; столбец++)
+        bool смешаннаяШирина = components.Any(x => x.поШирине != ширина);
+        bool смешаннаяВысота = components.Any(x => x.поВысоте != высота);
+        float доступно = Mathf.Max(0, EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15);
+        if (доступно < 140)
         {
-            GUI.Label(new Rect(x0 + столбец * клетка, область.y, клетка, 24), надписиШирины[столбец], EditorStyles.centeredGreyMiniLabel);
+            EditorGUI.showMixedValue = смешаннаяШирина;
+            EditorGUI.BeginChangeCheck();
+            var новаяШирина = (ПривязкаПоШирине)EditorGUILayout.EnumPopup("По ширине", ширина);
+            bool изменитьШирину = EditorGUI.EndChangeCheck();
+            EditorGUI.showMixedValue = смешаннаяВысота;
+            EditorGUI.BeginChangeCheck();
+            var новаяВысота = (ПривязкаПоВысоте)EditorGUILayout.EnumPopup("По высоте", высота);
+            bool изменитьВысоту = EditorGUI.EndChangeCheck();
+            EditorGUI.showMixedValue = false;
+            if (изменитьШирину || изменитьВысоту)
+                ИзменитьПривязку(x => (изменитьШирину ? новаяШирина : x.поШирине,
+                    изменитьВысоту ? новаяВысота : x.поВысоте));
         }
-
-        for (int строка = 0; строка < 4; строка++)
+        else
         {
-            float y = область.y + 26 + строка * 26;
-            GUI.Label(new Rect(область.x, y, 58, 24), надписиВысоты[строка], EditorStyles.miniLabel);
-
+            if (смешаннаяШирина || смешаннаяВысота)
+                EditorGUILayout.HelpBox("У выбранных элементов разные привязки.", MessageType.Info);
+            Rect область = GUILayoutUtility.GetRect(0, 112, GUILayout.ExpandWidth(true));
+            область = EditorGUI.IndentedRect(область);
+            float ширинаОбласти = Event.current.type == EventType.Layout ? доступно : область.width;
+            float клетка = Mathf.Min(48, Mathf.Max(24, ширинаОбласти / 4));
+            for (int строка = 0; строка < 4; строка++)
             for (int столбец = 0; столбец < 4; столбец++)
             {
-                bool выбрана = (int)ширина == столбец && (int)высота == строка;
-                Color было = GUI.backgroundColor;
-                if (выбрана) GUI.backgroundColor = new Color(0.3f, 0.7f, 1f);
-
-                Rect место = new Rect(x0 + столбец * клетка + 1, y + 1, клетка - 2, 22);
-                if (GUI.Button(место, ЗначокКлетки(столбец, строка), EditorStyles.miniButton))
+                Rect место = new Rect(область.x + столбец * клетка, область.y + строка * 28, клетка - 2, 26);
+                string подсказка = "По ширине: " + надписиШирины[столбец] + ". По высоте: " + надписиВысоты[строка];
+                bool выбрана = !смешаннаяШирина && !смешаннаяВысота && (int)ширина == столбец && (int)высота == строка;
+                if (GUI.Button(место, new GUIContent("", подсказка), выбрана ? EditorStyles.miniButtonMid : EditorStyles.miniButton))
                 {
-                    foreach (Расположение элемент in components)
-                    {
-                        Undo.RecordObject(элемент.оригинал, "Привязка");
-                        элемент.Привязать((ПривязкаПоШирине)столбец, (ПривязкаПоВысоте)строка);
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(элемент.оригинал);
-                        EditorUtility.SetDirty(элемент.оригинал);
-                    }
+                    var x = (ПривязкаПоШирине)столбец;
+                    var y = (ПривязкаПоВысоте)строка;
+                    ИзменитьПривязку(_ => (x, y));
                 }
-
-                GUI.backgroundColor = было;
+                Rect схема = new Rect(место.center.x - 11, место.center.y - 8, 22, 16);
+                Рамка(схема, EditorGUIUtility.isProSkin ? Color.gray : Color.gray);
+                float w = столбец == 3 ? 18 : 6, h = строка == 3 ? 12 : 4;
+                float px = столбец == 0 ? 2 : столбец == 2 ? 22 - w - 2 : (22 - w) / 2;
+                float py = строка == 0 ? 2 : строка == 2 ? 16 - h - 2 : (16 - h) / 2;
+                Rect объект = new Rect(схема.x + px, схема.y + py, w, h);
+                EditorGUI.DrawRect(объект, выбрана ? new Color(.25f, .65f, 1) : EditorGUIUtility.isProSkin ? Color.white : Color.black);
+                if (выбрана) Рамка(new Rect(место.x + 1, место.y + 1, место.width - 2, место.height - 2), new Color(.25f, .65f, 1));
             }
         }
-
         Пробел();
 
         Синхрополе("Позиция", x => x.позиция,
@@ -227,12 +239,25 @@ internal class РасположениеEditor : RunityEditor<Расположе�
             (title, value) => EditorGUILayout.FloatField(title, value));
     }
 
-    static string ЗначокКлетки(int столбец, int строка)
+    void ИзменитьПривязку(System.Func<Расположение, (ПривязкаПоШирине, ПривязкаПоВысоте)> выбрать)
     {
-        if (столбец == 3 && строка == 3) return "⛶";
-        if (столбец == 3) return "↔";
-        if (строка == 3) return "↕";
-        return "•";
+        foreach (Расположение элемент in components)
+        {
+            if (элемент.оригинал == null) continue;
+            var (x, y) = выбрать(элемент);
+            Undo.RecordObject(элемент.оригинал, "Привязка");
+            элемент.Привязать(x, y);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(элемент.оригинал);
+            EditorUtility.SetDirty(элемент.оригинал);
+        }
+    }
+
+    static void Рамка(Rect r, Color цвет)
+    {
+        EditorGUI.DrawRect(new Rect(r.x, r.y, r.width, 1), цвет);
+        EditorGUI.DrawRect(new Rect(r.x, r.yMax - 1, r.width, 1), цвет);
+        EditorGUI.DrawRect(new Rect(r.x, r.y, 1, r.height), цвет);
+        EditorGUI.DrawRect(new Rect(r.xMax - 1, r.y, 1, r.height), цвет);
     }
 }
 #endif
