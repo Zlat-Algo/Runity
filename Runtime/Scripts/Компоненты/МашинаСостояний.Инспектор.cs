@@ -39,7 +39,8 @@ internal sealed class МашинаСостоянийEditor : RunityEditor<Маш
                 EditorGUILayout.BeginVertical(EditorStyles.helpBox);
                 EditorGUILayout.BeginHorizontal();
                 состояние.isExpanded = EditorGUILayout.Foldout(состояние.isExpanded,
-                    string.IsNullOrWhiteSpace(имя) ? "Без имени" : имя, true);
+                    (Строка(состояние, "_идентификатор") == Начальное.stringValue ? "Начальное · " : "") +
+                    (string.IsNullOrWhiteSpace(имя) ? "Без имени" : имя), true);
                 bool удалить = GUILayout.Button("−", GUILayout.Width(24));
                 EditorGUILayout.EndHorizontal();
                 if (удалить)
@@ -97,11 +98,16 @@ internal sealed class МашинаСостоянийEditor : RunityEditor<Маш
         ВыбратьСостояние(p.FindPropertyRelative("от"), "Из состояния");
         ВыбратьСостояние(p.FindPropertyRelative("куда"), "В состояние");
         SerializedProperty авто = p.FindPropertyRelative("автоматически");
-        авто.boolValue = EditorGUILayout.Popup("Срабатывает", авто.boolValue ? 1 : 0,
+        EditorGUI.BeginChangeCheck();
+        bool новыйАвто = EditorGUILayout.Popup("Срабатывает", авто.boolValue ? 1 : 0,
             new[] { "По сигналу", "По условию" }) == 1;
+        if (EditorGUI.EndChangeCheck())
+        {
+            авто.boolValue = новыйАвто;
+            if (новыйАвто) p.FindPropertyRelative("проверятьУсловие").boolValue = true;
+        }
         if (авто.boolValue)
         {
-            p.FindPropertyRelative("проверятьУсловие").boolValue = true;
             EditorGUILayout.HelpBox("Условие проверяется каждый кадр. Автопереход не получает участника сигнала.", MessageType.None);
         }
         else
@@ -222,8 +228,7 @@ internal sealed class МашинаСостоянийEditor : RunityEditor<Маш
             if (Строка(p, "от") == id || Строка(p, "куда") == id) переходы.DeleteArrayElementAtIndex(i);
         }
         состояния.DeleteArrayElementAtIndex(индекс);
-        if (Начальное.stringValue == id)
-            Начальное.stringValue = состояния.arraySize > 0 ? Строка(состояния.GetArrayElementAtIndex(0), "_идентификатор") : "";
+        if (Начальное.stringValue == id) Начальное.stringValue = "";
     }
 
     void ЗавершитьИзменение()

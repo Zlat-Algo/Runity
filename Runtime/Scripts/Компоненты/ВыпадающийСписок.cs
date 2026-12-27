@@ -118,6 +118,11 @@ internal class ВыпадающийСписокEditor : RunityEditor<Выпад�
 
     protected override void Отрисовать()
     {
+        if (components.Any(x => x.оригинал == null))
+        {
+            Текст("Для настройки нужен компонент Dropdown.", MessageType.Warning);
+            return;
+        }
         EditorGUILayout.LabelField(Подпись("Варианты", nameof(ВыпадающийСписок.варианты)), EditorStyles.boldLabel);
         int общих = components.Min(x => x.оригинал.options.Count);
         if (components.Any(x => x.оригинал.options.Count != общих))
@@ -147,11 +152,30 @@ internal class ВыпадающийСписокEditor : RunityEditor<Выпад�
             GUIUtility.ExitGUI();
         }
         Пробел();
-        Синхрополе("Выбранный номер", x => x.выбранныйНомер,
-            (title, value) => Mathf.Clamp(EditorGUILayout.IntField(title, value), 0, Mathf.Max(0, общих - 1)));
-        if (components.Length == 1)
-            EditorGUILayout.LabelField("Выбранный текст", (string)компонент.выбранныйТекст);
-        Синхрополе("Активен", x => x.активен,
+        var номера = Enumerable.Range(0, общих).Where(i =>
+            components.All(x => x.оригинал.options[i].text == компонент.оригинал.options[i].text)).ToArray();
+        if (номера.Length == 0)
+            EditorGUILayout.LabelField("Выбор", общих == 0 ? "Нет вариантов" : "Нет общих вариантов");
+        else
+        {
+            var имена = номера.Select(i => (i + 1) + ". " + компонент.оригинал.options[i].text).ToArray();
+            int выбран = System.Array.IndexOf(номера, компонент.оригинал.value);
+            EditorGUI.showMixedValue = components.Any(x => x.оригинал.value != компонент.оригинал.value);
+            EditorGUI.BeginChangeCheck();
+            int новый = EditorGUILayout.Popup("Выбранный вариант", выбран, имена);
+            if (EditorGUI.EndChangeCheck() && новый >= 0 && новый < номера.Length)
+            {
+                foreach (var список in components)
+                {
+                    Undo.RecordObject(список.оригинал, "Выбрать вариант");
+                    список.УстановитьБезСобытия(номера[новый]);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(список.оригинал);
+                    EditorUtility.SetDirty(список.оригинал);
+                }
+            }
+            EditorGUI.showMixedValue = false;
+        }
+        Синхрополе("Доступен для взаимодействия", x => x.активен,
             (title, value) => EditorGUILayout.Toggle(title, value));
         Пробел();
         НачатьСобытия();

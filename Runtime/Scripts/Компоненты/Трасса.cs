@@ -163,12 +163,14 @@ internal class ТрассаEditor : RunityEditor<Трасса>
         foreach (Трасса трасса in components)
         {
             var занятые = new System.Collections.Generic.HashSet<Collider>();
-            foreach (Collider ворота in трасса.ворота)
-                if (ворота == null || !занятые.Add(ворота))
-                {
-                    Текст("В списке ворот есть пустая или повторная ссылка. Проверьте порядок маршрута.", MessageType.Warning);
-                    break;
-                }
+            for (int i = 0; i < трасса.ворота.Count; i++)
+            {
+                Collider ворота = трасса.ворота[i];
+                if (ворота == null)
+                    Текст("Ворота №" + (i + 1) + ": ссылка не назначена.", MessageType.Warning);
+                else if (!занятые.Add(ворота))
+                    Текст("Ворота №" + (i + 1) + ": этот коллайдер уже есть в маршруте.", MessageType.Warning);
+            }
         }
         Поле("Кругов", x => x.кругов, (title, value) => EditorGUILayout.IntField(title, value));
         ОтобразитьТеги("Кто участвует", "_теги");

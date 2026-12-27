@@ -294,8 +294,8 @@ internal class ТаймерEditor : RunityEditor<Таймер>
     protected override void Отрисовать()
     {
 
-        Поле("Длительность", x => x.длительность, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Счёт", x => x.счёт, (title, value) => (СчётТаймера)EditorGUILayout.EnumPopup(title, value));
+        Поле("Режим отсчёта", x => x.счёт, (title, value) => (СчётТаймера)EditorGUILayout.EnumPopup(title, value));
+        Поле("Длительность (с)", x => x.длительность, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Запускать на старте", x => x.запускатьНаСтарте, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Повторять", x => x.повторять, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Учитывать скорость времени", x => x.учитыватьСкоростьВремени, (title, value) => EditorGUILayout.Toggle(title, value));
@@ -340,6 +340,9 @@ internal class ТаймерEditor : RunityEditor<Таймер>
         if (Application.isPlaying)
         {
             Пробел();
+            if (targets.Length == 1)
+                Текст((компонент.идёт ? (компонент.пауза ? "На паузе" : "Идёт") : "Остановлен") +
+                    " · Прошло: " + (float)компонент.прошло + " с");
 
             НачатьГоризонтальнуюГруппу();
             Кнопка("Запустить", x => x.Запустить());

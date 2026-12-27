@@ -280,7 +280,7 @@ internal class ЗдоровьеEditor : RunityEditor<Здоровье>
         Пробел();
 
         Поле("Действие при потере здоровья", x => x.действиеПриПотереЗдоровья,
-            (title, value) => (ДействиеПриПотереЗдоровья)EditorGUILayout.EnumPopup(title, value));
+            (title, value) => (ДействиеПриПотереЗдоровья)ПолитикаИнспектора.ВыборЗначения(title, value));
 
         if (компонент.действиеПриПотереЗдоровья == ДействиеПриПотереЗдоровья.ВозрождениеНаЧекпоинте
             && new SerializedObject(компонент).FindProperty("_когдаЗакончилосьЗдоровье").FindPropertyRelative("события") is SerializedProperty события
