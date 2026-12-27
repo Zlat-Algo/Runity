@@ -378,6 +378,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         return true;
     }
 
+    float измереннаяШиринаИнспектора;
+
     public sealed override void OnInspectorGUI()
     {
         видимые.Clear();
@@ -386,7 +388,15 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         главноеСейчас.Clear();
         // Unity defaults to a fixed label width. Restore the caller's GUI state.
         float прежняяШирина = EditorGUIUtility.labelWidth;
-        float доступно = Mathf.Max(0, EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15);
+        Rect замер = EditorGUILayout.GetControlRect(false, 0, GUILayout.ExpandWidth(true));
+        if (Event.current.type == EventType.Repaint && замер.width > 40 &&
+            Mathf.Abs(измереннаяШиринаИнспектора - замер.width) > .5f)
+        {
+            измереннаяШиринаИнспектора = замер.width;
+            Repaint();
+        }
+        float доступно = измереннаяШиринаИнспектора > 40 ? измереннаяШиринаИнспектора :
+            Mathf.Max(40, EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15);
         EditorGUIUtility.labelWidth = Mathf.Clamp(доступно * .45f, 64, 280);
         try
         {
@@ -1320,12 +1330,27 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     {
         GUIContent подпись = Подпись(title, propertyInfo.Name);
         bool пустоеОбязательное = propertyInfo.IsDefined(typeof(ОбязательноеAttribute), true) && ОтрисовкаАтрибутов.Пустое(текущее);
-        if (!пустоеОбязательное) return drawer(подпись, текущее);
+        float ширина = измереннаяШиринаИнспектора > 40 ? измереннаяШиринаИнспектора :
+            Mathf.Max(40, EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15);
+        bool простоеПоле = typeof(TValue) != typeof(Vector2) && typeof(TValue) != typeof(Vector3) &&
+            typeof(TValue) != typeof(Color) && typeof(TValue) != typeof(Rect);
+        bool подписьСверху = простоеПоле && EditorStyles.label.CalcSize(подпись).x + 4 >
+            Mathf.Min(EditorGUIUtility.labelWidth, ширина - 65);
+        TValue НарисоватьПоле()
+        {
+            if (!подписьСверху) return drawer(подпись, текущее);
+            float высота = Mathf.Max(EditorGUIUtility.singleLineHeight,
+                EditorStyles.wordWrappedLabel.CalcHeight(подпись, ширина));
+            Rect область = EditorGUILayout.GetControlRect(false, высота);
+            GUI.Label(область, подпись, EditorStyles.wordWrappedLabel);
+            return drawer(GUIContent.none, текущее);
+        }
+        if (!пустоеОбязательное) return НарисоватьПоле();
 
         подпись.tooltip = ОтрисовкаАтрибутов.ПодсказкаОбязательного(подпись.tooltip);
         Color былЦвет = GUI.color;
         GUI.color = ОтрисовкаАтрибутов.цветОбязательного;
-        TValue value = drawer(подпись, текущее);
+        TValue value = НарисоватьПоле();
         GUI.color = былЦвет;
         ОтрисовкаАтрибутов.Обвести(GUILayoutUtility.GetLastRect());
         return value;
