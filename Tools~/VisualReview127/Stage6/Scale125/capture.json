@@ -1,0 +1,56 @@
+{
+    "rows": [
+        {
+            "component": "Персонаж",
+            "inspector": "ПерсонажEditor",
+            "state": "Плотная настройка",
+            "theme": "Тёмная",
+            "commit": "c798cad65c36f919f56ff52187f77c22f11d1368",
+            "file": "Персонаж-400-detail-dark.png",
+            "error": "",
+            "width": 400,
+            "height": 700,
+            "pixelsPerPoint": 1.25,
+            "viewWidth": 800.0
+        },
+        {
+            "component": "Здоровье",
+            "inspector": "ЗдоровьеEditor",
+            "state": "Плотная настройка",
+            "theme": "Тёмная",
+            "commit": "c798cad65c36f919f56ff52187f77c22f11d1368",
+            "file": "Здоровье-400-detail-dark.png",
+            "error": "",
+            "width": 400,
+            "height": 700,
+            "pixelsPerPoint": 1.25,
+            "viewWidth": 800.0
+        },
+        {
+            "component": "МашинаСостояний",
+            "inspector": "МашинаСостоянийEditor",
+            "state": "Плотная настройка",
+            "theme": "Тёмная",
+            "commit": "c798cad65c36f919f56ff52187f77c22f11d1368",
+            "file": "МашинаСостояний-400-detail-dark.png",
+            "error": "",
+            "width": 400,
+            "height": 700,
+            "pixelsPerPoint": 1.25,
+            "viewWidth": 800.0
+        },
+        {
+            "component": "ВыводЗначения",
+            "inspector": "ВыводЗначенияEditor",
+            "state": "Плотная настройка",
+            "theme": "Тёмная",
+            "commit": "c798cad65c36f919f56ff52187f77c22f11d1368",
+            "file": "ВыводЗначения-400-detail-dark.png",
+            "error": "",
+            "width": 400,
+            "height": 700,
+            "pixelsPerPoint": 1.25,
+            "viewWidth": 800.0
+        }
+    ]
+}

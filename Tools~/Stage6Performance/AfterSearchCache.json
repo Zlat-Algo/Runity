@@ -1,0 +1,78 @@
+{
+    "catalogMs": 240.34230000000003,
+    "catalogBytes": 0,
+    "results": [
+        {
+            "query": "лечение",
+            "first": "Зона здоровья",
+            "count": 1,
+            "repetitions": 100,
+            "medianMs": 3.04495,
+            "p95Ms": 4.6446,
+            "bytesPerSearch": 0.0
+        },
+        {
+            "query": "движение",
+            "first": "Плавное движение",
+            "count": 11,
+            "repetitions": 100,
+            "medianMs": 2.9636500000000005,
+            "p95Ms": 3.6991,
+            "bytesPerSearch": 0.0
+        },
+        {
+            "query": "текст",
+            "first": "Текст",
+            "count": 1,
+            "repetitions": 100,
+            "medianMs": 3.0225999999999999,
+            "p95Ms": 4.1816,
+            "bytesPerSearch": 0.0
+        },
+        {
+            "query": "здоровье на экране",
+            "first": "Вывод значения",
+            "count": 2,
+            "repetitions": 100,
+            "medianMs": 2.926,
+            "p95Ms": 3.6795,
+            "bytesPerSearch": 0.0
+        },
+        {
+            "query": "анимация",
+            "first": "Проигрыватель кадров",
+            "count": 3,
+            "repetitions": 100,
+            "medianMs": 3.3163,
+            "p95Ms": 4.0575,
+            "bytesPerSearch": 0.0
+        },
+        {
+            "query": "состояния",
+            "first": "Машина состояний",
+            "count": 3,
+            "repetitions": 100,
+            "medianMs": 3.0067500000000004,
+            "p95Ms": 4.2912,
+            "bytesPerSearch": 0.0
+        },
+        {
+            "query": "а",
+            "first": "Аниматор",
+            "count": 10,
+            "repetitions": 100,
+            "medianMs": 0.0426,
+            "p95Ms": 0.0561,
+            "bytesPerSearch": 0.0
+        },
+        {
+            "query": "",
+            "first": "Аниматор",
+            "count": 135,
+            "repetitions": 100,
+            "medianMs": 0.0391,
+            "p95Ms": 0.0545,
+            "bytesPerSearch": 0.0
+        }
+    ]
+}
