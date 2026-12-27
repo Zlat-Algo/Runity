@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ScrollRect))]
-[AddComponentMenu("  Runity/Интерфейс/Прокрутка", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Прокрутка", 1104)]
 public class Прокрутка : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<ScrollRect>();
@@ -109,6 +109,21 @@ internal class ПрокруткаEditor : RunityEditor<Прокрутка>
     protected override void Отрисовать()
     {
 
+        Отметить(nameof(Прокрутка.содержимое));
+        bool нетСодержимого = ЕстьВыбранный(x => x.оригинал != null && x.содержимое == null);
+        EditorGUI.showMixedValue = IsChanged(x => x.содержимое);
+        EditorGUI.BeginChangeCheck();
+        var содержимое = (RectTransform)EditorGUILayout.ObjectField("Содержимое", компонент.содержимое, typeof(RectTransform), true);
+        if (EditorGUI.EndChangeCheck())
+            ChangeOriginals("Содержимое", x => x.оригинал, x =>
+            {
+                x.оригинал.content = содержимое;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(x.оригинал);
+            });
+        EditorGUI.showMixedValue = false;
+        if (нетСодержимого && содержимое == null)
+            Текст("Назначьте RectTransform с прокручиваемыми элементами.", MessageType.Warning);
+        ОсновноеЕсли(true, nameof(Прокрутка.инерция), nameof(Прокрутка.пружинитНаКраях));
         Синхрополе("Вертикальная", x => x.вертикальная,
             (title, value) => EditorGUILayout.Toggle(title, value));
 

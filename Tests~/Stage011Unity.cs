@@ -79,7 +79,7 @@ public static class Stage011Unity
         var camera = new GameObject("Камера", typeof(Camera));
         camera.tag = "MainCamera";
         Selection.activeObject = null;
-        Check(EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Текст"), "Меню текста");
+        Check(EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Текст"), "Меню текста");
         var text = Selection.activeGameObject;
         Check(text != null && text.GetComponent<Текст>() != null, "Создан русский текст");
         text.name = "Очки";
@@ -89,7 +89,7 @@ public static class Stage011Unity
         text.AddComponent<Сохраняемый>();
         ((RectTransform)text.transform).anchoredPosition = new Vector2(0, 80);
         Selection.activeObject = null;
-        Check(EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Элементы/Кнопка"), "Меню кнопки");
+        Check(EditorApplication.ExecuteMenuItem("GameObject/Runity/Интерфейс/Кнопка"), "Меню кнопки");
         var button = Selection.activeGameObject.GetComponent<КнопкаИнтерфейса>();
         Check(button != null, "Создана русская кнопка");
         ((RectTransform)button.transform).anchoredPosition = new Vector2(0, -40);

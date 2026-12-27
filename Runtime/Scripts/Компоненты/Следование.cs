@@ -7,7 +7,7 @@ using UnityEngine;
 /// Плавно следует за другим объектом
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Следование", 0)]
+[AddComponentMenu("  Runity/Движение/Следование", 4)]
 public class Следование : RunityComponent
 {
     protected override void OnEnable() { }
@@ -143,13 +143,14 @@ internal class СледованиеEditor : RunityEditor<Следование>
         Поле("Запомнить смещение", x => x.запомнитьСмещение,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        if (!компонент.запомнитьСмещение)
+        if (ЕстьВыбранный(x => !x.запомнитьСмещение))
         {
-            Поле("Смещение", x => x.смещение,
+            ПолеДля(x => !x.запомнитьСмещение, "Смещение", x => x.смещение,
                 (title, value) => EditorGUILayout.Vector3Field(title, value));
         }
 
-        Поле("Скорость догоняния (0 - сразу)", x => x.плавность,
+        Отметить(nameof(Следование.смещение));
+        Поле("Скорость догоняния (0 — сразу)", x => x.плавность,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
@@ -163,17 +164,20 @@ internal class СледованиеEditor : RunityEditor<Следование>
 
         Пробел();
 
+        ОсновноеЕсли(true, nameof(Следование.ограничитьОбласть));
+        ОсновноеЕсли(ЕстьВыбранный(x => x.ограничитьОбласть), nameof(Следование.минимум), nameof(Следование.максимум));
         Поле("Ограничить область", x => x.ограничитьОбласть,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        if (компонент.ограничитьОбласть)
+        if (ЕстьВыбранный(x => x.ограничитьОбласть))
         {
-            Поле("Минимум", x => x.минимум,
+            ПолеДля(x => x.ограничитьОбласть, "Минимум", x => x.минимум,
                 (title, value) => EditorGUILayout.Vector3Field(title, value));
 
-            Поле("Максимум", x => x.максимум,
+            ПолеДля(x => x.ограничитьОбласть, "Максимум", x => x.максимум,
                 (title, value) => EditorGUILayout.Vector3Field(title, value));
         }
+        Отметить(nameof(Следование.минимум), nameof(Следование.максимум));
     }
 }
 #endif

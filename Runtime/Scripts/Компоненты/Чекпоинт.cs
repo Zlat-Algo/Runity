@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// возрождается здесь (если у его Здоровья выбрано «Возрождение на чекпоинте»). Нужен коллайдер-триггер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Бой/Чекпоинт", 0)]
+[AddComponentMenu("  Runity/Игровые механики/Чекпоинт", 1304)]
 public class Чекпоинт : RunityComponent
 {
     protected override void OnEnable() { }

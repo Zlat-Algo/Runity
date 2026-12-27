@@ -15,7 +15,7 @@ using Debug = UnityEngine.Debug;
 public class РаспаковкаАрхивов : AssetPostprocessor
 {
     const string ключВключено = "Runity.РаспаковкаАрхивов";
-    const string пунктМеню = "Runity/Распаковывать архивы в проекте";
+    const string пунктМеню = "Runity/Настройки/Автоматизация/Распаковывать архивы";
 
     static readonly string[] другиеАрхивы = { ".rar", ".7z", ".tar", ".gz", ".tgz", ".unitypackage" };
 
@@ -28,7 +28,7 @@ public class РаспаковкаАрхивов : AssetPostprocessor
         set => EditorPrefs.SetBool(ключВключено, value);
     }
 
-    [MenuItem(пунктМеню, false, 50)]
+    [MenuItem(пунктМеню, false, 402)]
     static void Переключить() => включено = !включено;
 
     [MenuItem(пунктМеню, true)]

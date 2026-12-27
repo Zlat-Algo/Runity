@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RectTransform), typeof(ГруппаЭлементов))]
-[AddComponentMenu("  Runity/Инвентарь/Блок Инвентаря", 0)]
+[AddComponentMenu("  Runity/Инвентарь/Блок инвентаря", 1704)]
 public class БлокИнвентаря : RunityComponent
 {
     protected override void OnEnable() { }
@@ -105,13 +105,46 @@ public class БлокИнвентаря : RunityComponent
         return группа;
     }
 
-    void Настроить()
+#if UNITY_EDITOR
+    // Дополняем существующие ячейки, сохраняя ручное оформление и лишние объекты.
+    internal void ДополнитьВРедакторе()
+    {
+        const string действие = "Дополнить ячейки инвентаря";
+        Undo.RegisterFullObjectHierarchyUndo(gameObject, действие);
+        if (инвентарь != null) Undo.RecordObject(инвентарь, действие);
+        var существующие = new System.Collections.Generic.List<ЯчейкаИнвентаря>();
+        foreach (var ячейка in ячейки) if (ячейка != образец) существующие.Add(ячейка);
+        while (существующие.Count < (int)количествоЯчеек)
+        {
+            ЯчейкаИнвентаря новая;
+            if (образец != null)
+            {
+                GameObject объект = PrefabUtility.IsPartOfPrefabAsset(образец.gameObject)
+                    ? (GameObject)PrefabUtility.InstantiatePrefab(образец.gameObject, transform)
+                    : Instantiate(образец.gameObject, transform);
+                новая = объект.GetComponent<ЯчейкаИнвентаря>();
+            }
+            else новая = ЯчейкаИнвентаря.СоздатьСтандартную(transform, ФонЯчейки());
+            Undo.RegisterCreatedObjectUndo(новая.gameObject, действие);
+            новая.gameObject.SetActive(true);
+            новая.name = "Ячейка " + (существующие.Count + 1);
+            существующие.Add(новая);
+        }
+        Настроить(существующие);
+        foreach (var компонент in GetComponentsInChildren<Component>(true))
+            if (компонент != null) PrefabUtility.RecordPrefabInstancePropertyModifications(компонент);
+        EditorUtility.SetDirty(this);
+    }
+#endif
+
+    void Настроить(System.Collections.Generic.List<ЯчейкаИнвентаря> выбранные = null)
     {
         ГруппаЭлементов группа = СделатьСетку();
 
         int номер = первыйНомер;
-        foreach (ЯчейкаИнвентаря ячейка in ячейки)
+        foreach (ЯчейкаИнвентаря ячейка in выбранные != null ? выбранные : (System.Collections.Generic.IEnumerable<ЯчейкаИнвентаря>)ячейки)
         {
+            if (выбранные != null && номер >= (int)первыйНомер + (int)количествоЯчеек) break;
             if (ячейка == образец && !ячейка.gameObject.activeSelf) continue;
             ячейка.инвентарь = инвентарь;
             ячейка.показывает = ЧтоПоказываетЯчейка.ЯчейкуПоНомеру;
@@ -163,12 +196,25 @@ internal class БлокИнвентаряEditor : RunityEditor<БлокИнве�
         Поле("Образец", x => x.образец,
             (title, value) => ПолеОбъекта<ЯчейкаИнвентаря>(title, value, true));
 
-        Поле("Ограничить инвентарь", x => x.ограничитьИнвентарь,
+        Поле("Обеспечить место в инвентаре", x => x.ограничитьИнвентарь,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
         Пробел();
 
-        Кнопка("Перестроить ячейки", x => x.Перестроить());
+        int существующих = 0;
+        foreach (var ячейка in компонент.ячейки) if (ячейка != компонент.образец) существующих++;
+        int создать = Mathf.Max(0, (int)компонент.количествоЯчеек - существующих);
+        Текст($"Будет создано ячеек: {создать}. Настройка блока использует сетку Unity и может заменить другую раскладку.", MessageType.Info);
+        if (существующих > (int)компонент.количествоЯчеек)
+            Текст("Лишние ячейки сохранятся. Удалите их вручную после проверки.", MessageType.Info);
+        using (new EditorGUI.DisabledScope(components.Length != 1 || EditorUtility.IsPersistent(компонент)))
+        {
+            if (GUILayout.Button(new GUIContent("Дополнить и настроить ячейки", "Создаёт недостающие ячейки и назначает номера. Существующее оформление сохраняется.")))
+            {
+                компонент.ДополнитьВРедакторе();
+                GUIUtility.ExitGUI();
+            }
+        }
     }
 }
 #endif

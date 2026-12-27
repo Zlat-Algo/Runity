@@ -51,7 +51,7 @@ public class АнимацияСостояния
 /// Сам переключает анимации персонажа: стоит, идёт, прыгает, падает, получает урон и другие. Нужно только разложить анимации по состояниям
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Анимация/Аниматор Игрока", 0)]
+[AddComponentMenu("  Runity/Анимация/Аниматор игрока", 701)]
 public class АниматорИгрока : RunityComponent
 {
     protected override void OnEnable() { }
@@ -472,6 +472,18 @@ internal class АнимацияСостоянияDrawer : PropertyDrawer
 [CustomEditor(typeof(АниматорИгрока))]
 internal class АниматорИгрокаEditor : RunityEditor<АниматорИгрока>
 {
+    bool дополнительные;
+
+    bool Назначено(string имя)
+    {
+        SerializedProperty поле = serializedObject.FindProperty(имя);
+        if (поле == null) return false;
+        SerializedProperty кадры = поле.FindPropertyRelative("кадры");
+        SerializedProperty клип = поле.FindPropertyRelative("клип");
+        return кадры != null && (кадры.hasMultipleDifferentValues || кадры.objectReferenceValue != null) ||
+               клип != null && (клип.hasMultipleDifferentValues || клип.objectReferenceValue != null);
+    }
+
     protected override void Отрисовать()
     {
 
@@ -487,7 +499,8 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
                 else
                 {
                     int сколько = 0;
-                    foreach (UnityEngine.Object цель in targets) сколько = МанекенRunity.НайтиАнимации((АниматорИгрока)цель, "Assets" + относительная.Substring(корень.Length));
+                    foreach (UnityEngine.Object цель in targets)
+                        сколько += МанекенRunity.НайтиАнимации((АниматорИгрока)цель, "Assets" + относительная.Substring(корень.Length), false);
                     if (сколько == 0) EditorUtility.DisplayDialog("Аниматор игрока", "Подходящих анимаций не нашлось. Для человека (Humanoid) нужны анимации, импортированные как Humanoid", "Понятно");
                 }
             }
@@ -504,24 +517,39 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
         serializedObject.Update();
         ОтобразитьСвойство("Стоит", "_стоит");
         ОтобразитьСвойство("Идёт", "_идёт");
-        ОтобразитьСвойство("Идёт влево", "_идётВлево");
-        ОтобразитьСвойство("Идёт вверх", "_идётВверх");
-        ОтобразитьСвойство("Идёт вниз", "_идётВниз");
-        ОтобразитьСвойство("Бежит", "_бежит");
-        Пробел();
         ОтобразитьСвойство("Прыгает", "_прыгает");
         ОтобразитьСвойство("Падает", "_падает");
-        ОтобразитьСвойство("Приземляется", "_приземляется");
-        Пробел();
-        ОтобразитьСвойство("Получает урон", "_получаетУрон");
-        ОтобразитьСвойство("Атакует", "_атакует");
-        ОтобразитьСвойство("Умирает", "_умирает");
+        if (!Назначено("_стоит"))
+            Текст("Назначьте анимацию стояния как запасной вариант для состояний без клипа.", MessageType.Warning);
+
+        (string поле, string название)[] варианты = {
+            ("_идётВлево", "Идёт влево"), ("_идётВверх", "Идёт вверх"), ("_идётВниз", "Идёт вниз"),
+            ("_бежит", "Бежит"), ("_приземляется", "Приземляется"), ("_получаетУрон", "Получает урон"),
+            ("_атакует", "Атакует"), ("_умирает", "Умирает")
+        };
+        Отметить("идётВлево", "идётВверх", "идётВниз", "бежит", "приземляется", "получаетУрон", "атакует", "умирает");
+        if (System.Array.Exists(варианты, в => Назначено(в.поле)))
+        {
+            Пробел();
+            EditorGUILayout.LabelField("Дополнительные состояния", EditorStyles.boldLabel);
+            foreach (var в in варианты)
+                if (Назначено(в.поле)) ОтобразитьСвойство(в.название, в.поле);
+        }
+        дополнительные = EditorGUILayout.Foldout(дополнительные, "Добавить состояния", true);
+        if (дополнительные)
+        {
+            Текст("Направления вверх и вниз используются при виде сверху с Rigidbody2D без гравитации.", MessageType.Info);
+            foreach (var в in варианты)
+                if (!Назначено(в.поле)) ОтобразитьСвойство(в.название, в.поле);
+        }
         serializedObject.ApplyModifiedProperties();
 
         Пробел();
 
-        Поле("Отзеркаливать", x => x.отзеркаливать,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+        if (ЕстьВыбранный(x => x.GetComponent<SpriteRenderer>() != null))
+            ПолеДля(x => x.GetComponent<SpriteRenderer>() != null, "Отзеркаливать спрайт", x => x.отзеркаливать,
+                (title, value) => EditorGUILayout.Toggle(title, value));
+        Отметить(nameof(АниматорИгрока.отзеркаливать));
 
         Поле("Плавность перехода", x => x.плавностьПерехода,
             (title, value) => EditorGUILayout.Slider(title, value, 0, 1));

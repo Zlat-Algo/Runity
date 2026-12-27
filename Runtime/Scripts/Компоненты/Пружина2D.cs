@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(SpringJoint2D))]
-[AddComponentMenu("  Runity/Физика/Соединения/Пружина 2D", 0)]
+[AddComponentMenu("  Runity/Физика/Соединения/Пружина 2D", 511)]
 public class Пружина2D : Соединение2D
 {
     SpringJoint2D пружина => (SpringJoint2D)оригинальныйКомпонент;
@@ -42,6 +42,7 @@ internal class Пружина2DEditor : Соединение2DEditor<Пружи�
     protected override void Отрисовать()
     {
 
+        ОсновноеЕсли(ЕстьВыбранный(x => (float)x.прочность > 0), nameof(Пружина2D.прочность));
         ОбщиеНастройки();
 
         Пробел();
@@ -49,13 +50,15 @@ internal class Пружина2DEditor : Соединение2DEditor<Пружи�
         Синхрополе("Автоматическая длина", x => x.автоматическаяДлина,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        if (!компонент.автоматическаяДлина)
+        ОсновноеЕсли(true, nameof(Пружина2D.автоматическаяДлина));
+        if (ЕстьВыбранный(x => !x.автоматическаяДлина))
         {
-            Синхрополе("Длина", x => x.длина,
+            СинхрополеДля(x => !x.автоматическаяДлина, "Длина (м)", x => x.длина,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
 
-        Синхрополе("Жёсткость", x => x.жёсткость,
+        ОсновноеЕсли(true, nameof(Пружина2D.жёсткость), nameof(Пружина2D.затухание));
+        Синхрополе("Частота (Гц)", x => x.жёсткость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Затухание", x => x.затухание,

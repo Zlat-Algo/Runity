@@ -8,7 +8,7 @@ using UnityEngine;
 /// пятнашек и расстановки фигур. В 2D объект двигается по экрану, в 3D - по полу на своей высоте. Нужен коллайдер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Перетаскивание", 0)]
+[AddComponentMenu("  Runity/Движение/Перетаскивание", 7)]
 public class Перетаскивание : RunityComponent
 {
     protected override void OnEnable() { }
@@ -211,12 +211,13 @@ internal class ПеретаскиваниеEditor : RunityEditor<Перетас�
         Пробел();
 
         Поле("Размер клетки", x => x.размерКлетки, (title, value) => EditorGUILayout.FloatField(title, value));
-        if (компонент.размерКлетки > 0)
+        if (ЕстьВыбранный(x => x.размерКлетки > 0))
         {
-            Поле("По клеткам на ходу", x => x.поКлеткамНаХоду, (title, value) => EditorGUILayout.Toggle(title, value));
-            Поле("Доска", x => x.доска, (title, value) => ПолеОбъекта<Transform>(title, value, true));
+            ПолеДля(x => x.размерКлетки > 0, "По клеткам на ходу", x => x.поКлеткамНаХоду, (title, value) => EditorGUILayout.Toggle(title, value));
+            ПолеДля(x => x.размерКлетки > 0, "Доска", x => x.доска, (title, value) => ПолеОбъекта<Transform>(title, value, true));
         }
 
+        Отметить(nameof(Перетаскивание.поКлеткамНаХоду), nameof(Перетаскивание.доска));
         Пробел();
 
         НачатьСобытия();

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -24,7 +24,7 @@ public class РеакцияДиалога
 /// Окно в интерфейсе, которое показывает разговор: имя, портрет, текст по буквам и кнопки ответов
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Окно Диалога", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Окно диалога", 1116)]
 public class ОкноДиалога : RunityComponent, IPointerClickHandler
 {
     protected override void OnEnable()
@@ -463,8 +463,8 @@ internal class ОкноДиалогаEditor : RunityEditor<ОкноДиалог�
         Поле("Портрет", x => x.портрет, (title, value) => ПолеОбъекта<Image>(title, value, true));
         Поле("Фон", x => x.фон, (title, value) => ПолеОбъекта<Image>(title, value, true));
         Поле("Образец ответа", x => x.образецОтвета, (title, value) => ПолеОбъекта<Button>(title, value, true));
-        if (компонент.образецОтвета == null)
-            Текст("Без образца ответа у реплик с ответами не будет кнопок: игроку придётся выбирать ответ цифрами 1-9", MessageType.Warning);
+        if (ЕстьВыбранный(x => x.образецОтвета == null))
+            Текст("Без образца ответа у реплик с ответами не будет кнопок: игроку придётся выбирать ответ цифрами 1-9", MessageType.Info);
 
         Пробел();
 

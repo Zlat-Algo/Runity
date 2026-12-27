@@ -9,7 +9,7 @@ using System.Collections.Generic;
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Физика/Физическое тело 3D", 0)]
+[AddComponentMenu("  Runity/Физика/Физическое тело 3D", 501)]
 public class ФизическоеТело : ФизическоеТелоЛюбое
 {
     void Awake()
@@ -267,12 +267,19 @@ public class ФизическоеТело : ФизическоеТелоЛюбо
     }
 
     /// <summary>
-    /// Текущая скорость вращения объекта
+    /// Текущая угловая скорость в радианах в секунду, как у Rigidbody.angularVelocity.
     /// </summary>
     public Направление3D вращение
     {
         get => оригинал.angularVelocity;
         set => оригинал.angularVelocity = value;
+    }
+
+    /// <summary>Угловая скорость в градусах в секунду по мировым осям.</summary>
+    public Направление3D угловаяСкорость
+    {
+        get => оригинал.angularVelocity * Mathf.Rad2Deg;
+        set => оригинал.angularVelocity = (Vector3)value * Mathf.Deg2Rad;
     }
 
     /// <summary>
@@ -294,12 +301,18 @@ public class ФизическоеТело : ФизическоеТелоЛюбо
     }
 
     /// <summary>
-    /// Толкает объект в указанном направлении
+    /// Прикладывает физический импульс к телу. Длина вектора задаёт импульс в Н·с.
     /// </summary>
-    public void Толкнуть(Направление3D сила)
-    {
-        оригинал.AddForce(сила, ForceMode.Impulse);
-    }
+    public void Толкнуть(Направление3D сила) => ПриложитьИмпульс(сила);
+
+    /// <summary>Прикладывает силу в ньютонах на текущем физическом шаге. Для постоянной силы вызывайте каждый FixedUpdate.</summary>
+    public void ПриложитьСилу(Направление3D сила) => оригинал.AddForce(сила, ForceMode.Force);
+
+    /// <summary>Однократно изменяет скорость импульсом в Н·с с учётом массы тела.</summary>
+    public void ПриложитьИмпульс(Направление3D импульс) => оригинал.AddForce(импульс, ForceMode.Impulse);
+
+    /// <summary>Переносит тело в мировую позицию без расчёта пути. Для движения с физикой задайте скорость.</summary>
+    public void УстановитьПозицию(Направление3D позиция) => оригинал.position = позиция;
 
     Флажок ТегПодходит(GameObject сКемСтолкнулись)
     {
@@ -395,48 +408,76 @@ internal class ФизическоеТелоEditor : RunityEditor<Физичес�
         Синхрополе("Подчиняется физике", x => x.подчиняетсяФизике,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        if (компонент.подчиняетсяФизике)
+        ДляВыбранных(x => x.подчиняетсяФизике, () =>
         {
-            Отметить("использоватьПлотность", "плотность", "масса");
-            foreach (ФизическоеТело тело in components)
-                if (!Application.isPlaying && тело.ПроверитьПлотность(() => Undo.RecordObject(тело.оригинал, "Пересчитать массу")))
-                {
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(тело.оригинал);
-                    EditorUtility.SetDirty(тело.оригинал);
-                }
-            Синхрополе("Масса (кг)", x => x.масса,
-                (title, value) => EditorGUILayout.DelayedFloatField(title, value), записатьОбёртку: true);
-            using (new EditorGUI.DisabledScope(System.Linq.Enumerable.Any(components, тело => тело.ОбъёмТела() <= 0)))
+            if (!ЕстьВыбранный(x => x.подчиняетсяФизике)) return;
+            ОсновноеЕсли(true, nameof(ФизическоеТело.использоватьПлотность));
+            Синхрополе("Вычислять массу по плотности", x => x.использоватьПлотность,
+                (title, value) => EditorGUILayout.Toggle(title, value));
+            bool плотность = ЕстьВыбранный(x => x.подчиняетсяФизике && x.использоватьПлотность);
+            bool масса = ЕстьВыбранный(x => x.подчиняетсяФизике && !x.использоватьПлотность);
+            ОсновноеЕсли(плотность, nameof(ФизическоеТело.плотность));
+            ДляВыбранных(x => x.подчиняетсяФизике && !x.использоватьПлотность, () =>
             {
-                Синхрополе("Плотность (кг/м³)", x => x.плотность,
-                    (title, value) => EditorGUILayout.DelayedFloatField(title, value), записатьОбёртку: true);
-            }
+                if (масса)
+                    Синхрополе("Масса (кг)", x => x.масса,
+                        (title, value) => EditorGUILayout.DelayedFloatField(title, value), записатьОбёртку: true);
+            });
+            ДляВыбранных(x => x.подчиняетсяФизике && x.использоватьПлотность, () =>
+            {
+                if (плотность)
+                {
+                    foreach (ФизическоеТело тело in components)
+                        if (!Application.isPlaying && тело.ПроверитьПлотность(() => Undo.RecordObject(тело.оригинал, "Пересчитать массу")))
+                        {
+                            PrefabUtility.RecordPrefabInstancePropertyModifications(тело.оригинал);
+                            EditorUtility.SetDirty(тело.оригинал);
+                        }
+                    bool нетОбъёма = ЕстьВыбранный(x => x.подчиняетсяФизике && x.использоватьПлотность && x.ОбъёмТела() <= 0);
+                    if (нетОбъёма)
+                        Текст("Для расчёта массы нужен включённый коллайдер с объёмом на этом теле.", MessageType.Warning);
+                    using (new EditorGUI.DisabledScope(нетОбъёма))
+                        Синхрополе("Плотность (кг/м³)", x => x.плотность,
+                            (title, value) => EditorGUILayout.DelayedFloatField(title, value), записатьОбёртку: true);
+                }
+            });
             Синхрополе("Гравитация", x => x.гравитация,
                 (title, value) => EditorGUILayout.Toggle(title, value));
-
             Пробел();
-
+            ОсновноеЕсли(true, nameof(ФизическоеТело.автоЦентрТяжести));
+            ОсновноеЕсли(ЕстьВыбранный(x => x.подчиняетсяФизике && !x.автоЦентрТяжести),
+                nameof(ФизическоеТело.центрТяжести));
             Синхрополе("Автоцентр тяжести", x => x.автоЦентрТяжести,
                 (title, value) => EditorGUILayout.Toggle(title, value));
-            if (!компонент.автоЦентрТяжести)
-                Синхрополе("Центр тяжести", x => x.центрТяжести,
-                    (title, value) => EditorGUILayout.Vector3Field(title, value));
+            ДляВыбранных(x => x.подчиняетсяФизике && !x.автоЦентрТяжести, () =>
+            {
+                if (ЕстьВыбранный(x => x.подчиняетсяФизике && !x.автоЦентрТяжести))
+                    Синхрополе("Центр тяжести (м)", x => x.центрТяжести,
+                        (title, value) => EditorGUILayout.Vector3Field(title, value));
+            });
             Пробел();
-
-            Синхрополе("Движение", x => x.движение,
+            Синхрополе("Движение (м/с)", x => x.движение,
                 (title, value) => EditorGUILayout.Vector3Field(title, value));
             Синхрополе("Замедление при движении", x => x.замедлениеПриДвижении,
                 (title, value) => EditorGUILayout.FloatField(title, value));
-
             Пробел();
-
             Синхрополе("Позволить вращаться", x => x.позволитьВращаться,
                 (title, value) => EditorGUILayout.Toggle(title, value));
-            Синхрополе("Вращение", x => x.вращение,
-                (title, value) => EditorGUILayout.Vector3Field(title, value));
-            Синхрополе("Замедление при вращении", x => x.замедлениеПриВращении,
-                (title, value) => EditorGUILayout.FloatField(title, value));
-        }
+            ДляВыбранных(x => x.подчиняетсяФизике && x.позволитьВращаться, () =>
+            {
+                if (ЕстьВыбранный(x => x.подчиняетсяФизике && x.позволитьВращаться))
+                {
+                    ОсновноеЕсли(true, nameof(ФизическоеТело.вращение), nameof(ФизическоеТело.угловаяСкорость), nameof(ФизическоеТело.замедлениеПриВращении));
+                    Синхрополе("Угловая скорость (°/с)", x => x.угловаяСкорость,
+                        (title, value) => EditorGUILayout.Vector3Field(title, value));
+                    Синхрополе("Замедление при вращении", x => x.замедлениеПриВращении,
+                        (title, value) => EditorGUILayout.FloatField(title, value));
+                }
+            });
+        });
+        Отметить(nameof(ФизическоеТело.использоватьПлотность), nameof(ФизическоеТело.плотность),
+            nameof(ФизическоеТело.масса), nameof(ФизическоеТело.центрТяжести),
+            nameof(ФизическоеТело.вращение), nameof(ФизическоеТело.замедлениеПриВращении));
 
         Пробел();
 

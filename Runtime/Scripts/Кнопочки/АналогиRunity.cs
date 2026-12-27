@@ -137,7 +137,7 @@ public static class АналогиRunity
         return true;
     }
 
-    [MenuItem("Runity/Аналоги Runity/Добавить выделенным объектам", false, 200)]
+    [MenuItem("Runity/Обслуживание/Аналоги Runity/Добавить выделенным объектам", false, 602)]
     static void ДобавитьВыделенным()
     {
         int всего = 0;
@@ -145,10 +145,10 @@ public static class АналогиRunity
         Консоль.Напечатать($"Добавлено компонентов Runity: {всего}");
     }
 
-    [MenuItem("Runity/Аналоги Runity/Добавить выделенным объектам", true)]
+    [MenuItem("Runity/Обслуживание/Аналоги Runity/Добавить выделенным объектам", true)]
     static bool ЕстьВыделенные() => Selection.gameObjects.Length > 0;
 
-    [MenuItem("Runity/Аналоги Runity/Добавить на всю сцену", false, 201)]
+    [MenuItem("Runity/Обслуживание/Аналоги Runity/Добавить на всю сцену", false, 603)]
     static void ДобавитьНаСцену()
     {
         int всего = 0;

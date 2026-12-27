@@ -37,15 +37,23 @@ internal static class ИнспекторДиагностикиRunity
                 if (кэш.Count >= 256) кэш.Clear();
                 кэш[компонент] = проблемы = ДиагностикаRunity.Проверить(компонент);
             }
-            if (проблемы.Count == 0) continue;
+            if (!проблемы.Any(p => p.взаимодействие != КатегорияВзаимодействия.СовместнаяРабота)) continue;
             if (редактор.targets.Length > 1) EditorGUILayout.LabelField(компонент.name, EditorStyles.boldLabel);
-            foreach (var проблема in проблемы) НарисоватьПроблему(проблема);
+            foreach (var проблема in проблемы)
+                if (проблема.взаимодействие != КатегорияВзаимодействия.СовместнаяРабота) НарисоватьПроблему(проблема);
         }
     }
 
     internal static void НарисоватьПроблему(ПроблемаRunity проблема)
     {
-        EditorGUILayout.HelpBox(проблема.причина + "\nЧто произойдёт: " + проблема.последствия
+        string категория = проблема.взаимодействие switch
+        {
+            КатегорияВзаимодействия.ВозможныйКонфликт => "Возможный конфликт\n",
+            КатегорияВзаимодействия.Несовместимость => "Несовместимость\n",
+            КатегорияВзаимодействия.СовместнаяРабота => "Совместная работа\n",
+            _ => ""
+        };
+        EditorGUILayout.HelpBox(категория + проблема.причина + "\nЧто произойдёт: " + проблема.последствия
             + "\nКак исправить: " + проблема.исправление, проблема.важность);
         if (проблема.МожноИсправить && GUILayout.Button("Исправить с Undo"))
         {
@@ -102,7 +110,7 @@ internal sealed class ОкноДиагностикиRunity : EditorWindow
     bool былаПроверка, обновлениеЗапланировано;
     static readonly string[] вкладки = { "Сцены", "События во время игры" };
 
-    [MenuItem("Runity/Диагностика/Проверить сцену", false, 40)]
+    [MenuItem("Runity/Диагностика/Проверить сцену", false, 500)]
     public static void Открыть()
     {
         var окно = GetWindow<ОкноДиагностикиRunity>("Диагностика Runity");
@@ -168,7 +176,7 @@ internal sealed class ОкноДиагностикиRunity : EditorWindow
         if (GUILayout.Button("Проверить сцены")) Проверить();
         if (проблемы == null) { EditorGUILayout.LabelField("Запустите проверку, чтобы обновить список."); return; }
         if (проблемы.Count == 0) { EditorGUILayout.HelpBox("Проблем не найдено.", MessageType.Info); return; }
-        EditorGUILayout.LabelField("Найдено проблем: " + проблемы.Count, EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Результаты проверки: " + проблемы.Count, EditorStyles.boldLabel);
         прокрутка = EditorGUILayout.BeginScrollView(прокрутка);
         foreach (var проблема in проблемы)
         {

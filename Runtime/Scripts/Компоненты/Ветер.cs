@@ -17,7 +17,7 @@ public enum КачествоВетра
 
 /// <summary>Воздушный поток для физических тел 3D. Синяя ось объекта показывает направление переноса воздуха.</summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Окружение/Ветер")]
+[AddComponentMenu("  Runity/Окружение/Ветер", 802)]
 public class Ветер : RunityComponent
 {
     [SerializeField] Vector3 _направление = Vector3.forward;
@@ -388,7 +388,7 @@ public class Ветер : RunityComponent
     }
 
 #if UNITY_EDITOR
-    [MenuItem("GameObject/Runity/3D/Окружение/Ветер", false, -399)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Ветер", false, -766)]
     static void Создать(MenuCommand команда)
     {
         var объект = new GameObject("Ветер");
@@ -409,11 +409,13 @@ internal class ВетерEditor : RunityEditor<Ветер>
     {
         НаправлениеПоле("Направление ветра", x => x.направление, x => x.скорость);
         Поле("Наклон ветра (°)", x => x.наклон, (t, v) => EditorGUILayout.Slider(t, v, -90, 90));
+        ОсновноеЕсли(true, nameof(Ветер.порывы), nameof(Ветер.качество), nameof(Ветер.силаСопротивления));
         Поле("Порывы", x => x.порывы, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
         Поле("Режим потока", x => x.качество, (t, v) => (КачествоВетра)EditorGUILayout.Popup(t, (int)v, режимы));
         Поле("Ограничить зоной", x => x.ограничитьЗоной, (t, v) => EditorGUILayout.Toggle(t, v));
-        if (компонент.ограничитьЗоной)
-            Поле("Размер зоны", x => x.размерЗоны, (t, v) => EditorGUILayout.Vector3Field(t, v));
+        if (ЕстьВыбранный(x => x.ограничитьЗоной))
+            ПолеДля(x => x.ограничитьЗоной, "Размер зоны (м)", x => x.размерЗоны, (t, v) => EditorGUILayout.Vector3Field(t, v));
+        Отметить(nameof(Ветер.размерЗоны));
         Поле("Сопротивление", x => x.силаСопротивления, (t, v) => EditorGUILayout.FloatField(t, v));
 
         Отметить("слоиТел", "препятствия", "дальностьПроверки", "радиусОбтекания", "пределУскорения");
@@ -425,8 +427,8 @@ internal class ВетерEditor : RunityEditor<Ветер>
         Поле("Слои тел", x => x.слоиТел, ПолеСлоёв);
         Поле("Слои препятствий", x => x.препятствия, ПолеСлоёв);
         Поле("Дальность поиска (м)", x => x.дальностьПроверки, (t, v) => EditorGUILayout.FloatField(t, v));
-        if (компонент.качество == КачествоВетра.Обтекание)
-            Поле("Радиус обтекания (м)", x => x.радиусОбтекания, (t, v) => EditorGUILayout.FloatField(t, v));
+        if (ЕстьВыбранный(x => x.качество == КачествоВетра.Обтекание))
+            ПолеДля(x => x.качество == КачествоВетра.Обтекание, "Радиус обтекания (м)", x => x.радиусОбтекания, (t, v) => EditorGUILayout.FloatField(t, v));
         Поле("Предел ускорения (м/с²)", x => x.пределУскорения, (t, v) => EditorGUILayout.FloatField(t, v));
     }
 }

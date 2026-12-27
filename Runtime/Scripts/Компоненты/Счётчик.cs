@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Считает что угодно: очки, монеты, жизни, патроны, убитых врагов. Пишет число в текст, умеет пределы, цель и сохранение между запусками
 /// </summary>
-[AddComponentMenu("  Runity/Механики/Счётчик", 0)]
+[AddComponentMenu("  Runity/Логика/Счётчик", 1503)]
 public class Счётчик : RunityComponent, IОбновлениеДанных
 {
     protected override void OnEnable() { }
@@ -44,6 +44,7 @@ public class Счётчик : RunityComponent, IОбновлениеДанных
     /// Сколько сейчас насчитано
     /// </summary>
     [Preserve]
+    [ТекущееСостояние]
     public Число значение
     {
         get { ПодготовитьЗначение(); return _значение; }
@@ -278,16 +279,19 @@ internal class СчётчикEditor : RunityEditor<Счётчик>
         if (Application.isPlaying) Поле("Значение", x => x.значение, (title, value) => EditorGUILayout.IntField(title, value));
         Поле("Начальное", x => x.начальное, (title, value) => EditorGUILayout.IntField(title, value));
         Поле("Есть цель", x => x.естьЦель, (title, value) => EditorGUILayout.Toggle(title, value));
-        if (компонент.естьЦель) Поле("Цель", x => x.цель, (title, value) => EditorGUILayout.IntField(title, value));
+        if (ЕстьВыбранный(x => x.естьЦель)) ПолеДля(x => x.естьЦель, "Цель", x => x.цель, (title, value) => EditorGUILayout.IntField(title, value));
+        ОсновноеЕсли(true, nameof(Счётчик.ограничить));
+        ОсновноеЕсли(ЕстьВыбранный(x => x.ограничить), nameof(Счётчик.минимум), nameof(Счётчик.максимум));
         Поле("Ограничить", x => x.ограничить, (title, value) => EditorGUILayout.Toggle(title, value));
-        if (компонент.ограничить)
+        if (ЕстьВыбранный(x => x.ограничить))
         {
-            Поле("Минимум", x => x.минимум, (title, value) => EditorGUILayout.IntField(title, value));
-            Поле("Максимум", x => x.максимум, (title, value) => EditorGUILayout.IntField(title, value));
+            ПолеДля(x => x.ограничить, "Минимум", x => x.минимум, (title, value) => EditorGUILayout.IntField(title, value));
+            ПолеДля(x => x.ограничить, "Максимум", x => x.максимум, (title, value) => EditorGUILayout.IntField(title, value));
         }
 
         Пробел();
 
+        Отметить(nameof(Счётчик.цель), nameof(Счётчик.минимум), nameof(Счётчик.максимум));
         Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
         Поле("Текст до", x => x.текстДо, (title, value) => EditorGUILayout.TextField(title, value));
         Поле("Текст после", x => x.текстПосле, (title, value) => EditorGUILayout.TextField(title, value));
@@ -303,13 +307,14 @@ internal class СчётчикEditor : RunityEditor<Счётчик>
 
         Пробел();
 
+        Отметить("приМаксимуме", "приМинимуме");
         НачатьСобытия();
         ОтобразитьСобытие("При изменении", "_приИзменении");
         ОтобразитьСобытие("При достижении цели", "_приДостиженииЦели");
-        if (компонент.ограничить)
+        if (ЕстьВыбранный(x => x.ограничить))
         {
-            ОтобразитьСобытие("При максимуме", "_приМаксимуме");
-            ОтобразитьСобытие("При минимуме", "_приМинимуме");
+            ОтобразитьСвойствоДля(x => x.ограничить, "При максимуме", "_приМаксимуме", true);
+            ОтобразитьСвойствоДля(x => x.ограничить, "При минимуме", "_приМинимуме", true);
         }
         ЗакончитьСобытия();
     }

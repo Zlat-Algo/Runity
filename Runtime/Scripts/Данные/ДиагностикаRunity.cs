@@ -8,21 +8,29 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
+/// <summary>Характер взаимодействия компонентов, установленный правилом диагностики.</summary>
+public enum КатегорияВзаимодействия
+{
+    НеОпределено, СовместнаяРабота, ВозможныйКонфликт, Несовместимость
+}
+
 /// <summary>Описание проблемы без выполнения игровых методов и свойств.</summary>
 public sealed class ПроблемаRunity
 {
     public readonly Component компонент;
     public readonly string поле, причина, последствия, исправление;
     public readonly MessageType важность;
+    public readonly КатегорияВзаимодействия взаимодействие;
     internal readonly Action исправить;
     public bool МожноИсправить => исправить != null && компонент != null && !EditorUtility.IsPersistent(компонент) && !EditorApplication.isPlayingOrWillChangePlaymode;
 
     internal ПроблемаRunity(Component компонент, string поле, string причина, string последствия, string исправление,
-        MessageType важность, Action исправить)
+        MessageType важность, Action исправить, КатегорияВзаимодействия взаимодействие = КатегорияВзаимодействия.НеОпределено)
     {
         this.компонент = компонент; this.поле = поле; this.причина = причина;
         this.последствия = последствия; this.исправление = исправление;
         this.важность = важность; this.исправить = исправить;
+        this.взаимодействие = взаимодействие;
     }
 
     /// <summary>Применяет предложенное исправление после явного нажатия кнопки.</summary>
@@ -60,6 +68,14 @@ public sealed class КонтекстДиагностики
         Добавить(поле, причина, последствия, исправление, важность, действие);
     }
 
+    internal void СообщитьВзаимодействие(string поле, КатегорияВзаимодействия вид, string причина,
+        string последствия, string исправление)
+    {
+        проблемы.Add(new ПроблемаRunity(компонент, поле, причина, последствия, исправление,
+            вид == КатегорияВзаимодействия.Несовместимость ? MessageType.Error
+            : вид == КатегорияВзаимодействия.СовместнаяРабота ? MessageType.Info : MessageType.Warning, null, вид));
+    }
+
     internal void Добавить(string поле, string причина, string последствия, string исправление, MessageType важность, Action действие = null)
         => проблемы.Add(new ПроблемаRunity(компонент, поле, причина, последствия, исправление, важность, действие));
 }
@@ -74,6 +90,7 @@ public static partial class ДиагностикаRunity
 
     static ДиагностикаRunity()
     {
+        ЗарегистрироватьВзаимодействия();
         Регистрировать<МашинаСостояний>((c, d) =>
         {
             string ошибка = c.ОшибкаКонфигурации();

@@ -39,7 +39,7 @@ namespace Runity.ComponentSearch
         GUIStyle descriptionStyle;
         Rect[] rowRects = Array.Empty<Rect>();
 
-        [MenuItem("Runity/Поиск компонентов", false, 21)]
+        [MenuItem("Runity/Поиск компонентов", false, 100)]
         [MenuItem("GameObject/Runity/Найти компонент…", false, 48)]
         public static void Open()
         {

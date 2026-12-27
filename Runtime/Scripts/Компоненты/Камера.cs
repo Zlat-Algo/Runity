@@ -17,7 +17,7 @@ public enum ОтрисовкаКамеры { КакВПроекте, Отрис�
 [DefaultExecutionOrder(1000)]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Camera))]
-[AddComponentMenu("  Runity/Камера", 0)]
+[AddComponentMenu("  Runity/Камера/Камера", 300)]
 public class Камера : RunityComponent
 {
     void Awake()
@@ -322,25 +322,27 @@ internal class КамераEditor : RunityEditor<Камера>
 
         Синхрополе("Перспектива", x => x.перспектива,
             (title, value) => EditorGUILayout.Toggle(title, value));
-        if (!компонент.перспектива)
+        if (ЕстьВыбранный(x => !x.перспектива))
         {
-            Синхрополе("Размер", x => x.размер,
+            СинхрополеДля(x => !x.перспектива, "Размер", x => x.размер,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
-        else
+        if (ЕстьВыбранный(x => x.перспектива))
         {
-            Синхрополе("Угол обзора", x => x.уголОбзора,
+            СинхрополеДля(x => x.перспектива, "Угол обзора", x => x.уголОбзора,
                 (title, value) => EditorGUILayout.Slider(title, value, 1, 179));
         }
-        Синхрополе("Дальность отрисовки", x => x.дальностьОтрисовки,
+        Отметить(nameof(Камера.размер), nameof(Камера.уголОбзора));
+        Синхрополе("Дальность отрисовки (м)", x => x.дальностьОтрисовки,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
         Синхрополе("Залить фон цветом", x => x.залитьФонЦветом,
             (title, value) => EditorGUILayout.Toggle(title, value));
-        if (компонент.залитьФонЦветом)
+        ОсновноеЕсли(ЕстьВыбранный(x => x.залитьФонЦветом), nameof(Камера.фоновыйЦвет));
+        if (ЕстьВыбранный(x => x.залитьФонЦветом))
         {
-            Синхрополе("Фоновый цвет", x => x.фоновыйЦвет,
+            СинхрополеДля(x => x.залитьФонЦветом, "Фоновый цвет", x => x.фоновыйЦвет,
                 (title, value) => EditorGUILayout.ColorField(title, value));
         }
 
@@ -356,10 +358,14 @@ internal class КамераEditor : RunityEditor<Камера>
             (title, value) => EditorGUILayout.FloatField(title, value));
         Синхрополе("Область экрана", x => x.областьЭкрана,
             (title, value) => EditorGUILayout.RectField(title, value));
-        Синхрополе("Постобработка", x => x.постобработка,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-        Синхрополе("Сглаживание", x => x.сглаживание,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+        Отметить(nameof(Камера.фоновыйЦвет), nameof(Камера.постобработка), nameof(Камера.сглаживание));
+        if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset)
+        {
+            Синхрополе("Постобработка", x => x.постобработка,
+                (title, value) => EditorGUILayout.Toggle(title, value));
+            Синхрополе("Сглаживание", x => x.сглаживание,
+                (title, value) => EditorGUILayout.Toggle(title, value));
+        }
     }
 }
 #endif

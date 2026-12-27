@@ -6,10 +6,20 @@ using UnityEngine;
 
 public static class PrefabCreator
 {
+    [MenuItem("Assets/Runity/Префаб", false, -1289)]
+    private static void ПрефабИзКонтекста() => ДействияRunity.ВыбратьПапкуИлиАссет(
+        CreatePrefabInFolder, ПодходитПрефаб, о => AssetDatabase.OpenAsset(о));
+
+    private static bool ПодходитПрефаб(Object о) => о is GameObject && PrefabUtility.IsPartOfPrefabAsset(о);
+
+    [MenuItem("Assets/Runity/Префаб", true)]
+    private static bool МожноОткрытьПрефаб() => ДействияRunity.МожноСоздатьИлиОткрыть(ПодходитПрефаб);
+
     [MenuItem("Assets/Create/Runity/Префаб", false, 11)]
-    private static void CreatePrefab()
+    private static void CreatePrefab() => CreatePrefabInFolder(GetSelectedFolder());
+
+    private static void CreatePrefabInFolder(string parentFolder)
     {
-        string parentFolder = GetSelectedFolder();
 
         string path = AssetDatabase.GenerateUniqueAssetPath(
             Path.Combine(parentFolder, "Новый префаб.prefab")
@@ -38,6 +48,11 @@ public static class PrefabCreator
             string pathName,
             string resourceFile)
         {
+            if (File.Exists(pathName) || AssetDatabase.LoadMainAssetAtPath(pathName) != null)
+            {
+                EditorUtility.DisplayDialog("Префаб", "Ассет с таким именем уже существует. Выберите другое имя.", "Закрыть");
+                return;
+            }
             // Временный GameObject.
             GameObject gameObject =
                 new GameObject(

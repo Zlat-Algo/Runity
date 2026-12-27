@@ -44,7 +44,7 @@ public class СписокСцен : ScriptableObject
     /// <summary>
     /// Открывает список сцен активного профиля сборки
     /// </summary>
-    [MenuItem("Runity/Проект/Список сцен", false, 20)]
+    [MenuItem("Runity/Проект/Список сцен", false, 300)]
     public static void ОткрытьВРедакторе()
     {
         Подготовить();

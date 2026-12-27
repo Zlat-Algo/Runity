@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEditorInternal;
@@ -34,7 +35,7 @@ public class ВариантМатериала
 /// Меняет материал объекта на один из заранее заданных вариантов. Подходит для скинов, а ещё чтобы показывать состояния: эмоции, поломку, подсветку, команду
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Графика/Смена Материала", 0)]
+[AddComponentMenu("  Runity/Графика/Смена материала", 605)]
 public class СменаМатериала : RunityComponent
 {
     protected override void OnEnable() { }
@@ -50,6 +51,7 @@ public class СменаМатериала : RunityComponent
     /// <summary>
     /// Номер варианта, который показывается сейчас. Если записать другой номер, внешность сменится
     /// </summary>
+    [ТекущееСостояние]
     public Число номер { get => _номер; set => Выбрать(value); }
 
     [SerializeField] Флажок _вместеСДетьми = да;
@@ -171,20 +173,57 @@ internal class СменаМатериалаEditor : RunityEditor<СменаМа�
 {
     ReorderableList список;
 
+    void ИзменитьВнешность(System.Action<СменаМатериала> действие)
+    {
+        var объекты = new HashSet<Object>();
+        foreach (СменаМатериала смена in components)
+        {
+            объекты.Add(смена);
+            foreach (Renderer r in смена.вместеСДетьми ? смена.GetComponentsInChildren<Renderer>(true) : смена.GetComponents<Renderer>()) объекты.Add(r);
+            foreach (Graphic g in смена.вместеСДетьми ? смена.GetComponentsInChildren<Graphic>(true) : смена.GetComponents<Graphic>()) объекты.Add(g);
+        }
+        Object[] списокОбъектов = объекты.ToArray();
+        Undo.RecordObjects(списокОбъектов, "Сменить материал");
+        foreach (СменаМатериала смена in components) действие(смена);
+        foreach (Object объект in списокОбъектов)
+        {
+            PrefabUtility.RecordPrefabInstancePropertyModifications(объект);
+            EditorUtility.SetDirty(объект);
+        }
+    }
+
     protected override void Отрисовать()
     {
 
+        Отметить(nameof(СменаМатериала.варианты));
+        if (targets.Length > 1)
+        {
+            Текст("Для изменения списка вариантов выберите один компонент. Номер варианта можно менять сразу у нескольких.", MessageType.Info);
+        }
+        else
+        {
         serializedObject.Update();
         if (список == null)
         {
             список = new ReorderableList(serializedObject, serializedObject.FindProperty("_варианты"), true, true, true, true);
             список.drawHeaderCallback = место => EditorGUI.LabelField(место, Подпись("Варианты", nameof(СменаМатериала.варианты)));
-            список.elementHeight = EditorGUIUtility.singleLineHeight + 4;
+            список.elementHeightCallback = _ => (EditorGUIUtility.singleLineHeight + 2) *
+                (EditorGUIUtility.currentViewWidth < 360 ? 2 : 1) + 2;
             список.drawElementCallback = (место, номер, активный, фокус) =>
             {
                 SerializedProperty вариант = список.serializedProperty.GetArrayElementAtIndex(номер);
                 место.y += 2;
                 место.height = EditorGUIUtility.singleLineHeight;
+                if (EditorGUIUtility.currentViewWidth < 360)
+                {
+                    float ширина = Mathf.Max(0, место.width - 26);
+                    EditorGUI.LabelField(new Rect(место.x, место.y, 24, место.height), номер.ToString());
+                    EditorGUI.PropertyField(new Rect(место.x + 26, место.y, ширина, место.height), вариант.FindPropertyRelative("название"), GUIContent.none);
+                    SerializedProperty узкийМатериал = вариант.FindPropertyRelative("материал");
+                    Object выбранныйУзкий = EditorGUI.ObjectField(new Rect(место.x + 26, место.y + EditorGUIUtility.singleLineHeight + 2, ширина, место.height), узкийМатериал.objectReferenceValue, typeof(Object), false);
+                    if (выбранныйУзкий == null || выбранныйУзкий is Material || выбранныйУзкий is Материал) узкийМатериал.objectReferenceValue = выбранныйУзкий;
+                    return;
+                }
                 Rect имя = new Rect(место.x, место.y, 24, место.height);
                 Rect название = new Rect(место.x + 26, место.y, место.width * 0.4f - 26, место.height);
                 Rect материал = new Rect(место.x + место.width * 0.4f + 4, место.y, место.width * 0.6f - 4, место.height);
@@ -198,10 +237,26 @@ internal class СменаМатериалаEditor : RunityEditor<СменаМа�
         }
         список.DoLayoutList();
         serializedObject.ApplyModifiedProperties();
+        }
 
-        if (компонент.количество > 0)
+        int минимумВариантов = System.Linq.Enumerable.Min(components, x => x.варианты.Count);
+        if (минимумВариантов > 0)
         {
-            Поле("Номер", x => x.номер, (title, value) => EditorGUILayout.IntSlider(title, value, 0, компонент.количество - 1));
+            string[] имена = компонент.варианты.Select((в, i) => string.IsNullOrEmpty(в?.название) ? "Вариант " + i : в.название).ToArray();
+            bool одинаковые = System.Linq.Enumerable.All(components, x => x.варианты.Count == имена.Length &&
+                x.варианты.Select((в, i) => string.IsNullOrEmpty(в?.название) ? "Вариант " + i : в.название).SequenceEqual(имена));
+            EditorGUI.showMixedValue = IsChanged(x => (int)x.номер);
+            EditorGUI.BeginChangeCheck();
+            int номер = одинаковые
+                ? EditorGUILayout.Popup("Вариант", Mathf.Clamp(компонент.номер, 0, имена.Length - 1), имена)
+                : EditorGUILayout.IntSlider("Номер варианта", компонент.номер, 0, минимумВариантов - 1);
+            if (EditorGUI.EndChangeCheck()) ИзменитьВнешность(x => x.Выбрать(номер));
+            EditorGUI.showMixedValue = false;
+            if (targets.Length == 1 && (int)компонент.номер >= 0 && (int)компонент.номер < компонент.варианты.Count)
+            {
+                using (new EditorGUI.DisabledScope(true))
+                    EditorGUILayout.ObjectField("Материал варианта", компонент.варианты[(int)компонент.номер]?.материал, typeof(Object), false);
+            }
         }
         else
         {
@@ -209,6 +264,8 @@ internal class СменаМатериалаEditor : RunityEditor<СменаМа�
             Текст("Добавьте варианты: название и материал. Можно перетащить и Материал Runity", MessageType.Info);
         }
 
+        ОсновноеЕсли(true, nameof(СменаМатериала.вместеСДетьми));
+        ОсновноеЕсли(ЕстьВыбранный(x => (int)x.слот >= 0), nameof(СменаМатериала.слот));
         Поле("Вместе с детьми", x => x.вместеСДетьми, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Слот", x => x.слот, (title, value) => EditorGUILayout.IntField(title, value));
         Поле("Сохранять под именем", x => x.сохранятьПодИменем, (title, value) => EditorGUILayout.TextField(title, value));
@@ -216,8 +273,8 @@ internal class СменаМатериалаEditor : RunityEditor<СменаМа�
         Пробел();
 
         НачатьГоризонтальнуюГруппу();
-        Кнопка("Предыдущий", x => x.Предыдущий());
-        Кнопка("Следующий", x => x.Следующий());
+        if (GUILayout.Button("Предыдущий")) ИзменитьВнешность(x => x.Предыдущий());
+        if (GUILayout.Button("Следующий")) ИзменитьВнешность(x => x.Следующий());
         ЗакончитьГоризонтальнуюГруппу();
 
         Пробел();

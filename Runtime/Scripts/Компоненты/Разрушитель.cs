@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Удаляет объект через указанное время
 /// </summary>
-[AddComponentMenu("  Runity/Работа с объектами/Создание и удаление/Разрушитель", 0)]
+[AddComponentMenu("  Runity/Объекты/Разрушитель", 1601)]
 public class Разрушитель : RunityComponent
 {
     protected override void OnEnable() { }
@@ -18,7 +18,7 @@ public class Разрушитель : RunityComponent
     /// </summary>
     public GameObject цель { get => _цель; set => _цель = value; }
 
-    [SerializeField] float _таймер;
+    [SerializeField] float _таймер = 1f;
     /// <summary>
     /// Через сколько секунд удалить
     /// </summary>
@@ -46,10 +46,10 @@ internal class РазрушительEditor : RunityEditor<Разрушител�
     protected override void Отрисовать()
     {
 
-        Поле("Цель", x => x.цель,
+        Поле("Цель (пусто — этот объект)", x => x.цель,
             (title, value) => ПолеОбъекта<GameObject>(title, value, true));
 
-        Поле("Таймер", x => x.таймер,
+        Поле("Удалить через (с)", x => x.таймер,
             (title, value) => EditorGUILayout.FloatField(title, value));
     }
 }

@@ -7,7 +7,7 @@ using UnityEditor;
 /// <summary>Лодка движется по воде с помощью двигателя и руля. Добавьте на сцену воду и настройте физическое тело корпуса.</summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
-[AddComponentMenu("  Runity/Движение/Транспорт/Лодка", 0)]
+[AddComponentMenu("  Runity/Транспорт/Лодка", 401)]
 public class Лодка : RunityComponent, ISerializationCallbackReceiver
 {
     static readonly HashSet<Лодка> активные = new();
@@ -188,7 +188,7 @@ public class Лодка : RunityComponent, ISerializationCallbackReceiver
     }
 
 #if UNITY_EDITOR
-    [MenuItem("GameObject/Runity/3D/Транспорт/Лодка", false, -396)]
+    [MenuItem("GameObject/Runity/3D/Транспорт/Лодка", false, -754)]
     static void Создать(MenuCommand команда)
     {
         var лодка = new GameObject("Лодка");
@@ -244,9 +244,10 @@ internal class ЛодкаEditor : RunityEditor<Лодка>
             (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Автопоиск воды по корпусу", x => x.автоПоискВоды,
             (title, value) => EditorGUILayout.Toggle(title, value));
-        if (System.Array.Exists(components, x => !(bool)x.автоПоискВоды))
-            Поле("Поиск от центра (м)", x => x.запасДоВоды,
+        if (ЕстьВыбранный(x => !x.автоПоискВоды))
+            ПолеДля(x => !x.автоПоискВоды, "Поиск от центра (м)", x => x.запасДоВоды,
                 (title, value) => EditorGUILayout.FloatField(title, value));
+        Отметить(nameof(Лодка.запасДоВоды));
         EditorGUILayout.HelpBox("Газ из кода задайте от -1 до 1. Руль задайте от -1 влево до 1 вправо. " +
             "Руль действует при движении через воду. При малой скорости поворот слабее.", MessageType.Info);
     }

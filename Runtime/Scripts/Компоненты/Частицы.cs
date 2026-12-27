@@ -13,7 +13,7 @@ public enum ПресетЧастиц { Огонь, Дым, Искры, Взры�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ParticleSystem))]
-[AddComponentMenu("  Runity/Эффекты/Частицы", 0)]
+[AddComponentMenu("  Runity/Эффекты/Частицы", 900)]
 public class Частицы : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<ParticleSystem>();
@@ -330,6 +330,7 @@ internal class ЧастицыEditor : RunityEditor<Частицы>
         Синхрополе("Размер", x => x.размер,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
+        ОсновноеЕсли(true, nameof(Частицы.гравитация), nameof(Частицы.повторять), nameof(Частицы.играетНаСтарте));
         Синхрополе("Скорость", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
@@ -353,8 +354,10 @@ internal class ЧастицыEditor : RunityEditor<Частицы>
         Синхрополе("Оставлять шлейф", x => x.оставлятьШлейф,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        Поле("Удалить после окончания", x => x.удалитьПослеОкончания,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+        if (ЕстьВыбранный(x => !x.повторять))
+            СинхрополеДля(x => !x.повторять, "Удалить объект после окончания", x => x.удалитьПослеОкончания,
+                (title, value) => EditorGUILayout.Toggle(title, value));
+        Отметить(nameof(Частицы.удалитьПослеОкончания));
 
         Пробел();
 

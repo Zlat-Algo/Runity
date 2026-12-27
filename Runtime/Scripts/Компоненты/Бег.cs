@@ -2,30 +2,41 @@
 using UnityEditor;
 #endif
 using UnityEngine;
+using System.Collections.Generic;
 
 /// <summary>
 /// Объект ускоряется, пока игрок держит клавишу ускорения
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(-100)]
-[AddComponentMenu("  Runity/Движение/Бег", 0)]
+[AddComponentMenu("  Runity/Персонажи/Бег", 103)]
 public class Бег : RunityComponent
 {
+    [SerializeField] MonoBehaviour _движение;
     IУправляемаяСкорость движение;
     bool бежит;
+    readonly List<MonoBehaviour> компоненты = new();
 
     void НайтиДвижение()
     {
         IУправляемаяСкорость прежнее = движение;
-        движение = null;
-        foreach (MonoBehaviour компонент in GetComponents<MonoBehaviour>())
+        IУправляемаяСкорость найденное = null;
+        if (_движение != null)
         {
-            if (компонент != this && компонент is IУправляемаяСкорость найденное)
+            if (_движение != this && _движение.gameObject == gameObject)
+                найденное = _движение as IУправляемаяСкорость;
+        }
+        else
+        {
+            GetComponents(компоненты);
+            foreach (MonoBehaviour компонент in компоненты)
             {
-                движение = найденное;
-                break;
+                if (компонент == this || !(компонент is IУправляемаяСкорость кандидат)) continue;
+                if (найденное != null) { найденное = null; break; }
+                найденное = кандидат;
             }
         }
+        движение = найденное;
         оригинальныйКомпонент = движение as Component;
         if (бежит && !ReferenceEquals(прежнее, движение) && прежнее != null &&
             !(прежнее is UnityEngine.Object объект && объект == null))
@@ -65,7 +76,8 @@ public class Бег : RunityComponent
     void Update()
     {
         if (движение is UnityEngine.Object объект && объект == null) движение = null;
-        if (движение == null) НайтиДвижение();
+        // Автовыбор пересчитывается и при появлении второго механизма.
+        if (_движение == null || движение == null) НайтиДвижение();
         bool сейчас = движение != null && Time.timeScale > 0 && Управление.игрокУправляет && Управление.ускорениеУдерживается;
         if (сейчас)
         {
@@ -100,12 +112,33 @@ internal class БегEditor : RunityEditor<Бег>
     protected override void Отрисовать()
     {
 
-        if (!System.Array.Exists(компонент.GetComponents<MonoBehaviour>(), c => c is IУправляемаяСкорость))
+        var варианты = new List<MonoBehaviour> { null };
+        foreach (var c in компонент.GetComponents<MonoBehaviour>())
+            if (c != компонент && c is IУправляемаяСкорость) варианты.Add(c);
+        if (варианты.Count == 1)
             Текст("Бегу нужен компонент управляемого движения. Добавьте Персонаж, Передвижение или Машину.", MessageType.Warning);
+        else if (!serializedObject.isEditingMultipleObjects)
+        {
+            var поле = serializedObject.FindProperty("_движение");
+            var подписи = new List<string> { "Автоматически" };
+            for (int i = 1; i < варианты.Count; i++)
+                подписи.Add(варианты[i].GetType().Name + " (" + i + ")");
+            int индекс = варианты.IndexOf(поле.objectReferenceValue as MonoBehaviour);
+            EditorGUI.BeginChangeCheck();
+            int выбор = EditorGUILayout.Popup("Механизм движения", Mathf.Max(0, индекс), подписи.ToArray());
+            if (EditorGUI.EndChangeCheck())
+            {
+                поле.objectReferenceValue = варианты[выбор];
+                serializedObject.ApplyModifiedProperties();
+            }
+            if (варианты.Count > 2 && индекс <= 0)
+                Текст("Выберите механизм движения. При нескольких механизмах автоматический выбор отключён.", MessageType.Warning);
+        }
+        else Текст("Выберите механизм движения отдельно для каждого объекта при наличии нескольких механизмов.");
 
         ПредупреждениеПроУправление();
 
-        Поле("Увеличение скорости", x => x.увеличениеСкорости,
+        Поле("Добавка к скорости (м/с)", x => x.увеличениеСкорости,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();

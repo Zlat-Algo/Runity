@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// Запускает сцены и рассказывает про них. Список сцен настраивается в меню Runity - Список сцен
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Сцены", 0)]
+[AddComponentMenu("  Runity/Сохранения и сцены/Сцены", 1902)]
 public class Сцены : RunityComponent
 {
     protected override void OnEnable() => Сохраняемый.играЗагружена += ПриЗагрузкеИгры;
@@ -332,6 +332,8 @@ public class Сцены : RunityComponent
 [CustomEditor(typeof(Сцены))]
 internal class СценыEditor : RunityEditor<Сцены>
 {
+    SceneAsset выбраннаяСцена;
+
     protected override void Отрисовать()
     {
 
@@ -371,6 +373,14 @@ internal class СценыEditor : RunityEditor<Сцены>
         {
             Текст("Переключать сцены можно во время игры");
             return;
+        }
+
+        выбраннаяСцена = (SceneAsset)EditorGUILayout.ObjectField(
+            new GUIContent("Сцена для запуска", "В редакторе можно выбрать любую сцену проекта."), выбраннаяСцена, typeof(SceneAsset), false);
+        using (new EditorGUI.DisabledScope(выбраннаяСцена == null))
+        {
+            if (GUILayout.Button("Запустить выбранную сцену"))
+                Сцены.Запустить((Строка)AssetDatabase.GetAssetPath(выбраннаяСцена));
         }
 
         КнопкаМетода("Запустить предыдущую", nameof(Сцены.ЗапуститьПредыдущую), () =>

@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(HingeJoint))]
-[AddComponentMenu("  Runity/Физика/Соединения/Шарнир 3D", 0)]
+[AddComponentMenu("  Runity/Физика/Соединения/Шарнир 3D", 514)]
 public class Шарнир : Соединение3D
 {
     HingeJoint шарнир => (HingeJoint)оригинальныйКомпонент;
@@ -78,6 +78,7 @@ internal class ШарнирEditor : Соединение3DEditor<Шарнир>
     protected override void Отрисовать()
     {
 
+        ОсновноеЕсли(ЕстьВыбранный(x => (float)x.прочность > 0), nameof(Шарнир.прочность));
         ОбщиеНастройки();
 
         Синхрополе("Ось", x => x.ось,
@@ -85,29 +86,35 @@ internal class ШарнирEditor : Соединение3DEditor<Шарнир>
 
         Пробел();
 
+        ОсновноеЕсли(true, nameof(Шарнир.мотор), nameof(Шарнир.ограничитьУгол));
         Синхрополе("Мотор", x => x.мотор,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        if (компонент.мотор)
+        ОсновноеЕсли(ЕстьВыбранный(x => x.мотор), nameof(Шарнир.скоростьМотора), nameof(Шарнир.силаМотора));
+        if (ЕстьВыбранный(x => x.мотор))
         {
-            Синхрополе("Скорость мотора", x => x.скоростьМотора,
+            СинхрополеДля(x => x.мотор, "Скорость мотора", x => x.скоростьМотора,
                 (title, value) => EditorGUILayout.FloatField(title, value));
 
-            Синхрополе("Сила мотора", x => x.силаМотора,
+            СинхрополеДля(x => x.мотор, "Сила мотора", x => x.силаМотора,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
 
         Синхрополе("Ограничить угол", x => x.ограничитьУгол,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        if (компонент.ограничитьУгол)
+        ОсновноеЕсли(ЕстьВыбранный(x => x.ограничитьУгол), nameof(Шарнир.минимальныйУгол), nameof(Шарнир.максимальныйУгол));
+        if (ЕстьВыбранный(x => x.ограничитьУгол))
         {
-            Синхрополе("Минимальный угол", x => x.минимальныйУгол,
+            СинхрополеДля(x => x.ограничитьУгол, "Минимальный угол", x => x.минимальныйУгол,
                 (title, value) => EditorGUILayout.FloatField(title, value));
 
-            Синхрополе("Максимальный угол", x => x.максимальныйУгол,
+            СинхрополеДля(x => x.ограничитьУгол, "Максимальный угол", x => x.максимальныйУгол,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
+
+        if (Application.isPlaying && targets.Length == 1 && компонент.оригинал is HingeJoint шарнир)
+            EditorGUILayout.LabelField("Текущий угол", шарнир.angle.ToString("0.##") + "°");
 
         Пробел();
 

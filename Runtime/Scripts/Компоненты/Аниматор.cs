@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Animator))]
-[AddComponentMenu("  Runity/Анимация/Аниматор", 0)]
+[AddComponentMenu("  Runity/Анимация/Аниматор", 700)]
 public class Аниматор : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Animator>();
@@ -141,6 +141,9 @@ internal class АниматорEditor : RunityEditor<Аниматор>
 
         Синхрополе("Движение из анимации", x => x.движениеИзАнимации,
             (title, value) => EditorGUILayout.Toggle(title, value));
+        if (ЕстьВыбранный(x => x.движениеИзАнимации &&
+            (x.GetComponentInParent<Персонаж>() != null || x.GetComponentInParent<Передвижение3D>() != null)))
+            Текст("Движение из анимации может пересекаться с управлением тела. Проверьте, кто меняет позицию.", MessageType.Warning);
 
         Пробел();
 

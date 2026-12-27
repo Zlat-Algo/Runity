@@ -79,7 +79,7 @@ public partial class РедакторАнимацийГуманоидов : Edit
     int версияКопии = -1, кадрКопии = -1;
     double сохранитьКадрПосле;
 
-    [MenuItem("Window/Runity/Редактор анимаций гуманоидов")]
+    [MenuItem("Runity/Редакторы/Редактор анимаций гуманоидов", false, 204)]
     public static void Открыть()
     {
         var window = GetWindow<РедакторАнимацийГуманоидов>("Анимации гуманоидов");
@@ -100,10 +100,13 @@ public partial class РедакторАнимацийГуманоидов : Edit
         w.ВыбратьПерсонажа(a != null ? a.gameObject : null);
     }
 
-    [MenuItem("Assets/Runity/Редактировать анимацию", false, 2000)]
-    static void ОткрытьАнимацию()
+    [MenuItem("Assets/Runity/Анимация/Редактировать анимацию", false, -1439)]
+    static void ОткрытьАнимацию() => ДействияRunity.ВыбратьЦель(
+        о => о is AnimationClip, ОткрытьКлипИзМеню, Открыть);
+
+    static void ОткрытьКлипИзМеню(UnityEngine.Object объект)
     {
-        var clip = Selection.activeObject as AnimationClip;
+        var clip = объект as AnimationClip;
         if (clip == null) return;
         var w = GetWindow<РедакторАнимацийГуманоидов>("Анимации гуманоидов");
         if (w.источник != clip && !w.РазрешитьСмену()) return;
@@ -111,8 +114,9 @@ public partial class РедакторАнимацийГуманоидов : Edit
         w.АвтоПерсонаж(clip);
     }
 
-    [MenuItem("Assets/Runity/Редактировать анимацию", true)]
-    static bool МожноОткрытьАнимацию() => Selection.activeObject is AnimationClip;
+    [MenuItem("Assets/Runity/Анимация/Редактировать анимацию", true)]
+    static bool МожноОткрытьАнимацию() => Selection.objects.Length == 0 || Selection.objects.Any(
+        о => о is AnimationClip || AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(о)));
 
     static Animator НайтиAnimator(GameObject obj)
     {
@@ -144,7 +148,7 @@ public partial class РедакторАнимацийГуманоидов : Edit
         else if (!Подходит) гуманоид = null;
     }
 
-    [MenuItem("Window/Runity/Восстановить анимацию")]
+    [MenuItem("Runity/Обслуживание/Восстановить анимацию", false, 604)]
     static void ВыбратьКопию()
     {
         var menu = new GenericMenu();

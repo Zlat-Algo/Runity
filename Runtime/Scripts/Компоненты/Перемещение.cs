@@ -84,15 +84,16 @@ internal class ПеремещениеEditor : ПлавноеИзменениеEd
     protected override void Отрисовать()
     {
 
-        Поле("Цель", x => x.цель,
+        Поле("Цель (или задайте смещение)", x => x.цель,
             (title, value) => ПолеОбъекта<Transform>(title, value, true));
 
-        if (компонент.цель == null)
+        if (ЕстьВыбранный(x => x.цель == null))
         {
-            Поле("Смещение", x => x.смещение,
+            ПолеДля(x => x.цель == null, "Смещение (м)", x => x.смещение,
                 (title, value) => EditorGUILayout.Vector3Field(title, value));
         }
 
+        Отметить(nameof(Перемещение.смещение));
         Поле("В локальных координатах", x => x.вЛокальныхКоординатах,
             (title, value) => EditorGUILayout.Toggle(title, value));
 

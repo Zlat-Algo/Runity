@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 /// <summary>
 /// Инструмент редактора картинок
@@ -82,24 +83,17 @@ public partial class РедакторКартинок : EditorWindow
     bool показатьРазмер, показатьСоздание;
     int размерШирина, размерВысота;
 
-    [MenuItem("Assets/Runity/Редактор картинок", false, -899)]
-    static void ОткрытьДляВыбранной()
-    {
-        UnityEngine.Object выбранное = Selection.activeObject;
-        if (выбранное is Texture2D || выбранное is Sprite || выбранное is КадроваяАнимация)
-            ОткрытьАссет(выбранное);
-        else СоздатьКартинку();
-    }
+    [MenuItem("Assets/Runity/Изображения/Редактор картинок", false, -1500)]
+    static void ОткрытьДляВыбранной() =>
+        ДействияRunity.ВыбратьЦель(Подходит, ОткрытьАссет, СоздатьКартинку);
 
-    [MenuItem("Assets/Runity/Редактор картинок", true)]
-    static bool МожноОткрыть()
-    {
-        UnityEngine.Object выбранное = Selection.activeObject;
-        return выбранное == null || выбранное is Texture2D || выбранное is Sprite
-            || выбранное is КадроваяАнимация || AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(выбранное));
-    }
+    static bool Папка(Object объект) => объект != null && AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(объект));
+    static bool Подходит(Object объект) => объект is Texture2D || объект is Sprite || объект is КадроваяАнимация;
 
-    [MenuItem("Runity/Изображения/Редактор картинок", false, 20)]
+    [MenuItem("Assets/Runity/Изображения/Редактор картинок", true)]
+    static bool МожноОткрыть() => Selection.objects.Length == 0 || Selection.objects.Any(о => Папка(о) || Подходит(о));
+
+    [MenuItem("Runity/Редакторы/Редактор картинок", false, 200)]
     static void ОткрытьПустой() => Открыть(null);
 
     [MenuItem("Assets/Create/Runity/Изображение", false, 17)]

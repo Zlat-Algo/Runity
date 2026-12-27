@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -14,7 +14,7 @@ public enum ЧтоПоказываетЯчейка { ЯчейкуПоНомер�
 /// Показывает в интерфейсе одну ячейку инвентаря: иконку вещи и её количество
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Инвентарь/Ячейка Инвентаря", 0)]
+[AddComponentMenu("  Runity/Инвентарь/Ячейка инвентаря", 1703)]
 public class ЯчейкаИнвентаря : RunityComponent, IPointerClickHandler
 {
     protected override void OnEnable()
@@ -255,20 +255,23 @@ internal class ЯчейкаИнвентаряEditor : RunityEditor<Ячейка�
         Поле("Инвентарь", x => x.инвентарь,
             (title, value) => ПолеОбъекта<Инвентарь>(title, value, true));
 
+        ОсновноеЕсли(true, nameof(ЯчейкаИнвентаря.показывает));
         Поле("Показывает", x => x.показывает,
             (title, value) => (ЧтоПоказываетЯчейка)EditorGUILayout.EnumPopup(title, value));
 
-        if (компонент.показывает == ЧтоПоказываетЯчейка.ЯчейкуПоНомеру)
+        if (ЕстьВыбранный(x => x.показывает == ЧтоПоказываетЯчейка.ЯчейкуПоНомеру))
         {
-            Поле("Номер", x => x.номер,
+            ПолеДля(x => x.показывает == ЧтоПоказываетЯчейка.ЯчейкуПоНомеру, "Номер", x => x.номер,
                 (title, value) => EditorGUILayout.IntField(title, value));
         }
-        else
+        if (ЕстьВыбранный(x => x.показывает != ЧтоПоказываетЯчейка.ЯчейкуПоНомеру))
         {
-            Поле("Вещь", x => x.вещь,
+            ПолеДля(x => x.показывает != ЧтоПоказываетЯчейка.ЯчейкуПоНомеру, "Вещь", x => x.вещь,
                 (title, value) => ВещьDrawer.Выбрать(title, value));
         }
 
+        Отметить(nameof(ЯчейкаИнвентаря.номер), nameof(ЯчейкаИнвентаря.вещь));
+        ОсновноеЕсли(true, nameof(ЯчейкаИнвентаря.скрыватьЕдиницу), nameof(ЯчейкаИнвентаря.рамкаВыделения));
         Поле("Скрывать единицу", x => x.скрыватьЕдиницу,
             (title, value) => EditorGUILayout.Toggle(title, value));
 

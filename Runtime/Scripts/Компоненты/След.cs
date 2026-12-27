@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(TrailRenderer))]
-[AddComponentMenu("  Runity/Эффекты/След", 0)]
+[AddComponentMenu("  Runity/Эффекты/След", 902)]
 public class След : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<TrailRenderer>();
@@ -102,6 +102,7 @@ internal class СледEditor : RunityEditor<След>
         Синхрополе("Толщина", x => x.толщина,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
+        ОсновноеЕсли(true, nameof(След.сужается));
         Синхрополе("Сужается", x => x.сужается,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
@@ -113,6 +114,8 @@ internal class СледEditor : RunityEditor<След>
 
         Синхрополе("Рисует", x => x.рисует,
             (title, value) => EditorGUILayout.Toggle(title, value));
+        if (Application.isPlaying)
+            Кнопка("Стереть след", x => x.Стереть());
     }
 }
 #endif

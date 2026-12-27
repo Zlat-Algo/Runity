@@ -103,7 +103,7 @@ internal sealed class КаталогВещей : ScriptableObject
     static string НомерАссета(Вещь вещь) =>
         AssetDatabase.TryGetGUIDAndLocalFileIdentifier(вещь, out string guid, out long id) ? $"{guid}:{id}" : "";
 
-    [MenuItem("Runity/Обновить каталог вещей")]
+    [MenuItem("Runity/Проект/Обновить каталог вещей", false, 303)]
     public static void Обновить()
     {
         const string папкаРесурсов = "Assets/Resources";

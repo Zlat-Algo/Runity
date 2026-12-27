@@ -12,7 +12,7 @@ using UnityEngine.UI;
 /// Хранит взятые задания и их прогресс, засчитывает цели и может показывать список заданий в тексте
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Задания/Журнал Заданий", 0)]
+[AddComponentMenu("  Runity/Задания/Журнал заданий", 1800)]
 public class ЖурналЗаданий : RunityComponent
 {
     protected override void OnEnable() { }
@@ -395,7 +395,8 @@ internal class ЖурналЗаданийEditor : RunityEditor<ЖурналЗа�
 
         Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
         Поле("Показывать выполненные", x => x.показыватьВыполненные, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Сохранять", x => x.сохранять, (title, value) => EditorGUILayout.Toggle(title, value));
+        ОсновноеЕсли(true, nameof(ЖурналЗаданий.сохранять));
+        Поле("Сохранять прогресс", x => x.сохранять, (title, value) => EditorGUILayout.Toggle(title, value));
         Отметить("доступныеЗадания");
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_доступныеЗадания"),
             new GUIContent("Задания из кода", "Добавьте задания, которые выдаются только из кода и нигде не указаны на сцене."), true);

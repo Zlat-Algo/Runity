@@ -18,7 +18,7 @@ public enum ПривязкаПоВысоте { Сверху, ПоЦентру, �
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RectTransform))]
-[AddComponentMenu("  Runity/Интерфейс/Расположение", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Расположение", 1103)]
 public class Расположение : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<RectTransform>();
@@ -165,7 +165,7 @@ internal class РасположениеEditor : RunityEditor<Расположе�
         ПривязкаПоВысоте высота = компонент.поВысоте;
 
         Rect область = GUILayoutUtility.GetRect(220, 5 * 26);
-        float клетка = Mathf.Min(52, (область.width - 60) / 4);
+        float клетка = Mathf.Clamp((область.width - 60) / 4, 12, 52);
         float x0 = область.x + 60;
 
         for (int столбец = 0; столбец < 4; столбец++)
@@ -191,6 +191,8 @@ internal class РасположениеEditor : RunityEditor<Расположе�
                     {
                         Undo.RecordObject(элемент.оригинал, "Привязка");
                         элемент.Привязать((ПривязкаПоШирине)столбец, (ПривязкаПоВысоте)строка);
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(элемент.оригинал);
+                        EditorUtility.SetDirty(элемент.оригинал);
                     }
                 }
 
@@ -203,21 +205,21 @@ internal class РасположениеEditor : RunityEditor<Расположе�
         Синхрополе("Позиция", x => x.позиция,
             (title, value) => EditorGUILayout.Vector2Field(title, value));
 
-        if (ширина != ПривязкаПоШирине.Растянуть)
+        if (ЕстьВыбранный(x => x.поШирине != ПривязкаПоШирине.Растянуть))
         {
-            Синхрополе("Ширина", x => x.ширина,
+            СинхрополеДля(x => x.поШирине != ПривязкаПоШирине.Растянуть, "Ширина", x => x.ширина,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
 
-        if (высота != ПривязкаПоВысоте.Растянуть)
+        if (ЕстьВыбранный(x => x.поВысоте != ПривязкаПоВысоте.Растянуть))
         {
-            Синхрополе("Высота", x => x.высота,
+            СинхрополеДля(x => x.поВысоте != ПривязкаПоВысоте.Растянуть, "Высота", x => x.высота,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
 
-        if (ширина == ПривязкаПоШирине.Растянуть || высота == ПривязкаПоВысоте.Растянуть)
+        if (ЕстьВыбранный(x => x.поШирине == ПривязкаПоШирине.Растянуть || x.поВысоте == ПривязкаПоВысоте.Растянуть))
         {
-            Синхрополе("Отступ", x => x.отступ,
+            СинхрополеДля(x => x.поШирине == ПривязкаПоШирине.Растянуть || x.поВысоте == ПривязкаПоВысоте.Растянуть, "Отступ", x => x.отступ,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
 

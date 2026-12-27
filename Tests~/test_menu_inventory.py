@@ -24,8 +24,8 @@ class MenuInventoryTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         items, dynamic, owners = menus.scan_file(root / 'Runtime/Scripts/Кнопочки/ИгрокиRunity.cs', root)
         item = next(x for x in items if x['method'] == 'П5')
-        self.assertTrue(item['path'].endswith('/Великан'))
-        self.assertEqual(item['priority'], -410)
+        self.assertEqual(item['path'], 'GameObject/Runity/3D/Игрок/От первого лица/Великан')
+        self.assertEqual(item['priority'], -793)
         self.assertTrue(item['implementation_evidence'])
 
 

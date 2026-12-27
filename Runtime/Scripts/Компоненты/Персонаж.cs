@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CharacterController))]
-[AddComponentMenu("  Runity/Движение/Персонаж", 0)]
+[AddComponentMenu("  Runity/Персонажи/Персонаж", 100)]
 public class Персонаж : Передвижение
 {
     void Awake()
@@ -382,36 +382,38 @@ internal class ПерсонажEditor : ПередвижениеEditor<Перс�
         Поле("Поворачивать по движению", x => x.поворачиватьПоДвижению,
             (title, value) => EditorGUILayout.Toggle(title, value));
         // Персонаж поворачивается туда, куда идёт, а «вперёд» считается от него самого - и он бесконечно ходит по кругу
-        if (компонент.поворачиватьПоДвижению && компонент.относительноЧего == ОтносительноЧегоДвижение.ОтносительноСебя)
+        if (ЕстьВыбранный(x => x.поворачиватьПоДвижению && x.относительноЧего == ОтносительноЧегоДвижение.ОтносительноСебя))
         {
             Текст("С поворотом по движению «вперёд» лучше считать от камеры: если считать от самого персонажа, при нажатии A или D он будет ходить по кругу", MessageType.Warning);
-            Кнопка("Считать от камеры", () => { foreach (Object цель in targets) { Undo.RecordObject(цель, "Вперёд от камеры"); ((Персонаж)цель).относительноЧего = ОтносительноЧегоДвижение.ОтносительноКамеры; } });
+            Кнопка("Считать от камеры", () => { foreach (var цель in components) { if (!цель.поворачиватьПоДвижению || цель.относительноЧего != ОтносительноЧегоДвижение.ОтносительноСебя) continue; Undo.RecordObject(цель, "Вперёд от камеры"); цель.относительноЧего = ОтносительноЧегоДвижение.ОтносительноКамеры; PrefabUtility.RecordPrefabInstancePropertyModifications(цель); EditorUtility.SetDirty(цель); } });
         }
 
         Пробел();
 
+        ОсновноеЕсли(true, nameof(Персонаж.гравитация));
         Поле("Сила прыжка (м/с)", x => x.силаПрыжка,
             (title, value) => EditorGUILayout.FloatField(title, value));
         if (компонент.гравитация > 0.01f) Текст($"Высота прыжка примерно {(float)компонент.силаПрыжка * компонент.силаПрыжка / (2 * (float)компонент.гравитация):0.0#} м");
 
-        Поле("Время койота", x => x.времяКойота,
+        Поле("Время после схода с края (с)", x => x.времяКойота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Гравитация (м/с²)", x => x.гравитация,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
+        EditorGUILayout.LabelField("Размеры тела", EditorStyles.boldLabel);
 
-        Синхрополе("Высота", x => x.высота,
+        Синхрополе("Высота (м)", x => x.высота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Радиус", x => x.радиус,
+        Синхрополе("Радиус (м)", x => x.радиус,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Высота ступеньки", x => x.высотаСтупеньки,
+        Синхрополе("Высота ступеньки (м)", x => x.высотаСтупеньки,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Крутизна склона", x => x.крутизнаСклона,
+        Синхрополе("Крутизна склона (°)", x => x.крутизнаСклона,
             (title, value) => EditorGUILayout.Slider(title, value, 0, 90));
 
         Поле("Торможение толчка", x => x.торможениеТолчка,

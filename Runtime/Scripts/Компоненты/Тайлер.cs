@@ -9,7 +9,7 @@ using UnityEngine.Tilemaps;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Tilemap), typeof(TilemapRenderer))]
-[AddComponentMenu("  Runity/Графика/Тайлер", 0)]
+[AddComponentMenu("  Runity/Графика/Тайлер", 602)]
 public class Тайлер : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Tilemap>();
@@ -142,7 +142,7 @@ internal class ТайлерEditor : RunityEditor<Тайлер>
     protected override void Отрисовать()
     {
 
-        if (компонент.GetComponentInParent<Grid>() == null)
+        if (ЕстьВыбранный(x => x.GetComponentInParent<Grid>() == null))
         {
             Текст("Тайлеру нужен родитель с компонентом Grid. Проще всего создать его через меню Runity - 2D - Тайлер", MessageType.Error);
             Пробел();
@@ -159,7 +159,7 @@ internal class ТайлерEditor : RunityEditor<Тайлер>
 
         Пробел();
 
-        Текст($"Плиток на карте: {компонент.количествоПлиток}");
+        Текст(targets.Length == 1 ? $"Плиток на карте: {компонент.количествоПлиток}" : "Выбрано карт: " + targets.Length);
 
         Кнопка("Открыть палитру", () => EditorApplication.ExecuteMenuItem("Window/2D/Tile Palette"));
     }

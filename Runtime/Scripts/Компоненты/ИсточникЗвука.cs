@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(AudioSource))]
-[AddComponentMenu("  Runity/Звук/Источник звука", 0)]
+[AddComponentMenu("  Runity/Звук/Источник звука", 1000)]
 public class ИсточникЗвука : RunityComponent
 {
     void Awake()
@@ -181,6 +181,7 @@ internal class ИсточникЗвукаEditor : RunityEditor<Источник�
     protected override void Отрисовать()
     {
 
+        ОсновноеЕсли(true, nameof(ИсточникЗвука.объёмныйЗвук), nameof(ИсточникЗвука.повторять), nameof(ИсточникЗвука.играетНаСтарте));
         Синхрополе("Звук", x => x.звук,
             (title, value) => ПолеОбъекта<AudioClip>(title, value));
 
@@ -206,6 +207,18 @@ internal class ИсточникЗвукаEditor : RunityEditor<Источник�
 
         Пробел();
 
+        if (Application.isPlaying)
+        {
+            EditorGUILayout.LabelField("Состояние", ЕстьВыбранный(x => x.наПаузе) ? "Есть пауза" :
+                ЕстьВыбранный(x => x.играет) ? "Воспроизводится" : "Остановлен");
+            EditorGUILayout.BeginHorizontal();
+            Кнопка("Играть", x => x.Играть());
+            Кнопка("Пауза", x => x.Приостановить());
+            Кнопка("Продолжить", x => x.Продолжить());
+            Кнопка("Стоп", x => x.Остановить());
+            EditorGUILayout.EndHorizontal();
+            Пробел();
+        }
         НачатьСобытия();
         ОтобразитьСобытие("При завершении", "_приЗавершении");
         ЗакончитьСобытия();

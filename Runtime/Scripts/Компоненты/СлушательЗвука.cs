@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(AudioListener))]
-[AddComponentMenu("  Runity/Звук/Слушатель звука", 0)]
+[AddComponentMenu("  Runity/Звук/Слушатель звука", 1001)]
 public class СлушательЗвука : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<AudioListener>();
@@ -52,18 +52,34 @@ public class СлушательЗвука : RunityComponent
 [CustomEditor(typeof(СлушательЗвука))]
 internal class СлушательЗвукаEditor : RunityEditor<СлушательЗвука>
 {
+    double проверено;
+    int слушателей;
+
     protected override void Отрисовать()
     {
-
-        if (Object.FindObjectsByType<AudioListener>().Length > 1)
+        if (EditorApplication.timeSinceStartup >= проверено)
         {
-            Текст("На сцене несколько слушателей звука. Оставьте одного", MessageType.Warning);
+            слушателей = Object.FindObjectsByType<AudioListener>().Length;
+            проверено = EditorApplication.timeSinceStartup + 1;
         }
+        Текст("Громкость и пауза действуют на весь звук игры. Обычно активен один слушатель.", MessageType.Info);
+        if (слушателей > 1)
+            Текст("На сцене несколько активных слушателей звука. Оставьте одного.", MessageType.Warning);
 
-        Пробел();
-
-        Поле("Громкость игры", x => СлушательЗвука.громкостьИгры,
-            (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
+        using (new EditorGUI.DisabledScope(!Application.isPlaying))
+        {
+            float громкость = СлушательЗвука.громкостьИгры;
+            EditorGUI.BeginChangeCheck();
+            громкость = EditorGUILayout.Slider("Громкость игры", громкость, 0, 1);
+            bool пауза = СлушательЗвука.звукНаПаузе;
+            пауза = EditorGUILayout.Toggle("Пауза звука", пауза);
+            if (EditorGUI.EndChangeCheck())
+            {
+                СлушательЗвука.громкостьИгры = громкость;
+                СлушательЗвука.звукНаПаузе = пауза;
+            }
+        }
+        if (!Application.isPlaying) Текст("Глобальные значения меняются во время игры. Для сохранения пользовательской громкости используйте настройки игры.", MessageType.Info);
     }
 }
 #endif

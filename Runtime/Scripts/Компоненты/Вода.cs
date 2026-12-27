@@ -14,7 +14,7 @@ using UnityEngine.Rendering.Universal;
 public enum РежимПереносаВоды { Отключён = 0, ПоНаправлениюВолн = 1, НезависимоеНаправление = 2, СВолнами = 3 }
 
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Окружение/Вода 3D", 0)]
+[AddComponentMenu("  Runity/Окружение/Вода 3D", 801)]
 public class Вода : RunityComponent, ISerializationCallbackReceiver
 {
     static readonly HashSet<Вода> воды = new HashSet<Вода>();
@@ -1400,32 +1400,34 @@ internal class ВодаEditor : RunityEditor<Вода>
 
         Пробел();
 
-        Поле("Плотность воды", x => x.плотность, (title, value) => EditorGUILayout.FloatField(title, value));
+        ОсновноеЕсли(true, nameof(Вода.плотность), nameof(Вода.сопротивление), nameof(Вода.затуханиеВертикали), nameof(Вода.затуханиеВращения));
+        Поле("Плотность воды (кг/м³)", x => x.плотность, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Сопротивление потоку", x => x.сопротивление, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Торможение вверх/вниз", x => x.затуханиеВертикали, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Торможение вращения", x => x.затуханиеВращения, (title, value) => EditorGUILayout.FloatField(title, value));
         Пробел();
         Поле("Волны", x => x.рисоватьВолны, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Высота волн", x => x.высотаВолн, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Темп волн (×)", x => x.скоростьВолн, (title, value) => EditorGUILayout.FloatField(title, value));
-        НаправлениеПоле("Направление волн", x => x.направлениеВолн);
+        ОсновноеЕсли(true, nameof(Вода.скоростьВолн), nameof(Вода.направлениеВолн), nameof(Вода.направлениеПереноса), nameof(Вода.скоростьПереноса));
+        if (ЕстьВыбранный(x => x.рисоватьВолны))
+        {
+            ПолеДля(x => x.рисоватьВолны, "Высота волн (м)", x => x.высотаВолн, (t, v) => EditorGUILayout.FloatField(t, v));
+            ПолеДля(x => x.рисоватьВолны, "Темп волн (×)", x => x.скоростьВолн, (t, v) => EditorGUILayout.FloatField(t, v));
+        }
+        if (ЕстьВыбранный(x => x.рисоватьВолны || x.режимПереноса == РежимПереносаВоды.ПоНаправлениюВолн || x.режимПереноса == РежимПереносаВоды.СВолнами))
+            ДляВыбранных(x => x.рисоватьВолны || x.режимПереноса == РежимПереносаВоды.ПоНаправлениюВолн || x.режимПереноса == РежимПереносаВоды.СВолнами,
+                () => НаправлениеПоле("Направление волн", x => x.направлениеВолн));
         Поле("Перенос объектов", x => x.режимПереноса,
             (t, v) => (РежимПереносаВоды)EditorGUILayout.Popup(t, (int)v, режимыПереноса));
-        if (System.Array.Exists(components, x => x.режимПереноса == РежимПереносаВоды.НезависимоеНаправление))
-            НаправлениеПоле("Направление переноса", x => x.направлениеПереноса, x => x.скоростьПереноса);
-        else if (System.Array.Exists(components, x => x.режимПереноса == РежимПереносаВоды.ПоНаправлениюВолн))
-            Поле("Скорость переноса (м/с)", x => x.скоростьПереноса, (t, v) => EditorGUILayout.FloatField(t, v));
-        if (System.Array.TrueForAll(components, x => x.режимПереноса == РежимПереносаВоды.СВолнами))
-        {
-            float скорость = ((Vector3)компонент.течение).magnitude;
-            bool разные = System.Array.Exists(components, x => !Mathf.Approximately(((Vector3)x.течение).magnitude, скорость));
-            EditorGUILayout.LabelField("Скорость переноса", разные ? "—" : $"{скорость:0.##} м/с");
-        }
-        Поле("Подводный цвет камеры", x => x.подводныйЦвет, (title, value) => EditorGUILayout.Toggle(title, value));
-        if (компонент.подводныйЦвет)
-        {
-            Поле("Подводный профиль URP", x => x.подводныйПрофиль, (title, value) => ПолеОбъекта<VolumeProfile>(title, value));
-        }
+        if (ЕстьВыбранный(x => x.режимПереноса == РежимПереносаВоды.НезависимоеНаправление))
+            ДляВыбранных(x => x.режимПереноса == РежимПереносаВоды.НезависимоеНаправление,
+                () => НаправлениеПоле("Направление переноса", x => x.направлениеПереноса, x => x.скоростьПереноса));
+        if (ЕстьВыбранный(x => x.режимПереноса == РежимПереносаВоды.ПоНаправлениюВолн))
+            ПолеДля(x => x.режимПереноса == РежимПереносаВоды.ПоНаправлениюВолн, "Скорость переноса (м/с)", x => x.скоростьПереноса, (t, v) => EditorGUILayout.FloatField(t, v));
+        Поле("Подводный цвет камеры", x => x.подводныйЦвет, (t, v) => EditorGUILayout.Toggle(t, v));
+        if (ЕстьВыбранный(x => x.подводныйЦвет))
+            ПолеДля(x => x.подводныйЦвет, "Подводный профиль URP", x => x.подводныйПрофиль, (t, v) => ПолеОбъекта<VolumeProfile>(t, v));
+        Отметить(nameof(Вода.высотаВолн), nameof(Вода.скоростьВолн), nameof(Вода.направлениеВолн), nameof(Вода.направлениеПереноса),
+            nameof(Вода.скоростьПереноса), nameof(Вода.подводныйПрофиль));
 
         Пробел();
 

@@ -17,7 +17,7 @@ using UnityEngine.Video;
 public class КонвертацияФорматов : AssetPostprocessor
 {
     const string ключВключено = "Runity.КонвертацияФорматов";
-    const string пунктМеню = "Runity/Переводить webp и webm в понятные Unity форматы";
+    const string пунктМеню = "Runity/Настройки/Автоматизация/Конвертировать WebP и WebM";
 
     /// <summary>
     /// Если "да", новые файлы webp и webm переводятся сами, как только попадают в проект
@@ -28,7 +28,7 @@ public class КонвертацияФорматов : AssetPostprocessor
         set => EditorPrefs.SetBool(ключВключено, value);
     }
 
-    [MenuItem(пунктМеню, false, 51)]
+    [MenuItem(пунктМеню, false, 404)]
     static void Переключить() => включено = !включено;
 
     [MenuItem(пунктМеню, true)]

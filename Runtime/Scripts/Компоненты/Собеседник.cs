@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>
 /// Персонаж, с которым можно поговорить. Запускает свой Диалог в Окне диалога и реагирует на метки из разговора
 /// </summary>
-[AddComponentMenu("  Runity/Собеседник", 0)]
+[AddComponentMenu("  Runity/Игровые механики/Собеседник", 1307)]
 public class Собеседник : RunityComponent
 {
     protected override void OnEnable() { }
@@ -170,12 +170,10 @@ internal class СобеседникEditor : RunityEditor<Собеседник>
         Поле("Только один раз", x => x.толькоОдинРаз, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Начать сразу", x => x.начатьСразу, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Начинать при касании", x => x.начинатьПриКасании, (title, value) => EditorGUILayout.Toggle(title, value));
-        if (компонент.начинатьПриКасании)
-        {
-            ОтобразитьТеги("Теги", "_теги");
-            if (компонент.GetComponent<Collider>() == null && компонент.GetComponent<Collider2D>() == null)
-                Текст("Для касания объекту нужен коллайдер с галочкой «Триггер»", MessageType.Warning);
-        }
+        Отметить("теги");
+        ОтобразитьСвойствоДля(x => x.начинатьПриКасании, "Теги", "_теги");
+        if (ЕстьВыбранный(x => x.начинатьПриКасании && x.GetComponent<Collider>() == null && x.GetComponent<Collider2D>() == null))
+            Текст("Для касания объекту нужен коллайдер с галочкой «Триггер».", MessageType.Warning);
 
         Пробел();
 

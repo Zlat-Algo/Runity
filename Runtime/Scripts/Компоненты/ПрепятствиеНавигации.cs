@@ -14,7 +14,7 @@ public enum ФормаПрепятствия { Коробка, Капсула }
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NavMeshObstacle))]
-[AddComponentMenu("  Runity/Движение/Навигация/Препятствие Навигации", 0)]
+[AddComponentMenu("  Runity/Навигация/Препятствие навигации", 208)]
 public class ПрепятствиеНавигации : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<NavMeshObstacle>();
@@ -69,20 +69,21 @@ internal class ПрепятствиеНавигацииEditor : RunityEditor<П�
 
         EnumField("Форма", x => x.форма, (component, value) => component.форма = value);
 
-        if (компонент.форма == ФормаПрепятствия.Коробка)
+        if (ЕстьВыбранный(x => x.форма == ФормаПрепятствия.Коробка))
         {
-            Синхрополе("Размер", x => x.размер,
+            СинхрополеДля(x => x.форма == ФормаПрепятствия.Коробка, "Размер", x => x.размер,
                 (title, value) => EditorGUILayout.Vector3Field(title, value));
         }
-        else
+        if (ЕстьВыбранный(x => x.форма != ФормаПрепятствия.Коробка))
         {
-            Синхрополе("Радиус", x => x.радиус,
+            СинхрополеДля(x => x.форма != ФормаПрепятствия.Коробка, "Радиус", x => x.радиус,
                 (title, value) => EditorGUILayout.FloatField(title, value));
 
-            Синхрополе("Высота", x => x.высота,
+            СинхрополеДля(x => x.форма != ФормаПрепятствия.Коробка, "Высота", x => x.высота,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
 
+        Отметить(nameof(ПрепятствиеНавигации.размер), nameof(ПрепятствиеНавигации.радиус), nameof(ПрепятствиеНавигации.высота));
         Синхрополе("Центр", x => x.центр,
             (title, value) => EditorGUILayout.Vector3Field(title, value));
 

@@ -7,7 +7,7 @@ using UnityEngine;
 /// Физический объём в форме шара
 /// </summary>
 [RequireComponent(typeof(SphereCollider))]
-[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер сфера 3D", 0)]
+[AddComponentMenu("  Runity/Физика/Коллайдеры 3D/Сфера", 508)]
 public class КоллайдерСфера : Коллайдер3D
 {
     SphereCollider сфера => (SphereCollider)оригинальныйКомпонент;
@@ -30,6 +30,7 @@ internal class КоллайдерСфераEditor : ИнспекторКолла
 {
     protected override void Отрисовать()
     {
+        ОсновноеЕсли(true, nameof(КоллайдерСфера.центр));
 
         Синхрополе("Твёрдый", x => x.твёрдый,
             (title, value) => EditorGUILayout.Toggle(title, value));

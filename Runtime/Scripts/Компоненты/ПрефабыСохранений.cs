@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>Префабы, из которых можно восстановить созданные во время игры объекты.</summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Префабы сохранений", 0)]
+[AddComponentMenu("  Runity/Сохранения и сцены/Префабы сохранений", 1901)]
 public class ПрефабыСохранений : MonoBehaviour
 {
     [SerializeField, Tooltip("Перетащите сюда префабы с компонентом Сохраняемый на корне.")]
@@ -45,7 +45,7 @@ public class ПрефабыСохранений : MonoBehaviour
         EditorApplication.delayCall += ПодготовитьПрефабы;
     }
 
-    [MenuItem("Runity/Подготовить префабы сохранений")]
+    [MenuItem("Runity/Проект/Подготовить префабы сохранений", false, 304)]
     static void ПодготовитьПрефабы()
     {
         запланировано = false;
