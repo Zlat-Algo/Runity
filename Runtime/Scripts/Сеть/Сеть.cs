@@ -457,12 +457,29 @@ internal class СетьEditor : RunityEditor<Сеть>
 {
     public override bool RequiresConstantRepaint() => Application.isPlaying;
 
+    static void ДобавитьСетевойОбъект(string путь)
+    {
+        if (!EditorUtility.DisplayDialog("Изменить префаб игрока?",
+            "Будет изменён общий префаб " + путь + ". Изменение затронет его экземпляры. Отмена через Undo для файла не гарантируется.",
+            "Изменить префаб", "Отмена")) return;
+        GameObject содержимое = null;
+        try
+        {
+            GameObject префаб = AssetDatabase.LoadAssetAtPath<GameObject>(путь);
+            if (префаб == null || !PrefabUtility.IsPartOfPrefabAsset(префаб) ||
+                !AssetDatabase.IsOpenForEdit(путь) || префаб.GetComponent<СетевойОбъект>() != null) return;
+            содержимое = PrefabUtility.LoadPrefabContents(путь);
+            if (содержимое.GetComponent<СетевойОбъект>() != null) return;
+            содержимое.AddComponent<СетевойОбъект>().НайтиУправление();
+            PrefabUtility.SaveAsPrefabAsset(содержимое, путь, out bool сохранено);
+            if (!сохранено) Debug.LogError("Не удалось сохранить префаб: " + путь);
+        }
+        catch (System.Exception ошибка) { Debug.LogException(ошибка); }
+        finally { if (содержимое != null) PrefabUtility.UnloadPrefabContents(содержимое); }
+    }
+
     protected override void Отрисовать()
     {
-        Текст("Один игрок создаёт игру. Остальные подключаются по его адресу и порту или находят игру в локальной сети.");
-
-        Пробел();
-
         Поле("Игрок", x => x.игрок, (title, value) => ПолеОбъекта<GameObject>(title, value));
         if (ЕстьВыбранный(x => x.игрок != null && x.игрок.GetComponent<СетевойОбъект>() == null))
         {
@@ -470,19 +487,12 @@ internal class СетьEditor : RunityEditor<Сеть>
             GameObject образец = компонент.игрок;
             string путь = образец != null ? AssetDatabase.GetAssetPath(образец) : "";
             bool можноИзменить = targets.Length == 1 && !string.IsNullOrEmpty(путь) &&
-                PrefabUtility.IsPartOfPrefabAsset(образец) && AssetDatabase.LoadAssetAtPath<GameObject>(путь) == образец;
+                PrefabUtility.IsPartOfPrefabAsset(образец) && AssetDatabase.LoadAssetAtPath<GameObject>(путь) == образец
+                && AssetDatabase.IsOpenForEdit(путь);
             using (new EditorGUI.DisabledScope(!можноИзменить))
             {
                 if (GUILayout.Button("Добавить Сетевой объект в префаб"))
-                {
-                    GameObject содержимое = PrefabUtility.LoadPrefabContents(путь);
-                    try
-                    {
-                        содержимое.AddComponent<СетевойОбъект>().НайтиУправление();
-                        PrefabUtility.SaveAsPrefabAsset(содержимое, путь);
-                    }
-                    finally { PrefabUtility.UnloadPrefabContents(содержимое); }
-                }
+                    ДобавитьСетевойОбъект(путь);
             }
             if (!можноИзменить) Текст("Выберите один объект Сеть и назначьте корень префаба игрока.", MessageType.Info);
         }
