@@ -378,7 +378,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         return true;
     }
 
-    float измереннаяШиринаИнспектора;
+    float измереннаяШиринаИнспектора, ожидаемаяШиринаИнспектора;
 
     public sealed override void OnInspectorGUI()
     {
@@ -389,10 +389,14 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         // Unity defaults to a fixed label width. Restore the caller's GUI state.
         float прежняяШирина = EditorGUIUtility.labelWidth;
         Rect замер = EditorGUILayout.GetControlRect(false, 0, GUILayout.ExpandWidth(true));
+        // Layout и Repaint должны использовать один план. Новый замер
+        // применяется только в начале следующего прохода Layout.
+        if (Event.current.type == EventType.Layout && ожидаемаяШиринаИнспектора > 40)
+            измереннаяШиринаИнспектора = ожидаемаяШиринаИнспектора;
         if (Event.current.type == EventType.Repaint && замер.width > 40 &&
-            Mathf.Abs(измереннаяШиринаИнспектора - замер.width) > .5f)
+            Mathf.Abs(ожидаемаяШиринаИнспектора - замер.width) > .5f)
         {
-            измереннаяШиринаИнспектора = замер.width;
+            ожидаемаяШиринаИнспектора = замер.width;
             Repaint();
         }
         float доступно = измереннаяШиринаИнспектора > 40 ? измереннаяШиринаИнспектора :
