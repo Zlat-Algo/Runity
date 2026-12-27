@@ -8,7 +8,7 @@ using UnityEngine.Serialization;
 /// Объект сам движется к другому объекту
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Преследователь", 0)]
+[AddComponentMenu("  Runity/Навигация/Преследователь", 202)]
 public class Преследователь : RunityComponent, IОбновлениеДанных
 {
     [SerializeField] Transform _цель;
@@ -175,9 +175,11 @@ internal class ПреследовательEditor : RunityEditor<Преслед�
 
         Пробел();
 
-        Поле("Скорость (ед/с)", x => x.скорость,
+        Поле("Скорость", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
+        if (ЕстьВыбранный(x => x.цель == null))
+            Текст("Назначьте цель. Преследователь движется к ней по прямой без поиска пути.", MessageType.Info);
         Поле("Относительная скорость", x => x.относительнаяСкорость,
             (title, value) => EditorGUILayout.Toggle(title, value));
 

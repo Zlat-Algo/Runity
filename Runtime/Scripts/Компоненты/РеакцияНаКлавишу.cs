@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -7,7 +7,7 @@ using UnityEngine;
 /// Запускает события при нажатии любой клавиши, кнопки мыши или сочетания клавиш (например, Ctrl+S). Код писать не нужно.
 /// Прокрутка колёсика и движение мыши - в компоненте Реакция на мышь
 /// </summary>
-[AddComponentMenu("  Runity/Ввод/Реакция На Клавишу", 0)]
+[AddComponentMenu("  Runity/Управление/Реакция на клавишу", 1201)]
 public class РеакцияНаКлавишу : RunityComponent
 {
     protected override void OnEnable() { }
@@ -130,14 +130,74 @@ internal class РеакцияНаКлавишуEditor : RunityEditor<Реакц�
     // Во время игры выбранная клавиша загорается зелёным, когда её нажимают, поэтому инспектор перерисовывается постоянно
     public override bool RequiresConstantRepaint() => Application.isPlaying;
 
+    bool записываем;
+
+    static bool НайтиКлавишу(KeyCode код, out Клавиша клавиша)
+    {
+        клавиша = код switch
+        {
+            KeyCode.Escape => Клавиша.Эскейп,
+            KeyCode.Space => Клавиша.Пробел,
+            KeyCode.Return => Клавиша.Энтер,
+            KeyCode.Tab => Клавиша.Таб,
+            KeyCode.Backspace => Клавиша.Бэкспейс,
+            KeyCode.UpArrow => Клавиша.СтрелкаВверх,
+            KeyCode.DownArrow => Клавиша.СтрелкаВниз,
+            KeyCode.LeftArrow => Клавиша.СтрелкаВлево,
+            KeyCode.RightArrow => Клавиша.СтрелкаВправо,
+            KeyCode.Delete => Клавиша.Делит,
+            KeyCode.Insert => Клавиша.Инсерт,
+            KeyCode.Home => Клавиша.Хоум,
+            KeyCode.End => Клавиша.Энд,
+            KeyCode.PageUp => Клавиша.ПейджАп,
+            KeyCode.PageDown => Клавиша.ПейджДаун,
+            _ => default
+        };
+        if (код == KeyCode.Escape || код == KeyCode.Space || код == KeyCode.Return || код == KeyCode.Tab || код == KeyCode.Backspace ||
+            код == KeyCode.UpArrow || код == KeyCode.DownArrow || код == KeyCode.LeftArrow || код == KeyCode.RightArrow ||
+            код == KeyCode.Delete || код == KeyCode.Insert || код == KeyCode.Home || код == KeyCode.End || код == KeyCode.PageUp || код == KeyCode.PageDown)
+            return true;
+        string имя = код.ToString();
+        if (имя.StartsWith("Alpha") && имя.Length == 6) имя = "Цифра" + имя[5];
+        return System.Enum.TryParse(имя, true, out клавиша) && System.Enum.IsDefined(typeof(Клавиша), клавиша);
+    }
+
     protected override void Отрисовать()
     {
-
-        Поле("Клавиша", x => x.клавиша, (title, value) =>
+        if (GUILayout.Button(записываем ? "Отмена записи" : "Записать сочетание"))
+            записываем = !записываем;
+        if (записываем)
         {
-            EditorGUILayout.LabelField(title, new GUIContent(value.ToString()), EditorStyles.boldLabel);
-            return ВыборКлавиши.Клавиатура(value);
-        });
+            Текст("Нажмите клавишу с нужными Ctrl, Shift или Alt. Esc отменяет запись.", MessageType.Info);
+            Event e = Event.current;
+            if (e.type == EventType.KeyDown)
+            {
+                if (e.keyCode == KeyCode.Escape) записываем = false;
+                else if (e.keyCode != KeyCode.LeftControl && e.keyCode != KeyCode.RightControl &&
+                    e.keyCode != KeyCode.LeftShift && e.keyCode != KeyCode.RightShift &&
+                    e.keyCode != KeyCode.LeftAlt && e.keyCode != KeyCode.RightAlt &&
+                    НайтиКлавишу(e.keyCode, out Клавиша клавиша))
+                {
+                    bool ctrl = e.control, shift = e.shift, alt = e.alt;
+                    Undo.RecordObjects(targets, "Записать сочетание");
+                    foreach (var x in components)
+                    {
+                        x.клавиша = клавиша;
+                        x.сКонтролом = ctrl;
+                        x.сШифтом = shift;
+                        x.сАльтом = alt;
+                        x.вместеС = System.Array.Empty<Клавиша>();
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(x);
+                        EditorUtility.SetDirty(x);
+                    }
+                    записываем = false;
+                }
+                e.Use();
+                Repaint();
+            }
+        }
+        Поле("Клавиша", x => x.клавиша, (title, value) =>
+            ВыборКлавиши.Поле(title, value, "РеакцияНаКлавишу." + target.GetHashCode()));
 
         Пробел();
 

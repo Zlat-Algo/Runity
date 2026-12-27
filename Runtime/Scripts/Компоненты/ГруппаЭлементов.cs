@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -13,7 +13,7 @@ public enum РежимГруппы { Горизонтально, Вертика�
 /// Сама расставляет дочерние элементы интерфейса по горизонтали, вертикали или сеткой. Не нужно двигать каждую кнопку вручную
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Интерфейс/Группа Элементов", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Группа элементов", 1102)]
 public class ГруппаЭлементов : RunityComponent
 {
     void Awake()
@@ -182,41 +182,59 @@ internal class ГруппаЭлементовEditor : RunityEditor<Группа�
 {
     protected override void Отрисовать()
     {
-
-        if (компонент.оригинал == null)
+        Отметить(nameof(ГруппаЭлементов.размерКлетки), nameof(ГруппаЭлементов.столбцов),
+            nameof(ГруппаЭлементов.подгонятьРазмерЭлементов), nameof(ГруппаЭлементов.растягиватьЭлементы));
+        if (ЕстьВыбранный(x => x.оригинал == null))
         {
-            Кнопка("Включить группу", () => компонент.режим = РежимГруппы.Вертикально);
-            return;
-        }
-
-        Поле("Режим", x => x.режим,
-            (title, value) => (РежимГруппы)EditorGUILayout.EnumPopup(title, value));
-
-        Синхрополе("Отступ между", x => x.отступМежду,
-            (title, value) => EditorGUILayout.FloatField(title, value));
-
-        Синхрополе("Поля", x => x.поля,
-            (title, value) => EditorGUILayout.IntField(title, value));
-
-        EnumField("Выравнивание", x => x.выравнивание, (component, value) => component.выравнивание = value);
-
-        if (компонент.режим == РежимГруппы.Сеткой)
-        {
-            Синхрополе("Размер клетки", x => x.размерКлетки,
-                (title, value) => EditorGUILayout.Vector2Field(title, value));
-
-            Синхрополе("Столбцов", x => x.столбцов,
-                (title, value) => EditorGUILayout.IntField(title, value));
-        }
-        else
-        {
-            Синхрополе("Подгонять размер элементов", x => x.подгонятьРазмерЭлементов,
-                (title, value) => EditorGUILayout.Toggle(title, value));
-            if (компонент.подгонятьРазмерЭлементов && !компонент.растягиватьЭлементы)
+            Текст("Для настройки нужна раскладка Unity. Выберите режим на объекте без раскладки.", MessageType.Info);
+            if (GUILayout.Button("Включить вертикальную группу"))
             {
-                Текст("Элементы сожмутся до своего наименьшего размера. Чтобы они заполнили место, включите «Растягивать элементы»", MessageType.Info);
+                foreach (var x in components)
+                    if (x.оригинал == null)
+                    {
+                        Undo.RecordObject(x, "Включить группу");
+                        x.режим = РежимГруппы.Вертикально;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(x);
+                    }
+                GUIUtility.ExitGUI();
             }
-            Синхрополе("Растягивать элементы", x => x.растягиватьЭлементы,
+            if (!ЕстьВыбранный(x => x.оригинал != null)) return;
+        }
+        EditorGUI.showMixedValue = IsChanged(x => x.режим);
+        EditorGUI.BeginChangeCheck();
+        var режим = (РежимГруппы)EditorGUILayout.EnumPopup(Подпись("Режим", nameof(ГруппаЭлементов.режим)), компонент.режим);
+        if (EditorGUI.EndChangeCheck())
+        {
+            foreach (var x in components)
+            {
+                Undo.RecordObject(x, "Режим группы");
+                x.режим = режим;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(x);
+                EditorUtility.SetDirty(x);
+            }
+            GUIUtility.ExitGUI();
+        }
+        EditorGUI.showMixedValue = false;
+        СинхрополеДля(x => x.оригинал != null, "Отступ между", x => x.отступМежду,
+            (title, value) => EditorGUILayout.FloatField(title, value));
+        СинхрополеДля(x => x.оригинал != null, "Поля", x => x.поля,
+            (title, value) => EditorGUILayout.IntField(title, value));
+        ДляВыбранных(x => x.оригинал != null, () =>
+            EnumField("Выравнивание", x => x.выравнивание, (component, value) => component.выравнивание = value));
+        if (ЕстьВыбранный(x => x.оригинал != null && x.режим == РежимГруппы.Сеткой))
+        {
+            ОсновноеЕсли(true, nameof(ГруппаЭлементов.размерКлетки), nameof(ГруппаЭлементов.столбцов));
+            СинхрополеДля(x => x.оригинал != null && x.режим == РежимГруппы.Сеткой, "Размер клетки", x => x.размерКлетки,
+                (title, value) => EditorGUILayout.Vector2Field(title, value));
+            СинхрополеДля(x => x.оригинал != null && x.режим == РежимГруппы.Сеткой, "Столбцов (0 — автоматически)", x => x.столбцов,
+                (title, value) => Mathf.Max(0, EditorGUILayout.IntField(title, value)));
+        }
+        if (ЕстьВыбранный(x => x.оригинал != null && x.режим != РежимГруппы.Сеткой))
+        {
+            ОсновноеЕсли(true, nameof(ГруппаЭлементов.подгонятьРазмерЭлементов), nameof(ГруппаЭлементов.растягиватьЭлементы));
+            СинхрополеДля(x => x.оригинал != null && x.режим != РежимГруппы.Сеткой, "Подгонять размер элементов", x => x.подгонятьРазмерЭлементов,
+                (title, value) => EditorGUILayout.Toggle(title, value));
+            СинхрополеДля(x => x.оригинал != null && x.режим != РежимГруппы.Сеткой, "Растягивать элементы", x => x.растягиватьЭлементы,
                 (title, value) => EditorGUILayout.Toggle(title, value));
         }
     }

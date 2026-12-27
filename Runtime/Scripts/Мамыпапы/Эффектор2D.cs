@@ -58,7 +58,8 @@ internal abstract class Эффектор2DEditor<T> : RunityEditor<T> where T : 
 
     protected void ОбщиеНастройки()
     {
-        Синхрополе("Слои", x => x.слои, ПолеСлоёв);
+        ОсновноеЕсли(true, nameof(Эффектор2D.слои));
+        Синхрополе("Слои воздействия", x => x.слои, ПолеСлоёв);
     }
 }
 #endif

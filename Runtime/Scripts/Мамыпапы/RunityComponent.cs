@@ -316,6 +316,43 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     readonly System.Collections.Generic.HashSet<string> отрисованныеПоля = new();
     readonly System.Collections.Generic.List<Action> дополнительныеПоля = new();
     bool рисуемПрочее;
+    readonly System.Collections.Generic.HashSet<string> главноеСейчас = new();
+    Func<T, bool> областьВыбора;
+
+    // Редактируем зависимые поля только у объектов, для которых они применимы.
+    protected void ДляВыбранных(Func<T, bool> условие, Action действие)
+    {
+        Func<T, bool> прежнее = областьВыбора;
+        областьВыбора = прежнее == null ? условие : объект => прежнее(объект) && условие(объект);
+        try { действие(); }
+        finally { областьВыбора = прежнее; }
+    }
+
+    bool ВОбласти(T объект) => областьВыбора == null || областьВыбора(объект);
+
+    protected void ПолеДля<TValue>(Func<T, bool> условие, string title,
+        Expression<Func<T, TValue>> свойство, Func<GUIContent, TValue, TValue> редактор)
+        => ДляВыбранных(условие, () => Поле(title, свойство, редактор));
+
+    protected void СинхрополеДля<TValue>(Func<T, bool> условие, string title,
+        Expression<Func<T, TValue>> свойство, Func<GUIContent, TValue, TValue> редактор)
+        => ДляВыбранных(условие, () => Синхрополе(title, свойство, редактор));
+
+
+    // При смешанном выборе показываем объединение применимых настроек.
+    protected bool ЕстьВыбранный(Func<T, bool> условие)
+    {
+        foreach (UnityEngine.Object объект in targets)
+            if (объект is T выбранный && ВОбласти(выбранный) && условие(выбранный)) return true;
+        return false;
+    }
+
+    // Дополнительное поле становится основным, когда оно участвует в текущей задаче.
+    protected void ОсновноеЕсли(bool условие, params string[] имена)
+    {
+        if (условие)
+            foreach (string имя in имена) главноеСейчас.Add(имя.TrimStart('_'));
+    }
 
     void ВРежимеПрочего(Action действие)
     {
@@ -327,9 +364,17 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
     bool ПеренестиВПрочее(string имя, Action нарисовать)
     {
-        if (рисуемПрочее || !ПолитикаИнспектора.ВПрочем(target.GetType(), имя)) return false;
+        if (рисуемПрочее || главноеСейчас.Contains(имя.TrimStart('_')) ||
+            !ПолитикаИнспектора.ВПрочем(target.GetType(), имя)) return false;
         видимые.Add(имя.TrimStart('_'));
-        дополнительныеПоля.Add(() => ВРежимеПрочего(нарисовать));
+        Func<T, bool> сохранённаяОбласть = областьВыбора;
+        дополнительныеПоля.Add(() =>
+        {
+            Func<T, bool> прежняя = областьВыбора;
+            областьВыбора = сохранённаяОбласть;
+            try { ВРежимеПрочего(нарисовать); }
+            finally { областьВыбора = прежняя; }
+        });
         return true;
     }
 
@@ -338,6 +383,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         видимые.Clear();
         отрисованныеПоля.Clear();
         дополнительныеПоля.Clear();
+        главноеСейчас.Clear();
         Отрисовать();
         Пробел();
         ОтрисоватьПрочее();
@@ -737,12 +783,37 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         if (ПеренестиВПрочее(названиеПоля, () =>
         {
             serializedObject.Update();
-            ОтобразитьСвойство(отображаемоеНазвание, названиеПоля);
+            ОтобразитьСвойство(отображаемоеНазвание, названиеПоля, событие);
             serializedObject.ApplyModifiedProperties();
         })) return;
         if (!отрисованныеПоля.Add(названиеПоля)) return;
         видимые.Add(названиеПоля.TrimStart('_'));
-        var поле = serializedObject.FindProperty(названиеПоля);
+        НарисоватьСвойство(serializedObject.FindProperty(названиеПоля), отображаемоеНазвание, названиеПоля, событие);
+    }
+
+    protected void ОтобразитьСвойствоДля(Func<T, bool> условие, string название, string поле, bool событие = false)
+    {
+        ДляВыбранных(условие, () =>
+        {
+            T[] выбранные = components;
+            if (выбранные.Length == 0) return;
+            if (выбранные.Length == targets.Length)
+            {
+                ОтобразитьСвойство(название, поле, событие);
+                return;
+            }
+            if (!отрисованныеПоля.Add(поле)) return;
+            видимые.Add(поле.TrimStart('_'));
+            using var данные = new SerializedObject(выбранные.Cast<UnityEngine.Object>().ToArray());
+            данные.Update();
+            НарисоватьСвойство(данные.FindProperty(поле), название, поле, событие);
+            данные.ApplyModifiedProperties();
+        });
+    }
+
+    void НарисоватьСвойство(SerializedProperty поле, string отображаемоеНазвание, string названиеПоля, bool событие)
+    {
+        if (поле == null) return;
         var подпись = Подпись(отображаемоеНазвание, названиеПоля.TrimStart('_'));
         if (поле != null && событие)
         {
@@ -813,18 +884,28 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     protected void НачатьГоризонтальнуюГруппу() => EditorGUILayout.BeginHorizontal();
     protected void ЗакончитьГоризонтальнуюГруппу() => EditorGUILayout.EndHorizontal();
 
-    protected T компонент => (T)target;
+    protected T компонент
+    {
+        get
+        {
+            if (областьВыбора != null)
+                foreach (UnityEngine.Object объект in targets)
+                    if (объект is T выбранный && ВОбласти(выбранный)) return выбранный;
+            return (T)target;
+        }
+    }
 
     protected T[] components
     {
         get
         {
-            T[] result = new T[targets.Length];
-
-            for (int i = 0; i < targets.Length; i++)
-                result[i] = (T)targets[i];
-
-            return result;
+            if (областьВыбора == null)
+            {
+                T[] result = new T[targets.Length];
+                for (int i = 0; i < targets.Length; i++) result[i] = (T)targets[i];
+                return result;
+            }
+            return targets.OfType<T>().Where(ВОбласти).ToArray();
         }
     }
 

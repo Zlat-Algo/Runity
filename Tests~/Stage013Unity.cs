@@ -20,7 +20,7 @@ public static class Stage013Unity
             Application.dataPath.Contains("Runity-012-Verification")))
             throw new InvalidOperationException("Нужен отдельный проект проверки этапа 013.");
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        Проверить(EditorApplication.ExecuteMenuItem("GameObject/Runity/3D/Камера 3D"), "Меню камеры");
+        Проверить(EditorApplication.ExecuteMenuItem("GameObject/Runity/3D/Камера"), "Меню камеры");
         Проверить(Selection.activeGameObject.GetComponent<Камера>() != null, "Камера Runity");
         Проверить(EditorApplication.ExecuteMenuItem("GameObject/Runity/3D/Транспорт/Лодка"), "Меню лодки");
         var лодка = Selection.activeGameObject;

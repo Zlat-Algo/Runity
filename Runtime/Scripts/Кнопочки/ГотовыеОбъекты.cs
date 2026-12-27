@@ -142,10 +142,10 @@ internal static class ГотовыеОбъекты
         Закончить(монета);
     }
 
-    [MenuItem("GameObject/Runity/2D/Игровые предметы/Монета", false, -458)]
+    [MenuItem("GameObject/Runity/2D/Игровые предметы/Монета", false, -870)]
     static void Монета2D(MenuCommand команда) => Монета(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Игровые предметы/Монета", false, -398)]
+    [MenuItem("GameObject/Runity/3D/Игровые предметы/Монета", false, -775)]
     static void Монета3D(MenuCommand команда) => Монета(команда, false);
 
     static void Чекпоинт(MenuCommand команда, bool режим2D)
@@ -186,10 +186,10 @@ internal static class ГотовыеОбъекты
         Закончить(точка);
     }
 
-    [MenuItem("GameObject/Runity/2D/Окружение/Чекпоинт", false, -459)]
+    [MenuItem("GameObject/Runity/2D/Игровые механики/Чекпоинт", false, -860)]
     static void Чекпоинт2D(MenuCommand команда) => Чекпоинт(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Окружение/Чекпоинт", false, -399)]
+    [MenuItem("GameObject/Runity/3D/Игровые механики/Чекпоинт", false, -765)]
     static void Чекпоинт3D(MenuCommand команда) => Чекпоинт(команда, false);
 
     static void Ловушка(MenuCommand команда, bool режим2D)
@@ -214,13 +214,13 @@ internal static class ГотовыеОбъекты
         Закончить(ловушка);
     }
 
-    [MenuItem("GameObject/Runity/2D/Ловушка", false, -457)]
+    [MenuItem("GameObject/Runity/2D/Игровые механики/Ловушка", false, -859)]
     static void Ловушка2D(MenuCommand команда) => Ловушка(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Ловушка", false, -397)]
+    [MenuItem("GameObject/Runity/3D/Игровые механики/Ловушка", false, -764)]
     static void Ловушка3D(MenuCommand команда) => Ловушка(команда, false);
 
-    [MenuItem("GameObject/Runity/2D/Враг", false, -460)]
+    [MenuItem("GameObject/Runity/2D/Персонажи/Враг", false, -876)]
     static void Враг2D(MenuCommand команда)
     {
         GameObject враг = Создать(команда, "Враг");
@@ -249,7 +249,7 @@ internal static class ГотовыеОбъекты
         Закончить(враг);
     }
 
-    [MenuItem("GameObject/Runity/3D/Персонажи/Враг", false, -400)]
+    [MenuItem("GameObject/Runity/3D/Персонажи/Враг", false, -772)]
     static void Враг3D(MenuCommand команда)
     {
         GameObject враг = Создать(команда, "Враг");
@@ -319,13 +319,13 @@ internal static class ГотовыеОбъекты
         Закончить(пуля);
     }
 
-    [MenuItem("GameObject/Runity/2D/Игровые предметы/Пуля", false, -458)]
+    [MenuItem("GameObject/Runity/2D/Игровые предметы/Пуля", false, -868)]
     static void Пуля2D(MenuCommand команда) => Пуля(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Игровые предметы/Пуля", false, -398)]
+    [MenuItem("GameObject/Runity/3D/Игровые предметы/Пуля", false, -773)]
     static void Пуля3D(MenuCommand команда) => Пуля(команда, false);
 
-    [MenuItem("GameObject/Runity/3D/Транспорт/Машина", false, -396)]
+    [MenuItem("GameObject/Runity/3D/Транспорт/Машина", false, -755)]
     static void Машина(MenuCommand команда)
     {
         GameObject машина = Создать(команда, "Машина");
@@ -405,10 +405,10 @@ internal static class ГотовыеОбъекты
         Закончить(лестница);
     }
 
-    [MenuItem("GameObject/Runity/2D/Окружение/Лестница", false, -459)]
+    [MenuItem("GameObject/Runity/2D/Окружение/Лестница", false, -863)]
     static void Лестница2D(MenuCommand команда) => Лестница(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Окружение/Лестница", false, -399)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Лестница", false, -768)]
     static void Лестница3D(MenuCommand команда) => Лестница(команда, false);
 
     static void Земля(MenuCommand команда, bool режим2D)
@@ -429,10 +429,10 @@ internal static class ГотовыеОбъекты
         Закончить(земля);
     }
 
-    [MenuItem("GameObject/Runity/2D/Окружение/Земля", false, -459)]
+    [MenuItem("GameObject/Runity/2D/Окружение/Земля", false, -865)]
     static void Земля2D(MenuCommand команда) => Земля(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Окружение/Земля", false, -399)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Земля", false, -770)]
     static void Земля3D(MenuCommand команда) => Земля(команда, false);
 
     // Аптечка: лечит того, кто в неё вошёл, прячется и через несколько секунд появляется снова
@@ -460,14 +460,14 @@ internal static class ГотовыеОбъекты
         Закончить(аптечка);
     }
 
-    [MenuItem("GameObject/Runity/2D/Игровые предметы/Аптечка", false, -458)]
+    [MenuItem("GameObject/Runity/2D/Игровые предметы/Аптечка", false, -869)]
     static void Аптечка2D(MenuCommand команда) => Аптечка(команда, true);
 
-    [MenuItem("GameObject/Runity/3D/Игровые предметы/Аптечка", false, -398)]
+    [MenuItem("GameObject/Runity/3D/Игровые предметы/Аптечка", false, -774)]
     static void Аптечка3D(MenuCommand команда) => Аптечка(команда, false);
 
     // Вода: полупрозрачный объём, в котором физические тела всплывают и качаются на волнах
-    [MenuItem("GameObject/Runity/3D/Окружение/Вода", false, -399)]
+    [MenuItem("GameObject/Runity/3D/Окружение/Вода", false, -767)]
     static void Вода3D(MenuCommand команда)
     {
         GameObject вода = Создать(команда, "Вода");
@@ -501,7 +501,7 @@ internal static class ГотовыеОбъекты
     }
 
     // Вода 2D: в ней физические тела всплывают (эффектор плавучести Unity)
-    [MenuItem("GameObject/Runity/2D/Окружение/Вода", false, -459)]
+    [MenuItem("GameObject/Runity/2D/Окружение/Вода", false, -862)]
     static void Вода2DОбъект(MenuCommand команда)
     {
         GameObject вода = Создать(команда, "Вода");
@@ -513,7 +513,7 @@ internal static class ГотовыеОбъекты
         Закончить(вода);
     }
 
-    [MenuItem("GameObject/Runity/Интерфейс/Элементы/Прицел", false, -330)]
+    [MenuItem("GameObject/Runity/Интерфейс/Готовые интерфейсы/Прицел", false, -683)]
     static void Прицел(MenuCommand команда)
     {
         GameObject выделено = Selection.activeGameObject;

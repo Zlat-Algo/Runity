@@ -119,7 +119,8 @@ internal abstract class ИнспекторКоллайдера2D<T> : RunityEdit
     protected override bool ЕстьДополнительныеНастройки => true;
     protected override void ОтрисоватьДополнительно()
     {
-        Синхрополе("Материал", x => x.материал, (title, value) => ПолеФизическогоМатериала2D(title, value), записатьОбёртку: true);
+        Синхрополе("Материал", x => x.материал, (title, value) =>
+            ПолеФизическогоМатериала2D(new GUIContent(title.text, "Выбор материала заменяет заданные здесь отскок и трение."), value), записатьОбёртку: true);
     }
 }
 #endif

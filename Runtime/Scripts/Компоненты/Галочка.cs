@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Toggle))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Галочка", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Галочка", 1109)]
 public class Галочка : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Toggle>();
@@ -73,12 +73,14 @@ public class Галочка : RunityComponent
         get
         {
             Text текст = GetComponentInChildren<Text>();
-            return текст != null ? текст.text : "";
+            if (текст != null) return текст.text;
+            TMPro.TMP_Text tmp = GetComponentInChildren<TMPro.TMP_Text>();
+            return tmp != null ? tmp.text : "";
         }
         set
         {
-            Text текст = GetComponentInChildren<Text>();
-            if (текст != null) текст.text = value;
+            Graphic текст = (Graphic)GetComponentInChildren<Text>() ?? GetComponentInChildren<TMPro.TMP_Text>();
+            ЗаписьТекста.Записать(текст, value);
         }
     }
 
@@ -96,8 +98,19 @@ internal class ГалочкаEditor : RunityEditor<Галочка>
     protected override void Отрисовать()
     {
 
-        Поле("Надпись", x => x.надпись,
-            (title, value) => EditorGUILayout.TextField(title, value));
+        Graphic Найти(Галочка x) => (Graphic)x.GetComponentInChildren<Text>() ?? x.GetComponentInChildren<TMPro.TMP_Text>();
+        EditorGUI.showMixedValue = IsChanged(x => (string)x.надпись);
+        EditorGUI.BeginChangeCheck();
+        string надпись = EditorGUILayout.TextField(Подпись("Надпись", nameof(Галочка.надпись)), компонент.надпись);
+        if (EditorGUI.EndChangeCheck())
+            ChangeOriginals("Надпись", x => Найти(x), x =>
+            {
+                x.надпись = надпись;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(Найти(x));
+            });
+        EditorGUI.showMixedValue = false;
+        if (ЕстьВыбранный(x => Найти(x) == null))
+            Текст("Для надписи добавьте дочерний Text или TextMeshPro. Галочка продолжит работать без надписи.", MessageType.Info);
 
         Синхрополе("Включена", x => x.включена,
             (title, value) => EditorGUILayout.Toggle(title, value));

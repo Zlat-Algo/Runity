@@ -6,10 +6,18 @@ using UnityEngine;
 
 public static class FolderCreator
 {
+    [MenuItem("Assets/Runity/Папка", false, -1287)]
+    private static void ПапкаИзКонтекста() => ДействияRunity.ВыбратьПапкуИлиАссет(
+        CreateFolderInFolder, о => false, о => { });
+
+    [MenuItem("Assets/Runity/Папка", true)]
+    private static bool МожноСоздатьПапку() => ДействияRunity.МожноСоздатьИлиОткрыть(о => false);
+
     [MenuItem("Assets/Create/Runity/Папка", false, 11)]
-    private static void CreateFolder()
+    private static void CreateFolder() => CreateFolderInFolder(GetSelectedFolder());
+
+    private static void CreateFolderInFolder(string parentFolder)
     {
-        string parentFolder = GetSelectedFolder();
 
         string path = AssetDatabase.GenerateUniqueAssetPath(
             Path.Combine(parentFolder, "Новая папка")

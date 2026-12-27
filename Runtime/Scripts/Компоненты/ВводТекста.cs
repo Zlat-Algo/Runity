@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(InputField))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Ввод Текста", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Ввод текста", 1108)]
 public class ВводТекста : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<InputField>();
@@ -51,11 +51,9 @@ public class ВводТекста : RunityComponent
     /// </summary>
     public Строка подсказка
     {
-        get => оригинал.placeholder is Text текст ? текст.text : "";
-        set
-        {
-            if (оригинал.placeholder is Text текст) текст.text = value;
-        }
+        get => оригинал.placeholder is Text текст ? текст.text :
+            оригинал.placeholder is TMPro.TMP_Text tmp ? tmp.text : "";
+        set => ЗаписьТекста.Записать(оригинал.placeholder, value);
     }
 
     /// <summary>
@@ -107,17 +105,44 @@ internal class ВводТекстаEditor : RunityEditor<ВводТекста>
         Синхрополе("Содержимое", x => x.содержимое,
             (title, value) => EditorGUILayout.TextField(title, value));
 
-        Поле("Подсказка", x => x.подсказка,
-            (title, value) => EditorGUILayout.TextField(title, value));
+        Graphic Найти(ВводТекста x) => x.оригинал != null && ЗаписьТекста.Подходит(x.оригинал.placeholder) ? x.оригинал.placeholder : null;
+        EditorGUI.showMixedValue = IsChanged(x => (string)x.подсказка);
+        EditorGUI.BeginChangeCheck();
+        string подсказка = EditorGUILayout.TextField(Подпись("Подсказка", nameof(ВводТекста.подсказка)), компонент.подсказка);
+        if (EditorGUI.EndChangeCheck())
+            ChangeOriginals("Подсказка", x => Найти(x), x =>
+            {
+                x.подсказка = подсказка;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(Найти(x));
+            });
+        EditorGUI.showMixedValue = false;
+        if (ЕстьВыбранный(x => x.оригинал != null && !ЗаписьТекста.Подходит(x.оригинал.placeholder)))
+            Текст("Для подсказки назначьте текстовый объект в поле Placeholder компонента Input Field.", MessageType.Info);
 
+        // Unity хранит режим в InputField. Не изменяем нестандартные режимы до явного выбора.
+        int Режим(InputField поле) => поле.inputType == InputField.InputType.Password ? 2 :
+            поле.contentType == InputField.ContentType.IntegerNumber ? 1 :
+            поле.contentType == InputField.ContentType.Standard ? 0 : 3;
+        Отметить(nameof(ВводТекста.пароль), nameof(ВводТекста.толькоЧисла));
+        EditorGUI.showMixedValue = IsChanged(x => Режим(x.оригинал));
+        EditorGUI.BeginChangeCheck();
+        int режим = EditorGUILayout.Popup(new GUIContent("Режим ввода", "Числа принимают целые значения. Пароль скрывает символы."),
+            Режим(компонент.оригинал), new[] { "Текст", "Целое число", "Пароль", "Другой режим Unity" });
+        if (EditorGUI.EndChangeCheck() && режим < 3)
+        {
+            foreach (var ввод in components)
+            {
+                if (ввод.оригинал == null) continue;
+                Undo.RecordObject(ввод.оригинал, "Режим ввода");
+                ввод.оригинал.contentType = режим == 1 ? InputField.ContentType.IntegerNumber :
+                    режим == 2 ? InputField.ContentType.Password : InputField.ContentType.Standard;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(ввод.оригинал);
+                EditorUtility.SetDirty(ввод.оригинал);
+            }
+        }
+        EditorGUI.showMixedValue = false;
         Синхрополе("Максимум символов", x => x.максимумСимволов,
-            (title, value) => EditorGUILayout.IntField(title, value));
-
-        Синхрополе("Пароль", x => x.пароль,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-
-        Синхрополе("Только числа", x => x.толькоЧисла,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            (title, value) => Mathf.Max(0, EditorGUILayout.IntField(title, value)));
 
         Пробел();
 

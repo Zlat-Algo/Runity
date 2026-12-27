@@ -30,7 +30,7 @@ namespace Runity.PlayModeChanges.Editor
         bool dirty = true;
         string notice = "";
 
-        [MenuItem("Runity/Изменения Play Mode", false, 22)]
+        [MenuItem("Runity/Диагностика/Изменения Play Mode", false, 502)]
         public static void Open()
         {
             var window = GetWindow<PlayModeChangesWindow>("Изменения Play Mode");

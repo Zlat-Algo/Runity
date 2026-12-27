@@ -543,7 +543,7 @@ internal static class RunityImageFileTransaction
             ShowRecoveryResult();
     }
 
-    [MenuItem("Tools/Runity/Восстановить сохранение изображений")]
+    [MenuItem("Runity/Обслуживание/Восстановить сохранение изображений", false, 603)]
     static void RecoveryMenu()
     {
         if (!Directories().Any()) { EditorUtility.DisplayDialog("Редактор картинок", "Незавершённых сохранений нет.", "Закрыть"); return; }

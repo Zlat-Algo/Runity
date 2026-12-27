@@ -5,7 +5,7 @@ using UnityEditor;
 
 /// <summary>Прикрепляет объект к выбранной части Humanoid с локальным смещением.</summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Персонажи/Крепление к гуманоиду")]
+[AddComponentMenu("  Runity/Персонажи/Крепление к гуманоиду", 108)]
 public class КреплениеКГуманоиду : RunityComponent
 {
     [SerializeField] Animator _гуманоид;
@@ -42,6 +42,7 @@ public class КреплениеКГуманоиду : RunityComponent
 }
 
 #if UNITY_EDITOR
+[CanEditMultipleObjects]
 [CustomEditor(typeof(КреплениеКГуманоиду))]
 internal class КреплениеКГуманоидуEditor : RunityEditor<КреплениеКГуманоиду>
 {
@@ -49,11 +50,19 @@ internal class КреплениеКГуманоидуEditor : RunityEditor<Кр�
     {
         НачатьСобытия();
         ОтобразитьСвойство("Гуманоид", "_гуманоид");
-        if (компонент.гуманоид == null && GUILayout.Button("Найти аниматор в родителях"))
+        if (ЕстьВыбранный(x => x.гуманоид == null) && GUILayout.Button("Найти аниматор в родителях"))
         {
-            Undo.RecordObject(компонент, "Найти гуманоид");
-            компонент.гуманоид = компонент.GetComponentInParent<Animator>();
-            EditorUtility.SetDirty(компонент);
+            foreach (var выбранный in components)
+            {
+                if (выбранный.гуманоид != null) continue;
+                Animator аниматор = выбранный.GetComponentInParent<Animator>();
+                if (аниматор == null || !аниматор.isHuman) continue;
+                Undo.RecordObject(выбранный, "Найти гуманоид");
+                выбранный.гуманоид = аниматор;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(выбранный);
+                EditorUtility.SetDirty(выбранный);
+            }
+            serializedObject.Update();
         }
         Отметить("часть");
         SerializedProperty часть = serializedObject.FindProperty("_часть");
@@ -74,20 +83,28 @@ internal class КреплениеКГуманоидуEditor : RunityEditor<Кр�
         ОтобразитьСвойство("Поворот", "_поворот");
         ОтобразитьСвойство("Прикреплять при запуске", "_приЗапуске");
         ЗакончитьСобытия();
-        Transform цель = компонент.кость;
-        if (цель == null) EditorGUILayout.HelpBox("Назначьте Animator с действительным Humanoid Avatar и доступной костью.", MessageType.Info);
-        using (new EditorGUI.DisabledScope(цель == null || цель == компонент.transform || цель.IsChildOf(компонент.transform)))
+        bool МожноПрикрепить(КреплениеКГуманоиду выбранный)
+        {
+            Transform цель = выбранный.кость;
+            return цель != null && цель != выбранный.transform && !цель.IsChildOf(выбранный.transform);
+        }
+        if (ЕстьВыбранный(x => !МожноПрикрепить(x)))
+            EditorGUILayout.HelpBox("Для крепления нужен Animator с действительным Humanoid Avatar и доступной костью вне прикрепляемого объекта.", MessageType.Info);
+        using (new EditorGUI.DisabledScope(!ЕстьВыбранный(МожноПрикрепить)))
         {
             if (GUILayout.Button("Прикрепить сейчас"))
-            {
-                Undo.SetTransformParent(компонент.transform, цель, "Прикрепить к части тела");
-                Undo.RecordObject(компонент.transform, "Смещение крепления");
-                компонент.Прикрепить();
-                PrefabUtility.RecordPrefabInstancePropertyModifications(компонент.transform);
-            }
+                foreach (var выбранный in components)
+                {
+                    if (!МожноПрикрепить(выбранный)) continue;
+                    Undo.SetTransformParent(выбранный.transform, выбранный.кость, "Прикрепить к части тела");
+                    Undo.RecordObject(выбранный.transform, "Смещение крепления");
+                    выбранный.Прикрепить();
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(выбранный.transform);
+                }
         }
         if (GUILayout.Button("Отсоединить"))
-            Undo.SetTransformParent(компонент.transform, null, "Отсоединить предмет");
+            foreach (var выбранный in components)
+                Undo.SetTransformParent(выбранный.transform, null, "Отсоединить предмет");
     }
 }
 #endif

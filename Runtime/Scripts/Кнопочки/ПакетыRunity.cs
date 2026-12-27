@@ -26,10 +26,10 @@ internal sealed class ПакетыRunity : EditorWindow
     string КлючУстановки => "Runity.ProBuilder.Install." + Application.dataPath;
     bool проверяемУстановку;
 
-    [MenuItem("Runity/Проект/Пакеты и зависимости")]
+    [MenuItem("Runity/Проект/Пакеты и зависимости", false, 301)]
     static void Открыть() => GetWindow<ПакетыRunity>("Пакеты Runity");
 
-    [MenuItem("Runity/Редакторы/Модели и ProBuilder")]
+    [MenuItem("Runity/Редакторы/Модели и ProBuilder", false, 207)]
     static void Модели()
     {
         var установленные = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages();

@@ -8,7 +8,7 @@ using UnityEngine;
 /// Навигационный агент ходит по указанным точкам, обходя препятствия, и ждёт на каждой из них
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Навигация/Навигационное Патрулирование", 0)]
+[AddComponentMenu("  Runity/Навигация/Навигационное патрулирование", 207)]
 public class НавигационноеПатрулирование : РасширениеАгента
 {
     [SerializeField] List<Transform> _точки = new List<Transform>();
@@ -168,6 +168,11 @@ public class НавигационноеПатрулирование : Расши
 [CustomEditor(typeof(НавигационноеПатрулирование))]
 internal class НавигационноеПатрулированиеEditor : RunityEditor<НавигационноеПатрулирование>
 {
+    void OnSceneGUI()
+    {
+        if (targets.Length == 1) ПатрулированиеEditor.РисоватьТочки(компонент.точки);
+    }
+
     protected override void Отрисовать()
     {
 

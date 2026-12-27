@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(LineRenderer))]
-[AddComponentMenu("  Runity/Эффекты/Линия", 0)]
+[AddComponentMenu("  Runity/Эффекты/Линия", 901)]
 public class Линия : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<LineRenderer>();
@@ -179,6 +179,40 @@ internal class ЛинияEditor : RunityEditor<Линия>
         serializedObject.Update();
         ОтобразитьСвойство("Соединяет объекты", "_соединяет");
         serializedObject.ApplyModifiedProperties();
+
+        if (targets.Length == 1 && компонент.соединяет.Count == 0)
+        {
+            if (GUILayout.Button("Добавить точку"))
+            {
+                LineRenderer линия = компонент.оригинал;
+                Undo.RecordObject(линия, "Добавить точку линии");
+                int индекс = линия.positionCount++;
+                Vector3 точка = индекс > 0 ? линия.GetPosition(индекс - 1) :
+                    (линия.useWorldSpace ? компонент.transform.position : Vector3.zero);
+                линия.SetPosition(индекс, точка + (линия.useWorldSpace ? компонент.transform.right : Vector3.right));
+                PrefabUtility.RecordPrefabInstancePropertyModifications(линия);
+                EditorUtility.SetDirty(линия);
+            }
+            Текст("Точки линии можно перемещать в окне Scene.", MessageType.Info);
+        }
+    }
+
+    void OnSceneGUI()
+    {
+        if (targets.Length != 1 || компонент.соединяет.Count != 0 || компонент.оригинал == null) return;
+        LineRenderer линия = компонент.оригинал;
+        for (int i = 0; i < линия.positionCount; i++)
+        {
+            Vector3 точка = линия.GetPosition(i);
+            Vector3 мир = линия.useWorldSpace ? точка : компонент.transform.TransformPoint(точка);
+            EditorGUI.BeginChangeCheck();
+            Vector3 новая = Handles.PositionHandle(мир, Quaternion.identity);
+            if (!EditorGUI.EndChangeCheck()) continue;
+            Undo.RecordObject(линия, "Переместить точку линии");
+            линия.SetPosition(i, линия.useWorldSpace ? новая : компонент.transform.InverseTransformPoint(новая));
+            PrefabUtility.RecordPrefabInstancePropertyModifications(линия);
+            EditorUtility.SetDirty(линия);
+        }
     }
 }
 #endif

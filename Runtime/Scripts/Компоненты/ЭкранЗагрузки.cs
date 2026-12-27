@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -14,7 +14,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CanvasGroup))]
-[AddComponentMenu("  Runity/Интерфейс/Экран Загрузки", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Экран загрузки", 1115)]
 public class ЭкранЗагрузки : RunityComponent
 {
     protected override void OnEnable() { }
@@ -334,7 +334,8 @@ internal class ЭкранЗагрузкиEditor : RunityEditor<ЭкранЗаг�
 
         Пробел();
 
-        Поле("Минимальное время", x => x.минимальноеВремя, (title, value) => EditorGUILayout.FloatField(title, value));
+        ОсновноеЕсли(true, nameof(ЭкранЗагрузки.минимальноеВремя), nameof(ЭкранЗагрузки.плавность));
+        Поле("Минимальное время (с)", x => x.минимальноеВремя, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Появление и исчезание (сек)", x => x.плавность, (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();

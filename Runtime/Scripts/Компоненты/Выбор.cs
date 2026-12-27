@@ -14,7 +14,7 @@ public enum РежимВыбора { ТолькоСобытия, Включат�
 /// Хранит список объектов, из которых выбран один: оружие в руках, ячейка панели быстрого доступа, пункт меню
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Работа с объектами/Выбор", 0)]
+[AddComponentMenu("  Runity/Объекты/Выбор", 1602)]
 public class Выбор : RunityComponent
 {
     protected override void OnEnable() { }
@@ -30,6 +30,7 @@ public class Выбор : RunityComponent
     /// <summary>
     /// Номер выбранного объекта, считая с нуля
     /// </summary>
+    [ТекущееСостояние]
     public Число номер
     {
         get => _номер;
@@ -209,21 +210,27 @@ internal class ВыборEditor : RunityEditor<Выбор>
     {
 
         serializedObject.Update();
-        ОтобразитьСвойство("Варианты", "_варианты");
+        Отметить("варианты");
+        if (targets.Length == 1) ОтобразитьСвойство("Варианты", "_варианты");
+        else Текст("Список вариантов редактируется по одному объекту.", MessageType.Info);
         serializedObject.ApplyModifiedProperties();
 
-        Поле("Номер", x => x.номер,
-            (title, value) => EditorGUILayout.IntSlider(title, value, 0, Mathf.Max(0, компонент.количество - 1)));
+        int максимум = System.Linq.Enumerable.Min(components, x => (int)x.количество) - 1;
+        if (максимум >= 0)
+            Поле("Номер", x => x.номер, (title, value) => EditorGUILayout.IntSlider(title, value, 0, максимум));
+        else
+            Текст("Добавьте варианты, чтобы выбрать номер.", MessageType.Info);
 
         Поле("Случайный на старте", x => x.случайныйНаСтарте,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
+        ОсновноеЕсли(true, nameof(Выбор.зацикливать), nameof(Выбор.выбиратьКолесом), nameof(Выбор.выбиратьЦифрами), nameof(Выбор.цветВыделения));
         Поле("Режим", x => x.режим,
             (title, value) => (РежимВыбора)EditorGUILayout.EnumPopup(title, value));
 
-        if (компонент.режим == РежимВыбора.ПодсвечиватьВыбранный)
+        if (ЕстьВыбранный(x => x.режим == РежимВыбора.ПодсвечиватьВыбранный))
         {
-            Поле("Цвет выделения", x => x.цветВыделения,
+            ПолеДля(x => x.режим == РежимВыбора.ПодсвечиватьВыбранный, "Цвет выделения", x => x.цветВыделения,
                 (title, value) => EditorGUILayout.ColorField(title, value));
         }
 

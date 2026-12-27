@@ -9,7 +9,7 @@ using UnityEngine;
 /// Считает круги и время круга. Срезать трассу нельзя: ворота не по порядку не засчитываются
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Трасса", 0)]
+[AddComponentMenu("  Runity/Игровые механики/Трасса", 1305)]
 public class Трасса : RunityComponent
 {
     protected override void OnEnable() { }
@@ -155,7 +155,21 @@ internal class ТрассаEditor : RunityEditor<Трасса>
     protected override void Отрисовать()
     {
 
-        ОтобразитьСвойство("Ворота", "_ворота");
+        НачатьСобытия();
+        Отметить("ворота");
+        if (targets.Length == 1) ОтобразитьСвойство("Ворота по порядку", "_ворота");
+        else Текст("Порядок ворот редактируется по одной трассе.", MessageType.Info);
+        ЗакончитьСобытия();
+        foreach (Трасса трасса in components)
+        {
+            var занятые = new System.Collections.Generic.HashSet<Collider>();
+            foreach (Collider ворота in трасса.ворота)
+                if (ворота == null || !занятые.Add(ворота))
+                {
+                    Текст("В списке ворот есть пустая или повторная ссылка. Проверьте порядок маршрута.", MessageType.Warning);
+                    break;
+                }
+        }
         Поле("Кругов", x => x.кругов, (title, value) => EditorGUILayout.IntField(title, value));
         ОтобразитьТеги("Кто участвует", "_теги");
 

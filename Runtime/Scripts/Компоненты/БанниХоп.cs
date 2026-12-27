@@ -7,7 +7,7 @@ using UnityEngine;
 /// Банни-хоп как в CS2: скорость набирается стрейфом в воздухе, а прыжок ровно в момент приземления не даёт трению её съесть
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Банни Хоп", 0)]
+[AddComponentMenu("  Runity/Персонажи/Банни-хоп", 105)]
 public class БанниХоп : РасширениеПерсонажа
 {
     // Движение Source считается в дюймах: 1 единица = 0.0254 метра. Все постоянные ниже взяты из CS2 и переведены в метры
@@ -271,10 +271,13 @@ internal class БанниХопEditor : RunityEditor<БанниХоп>
         {
             foreach (БанниХоп хоп in components)
             {
+                if (хоп.персонаж == null || хоп.персонаж.оригинал == null) continue;
                 Undo.RecordObjects(new Object[] { хоп.персонаж, хоп.персонаж.оригинал }, "Настроить как в CS2");
                 хоп.НастроитьКакВCS2();
                 EditorUtility.SetDirty(хоп.персонаж);
                 EditorUtility.SetDirty(хоп.персонаж.оригинал);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(хоп.персонаж);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(хоп.персонаж.оригинал);
             }
         }
 

@@ -8,7 +8,7 @@ using UnityEngine;
 /// Срабатывает, когда кто-то заходит в объект или выходит из него. Подходит для порталов, ловушек, нажимных плит и зон, где что-то происходит
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Касание", 0)]
+[AddComponentMenu("  Runity/Игровые механики/Касание", 1301)]
 public class Касание : RunityComponent
 {
     protected override void OnEnable() { }
@@ -214,35 +214,49 @@ internal class КасаниеEditor : RunityEditor<Касание>
     protected override void Отрисовать()
     {
 
-        Collider коллайдер = компонент.GetComponent<Collider>();
-        Collider2D коллайдер2D = компонент.GetComponent<Collider2D>();
-        if (коллайдер == null && коллайдер2D == null)
+        if (ЕстьВыбранный(x => x.GetComponent<Collider>() == null && x.GetComponent<Collider2D>() == null))
+            Текст("Добавьте коллайдер объектам без формы, например Коллайдер куб.", MessageType.Error);
+        if (ЕстьВыбранный(x =>
         {
-            Текст("Добавьте объекту коллайдер, например Коллайдер куб", MessageType.Error);
-        }
-        else if ((коллайдер != null && !коллайдер.isTrigger) || (коллайдер2D != null && !коллайдер2D.isTrigger))
+            Collider c = x.GetComponent<Collider>();
+            Collider2D c2 = x.GetComponent<Collider2D>();
+            return (c != null && !c.isTrigger) || (c2 != null && !c2.isTrigger);
+        }))
         {
             Текст("Коллайдер не пропускает внутрь. Включите у него «Триггер» - или нажмите кнопку", MessageType.Warning);
             if (GUILayout.Button("Сделать триггером"))
             {
-                if (коллайдер != null) { Undo.RecordObject(коллайдер, "Триггер"); коллайдер.isTrigger = true; }
-                if (коллайдер2D != null) { Undo.RecordObject(коллайдер2D, "Триггер"); коллайдер2D.isTrigger = true; }
+                foreach (Касание касание in components)
+                {
+                    Collider c = касание.GetComponent<Collider>();
+                    Collider2D c2 = касание.GetComponent<Collider2D>();
+                    if (c != null && !c.isTrigger)
+                    {
+                        Undo.RecordObject(c, "Триггер"); c.isTrigger = true;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(c);
+                    }
+                    if (c2 != null && !c2.isTrigger)
+                    {
+                        Undo.RecordObject(c2, "Триггер"); c2.isTrigger = true;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(c2);
+                    }
+                }
             }
         }
 
         // Триггеры Unity замечают только тех, у кого есть физическое тело (или Персонаж) - у входящего или у самой зоны
-        if (компонент.GetComponentInParent<Rigidbody>() == null && компонент.GetComponentInParent<Rigidbody2D>() == null)
+        if (ЕстьВыбранный(x => x.GetComponentInParent<Rigidbody>() == null && x.GetComponentInParent<Rigidbody2D>() == null))
             Текст("Для касания физическое тело нужно у зоны или у входящего объекта. Если тело уже есть у входящего, добавлять его зоне не нужно", MessageType.Info);
 
         Пробел();
 
         ОтобразитьТеги("Теги", "_теги");
         Поле("Только один раз", x => x.толькоОдинРаз, (title, value) => EditorGUILayout.Toggle(title, value));
-        if (!компонент.толькоОдинРаз)
+        if (ЕстьВыбранный(x => !x.толькоОдинРаз))
         {
-            Поле("Пауза после срабатывания (сек)", x => x.пауза, (title, value) => EditorGUILayout.FloatField(title, value));
-            if (компонент.пауза > 0)
-                Поле("Прятать на время паузы", x => x.прятатьНаПаузе, (title, value) => EditorGUILayout.Toggle(title, value));
+            ПолеДля(x => !x.толькоОдинРаз, "Пауза после срабатывания (с)", x => x.пауза, (title, value) => EditorGUILayout.FloatField(title, value));
+            if (ЕстьВыбранный(x => !x.толькоОдинРаз && (float)x.пауза > 0))
+                ПолеДля(x => !x.толькоОдинРаз && (float)x.пауза > 0, "Прятать на время паузы", x => x.прятатьНаПаузе, (title, value) => EditorGUILayout.Toggle(title, value));
         }
 
         Пробел();
@@ -250,7 +264,8 @@ internal class КасаниеEditor : RunityEditor<Касание>
         НачатьСобытия();
         ОтобразитьСобытие("При входе", "_приВходе");
         ОтобразитьСобытие("При выходе", "_приВыходе");
-        if (компонент.пауза > 0) ОтобразитьСобытие("Когда снова готово", "_приГотовности");
+        Отметить("приГотовности");
+        ОтобразитьСвойствоДля(x => !x.толькоОдинРаз && (float)x.пауза > 0, "Когда снова готово", "_приГотовности", true);
         ЗакончитьСобытия();
 
         if (Application.isPlaying)

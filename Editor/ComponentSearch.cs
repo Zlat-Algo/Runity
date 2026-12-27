@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
@@ -179,9 +178,9 @@ namespace Runity.ComponentSearch
                 if (parts.Length < 2) continue;
                 scripts.TryGetValue(type, out MonoScript script);
                 string description = script != null ? Справка.КраткоеОписание(type, script) : "";
-                description = WebUtility.HtmlDecode(description).Trim();
+                description = description.Trim();
                 if (description.Length == 0 && type.BaseType != null && scripts.TryGetValue(type.BaseType, out MonoScript parent))
-                    description = WebUtility.HtmlDecode(Справка.КраткоеОписание(type.BaseType, parent)).Trim();
+                    description = Справка.КраткоеОписание(type.BaseType, parent).Trim();
                 if (description.Length == 0) description = "Компонент Runity из раздела «" + string.Join(" / ", parts.Skip(1).Take(parts.Length - 2)) + "».";
                 SearchTerms.TryGetValue(type.Name, out string aliases);
                 Hints.TryGetValue(type.Name, out string hint);

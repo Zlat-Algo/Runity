@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
-[AddComponentMenu("  Runity/Движение/Транспорт/Машина", 0)]
+[AddComponentMenu("  Runity/Транспорт/Машина", 400)]
 public class Машина : RunityComponent, IУправляемаяСкорость
 {
     protected override void OnEnable() { }
@@ -177,10 +177,11 @@ internal class МашинаEditor : RunityEditor<Машина>
 
         ПредупреждениеПроУправление();
 
-        Поле("Максимальная скорость", x => x.максимальнаяСкорость, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Управление в воздухе", x => x.управлениеВВоздухе, (title, value) => EditorGUILayout.Slider(title, value, 0, 2));
-        Поле("Разгон", x => x.разгон, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Поворот", x => x.поворот, (title, value) => EditorGUILayout.FloatField(title, value));
+        ОсновноеЕсли(true, nameof(Машина.сцепление));
+        Поле("Максимальная скорость (м/с)", x => x.максимальнаяСкорость, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Управление в воздухе (0 — нет, 1 — как на земле)", x => x.управлениеВВоздухе, (title, value) => EditorGUILayout.Slider(title, value, 0, 2));
+        Поле("Разгон (м/с²)", x => x.разгон, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Поворот (°/с)", x => x.поворот, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Сцепление с дорогой", x => x.сцепление, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Управляет игрок", x => x.управляетИгрок, (title, value) => EditorGUILayout.Toggle(title, value));
     }

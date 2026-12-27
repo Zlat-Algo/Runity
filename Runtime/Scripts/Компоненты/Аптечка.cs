@@ -9,7 +9,7 @@ using UnityEngine;
 /// Если игрок с полным здоровьем пробежал мимо, аптечка не тратится. Нужен коллайдер-триггер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Бой/Аптечка", 0)]
+[AddComponentMenu("  Runity/Бой и здоровье/Аптечка", 1401)]
 public class Аптечка : RunityComponent
 {
     protected override void OnEnable() { }
@@ -119,7 +119,7 @@ internal class АптечкаEditor : RunityEditor<Аптечка>
         Пробел();
 
         Поле("Лечение", x => x.лечение, (title, value) => EditorGUILayout.IntField(title, value));
-        Поле("Пауза (0 - одноразовая)", x => x.пауза, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Пауза (с, 0 — одноразовая)", x => x.пауза, (title, value) => EditorGUILayout.FloatField(title, value));
         ОтобразитьТеги("Кого лечит", "_теги");
 
         Пробел();

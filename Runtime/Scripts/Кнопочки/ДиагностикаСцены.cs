@@ -102,7 +102,7 @@ internal sealed class ОкноДиагностикиRunity : EditorWindow
     bool былаПроверка, обновлениеЗапланировано;
     static readonly string[] вкладки = { "Сцены", "События во время игры" };
 
-    [MenuItem("Runity/Диагностика/Проверить сцену", false, 40)]
+    [MenuItem("Runity/Диагностика/Проверить сцену", false, 500)]
     public static void Открыть()
     {
         var окно = GetWindow<ОкноДиагностикиRunity>("Диагностика Runity");

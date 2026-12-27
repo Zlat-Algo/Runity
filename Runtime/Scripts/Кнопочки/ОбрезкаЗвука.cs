@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -32,13 +33,15 @@ public class ОбрезкаЗвука : EditorWindow
     double началоПрослушивания = -1;
     float откудаСлушаем;
 
-    [MenuItem("Assets/Runity/Звук/Редактировать звук", false, -889)]
-    static void ОткрытьДляВыбранного() => Открыть(Selection.activeObject as AudioClip);
+    [MenuItem("Assets/Runity/Звук/Редактор звука", false, -1410)]
+    static void ОткрытьДляВыбранного() => ДействияRunity.ВыбратьЦель(
+        о => о is AudioClip, о => Открыть((AudioClip)о), () => Открыть(null));
 
-    [MenuItem("Assets/Runity/Звук/Редактировать звук", true)]
-    static bool МожноОткрыть() => Selection.activeObject is AudioClip;
+    [MenuItem("Assets/Runity/Звук/Редактор звука", true)]
+    static bool МожноОткрыть() => Selection.objects.Length == 0 || Selection.objects.Any(
+        о => о is AudioClip || AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(о)));
 
-    [MenuItem("Runity/Звук/Редактор звука", false, 20)]
+    [MenuItem("Runity/Редакторы/Редактор звука", false, 202)]
     static void ОткрытьПустое() => Открыть(null);
 
     /// <summary>

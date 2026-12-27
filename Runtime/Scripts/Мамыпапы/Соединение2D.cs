@@ -70,23 +70,40 @@ public abstract class Соединение2D : RunityComponent
 #if UNITY_EDITOR
 internal abstract class Соединение2DEditor<T> : RunityEditor<T> where T : Соединение2D
 {
+    string ошибкаСвязи;
+
     protected void ОбщиеНастройки()
     {
-        Синхрополе("Связан с", x => x.связанС,
-            (title, value) => ПолеОбъекта<GameObject>(title, value, true));
-
-        if (компонент.связанС != null && компонент.связанС.GetComponent<Rigidbody2D>() == null)
+        Синхрополе("Связан с", x => x.связанС, (title, value) =>
         {
-            Текст("У связанного объекта должно быть Физическое тело 2D", MessageType.Warning);
-        }
+            GameObject выбранный = ПолеОбъекта<GameObject>(title, value, true);
+            if (выбранный == value) return value;
+            if (выбранный != null && (выбранный.GetComponent<Rigidbody2D>() == null ||
+                ЕстьВыбранный(x => x.gameObject == выбранный)))
+            {
+                ошибкаСвязи = "Выберите другое физическое тело 2D. Пустая ссылка крепит соединение к миру.";
+                return value;
+            }
+            ошибкаСвязи = null;
+            return выбранный;
+        });
+        if (ошибкаСвязи != null) Текст(ошибкаСвязи, MessageType.Warning);
 
+        if (ЕстьВыбранный(x => x.связанС == x.gameObject))
+            Текст("Соединение с собственным телом не работает. Выберите другое тело или очистите ссылку.", MessageType.Warning);
+
+        ОсновноеЕсли(true, nameof(Соединение2D.точкаКрепления));
         Синхрополе("Точка крепления", x => x.точкаКрепления,
             (title, value) => EditorGUILayout.Vector2Field(title, value));
 
-        Синхрополе("Сталкиваться друг с другом", x => x.сталкиватьсяДругСДругом,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+        ОсновноеЕсли(ЕстьВыбранный(x => x.связанС != null), nameof(Соединение2D.сталкиватьсяДругСДругом));
+        if (ЕстьВыбранный(x => x.связанС != null))
+            СинхрополеДля(x => x.связанС != null, "Сталкиваться друг с другом", x => x.сталкиватьсяДругСДругом,
+                (title, value) => EditorGUILayout.Toggle(title, value));
+        Отметить(nameof(Соединение2D.сталкиватьсяДругСДругом));
 
-        Синхрополе("Прочность", x => x.прочность,
+        ОсновноеЕсли(ЕстьВыбранный(x => (float)x.прочность > 0), nameof(Соединение2D.прочность));
+        Синхрополе("Прочность (0 — не рвётся)", x => x.прочность,
             (title, value) => EditorGUILayout.FloatField(title, value));
     }
 

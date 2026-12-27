@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(900)]
-[AddComponentMenu("  Runity/Движение/Камера Вокруг Игрока", 0)]
+[AddComponentMenu("  Runity/Камера/Камера вокруг игрока", 301)]
 public class КамераВокругИгрока : RunityComponent
 {
     protected override void OnEnable() { }
@@ -175,15 +175,19 @@ internal class КамераВокругИгрокаEditor : RunityEditor<Кам�
         Пробел();
 
         Поле("Цель", x => x.цель, (title, value) => ПолеОбъекта<Transform>(title, value, true));
-        Поле("Расстояние", x => x.расстояние, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Высота взгляда", x => x.высотаВзгляда, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Расстояние (м)", x => x.расстояние, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Высота взгляда (м)", x => x.высотаВзгляда, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Следовать за направлением движения", x => x.следоватьЗаДвижением,
             (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Чувствительность", x => x.чувствительность, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Ближе всего", x => x.ближе, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Дальше всего", x => x.дальше, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Ближе всего (м)", x => x.ближе, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Дальше всего (м)", x => x.дальше, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Спрятать курсор", x => x.спрятатьКурсор, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Повторять поворот цели", x => x.держатьсяПозадиЦели, (title, value) => EditorGUILayout.Toggle(title, value));
+        if (ЕстьВыбранный(x => x.следоватьЗаДвижением && x.держатьсяПозадиЦели))
+            Текст("При включённых двух режимах камера сначала следует за движением персонажа.");
+        if (ЕстьВыбранный(x => x.ближе > x.дальше))
+            Текст("Ближайшее расстояние больше дальнего. Исправьте границы зума.", MessageType.Warning);
         if (компонент.держатьсяПозадиЦели && компонент.цель != null &&
             компонент.цель.TryGetComponent(out Персонаж персонаж) && персонаж.поворачиватьПоДвижению &&
             персонаж.относительноЧего == ОтносительноЧегоДвижение.ОтносительноКамеры)

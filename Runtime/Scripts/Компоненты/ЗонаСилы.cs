@@ -7,7 +7,7 @@ using UnityEngine;
 /// Зона, которая толкает все объекты внутри в одну сторону: ветер, поток воздуха, гравитационный лифт
 /// </summary>
 [RequireComponent(typeof(AreaEffector2D))]
-[AddComponentMenu("  Runity/Физика/Зоны/Зона силы", 0)]
+[AddComponentMenu("  Runity/Физика/Зоны/Зона силы", 517)]
 public class ЗонаСилы : Эффектор2D
 {
     protected override bool нуженНетвёрдыйКоллайдер => true;
@@ -39,13 +39,13 @@ internal class ЗонаСилыEditor : Эффектор2DEditor<ЗонаСил�
 
         ПроверитьКоллайдер();
 
-        Синхрополе("Угол", x => x.угол,
+        Синхрополе("Направление (°)", x => x.угол,
             (title, value) => EditorGUILayout.Slider(title, value, 0, 360));
 
         Синхрополе("Сила", x => x.сила,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Угол в мире", x => x.уголВМире,
+        Синхрополе("Угол в координатах мира", x => x.уголВМире,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
         ОбщиеНастройки();

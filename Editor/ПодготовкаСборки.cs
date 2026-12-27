@@ -20,7 +20,7 @@ public sealed class ПодготовкаСборки : EditorWindow
     void OnDisable() { EditorApplication.projectChanged -= ОбновитьПрофили; }
     void ОбновитьПрофили() { профили = null; Repaint(); }
 
-    [MenuItem("Runity/Подготовка и сборка игры", false, 1)]
+    [MenuItem("Runity/Проект/Подготовка и сборка игры", false, 302)]
     public static void Открыть() => GetWindow<ПодготовкаСборки>("Сборка игры");
 
     public static BuildProfile[] Профили() => AssetDatabase.FindAssets("t:BuildProfile", new[] { "Assets" })

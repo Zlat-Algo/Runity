@@ -9,7 +9,7 @@ using UnityEditor;
 /// если посмотреть вниз. Ставится на модель человека (Humanoid) внутри Игрока
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Тело от первого лица", 0)]
+[AddComponentMenu("  Runity/Персонажи/Тело от первого лица", 107)]
 public class ТелоОтПервогоЛица : Компонент
 {
     [SerializeField] Флажок _прятатьГолову = да;
@@ -52,6 +52,14 @@ internal class ТелоОтПервогоЛицаEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_прятатьГолову"),
             new GUIContent("Прятать голову", "Скрывает голову и волосы, чтобы они не закрывали вид от первого лица."));
         serializedObject.ApplyModifiedProperties();
+        foreach (UnityEngine.Object выбранный in targets)
+        {
+            var тело = (ТелоОтПервогоЛица)выбранный;
+            Animator аниматор = тело.GetComponentInChildren<Animator>();
+            if (аниматор != null && аниматор.isHuman && аниматор.GetBoneTransform(HumanBodyBones.Head) != null) continue;
+            EditorGUILayout.HelpBox("Для скрытия головы нужен дочерний Animator с Humanoid Avatar и костью головы.", MessageType.Warning);
+            break;
+        }
     }
 }
 #endif

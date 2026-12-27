@@ -47,7 +47,7 @@ public static class ОбновлениеRunity
         }
     }
 
-    [MenuItem("Runity/Проект/Повторить обновление версии", false, 45)]
+    [MenuItem("Runity/Обслуживание/Повторить обновление версии", false, 601)]
     static void Проверить()
     {
         string новая = текущаяВерсия;

@@ -6,6 +6,10 @@ using UnityEditor;
 #endif
 using UnityEngine;
 
+/// <summary>Изменяемое значение отражает текущее состояние. В каталоге действий доступно в расширенном разделе.</summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, Inherited = true)]
+public sealed class ТекущееСостояниеAttribute : Attribute { }
+
 // Русские атрибуты для своих скриптов. Пишутся в квадратных скобках над полем, например [Подсказка("Сколько жизней у героя")]
 // Атрибут [SerializeField] перевести нельзя: Unity узнаёт его только под этим именем
 

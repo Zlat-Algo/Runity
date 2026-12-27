@@ -199,7 +199,107 @@ public partial struct Событие
     internal static IEnumerable<PropertyInfo> СвойстваТипа(Type type)
         => ТипыКомпонента(type).SelectMany(t => t.GetProperties(ФлагиЧленов));
 
-    // Что можно выбрать в событии: действия с самим объектом, члены его компонентов и включение-выключение компонентов
+    // Роли используются только при выборе и отображении. Подписи и разрешение
+    // сохранённых привязок не зависят от роли и остаются прежними.
+    internal enum РольКаталога { Действие, Настройка, Состояние, Событие, Технический }
+
+    static readonly Dictionary<MemberInfo, РольКаталога> ролиКаталога = new();
+
+    internal static РольКаталога РольЧленаКаталога(MemberInfo член)
+    {
+        if (член == null) return РольКаталога.Технический;
+        if (ролиКаталога.TryGetValue(член, out var роль)) return роль;
+        роль = ОпределитьРоль(член);
+        if (ролиКаталога.Count < 32768) ролиКаталога[член] = роль;
+        return роль;
+    }
+
+    static РольКаталога ОпределитьРоль(MemberInfo член)
+    {
+        if (член.IsDefined(typeof(ObsoleteAttribute), true) || член.IsDefined(typeof(СкрытьAttribute), true)
+            || член.IsDefined(typeof(HideInInspector), true)) return РольКаталога.Технический;
+
+        // Прямой API Unity остаётся доступен в расширенном разделе.
+        // Для Runity и пользовательских компонентов сохраняем обычные правила.
+        Type объявляющий = член.DeclaringType;
+        if (объявляющий == typeof(ComponentKiller)) return РольКаталога.Технический;
+        if (объявляющий != null && объявляющий.Namespace != null
+            && объявляющий.Namespace.StartsWith("UnityEngine", StringComparison.Ordinal)
+            && СистемнаяСборка(объявляющий.Assembly)) return РольКаталога.Технический;
+
+        // Ссылки на оболочки Unity и методы жизненного цикла не являются игровыми действиями.
+        string имя = член.Name.TrimStart('_');
+        if (имя == "оригинал" || имя == "оригинальныйКомпонент" || имя == "оригиналФильтр"
+            || имя == "оригиналОтрисовщик" || имя == "gameObject" || имя == "transform"
+            || имя == "hideFlags" || имя == "name" || имя == "tag") return РольКаталога.Технический;
+
+        if (член is PropertyInfo свойство)
+        {
+            if (свойство.IsDefined(typeof(ТекущееСостояниеAttribute), true)) return РольКаталога.Состояние;
+            if (typeof(Delegate).IsAssignableFrom(свойство.PropertyType)) return РольКаталога.Технический;
+            if (свойство.GetGetMethod(false) == null || свойство.GetIndexParameters().Length != 0)
+                return РольКаталога.Технический;
+            if (свойство.PropertyType == typeof(События) || свойство.PropertyType == typeof(Событие) || typeof(UnityEngine.Events.UnityEventBase).IsAssignableFrom(свойство.PropertyType))
+                return РольКаталога.Событие;
+            if (свойство.IsDefined(typeof(ТолькоДляЧтенияAttribute), true) || свойство.GetSetMethod(false) == null)
+                return РольКаталога.Состояние;
+            return РольКаталога.Настройка;
+        }
+        if (член is FieldInfo поле)
+        {
+            if (typeof(Delegate).IsAssignableFrom(поле.FieldType)) return РольКаталога.Технический;
+            if (!поле.IsPublic || поле.IsLiteral || поле.IsInitOnly) return РольКаталога.Состояние;
+            if (поле.FieldType == typeof(События) || поле.FieldType == typeof(Событие) || typeof(UnityEngine.Events.UnityEventBase).IsAssignableFrom(поле.FieldType)) return РольКаталога.Событие;
+            if (поле.IsDefined(typeof(ТолькоДляЧтенияAttribute), true)) return РольКаталога.Состояние;
+            return РольКаталога.Настройка;
+        }
+        if (член is MethodInfo метод)
+        {
+            if (!метод.IsPublic || метод.IsSpecialName || метод.IsGenericMethod) return РольКаталога.Технический;
+            if (метод.IsDefined(typeof(КнопкаAttribute), true)) return РольКаталога.Действие;
+            // Возвращающие методы не являются читаемыми свойствами. Запросы и
+            // инфраструктурные вызовы остаются доступны в расширенном каталоге.
+            if (метод.ReturnType != typeof(void) && (имя.StartsWith("Get", StringComparison.Ordinal)
+                || имя.StartsWith("Найти", StringComparison.Ordinal) || имя.StartsWith("Получить", StringComparison.Ordinal)))
+                return РольКаталога.Технический;
+            switch (имя)
+            {
+                case "Awake": case "Start": case "Update": case "FixedUpdate": case "LateUpdate":
+                case "OnEnable": case "OnDisable": case "OnDestroy": case "OnValidate": case "Reset":
+                case "OnGUI": case "OnDrawGizmos": case "OnDrawGizmosSelected":
+                case "OnPointerClick": case "OnPointerDown": case "OnPointerUp":
+                case "OnBeginDrag": case "OnDrag": case "OnEndDrag": case "OnReanticipate":
+                case "СуммарнаяСкоростьВоздуха":
+                case "ToString": case "GetHashCode": case "Equals":
+                case "SendMessage": case "SendMessageUpwards": case "BroadcastMessage":
+                case "Invoke": case "InvokeRepeating": case "CancelInvoke":
+                case "StartCoroutine": case "StopCoroutine": case "StopAllCoroutines":
+                    return РольКаталога.Технический;
+            }
+            return РольКаталога.Действие;
+        }
+        return РольКаталога.Технический;
+    }
+
+    internal static string НазваниеРоли(РольКаталога роль) => роль switch
+    {
+        РольКаталога.Действие => "Действия",
+        РольКаталога.Настройка => "Настройки",
+        РольКаталога.Состояние => "Текущее состояние",
+        РольКаталога.Событие => "События",
+        _ => "Технический API"
+    };
+
+    internal static bool ВидноКакИсточник(MemberInfo член)
+    {
+        var роль = РольЧленаКаталога(член);
+        return (роль == РольКаталога.Настройка || роль == РольКаталога.Состояние)
+            && (член is PropertyInfo п && п.GetGetMethod(false) != null && п.GetIndexParameters().Length == 0
+                || член is FieldInfo ф && ф.IsPublic);
+    }
+
+    // Что можно выбрать в событии: действия и изменяемые значения. Старые
+    // привязки разрешаются по полному каталогу независимо от этой видимости.
     internal struct Вариант
     {
         public string название;
@@ -209,19 +309,48 @@ public partial struct Событие
         public Type типЦели;
     }
 
-    // В списке действий показывается только то, что компонент открыл для всех: служебные методы (Update, OnCollisionEnter и т.п.)
-    // и методы с параметрами, которые в событии не задать, только запутали бы. Старые события со служебными методами продолжают работать
-    internal static bool ВидноВСписке(Вариант вариант)
+    internal static bool МожноВыбратьРасширенно(Вариант вариант)
     {
-        if (вариант.член.IsDefined(typeof(ObsoleteAttribute), true)) return false;
-        if (вариант.член is PropertyInfo свойство) return свойство.GetSetMethod(false) != null && ПоддерживаетсяВСобытии(свойство.PropertyType);
-        if (!(вариант.член is MethodInfo метод) || !метод.IsPublic) return false;
+        if (вариант.член == null || вариант.член.IsDefined(typeof(ObsoleteAttribute), true)) return false;
+        if (вариант.член is PropertyInfo свойство)
+            return свойство.GetSetMethod(false) != null && свойство.GetIndexParameters().Length == 0 && ПоддерживаетсяВСобытии(свойство.PropertyType);
+        if (вариант.член is FieldInfo поле)
+            return поле.IsPublic && !поле.IsInitOnly && !поле.IsLiteral && ПоддерживаетсяВСобытии(поле.FieldType);
+        if (вариант.член is not MethodInfo метод || !метод.IsPublic) return false;
+        // Эти функции возвращают результат, который вызов события не использует.
+        // Для ветвления в событии предусмотрен редактор условий.
+        if (метод.DeclaringType == typeof(Компонент) &&
+            (метод.Name == nameof(Компонент.И) || метод.Name == nameof(Компонент.Или) || метод.Name == nameof(Компонент.Не))) return false;
         ParameterInfo[] параметры = метод.GetParameters();
-        return параметры.Length <= 5 && параметры.All(п => ПоддерживаетсяВСобытии(п.ParameterType));
+        return !метод.IsSpecialName && !метод.IsGenericMethod && параметры.Length <= 5
+            && параметры.All(п => ПоддерживаетсяВСобытии(п.ParameterType));
     }
 
+    internal static bool ВидноВСписке(Вариант вариант)
+    {
+        if (!МожноВыбратьРасширенно(вариант)) return false;
+        // Коллекции передаются по ссылке из другого компонента. Обычная
+        // настройка списка остаётся в Inspector; здесь доступна явная привязка.
+        Type тип = вариант.член is PropertyInfo п ? п.PropertyType
+            : вариант.член is FieldInfo ф ? ф.FieldType : null;
+        if (КоллекцияИзИсточника(тип)) return false;
+        var роль = РольЧленаКаталога(вариант.член);
+        return роль == РольКаталога.Действие || роль == РольКаталога.Настройка;
+    }
+
+    // Для этих типов существующая привязка может передать значение из источника.
+    // Литералы не хранятся в старых слотах события.
+    static bool КоллекцияИзИсточника(Type тип) => тип != null && !тип.ContainsGenericParameters
+        && (тип.IsArray && тип.GetArrayRank() == 1
+            || тип.IsGenericType && тип.GetGenericTypeDefinition() == typeof(List<>))
+        && !typeof(Delegate).IsAssignableFrom(тип.IsArray ? тип.GetElementType() : тип.GetGenericArguments()[0]);
+
+    internal static bool ТолькоИзИсточника(Type тип) => тип == typeof(Теги) || тип == typeof(AnimationCurve)
+        || тип == typeof(Gradient) || тип == typeof(Rect) || тип == typeof(Quaternion)
+        || КоллекцияИзИсточника(тип);
+
     static bool ПоддерживаетсяВСобытии(Type тип) =>
-        ПолеДляТипа(тип) != ТипПоля.Нет;
+        ПолеДляТипа(тип) != ТипПоля.Нет || ТолькоИзИсточника(тип);
 
 #if UNITY_EDITOR
     static List<Вариант> поТипам;
@@ -254,6 +383,11 @@ public partial struct Событие
             if (свойство.GetSetMethod(false) == null || свойство.GetIndexParameters().Length > 0) continue;
             yield return new Вариант { название = $"{Префикс(свойство.Name)}{раздел}/ {свойство.PropertyType.Name} {свойство.Name}", цель = цель, член = свойство, владелец = владелец, типЦели = типЦели };
         }
+
+        foreach (Type объявляющий in ТипыКомпонента(тип))
+            foreach (FieldInfo поле in объявляющий.GetFields(ФлагиЧленов))
+                if (поле.IsPublic && !поле.IsInitOnly && !поле.IsLiteral)
+                    yield return new Вариант { название = $"{Префикс(поле.Name)}{раздел}/ {поле.FieldType.Name} {поле.Name}", цель = цель, член = поле, владелец = владелец, типЦели = типЦели };
 
         foreach (MethodInfo метод in МетодыТипа(тип))
         {
@@ -616,6 +750,10 @@ public partial struct Событие
                 {
                     свойство.SetValue(свойство.SetMethod.IsStatic ? null : цель, ЗначениеАргумента(свойство.PropertyType, 0, другой));
                 }
+                else if (член is FieldInfo поле)
+                {
+                    поле.SetValue(поле.IsStatic ? null : цель, ЗначениеАргумента(поле.FieldType, 0, другой));
+                }
                 else if (член is MethodInfo method)
                 {
                     ParameterInfo[] parameters = method.GetParameters();
@@ -881,7 +1019,24 @@ internal class СобытиеDrawer : PropertyDrawer
     // Значения общих полей хранятся отдельно для каждой позиции аргумента.
     static void НарисоватьЗначение(Rect rect, SerializedProperty поле, Type тип, string подпись)
     {
-        if (Событие.ПолеДляТипа(тип) == Событие.ТипПоля._Object)
+        if (тип.IsEnum && Enum.GetUnderlyingType(тип) == typeof(int))
+        {
+            Enum значение = (Enum)Enum.ToObject(тип, поле.intValue);
+            EditorGUI.BeginChangeCheck();
+            Enum новое = тип.IsDefined(typeof(FlagsAttribute), false)
+                ? EditorGUI.EnumFlagsField(rect, new GUIContent(подпись), значение)
+                : EditorGUI.EnumPopup(rect, new GUIContent(подпись), значение);
+            if (EditorGUI.EndChangeCheck()) поле.intValue = Convert.ToInt32(новое);
+        }
+        else if (тип == typeof(LayerMask))
+        {
+            int mask = UnityEditorInternal.InternalEditorUtility.LayerMaskToConcatenatedLayersMask(поле.intValue);
+            EditorGUI.BeginChangeCheck();
+            int выбранный = EditorGUI.MaskField(rect, new GUIContent(подпись), mask, UnityEditorInternal.InternalEditorUtility.layers);
+            if (EditorGUI.EndChangeCheck())
+                поле.intValue = UnityEditorInternal.InternalEditorUtility.ConcatenatedLayersMaskToLayerMask(выбранный);
+        }
+        else if (Событие.ПолеДляТипа(тип) == Событие.ТипПоля._Object)
             EditorGUI.ObjectField(rect, поле, тип, new GUIContent(подпись));
         else
             EditorGUI.PropertyField(rect, поле, new GUIContent(подпись));
@@ -892,9 +1047,10 @@ internal class СобытиеDrawer : PropertyDrawer
     {
         List<(Type, string)> значения = new List<(Type, string)>();
         if (член is PropertyInfo свойство) значения.Add((свойство.PropertyType, "Значение"));
+        else if (член is FieldInfo поле) значения.Add((поле.FieldType, "Значение"));
         else if (член is MethodInfo метод)
             foreach (ParameterInfo параметр in метод.GetParameters().Take(максимумПараметров))
-                значения.Add((параметр.ParameterType, параметр.Name));
+                значения.Add((параметр.ParameterType, ПолитикаИнспектора.Параметр(параметр)));
         return значения;
     }
 
@@ -904,14 +1060,13 @@ internal class СобытиеDrawer : PropertyDrawer
     static readonly Dictionary<(UnityEngine.Object, string), (string имя, double время)> ожидаемыеИмена = new();
     static double ближайшийПоиск = double.PositiveInfinity;
     static readonly Dictionary<GameObject, List<Событие.Вариант>> объединённые = new();
-    static readonly Dictionary<List<Событие.Вариант>, List<Событие.Вариант>> видимые = new();
     static readonly Dictionary<(Type, MemberInfo, string), GUIContent> подписиПунктов = new();
     static readonly Dictionary<MemberInfo, bool> видимостьЧленов = new();
     static readonly Dictionary<(List<Событие.Вариант>, string, string, string, Component, bool), (bool, Событие.Вариант)> выборы = new();
     const int пределКаталогов = 64;
     const double задержкаИмени = 0.25;
     // Счётчики холодных операций для целевых проверок редактора.
-    internal static int ПоискиИмен, ПостроенияКаталогов, ПостроенияПунктов, ПодготовкиСписков, СлиянияКаталогов;
+    internal static int ПоискиИмен, ПостроенияКаталогов, ПостроенияПунктов, СлиянияКаталогов;
 
     [InitializeOnLoadMethod]
     static void ПодключитьКэшРедактора()
@@ -971,7 +1126,6 @@ internal class СобытиеDrawer : PropertyDrawer
         ожидаемыеИмена.Clear();
         ближайшийПоиск = double.PositiveInfinity;
         объединённые.Clear();
-        видимые.Clear();
         выборы.Clear();
     }
 
@@ -1033,17 +1187,6 @@ internal class СобытиеDrawer : PropertyDrawer
         return null;
     }
 
-    static List<Событие.Вариант> ВидимыеВарианты(List<Событие.Вариант> все)
-    {
-        if (все == null) return null;
-        if (видимые.TryGetValue(все, out var список)) return список;
-        if (видимые.Count >= пределКаталогов) { видимые.Clear(); выборы.Clear(); }
-        ПодготовкиСписков++;
-        список = все.Where(Событие.ВидноВСписке).ToList();
-        видимые[все] = список;
-        return список;
-    }
-
     static bool Видно(Событие.Вариант вариант)
     {
         if (!видимостьЧленов.TryGetValue(вариант.член, out bool видно))
@@ -1057,8 +1200,7 @@ internal class СобытиеDrawer : PropertyDrawer
     // Подписи всего каталога готовятся при открытии меню, а не при каждой перерисовке.
     static void ПоказатьДействия(Rect rect, SerializedProperty поле, Событие событие, bool найдено, Событие.Вариант выбор)
     {
-        var варианты = ВидимыеВарианты(ПолучитьВарианты(событие, поле, true));
-        if (варианты == null) return;
+
         var меню = new GenericMenu();
         UnityEngine.Object цель = поле.serializedObject.targetObject;
         string путь = поле.propertyPath;
@@ -1070,14 +1212,20 @@ internal class СобытиеDrawer : PropertyDrawer
         if (объект != null)
             foreach (var компонент in объект.GetComponents<Component>())
                 if (компонент != null) типыОбъекта.Add(компонент.GetType());
-        foreach (var вариант in варианты)
+        var всеВарианты = ПолучитьВарианты(событие, поле, true);
+        if (всеВарианты == null) return;
+        foreach (var вариант in всеВарианты)
         {
+            if (!Событие.МожноВыбратьРасширенно(вариант)) continue;
             var выбранный = вариант;
             string группа = типыОбъекта.Contains(вариант.типЦели) ? "На объекте" :
                 typeof(RunityComponent).IsAssignableFrom(вариант.типЦели) ? "Runity" :
                 !Событие.СистемнаяСборка(вариант.типЦели.Assembly) ? "Пользовательские" : "Unity и пакеты";
             GUIContent подпись = Пункт(вариант);
-            меню.AddItem(new GUIContent(группа + "/" + подпись.text, подпись.tooltip), найдено && ТотЖеВариант(вариант, выбор, динамическое), () =>
+            string раздел = Видно(вариант)
+                ? Событие.НазваниеРоли(Событие.РольЧленаКаталога(вариант.член)) + "/"
+                : "Расширенные/" + Событие.НазваниеРоли(Событие.РольЧленаКаталога(вариант.член)) + "/";
+            меню.AddItem(new GUIContent(группа + "/" + раздел + подпись.text, подпись.tooltip), найдено && ТотЖеВариант(вариант, выбор, динамическое), () =>
             {
                 if (цель == null) return;
                 using var данные = new SerializedObject(цель);
@@ -1125,17 +1273,12 @@ internal class СобытиеDrawer : PropertyDrawer
         string лист = путь.Substring(граница + 1).TrimStart();
         string имя = вариант.член.Name.TrimStart('_');
         GUIContent подпись = ПолитикаИнспектора.Подпись(вариант.типЦели, имя, ObjectNames.NicifyVariableName(имя), null);
-        if (вариант.член is PropertyInfo)
-        {
-            int пробел = лист.IndexOf(' ');
-            if (пробел >= 0) лист = лист.Substring(0, пробел) + " " + подпись.text;
-            else лист = подпись.text;
-        }
+        if (вариант.член is PropertyInfo || вариант.член is FieldInfo)
+            лист = подпись.text;
+        else if (вариант.член is MethodInfo метод)
+            лист = ПолитикаИнспектора.СигнатураМетода(метод);
         else
-        {
-            int аргументы = лист.IndexOf(" (", StringComparison.Ordinal);
-            лист = подпись.text + (аргументы < 0 ? "" : лист.Substring(аргументы));
-        }
+            лист = подпись.text;
         return new GUIContent(раздел + ПолитикаИнспектора.ПунктМеню(лист), подпись.tooltip);
     }
 
@@ -1254,7 +1397,7 @@ internal class СобытиеDrawer : PropertyDrawer
             GameObject найденный = НайтиРедакторскийОбъект(событие.имяОбъекта, поле, сразу);
             if (найденный == null) return каталог;
             if (объединённые.TryGetValue(найденный, out var список)) return список;
-            if (объединённые.Count >= пределКаталогов) { объединённые.Clear(); видимые.Clear(); выборы.Clear(); }
+            if (объединённые.Count >= пределКаталогов) { объединённые.Clear(); выборы.Clear(); }
             СлиянияКаталогов++;
             список = new List<Событие.Вариант>(каталог);
             var ключи = new HashSet<(Type, string)>();
@@ -1371,6 +1514,8 @@ internal class СобытиеDrawer : PropertyDrawer
         }
         else if (режим == 2)
             EditorGUI.LabelField(rect, подпись, "Объект события");
+        else if (Событие.ТолькоИзИсточника(тип))
+            EditorGUI.LabelField(rect, подпись, "Выберите источник");
         else
         {
             Событие.ТипПоля поле = Событие.ПолеДляТипа(тип);
@@ -1382,7 +1527,7 @@ internal class СобытиеDrawer : PropertyDrawer
         string путь = событие.propertyPath;
         void Пункт(string имя, int значение) => меню.AddItem(new GUIContent(имя), режим == значение,
             () => ВыбратьРежимАргумента(цель, путь, номер, значение));
-        Пункт("Задать вручную", 0);
+        if (!Событие.ТолькоИзИсточника(тип)) Пункт("Задать вручную", 0);
         Пункт("Из поля или свойства", 1);
         if (ПодписьДругого(событие) != null && МожноПередатьОбъект(тип)) Пункт("Объект события", 2);
         меню.DropDown(кнопка);
@@ -1399,7 +1544,7 @@ internal class СобытиеDrawer : PropertyDrawer
     {
         SerializedProperty привязка = Привязка(событие, номер);
         int режим = РежимАргумента(привязка);
-        if (режим == 0) return null;
+        if (режим == 0) return Событие.ТолькоИзИсточника(тип) ? "Выберите источник значения этого типа." : null;
         if (режим == 2)
             return !МожноПередатьОбъект(тип) ? "Тип аргумента не принимает объект события." :
                 ПодписьДругого(событие) == null ? "Это событие не передаёт участника." : null;
@@ -1583,7 +1728,7 @@ internal class СобытиеDrawer : PropertyDrawer
         EditorGUI.BeginDisabledGroup(!динамическое && событие.объект == null);
         Rect полеДействия = узко ? строкаДействия : EditorGUI.PrefixLabel(строкаДействия,
             new GUIContent(режимЛогики != 0 ? "Действие, если верно" : "Действие"));
-        GUIContent название = найдено && Видно(выбор) ? Пункт(выбор) :
+        GUIContent название = найдено && Событие.МожноВыбратьРасширенно(выбор) ? Пункт(выбор) :
             new GUIContent(естьДействие ? найдено ? "Служебное действие" : "Действие недоступно или неоднозначно" : "Выберите действие");
         if (GUI.Button(полеДействия, название, EditorStyles.popup))
             ПоказатьДействия(полеДействия, property, событие, найдено, выбор);
@@ -1608,7 +1753,7 @@ internal class СобытиеDrawer : PropertyDrawer
             {
                 var значение = значения[i];
                 Событие.ТипПоля тип = Событие.ПолеДляТипа(значение.тип);
-                if (тип == Событие.ТипПоля.Нет || i >= максимумПараметров) break;
+                if (тип == Событие.ТипПоля.Нет && !Событие.ТолькоИзИсточника(значение.тип) || i >= максимумПараметров) break;
                 Rect rect = Строка();
                 float добавка = ВысотаАргумента(property, i, значение.подпись);
                 rect.height += добавка;
@@ -1673,7 +1818,8 @@ internal class СобытиеDrawer : PropertyDrawer
         if (значенияДляВысоты != null)
             foreach (var значение in значенияДляВысоты)
             {
-                if (Событие.ПолеДляТипа(значение.тип) == Событие.ТипПоля.Нет || аргументы >= максимумПараметров) break;
+                if (Событие.ПолеДляТипа(значение.тип) == Событие.ТипПоля.Нет && !Событие.ТолькоИзИсточника(значение.тип)
+                    || аргументы >= максимумПараметров) break;
                 аргументы++;
             }
         float высота = (EditorGUIUtility.singleLineHeight + 2f) * (3 + аргументы

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Dropdown))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Выпадающий Список", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Выпадающий список", 1111)]
 public class ВыпадающийСписок : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Dropdown>();
@@ -98,60 +98,59 @@ public class ВыпадающийСписок : RunityComponent
 [CustomEditor(typeof(ВыпадающийСписок))]
 internal class ВыпадающийСписокEditor : RunityEditor<ВыпадающийСписок>
 {
+    void ИзменитьВарианты(string название, System.Action<Dropdown, int> изменение, int индекс)
+    {
+        foreach (var список in components)
+        {
+            Dropdown оригинал = список.оригинал;
+            if (оригинал == null) continue;
+            Undo.RecordObject(оригинал, название);
+            изменение(оригинал, индекс);
+            оригинал.SetValueWithoutNotify(Mathf.Clamp(оригинал.value, 0, Mathf.Max(0, оригинал.options.Count - 1)));
+            оригинал.RefreshShownValue();
+            PrefabUtility.RecordPrefabInstancePropertyModifications(оригинал);
+            EditorUtility.SetDirty(оригинал);
+        }
+    }
+
     protected override void Отрисовать()
     {
-
         EditorGUILayout.LabelField(Подпись("Варианты", nameof(ВыпадающийСписок.варианты)), EditorStyles.boldLabel);
-
-        List<string> варианты = компонент.варианты;
-        bool изменено = false;
-        int удалить = -1;
-
-        for (int i = 0; i < варианты.Count; i++)
+        int общих = components.Min(x => x.оригинал.options.Count);
+        if (components.Any(x => x.оригинал.options.Count != общих))
+            Текст("У выбранных списков разное число вариантов. Здесь показаны общие позиции.", MessageType.Info);
+        for (int i = 0; i < общих; i++)
         {
+            int индекс = i;
             НачатьГоризонтальнуюГруппу();
-            string новый = EditorGUILayout.TextField($"{i}", варианты[i]);
-            if (новый != варианты[i])
-            {
-                варианты[i] = новый;
-                изменено = true;
-            }
-            if (МиниКнопка("-", "Убрать вариант")) удалить = i;
+            EditorGUI.showMixedValue = components.Any(x => x.оригинал.options[индекс].text != компонент.оригинал.options[индекс].text);
+            EditorGUI.BeginChangeCheck();
+            string новый = EditorGUILayout.TextField((i + 1).ToString(), компонент.оригинал.options[i].text);
+            if (EditorGUI.EndChangeCheck())
+                ИзменитьВарианты("Изменить вариант", (список, n) => список.options[n].text = новый, i);
+            EditorGUI.showMixedValue = false;
+            bool удалить = МиниКнопка("-", "Убрать вариант");
             ЗакончитьГоризонтальнуюГруппу();
+            if (удалить)
+            {
+                ИзменитьВарианты("Убрать вариант", (список, n) => список.options.RemoveAt(n), индекс);
+                GUIUtility.ExitGUI();
+            }
         }
-
-        if (удалить >= 0)
-        {
-            варианты.RemoveAt(удалить);
-            изменено = true;
-        }
-
         if (GUILayout.Button(Подпись("Добавить вариант", nameof(ВыпадающийСписок.ДобавитьВариант))))
         {
-            варианты.Add($"Вариант {варианты.Count + 1}");
-            изменено = true;
+            ИзменитьВарианты("Добавить вариант", (список, n) =>
+                список.options.Add(new Dropdown.OptionData($"Вариант {список.options.Count + 1}")), 0);
+            GUIUtility.ExitGUI();
         }
-
-        if (изменено)
-        {
-            foreach (ВыпадающийСписок список in components)
-            {
-                Undo.RecordObject(список.оригинал, "Варианты списка");
-                список.варианты = варианты;
-                EditorUtility.SetDirty(список.оригинал);
-            }
-        }
-
         Пробел();
-
         Синхрополе("Выбранный номер", x => x.выбранныйНомер,
-            (title, value) => EditorGUILayout.IntSlider(title, value, 0, Mathf.Max(0, варианты.Count - 1)));
-
+            (title, value) => Mathf.Clamp(EditorGUILayout.IntField(title, value), 0, Mathf.Max(0, общих - 1)));
+        if (components.Length == 1)
+            EditorGUILayout.LabelField("Выбранный текст", (string)компонент.выбранныйТекст);
         Синхрополе("Активен", x => x.активен,
             (title, value) => EditorGUILayout.Toggle(title, value));
-
         Пробел();
-
         НачатьСобытия();
         ОтобразитьСобытие("При изменении", "_приИзменении");
         ЗакончитьСобытия();

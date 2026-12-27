@@ -10,7 +10,7 @@ using UnityEngine;
 /// Проверка лёгкая: за кадр проверяется лишь часть объектов, и только те, что попадают в поле зрения камеры
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Графика/Оптимизация/Скрытие За Препятствиями", 0)]
+[AddComponentMenu("  Runity/Оптимизация/Скрытие за препятствиями", 2101)]
 public class СкрытиеЗаПрепятствиями : RunityComponent
 {
     protected override void OnEnable()
@@ -206,7 +206,7 @@ internal class СкрытиеЗаПрепятствиямиEditor : RunityEditor
         Поле("Запас", x => x.запас, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Оставлять тени", x => x.оставлятьТени, (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Загораживающие слои", x => x.загораживающиеСлои, (title, value) => ПолеСлоёв(title, value));
-        Поле("Камера", x => x.камера, (title, value) => ПолеОбъекта<Camera>(title, value, true));
+        Поле("Камера (пусто — основная)", x => x.камера, (title, value) => ПолеОбъекта<Camera>(title, value, true));
 
         if (Application.isPlaying) Текст(компонент.скрыт ? "Сейчас спрятан" : "Сейчас виден");
 

@@ -11,7 +11,7 @@ using UnityEngine;
 public class АвтораспаковкаМоделей : AssetPostprocessor
 {
     const string ключВключено = "Runity.РаспаковкаМоделей";
-    const string пунктМеню = "Runity/Распаковывать модели в проекте";
+    const string пунктМеню = "Runity/Настройки/Автоматизация/Распаковывать модели";
 
     static readonly string[] модели = { ".fbx", ".obj", ".dae", ".3ds", ".dxf", ".glb", ".gltf", ".blend", ".stl", ".ply" };
 
@@ -24,7 +24,7 @@ public class АвтораспаковкаМоделей : AssetPostprocessor
         set => EditorPrefs.SetBool(ключВключено, value);
     }
 
-    [MenuItem(пунктМеню, false, 51)]
+    [MenuItem(пунктМеню, false, 403)]
     static void Переключить() => включено = !включено;
 
     [MenuItem(пунктМеню, true)]

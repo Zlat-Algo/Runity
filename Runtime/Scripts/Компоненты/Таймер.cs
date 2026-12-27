@@ -19,7 +19,7 @@ public enum ФорматВремени { Секунды, МинутыИСеку�
 /// <summary>
 /// Отсчитывает время, делает что-то, когда оно истекло, и может показывать его в тексте
 /// </summary>
-[AddComponentMenu("  Runity/Работа с объектами/Таймер", 0)]
+[AddComponentMenu("  Runity/Логика/Таймер", 1501)]
 public class Таймер : RunityComponent
 {
     protected override void OnEnable() { }
@@ -294,12 +294,13 @@ internal class ТаймерEditor : RunityEditor<Таймер>
 
         Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
 
-        if (компонент.текст != null && !ЗаписьТекста.Подходит(компонент.текст))
+        if (ЕстьВыбранный(x => x.текст != null && !ЗаписьТекста.Подходит(x.текст)))
         {
             Текст("Сюда нужен текст, а не картинка", MessageType.Warning);
         }
 
-        if (компонент.текст != null || ЗаписьТекста.НайтиРядом(компонент) != null)
+        if (ЕстьВыбранный(x => x.текст != null || ЗаписьТекста.НайтиРядом(x) != null))
+            ДляВыбранных(x => x.текст != null || ЗаписьТекста.НайтиРядом(x) != null, () =>
         {
             Поле("Формат", x => x.формат, (title, value) => (ФорматВремени)EditorGUILayout.EnumPopup(title, value));
             Поле("Писать единицы", x => x.писатьЕдиницы, (title, value) => EditorGUILayout.Toggle(title, value));
@@ -307,7 +308,9 @@ internal class ТаймерEditor : RunityEditor<Таймер>
             Поле("Текст до", x => x.текстДо, (title, value) => EditorGUILayout.TextField(title, value));
             Поле("Текст после", x => x.текстПосле, (title, value) => EditorGUILayout.TextField(title, value));
             Текст("Будет написано: " + компонент.текстВремени);
-        }
+        });
+        Отметить(nameof(Таймер.формат), nameof(Таймер.писатьЕдиницы), nameof(Таймер.знаковПослеЗапятой),
+            nameof(Таймер.текстДо), nameof(Таймер.текстПосле));
 
         Пробел();
 

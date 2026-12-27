@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [ExecuteAlways]
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Окружение/Туман", 0)]
+[AddComponentMenu("  Runity/Окружение/Туман", 805)]
 public class Туман : RunityComponent
 {
     protected override void OnEnable() => RenderSettings.fog = true;

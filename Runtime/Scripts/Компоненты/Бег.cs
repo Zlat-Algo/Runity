@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(-100)]
-[AddComponentMenu("  Runity/Движение/Бег", 0)]
+[AddComponentMenu("  Runity/Персонажи/Бег", 103)]
 public class Бег : RunityComponent
 {
     IУправляемаяСкорость движение;
@@ -105,7 +105,7 @@ internal class БегEditor : RunityEditor<Бег>
 
         ПредупреждениеПроУправление();
 
-        Поле("Увеличение скорости", x => x.увеличениеСкорости,
+        Поле("Добавка к скорости (м/с)", x => x.увеличениеСкорости,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();

@@ -23,18 +23,33 @@ public sealed class АтласКартинок : EditorWindow
     [SerializeField] int отступ = 2;
     Vector2 прокрутка;
 
-    [MenuItem("Runity/Изображения/Атлас картинок", false, 21)]
+    [MenuItem("Runity/Редакторы/Атлас картинок", false, 201)]
     public static void Открыть() => GetWindow<АтласКартинок>("Атлас картинок");
 
-    [MenuItem("Assets/Runity/Изображения/Создать атлас", false, -898)]
+    [MenuItem("Assets/Runity/Изображения/Создать атлас", false, -1499)]
     static void ИзВыделенного()
     {
+        if (Selection.objects.Any(о => AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(о))) &&
+            Selection.objects.Any(Подходит))
+        {
+            var меню = new GenericMenu();
+            меню.AddItem(new GUIContent("Новый атлас"), false, () => ОткрытьИзВыделенного(false));
+            меню.AddItem(new GUIContent("Добавить выбранные картинки"), false, () => ОткрытьИзВыделенного(true));
+            меню.ShowAsContext();
+            return;
+        }
+        ОткрытьИзВыделенного(Selection.objects.Any(Подходит));
+    }
+
+    static void ОткрытьИзВыделенного(bool добавить)
+    {
         var окно = GetWindow<АтласКартинок>("Атлас картинок");
-        окно.ДобавитьВыделенное();
+        if (добавить) окно.ДобавитьВыделенное();
     }
 
     [MenuItem("Assets/Runity/Изображения/Создать атлас", true)]
-    static bool МожноСоздать() => Selection.objects.Any(Подходит);
+    static bool МожноСоздать() => Selection.objects.Length == 0 || Selection.objects.Any(
+        о => Подходит(о) || AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(о)));
 
     static bool Подходит(Object объект) => объект is Texture2D || объект is Sprite;
 

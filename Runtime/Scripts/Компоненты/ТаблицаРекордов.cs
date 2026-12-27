@@ -33,7 +33,7 @@ public class Рекорд
 /// Таблица рекордов (лидеров): лучшие результаты с именами игроков. Хранится на этом компьютере между запусками игры и выводится в текст
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Таблица Рекордов", 0)]
+[AddComponentMenu("  Runity/Игровые механики/Таблица рекордов", 1306)]
 public class ТаблицаРекордов : RunityComponent
 {
     protected override void OnEnable() { }
@@ -228,7 +228,9 @@ internal class ТаблицаРекордовEditor : RunityEditor<Таблиц�
         Пробел();
 
         Текст((string)компонент.ТекстТаблицы());
-        Кнопка("Очистить таблицу", x => x.Очистить());
+        if (GUILayout.Button("Очистить таблицу") &&
+            EditorUtility.DisplayDialog("Очистить таблицу?", "Записи выбранных таблиц будут удалены из сохранений.", "Очистить", "Отмена"))
+            foreach (ТаблицаРекордов таблица in components) таблица.Очистить();
 
         Пробел();
 

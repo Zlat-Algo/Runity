@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>
 /// Создаёт копии объекта через равные промежутки времени
 /// </summary>
-[AddComponentMenu("  Runity/Работа с объектами/Создание и удаление/Спавнер", 0)]
+[AddComponentMenu("  Runity/Объекты/Спавнер", 1600)]
 public class Спавнер : RunityComponent, IОбновлениеДанных
 {
     protected override void OnEnable() { }
@@ -203,6 +203,8 @@ internal class СпавнерEditor : RunityEditor<Спавнер>
         Поле("Кого копирует", x => x.когоКопирует,
             (title, value) => (GameObject)EditorGUILayout.ObjectField(title, value, typeof(GameObject), true));
 
+        if (ЕстьВыбранный(x => x.когоКопирует == null))
+            Текст("Укажите префаб или объект сцены для копирования.", MessageType.Warning);
         Поле("Количество", x => x.количество,
             (title, value) => EditorGUILayout.IntField(title, value));
 
@@ -220,7 +222,7 @@ internal class СпавнерEditor : RunityEditor<Спавнер>
 
         Пробел();
 
-        Кнопка("Срочный спавн", компонент.СрочныйСпавн);
+        if (Application.isPlaying) Кнопка("Создать копию сейчас", x => x.СрочныйСпавн());
 
         Пробел();
 

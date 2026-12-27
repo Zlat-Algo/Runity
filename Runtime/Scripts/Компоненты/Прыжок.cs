@@ -9,7 +9,7 @@ using UnityEngine;
 /// Объект подпрыгивает по кнопке. Нужно физическое тело
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Прыжок", 0)]
+[AddComponentMenu("  Runity/Персонажи/Прыжок", 104)]
 public class Прыжок : RunityComponent
 {
     protected override void OnEnable() { }
@@ -280,12 +280,12 @@ internal class ПрыжокEditor : RunityEditor<Прыжок>
         ПредупреждениеПроУправление();
 
         // Прыжок толкает физическое тело - без него прыгать нечем
-        if (!компонент.TryGetComponent(out ФизическоеТелоЛюбое _))
+        if (ЕстьВыбранный(x => !x.TryGetComponent(out ФизическоеТелоЛюбое _)))
         {
             Текст("Прыжку нужно физическое тело. Добавьте его кнопкой ниже (или используйте Персонажа - у него свой прыжок)", MessageType.Warning);
             НачатьГоризонтальнуюГруппу();
-            Кнопка("Физическое тело 2D", () => { foreach (Object цель in targets) Undo.AddComponent<ФизическоеТело2D>(((Прыжок)цель).gameObject); });
-            Кнопка("Физическое тело 3D", () => { foreach (Object цель in targets) Undo.AddComponent<ФизическоеТело>(((Прыжок)цель).gameObject); });
+            Кнопка("Физическое тело 2D", () => { foreach (Object цель in targets) if (!((Прыжок)цель).TryGetComponent(out ФизическоеТелоЛюбое _)) Undo.AddComponent<ФизическоеТело2D>(((Прыжок)цель).gameObject); });
+            Кнопка("Физическое тело 3D", () => { foreach (Object цель in targets) if (!((Прыжок)цель).TryGetComponent(out ФизическоеТелоЛюбое _)) Undo.AddComponent<ФизическоеТело>(((Прыжок)цель).gameObject); });
             ЗакончитьГоризонтальнуюГруппу();
         }
 
@@ -313,9 +313,9 @@ internal class ПрыжокEditor : RunityEditor<Прыжок>
 
         Пробел();
 
-        Поле("Время койота", x => x.времяКойота,
+        Поле("Время после схода с края (с)", x => x.времяКойота,
             (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Буфер прыжка", x => x.буферПрыжка,
+        Поле("Запас до приземления (с)", x => x.буферПрыжка,
             (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Прыгать от стен", x => x.прыгатьОтСтен,
             (title, value) => EditorGUILayout.Toggle(title, value));

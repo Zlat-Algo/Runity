@@ -23,7 +23,7 @@ public enum Тонирование { Нет, Нейтральное, Кино }
 [ExecuteAlways]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Volume))]
-[AddComponentMenu("  Runity/Эффекты/Эффекты Экрана", 0)]
+[AddComponentMenu("  Runity/Эффекты/Эффекты экрана", 904)]
 public class ЭффектыЭкрана : RunityComponent
 {
     protected override void OnEnable()
@@ -417,39 +417,63 @@ internal class ЭффектыЭкранаEditor : RunityEditor<ЭффектыЭ�
 {
     protected override void Отрисовать()
     {
-
-        Синхрополе("Вид", x => x.вид,
-            (title, value) => (ВидЭффектов)EditorGUILayout.EnumPopup(title, value));
-        Синхрополе("Сила", x => x.сила,
-            (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
-
-        if (компонент.готовыйПрофиль != null)
+        Отметить(nameof(ЭффектыЭкрана.вид), nameof(ЭффектыЭкрана.сила), nameof(ЭффектыЭкрана.свечение),
+            nameof(ЭффектыЭкрана.силаСвечения), nameof(ЭффектыЭкрана.порогСвечения), nameof(ЭффектыЭкрана.размерСвечения),
+            nameof(ЭффектыЭкрана.цветСвечения), nameof(ЭффектыЭкрана.затемнениеКраёв), nameof(ЭффектыЭкрана.силаЗатемнения),
+            nameof(ЭффектыЭкрана.мягкостьЗатемнения), nameof(ЭффектыЭкрана.цветЗатемнения), nameof(ЭффектыЭкрана.яркость),
+            nameof(ЭффектыЭкрана.контраст), nameof(ЭффектыЭкрана.насыщенность), nameof(ЭффектыЭкрана.сдвигОттенка),
+            nameof(ЭффектыЭкрана.фильтрЦвета), nameof(ЭффектыЭкрана.теплота), nameof(ЭффектыЭкрана.тонирование),
+            nameof(ЭффектыЭкрана.размытиеДали), nameof(ЭффектыЭкрана.началоРазмытия), nameof(ЭффектыЭкрана.конецРазмытия),
+            nameof(ЭффектыЭкрана.размытиеДвижения), nameof(ЭффектыЭкрана.расслоениеЦвета), nameof(ЭффектыЭкрана.зерно),
+            nameof(ЭффектыЭкрана.искажениеЛинзы), nameof(ЭффектыЭкрана.приоритет));
+        if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset)
+            Текст("Эффекты рассчитаны на Universal Render Pipeline. Проверьте активный Render Pipeline.", MessageType.Warning);
+        ОсновноеЕсли(true, nameof(ЭффектыЭкрана.сила));
+        Синхрополе("Сила объёма", x => x.сила, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
+        Синхрополе("Приоритет объёма", x => x.приоритет, (t, v) => EditorGUILayout.IntField(t, v));
+        Поле("Готовый профиль Unity", x => x.готовыйПрофиль, (t, v) => ПолеОбъекта<VolumeProfile>(t, v));
+        if (ЕстьВыбранный(x => x.готовыйПрофиль != null))
+            Текст("Для объектов с готовым профилем используются настройки этого профиля.", MessageType.Info);
+        if (!ЕстьВыбранный(x => x.готовыйПрофиль == null)) return;
+        ДляВыбранных(x => x.готовыйПрофиль == null, () =>
         {
-            Текст("Используется готовый профиль эффектов Unity, настройки ниже не действуют", MessageType.Warning);
-            return;
-        }
-
-        Пробел();
-        Синхрополе("Свечение", x => x.свечение,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-        if (компонент.свечение)
-            Синхрополе("Сила свечения", x => x.силаСвечения,
-                (title, value) => EditorGUILayout.Slider(title, value, 0, 5));
-        Синхрополе("Затемнение краёв", x => x.затемнениеКраёв,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-        if (компонент.затемнениеКраёв)
-            Синхрополе("Сила затемнения", x => x.силаЗатемнения,
-                (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
-
-        Пробел();
-        Синхрополе("Яркость", x => x.яркость,
-            (title, value) => EditorGUILayout.Slider(title, value, -3, 3));
-        Синхрополе("Контраст", x => x.контраст,
-            (title, value) => EditorGUILayout.Slider(title, value, -100, 100));
-        Синхрополе("Насыщенность", x => x.насыщенность,
-            (title, value) => EditorGUILayout.Slider(title, value, -100, 100));
-        Синхрополе("Тонирование", x => x.тонирование,
-            (title, value) => (Тонирование)EditorGUILayout.EnumPopup(title, value));
+            ОсновноеЕсли(true, nameof(ЭффектыЭкрана.сила), nameof(ЭффектыЭкрана.свечение), nameof(ЭффектыЭкрана.затемнениеКраёв));
+            Синхрополе("Вид", x => x.вид, (t, v) => (ВидЭффектов)EditorGUILayout.EnumPopup(t, v));
+            Пробел();
+            Синхрополе("Свечение", x => x.свечение, (t, v) => EditorGUILayout.Toggle(t, v));
+            if (ЕстьВыбранный(x => x.свечение))
+                СинхрополеДля(x => x.свечение, "Сила свечения", x => x.силаСвечения, (t, v) => EditorGUILayout.Slider(t, v, 0, 5));
+            Синхрополе("Затемнение краёв", x => x.затемнениеКраёв, (t, v) => EditorGUILayout.Toggle(t, v));
+            if (ЕстьВыбранный(x => x.затемнениеКраёв))
+                СинхрополеДля(x => x.затемнениеКраёв, "Сила затемнения", x => x.силаЗатемнения, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
+            if (ЕстьВыбранный(x => x.свечение))
+            {
+                СинхрополеДля(x => x.свечение, "Порог свечения", x => x.порогСвечения, (t, v) => EditorGUILayout.Slider(t, v, 0, 3));
+                СинхрополеДля(x => x.свечение, "Размер свечения", x => x.размерСвечения, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
+                СинхрополеДля(x => x.свечение, "Цвет свечения", x => x.цветСвечения, (t, v) => EditorGUILayout.ColorField(t, v));
+            }
+            if (ЕстьВыбранный(x => x.затемнениеКраёв))
+            {
+                СинхрополеДля(x => x.затемнениеКраёв, "Мягкость затемнения", x => x.мягкостьЗатемнения, (t, v) => EditorGUILayout.Slider(t, v, 0.01f, 1));
+                СинхрополеДля(x => x.затемнениеКраёв, "Цвет затемнения", x => x.цветЗатемнения, (t, v) => EditorGUILayout.ColorField(t, v));
+            }
+            Пробел();
+            Синхрополе("Яркость", x => x.яркость, (t, v) => EditorGUILayout.Slider(t, v, -3, 3));
+            Синхрополе("Контраст", x => x.контраст, (t, v) => EditorGUILayout.Slider(t, v, -100, 100));
+            Синхрополе("Насыщенность", x => x.насыщенность, (t, v) => EditorGUILayout.Slider(t, v, -100, 100));
+            Синхрополе("Тонирование", x => x.тонирование, (t, v) => (Тонирование)EditorGUILayout.EnumPopup(t, v));
+            Синхрополе("Размытие дали", x => x.размытиеДали, (t, v) => EditorGUILayout.Toggle(t, v));
+            if (ЕстьВыбранный(x => x.размытиеДали))
+            {
+                СинхрополеДля(x => x.размытиеДали, "Начало размытия (м)", x => x.началоРазмытия, (t, v) => EditorGUILayout.FloatField(t, v));
+                СинхрополеДля(x => x.размытиеДали, "Конец размытия (м)", x => x.конецРазмытия, (t, v) => EditorGUILayout.FloatField(t, v));
+            }
+            Синхрополе("Размытие движения", x => x.размытиеДвижения, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
+            Синхрополе("Расслоение цвета", x => x.расслоениеЦвета, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
+            Синхрополе("Зерно", x => x.зерно, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
+            Синхрополе("Искажение линзы", x => x.искажениеЛинзы, (t, v) => EditorGUILayout.Slider(t, v, -1, 1));
+        });
+        Отметить(nameof(ЭффектыЭкрана.силаСвечения), nameof(ЭффектыЭкрана.силаЗатемнения));
     }
 }
 #endif

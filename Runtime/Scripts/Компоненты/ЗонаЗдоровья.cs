@@ -10,7 +10,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Касание))]
-[AddComponentMenu("  Runity/Бой/Зона Здоровья", 0)]
+[AddComponentMenu("  Runity/Бой и здоровье/Зона здоровья", 1402)]
 public class ЗонаЗдоровья : RunityComponent
 {
     protected override void OnEnable() { }
@@ -106,9 +106,11 @@ internal class ЗонаЗдоровьяEditor : RunityEditor<ЗонаЗдоро�
 
         Пробел();
 
-        Поле("Изменение", x => x.изменение, (title, value) => EditorGUILayout.IntField(title, value));
+        Поле("Изменение здоровья (− урон, + лечение)", x => x.изменение, (title, value) => EditorGUILayout.IntField(title, value));
         Поле("Интервал", x => x.интервал, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Задержка", x => x.задержка, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Задержка (с)", x => x.задержка, (title, value) => EditorGUILayout.FloatField(title, value));
+        if (ЕстьВыбранный(x => (float)x.интервал <= 0))
+            Текст("Нулевой интервал ограничен 0,01 с при выполнении. Укажите интервал между изменениями здоровья.", MessageType.Warning);
     }
 }
 #endif

@@ -1,0 +1,347 @@
+﻿source,old_line,kind,method,old,new,new_line,status
+Runtime/Scripts/Кнопочки/FolderCreator.cs,9,MenuItem,CreateFolder,Assets/Create/Runity/Папка,Assets/Create/Runity/Папка,16,mapped
+Runtime/Scripts/Кнопочки/PrefabCreator.cs,9,MenuItem,CreatePrefab,Assets/Create/Runity/Префаб,Assets/Create/Runity/Префаб,18,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,41,MenuItem,Пустой,GameObject/Runity/Пустой объект,GameObject/Runity/Пустой объект,41,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,47,MenuItem,Спрайт,GameObject/Runity/2D/Графика/Спрайтер,GameObject/Runity/2D/Спрайтер,47,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,55,MenuItem,СпрайтСФизикой,GameObject/Runity/2D/Графика/Спрайтер с физикой,GameObject/Runity/2D/Спрайтер с физикой,55,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,65,MenuItem,Спавнер,GameObject/Runity/Механики/Спавнер,GameObject/Runity/Игровые механики/Спавнер,65,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,73,MenuItem,Управление,GameObject/Runity/Ввод/Управление,GameObject/Runity/Управление/Управление,73,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,81,MenuItem,НавигационнаяКарта,GameObject/Runity/3D/Навигация/Навигационная карта,GameObject/Runity/3D/Навигация/Навигационная карта,81,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,89,MenuItem,НавигационныйАгент,GameObject/Runity/3D/Навигация/Навигационный агент,GameObject/Runity/3D/Навигация/Навигационный агент,89,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,97,MenuItem,БродячийАгент,GameObject/Runity/3D/Навигация/Бродячий агент,GameObject/Runity/3D/Навигация/Бродячий агент,97,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,105,MenuItem,АгентПатрульный,GameObject/Runity/3D/Навигация/Агент-патрульный,GameObject/Runity/3D/Навигация/Агент-патрульный,105,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,122,MenuItem,ИгрокДляПлатформера,GameObject/Runity/2D/Игроки/Игрок (платформер),GameObject/Runity/2D/Игрок/Платформер,122,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,153,MenuItem,ИгрокДляВидаСверху,GameObject/Runity/2D/Игроки/Игрок (вид сверху),GameObject/Runity/2D/Игрок/Вид сверху,153,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,170,MenuItem,Камера2D,GameObject/Runity/2D/Камера 2D,GameObject/Runity/2D/Камера,170,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,182,MenuItem,Камера3D,GameObject/Runity/3D/Камера 3D,GameObject/Runity/3D/Камера,182,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,225,MenuItem,Моделлер,GameObject/Runity/3D/Моделлер,GameObject/Runity/3D/Моделлер,225,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,233,MenuItem,СоздатьБрождение,GameObject/Runity/Механики/Брождение,GameObject/Runity/Игровые механики/Брождение,233,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,242,MenuItem,СоздатьПатрулирование,GameObject/Runity/Механики/Патрулирование,GameObject/Runity/Игровые механики/Патрулирование,242,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,260,MenuItem,СоздатьТайлер,GameObject/Runity/2D/Графика/Тайлер,GameObject/Runity/2D/Тайлер,260,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,274,MenuItem,СоздатьПрепятствие,GameObject/Runity/3D/Навигация/Препятствие навигации,GameObject/Runity/3D/Навигация/Препятствие навигации,274,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,281,MenuItem,ФормаКуб,GameObject/Runity/3D/Куб,GameObject/Runity/3D/Фигуры/Куб,281,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,284,MenuItem,ФормаСфера,GameObject/Runity/3D/Сфера,GameObject/Runity/3D/Фигуры/Сфера,284,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,287,MenuItem,ФормаКапсула,GameObject/Runity/3D/Капсула,GameObject/Runity/3D/Фигуры/Капсула,287,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,290,MenuItem,ФормаЦилиндр,GameObject/Runity/3D/Цилиндр,GameObject/Runity/3D/Фигуры/Цилиндр,290,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,293,MenuItem,ФормаПлоскость,GameObject/Runity/3D/Плоскость,GameObject/Runity/3D/Фигуры/Плоскость,293,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,310,MenuItem,СветТочечный,GameObject/Runity/3D/Свет/Из точки,GameObject/Runity/3D/Свет/Из точки,310,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,313,MenuItem,СветНаправленный,GameObject/Runity/3D/Свет/Направленный (солнце),GameObject/Runity/3D/Свет/Направленный (солнце),313,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,316,MenuItem,СветПрожектор,GameObject/Runity/3D/Свет/Конус,GameObject/Runity/3D/Свет/Конус,316,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,328,MenuItem,СоздатьСвет2D,GameObject/Runity/2D/Свет/Из точки,GameObject/Runity/2D/Свет/Из точки,328,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,334,MenuItem,СоздатьГлобальныйСвет2D,GameObject/Runity/2D/Свет/Глобальный,GameObject/Runity/2D/Свет/Глобальный,334,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,340,MenuItem,СоздатьОдностороннююПлатформу,GameObject/Runity/2D/Окружение/Односторонняя платформа,GameObject/Runity/2D/Окружение/Односторонняя платформа,340,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,351,MenuItem,ЧастицыОгонь,GameObject/Runity/Эффекты/Частицы/Огонь,GameObject/Runity/Эффекты/Частицы/Огонь,351,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,354,MenuItem,ЧастицыДым,GameObject/Runity/Эффекты/Частицы/Дым,GameObject/Runity/Эффекты/Частицы/Дым,354,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,357,MenuItem,ЧастицыИскры,GameObject/Runity/Эффекты/Частицы/Искры,GameObject/Runity/Эффекты/Частицы/Искры,357,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,360,MenuItem,ЧастицыВзрыв,GameObject/Runity/Эффекты/Частицы/Взрыв,GameObject/Runity/Эффекты/Частицы/Взрыв,360,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,363,MenuItem,ЧастицыСнег,GameObject/Runity/Эффекты/Частицы/Снег,GameObject/Runity/Эффекты/Частицы/Снег,363,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,366,MenuItem,ЧастицыДождь,GameObject/Runity/Эффекты/Частицы/Дождь,GameObject/Runity/Эффекты/Частицы/Дождь,366,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,369,MenuItem,ЧастицыПыль,GameObject/Runity/Эффекты/Частицы/Пыль,GameObject/Runity/Эффекты/Частицы/Пыль,369,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,372,MenuItem,ЧастицыВолшебство,GameObject/Runity/Эффекты/Частицы/Волшебство,GameObject/Runity/Эффекты/Частицы/Волшебство,372,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,381,MenuItem,ЭффектыЭкранаНаСцену,GameObject/Runity/Эффекты/Эффекты экрана,GameObject/Runity/Эффекты/Эффекты экрана,381,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,384,MenuItem,СоздатьЛинию,GameObject/Runity/Эффекты/Линия,GameObject/Runity/Эффекты/Линия,384,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,392,MenuItem,СоздатьВидео,GameObject/Runity/Эффекты/Видео,GameObject/Runity/Эффекты/Видео,392,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,398,MenuItem,СоздатьИсточникЗвука,GameObject/Runity/Эффекты/Источник звука,GameObject/Runity/Звук/Источник звука,398,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,404,MenuItem,СоздатьЧитера,GameObject/Runity/Ввод/Читер,GameObject/Runity/Управление/Читер,404,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,478,MenuItem,СоздатьИнтерфейс,GameObject/Runity/Интерфейс/Основа/Интерфейс,GameObject/Runity/Интерфейс/Интерфейс,478,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,484,MenuItem,СоздатьТекст,GameObject/Runity/Интерфейс/Элементы/Текст,GameObject/Runity/Интерфейс/Текст,484,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,497,MenuItem,СоздатьКнопку,GameObject/Runity/Интерфейс/Элементы/Кнопка,GameObject/Runity/Интерфейс/Кнопка,497,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,509,MenuItem,СоздатьВводТекста,GameObject/Runity/Интерфейс/Элементы/Ввод текста,GameObject/Runity/Интерфейс/Ввод текста,509,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,520,MenuItem,СоздатьСлайдер,GameObject/Runity/Интерфейс/Элементы/Слайдер,GameObject/Runity/Интерфейс/Слайдер,520,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,530,MenuItem,СоздатьПрогрессбар,GameObject/Runity/Интерфейс/Элементы/Прогрессбар,GameObject/Runity/Интерфейс/Полоса заполнения,530,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,562,MenuItem,СоздатьКартинку,GameObject/Runity/Интерфейс/Элементы/Картинка,GameObject/Runity/Интерфейс/Картинка,563,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,571,MenuItem,СоздатьФоновуюКартинку,GameObject/Runity/Интерфейс/Элементы/Фоновая картинка,GameObject/Runity/Интерфейс/Фоновая картинка,572,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,588,MenuItem,СоздатьГалочку,GameObject/Runity/Интерфейс/Элементы/Галочка,GameObject/Runity/Интерфейс/Галочка,588,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,597,MenuItem,СоздатьВыпадающийСписок,GameObject/Runity/Интерфейс/Элементы/Выпадающий список,GameObject/Runity/Интерфейс/Выпадающий список,597,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,607,MenuItem,СоздатьПрокрутку,GameObject/Runity/Интерфейс/Основа/Прокрутка,GameObject/Runity/Интерфейс/Прокрутка,607,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,625,MenuItem,СоздатьПанель,GameObject/Runity/Интерфейс/Основа/Панель,GameObject/Runity/Интерфейс/Панель,625,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,638,MenuItem,СоздатьЭкранЗагрузки,Assets/Create/Runity/Интерфейс/Экран загрузки,Assets/Create/Runity/Интерфейс/Экран загрузки,661,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,639,MenuItem,СоздатьЭкранЗагрузки,GameObject/Runity/Интерфейс/Основа/Экран загрузки,GameObject/Runity/Интерфейс/Готовые интерфейсы/Экран загрузки,662,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,717,MenuItem,СоздатьОкноДиалога,GameObject/Runity/Интерфейс/Элементы/Окно диалога,GameObject/Runity/Интерфейс/Готовые интерфейсы/Окно диалога,740,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,765,MenuItem,СоздатьИгровоеМеню,GameObject/Runity/Интерфейс/Основа/Игровое меню,GameObject/Runity/Интерфейс/Готовые интерфейсы/Игровое меню,788,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,856,MenuItem,СоздатьЖурналЗаданий,GameObject/Runity/Интерфейс/Элементы/Журнал заданий,GameObject/Runity/Интерфейс/Готовые интерфейсы/Журнал заданий,879,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,879,MenuItem,СоздатьЯчейкуИнвентаря,GameObject/Runity/Интерфейс/Инвентарь/Ячейка инвентаря,GameObject/Runity/Интерфейс/Готовые интерфейсы/Ячейка инвентаря,902,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,886,MenuItem,СоздатьБлокИнвентаря,GameObject/Runity/Интерфейс/Инвентарь/Блок инвентаря,GameObject/Runity/Интерфейс/Готовые интерфейсы/Блок инвентаря,909,mapped
+Runtime/Scripts/Кнопочки/RunityCustomObjects.cs,896,MenuItem,СоздатьВидеоСКамеры,GameObject/Runity/Интерфейс/Элементы/Видео с камеры,GameObject/Runity/Интерфейс/Видео с камеры,919,mapped
+Runtime/Scripts/Кнопочки/RunityScriptCreator.cs,26,MenuItem,CreateMyClass,Assets/Create/Runity/Скрипт,Assets/Create/Runity/Скрипт,33,mapped
+Runtime/Scripts/Кнопочки/RunityScriptCreator.cs,51,MenuItem,ValidateCreateMyClass,Assets/Create/Runity/Скрипт,Assets/Create/Runity/Скрипт,59,mapped
+Runtime/Scripts/Кнопочки/SceneCreator.cs,10,MenuItem,CreateScene,Assets/Create/Runity/Сцены/Сцена,Assets/Create/Runity/Сцены/Сцена,21,mapped
+Runtime/Scripts/Кнопочки/АвтораспаковкаМоделей.cs,27,MenuItem,Переключить,Runity/Распаковывать модели в проекте,Runity/Настройки/Автоматизация/Распаковывать модели,27,mapped
+Runtime/Scripts/Кнопочки/АвтораспаковкаМоделей.cs,30,MenuItem,ПоказатьГалочку,Runity/Распаковывать модели в проекте,Runity/Настройки/Автоматизация/Распаковывать модели,30,mapped
+Runtime/Scripts/Кнопочки/АналогиRunity.cs,140,MenuItem,ДобавитьВыделенным,Runity/Аналоги Runity/Добавить выделенным объектам,Runity/Обслуживание/Аналоги Runity/Добавить выделенным объектам,140,mapped
+Runtime/Scripts/Кнопочки/АналогиRunity.cs,148,MenuItem,ЕстьВыделенные,Runity/Аналоги Runity/Добавить выделенным объектам,Runity/Обслуживание/Аналоги Runity/Добавить выделенным объектам,148,mapped
+Runtime/Scripts/Кнопочки/АналогиRunity.cs,151,MenuItem,ДобавитьНаСцену,Runity/Аналоги Runity/Добавить на всю сцену,Runity/Обслуживание/Аналоги Runity/Добавить на всю сцену,151,mapped
+Runtime/Scripts/Кнопочки/АналогиRunity.cs,163,MenuItem,ДобавитьИзИнспектора,CONTEXT/Transform/Добавить аналоги Runity,CONTEXT/Transform/Добавить аналоги Runity,163,mapped
+Runtime/Scripts/Кнопочки/АнимацияВКлип.cs,13,MenuItem,Экспорт,Assets/Runity/Анимация/Экспорт в клип Unity…,Assets/Runity/Анимация/Экспорт в клип Unity…,13,mapped
+Runtime/Scripts/Кнопочки/АнимацияВКлип.cs,23,MenuItem,ВыбранаАнимация,Assets/Runity/Анимация/Экспорт в клип Unity…,Assets/Runity/Анимация/Экспорт в клип Unity…,23,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,145,MenuItem,Монета2D,GameObject/Runity/2D/Игровые предметы/Монета,GameObject/Runity/2D/Игровые предметы/Монета,145,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,148,MenuItem,Монета3D,GameObject/Runity/3D/Игровые предметы/Монета,GameObject/Runity/3D/Игровые предметы/Монета,148,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,189,MenuItem,Чекпоинт2D,GameObject/Runity/2D/Окружение/Чекпоинт,GameObject/Runity/2D/Игровые механики/Чекпоинт,189,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,192,MenuItem,Чекпоинт3D,GameObject/Runity/3D/Окружение/Чекпоинт,GameObject/Runity/3D/Игровые механики/Чекпоинт,192,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,217,MenuItem,Ловушка2D,GameObject/Runity/2D/Ловушка,GameObject/Runity/2D/Игровые механики/Ловушка,217,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,220,MenuItem,Ловушка3D,GameObject/Runity/3D/Ловушка,GameObject/Runity/3D/Игровые механики/Ловушка,220,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,223,MenuItem,Враг2D,GameObject/Runity/2D/Враг,GameObject/Runity/2D/Персонажи/Враг,223,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,252,MenuItem,Враг3D,GameObject/Runity/3D/Персонажи/Враг,GameObject/Runity/3D/Персонажи/Враг,252,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,322,MenuItem,Пуля2D,GameObject/Runity/2D/Игровые предметы/Пуля,GameObject/Runity/2D/Игровые предметы/Пуля,322,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,325,MenuItem,Пуля3D,GameObject/Runity/3D/Игровые предметы/Пуля,GameObject/Runity/3D/Игровые предметы/Пуля,325,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,328,MenuItem,Машина,GameObject/Runity/3D/Транспорт/Машина,GameObject/Runity/3D/Транспорт/Машина,328,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,408,MenuItem,Лестница2D,GameObject/Runity/2D/Окружение/Лестница,GameObject/Runity/2D/Окружение/Лестница,408,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,411,MenuItem,Лестница3D,GameObject/Runity/3D/Окружение/Лестница,GameObject/Runity/3D/Окружение/Лестница,411,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,432,MenuItem,Земля2D,GameObject/Runity/2D/Окружение/Земля,GameObject/Runity/2D/Окружение/Земля,432,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,435,MenuItem,Земля3D,GameObject/Runity/3D/Окружение/Земля,GameObject/Runity/3D/Окружение/Земля,435,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,463,MenuItem,Аптечка2D,GameObject/Runity/2D/Игровые предметы/Аптечка,GameObject/Runity/2D/Игровые предметы/Аптечка,463,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,466,MenuItem,Аптечка3D,GameObject/Runity/3D/Игровые предметы/Аптечка,GameObject/Runity/3D/Игровые предметы/Аптечка,466,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,470,MenuItem,Вода3D,GameObject/Runity/3D/Окружение/Вода,GameObject/Runity/3D/Окружение/Вода,470,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,504,MenuItem,Вода2DОбъект,GameObject/Runity/2D/Окружение/Вода,GameObject/Runity/2D/Окружение/Вода,504,mapped
+Runtime/Scripts/Кнопочки/ГотовыеОбъекты.cs,516,MenuItem,Прицел,GameObject/Runity/Интерфейс/Элементы/Прицел,GameObject/Runity/Интерфейс/Готовые интерфейсы/Прицел,516,mapped
+Runtime/Scripts/Кнопочки/ДействияRunity.cs,16,MenuItem,ВыбратьСЭтимКомпонентом,CONTEXT/Component/Выбрать все объекты с этим компонентом,CONTEXT/Component/Выбрать все объекты с этим компонентом,127,mapped
+Runtime/Scripts/Кнопочки/ДействияRunity.cs,92,MenuItem,ВыбратьВсёВнутри,Edit/Выбрать всё внутри,Edit/Выбрать всё внутри,203,mapped
+Runtime/Scripts/Кнопочки/ДействияRunity.cs,95,MenuItem,МожноВыбратьВсёВнутри,Edit/Выбрать всё внутри,Edit/Выбрать всё внутри,206,mapped
+Runtime/Scripts/Кнопочки/ДействияRunity.cs,114,MenuItem,Распаковать,Assets/Runity/Распаковать,Assets/Runity/Распаковать,225,mapped
+Runtime/Scripts/Кнопочки/ДействияRunity.cs,126,MenuItem,МожноРаспаковать,Assets/Runity/Распаковать,Assets/Runity/Распаковать,237,mapped
+Runtime/Scripts/Кнопочки/ДействияRunity.cs,137,MenuItem,УдалитьПустыеИзМеню,CONTEXT/КоллайдерМодели/Удалить пустые Коллайдеры Модели,CONTEXT/КоллайдерМодели/Удалить пустые коллайдеры модели,248,mapped
+Runtime/Scripts/Кнопочки/ДиагностикаСцены.cs,105,MenuItem,Открыть,Runity/Диагностика/Проверить сцену,Runity/Диагностика/Проверить сцену,105,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,121,MenuItem,П0,GameObject/Runity/3D/Игроки/Игрок (от первого лица)/Без модели,GameObject/Runity/3D/Игрок/От первого лица/Без модели,121,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,122,MenuItem,П1,GameObject/Runity/3D/Игроки/Игрок (от первого лица)/Манекен-мужчина,GameObject/Runity/3D/Игрок/От первого лица/Манекен-мужчина,122,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,123,MenuItem,П2,GameObject/Runity/3D/Игроки/Игрок (от первого лица)/Манекен-женщина,GameObject/Runity/3D/Игрок/От первого лица/Манекен-женщина,123,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,124,MenuItem,П3,GameObject/Runity/3D/Игроки/Игрок (от первого лица)/Гном-мужчина,GameObject/Runity/3D/Игрок/От первого лица/Гном-мужчина,124,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,125,MenuItem,П4,GameObject/Runity/3D/Игроки/Игрок (от первого лица)/Гном-женщина,GameObject/Runity/3D/Игрок/От первого лица/Гном-женщина,125,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,126,MenuItem,П5,GameObject/Runity/3D/Игроки/Игрок (от первого лица)/Великан,GameObject/Runity/3D/Игрок/От первого лица/Великан,126,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,127,MenuItem,П6,GameObject/Runity/3D/Игроки/Игрок (от первого лица)/Скелет,GameObject/Runity/3D/Игрок/От первого лица/Скелет,127,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,128,MenuItem,П7,GameObject/Runity/3D/Игроки/Игрок (от первого лица)/Зомби,GameObject/Runity/3D/Игрок/От первого лица/Зомби,128,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,129,MenuItem,П8,GameObject/Runity/3D/Игроки/Игрок (от первого лица)/Простой манекен,GameObject/Runity/3D/Игрок/От первого лица/Простой манекен,129,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,131,MenuItem,Т0,GameObject/Runity/3D/Игроки/Игрок (от третьего лица)/Без модели,GameObject/Runity/3D/Игрок/От третьего лица/Без модели,131,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,132,MenuItem,Т1,GameObject/Runity/3D/Игроки/Игрок (от третьего лица)/Манекен-мужчина,GameObject/Runity/3D/Игрок/От третьего лица/Манекен-мужчина,132,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,133,MenuItem,Т2,GameObject/Runity/3D/Игроки/Игрок (от третьего лица)/Манекен-женщина,GameObject/Runity/3D/Игрок/От третьего лица/Манекен-женщина,133,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,134,MenuItem,Т3,GameObject/Runity/3D/Игроки/Игрок (от третьего лица)/Гном-мужчина,GameObject/Runity/3D/Игрок/От третьего лица/Гном-мужчина,134,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,135,MenuItem,Т4,GameObject/Runity/3D/Игроки/Игрок (от третьего лица)/Гном-женщина,GameObject/Runity/3D/Игрок/От третьего лица/Гном-женщина,135,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,136,MenuItem,Т5,GameObject/Runity/3D/Игроки/Игрок (от третьего лица)/Великан,GameObject/Runity/3D/Игрок/От третьего лица/Великан,136,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,137,MenuItem,Т6,GameObject/Runity/3D/Игроки/Игрок (от третьего лица)/Скелет,GameObject/Runity/3D/Игрок/От третьего лица/Скелет,137,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,138,MenuItem,Т7,GameObject/Runity/3D/Игроки/Игрок (от третьего лица)/Зомби,GameObject/Runity/3D/Игрок/От третьего лица/Зомби,138,mapped
+Runtime/Scripts/Кнопочки/ИгрокиRunity.cs,139,MenuItem,Т8,GameObject/Runity/3D/Игроки/Игрок (от третьего лица)/Простой манекен,GameObject/Runity/3D/Игрок/От третьего лица/Простой манекен,139,mapped
+Runtime/Scripts/Кнопочки/ИмпортГифки.cs,15,MenuItem,СоздатьАнимацию,Assets/Runity/Анимация/Импорт GIF,Assets/Runity/Анимация/Импорт GIF,15,mapped
+Runtime/Scripts/Кнопочки/КонвертацияФорматов.cs,31,MenuItem,Переключить,Runity/Переводить webp и webm в понятные Unity форматы,Runity/Настройки/Автоматизация/Конвертировать WebP и WebM,31,mapped
+Runtime/Scripts/Кнопочки/КонвертацияФорматов.cs,34,MenuItem,ПоказатьГалочку,Runity/Переводить webp и webm в понятные Unity форматы,Runity/Настройки/Автоматизация/Конвертировать WebP и WebM,34,mapped
+Runtime/Scripts/Кнопочки/МанекенRunity.cs,306,MenuItem,ПоставитьИзМеню,Assets/Runity/Персонажи/Поставить на сцену как персонажа,Assets/Runity/Персонажи/Поставить на сцену как персонажа,306,mapped
+Runtime/Scripts/Кнопочки/МанекенRunity.cs,314,MenuItem,МожноПоставить,Assets/Runity/Персонажи/Поставить на сцену как персонажа,Assets/Runity/Персонажи/Поставить на сцену как персонажа,314,mapped
+Runtime/Scripts/Кнопочки/МанекенRunity.cs,326,MenuItem,СоздатьМанекена2,GameObject/Runity/3D/Персонажи/Манекен-мужчина,GameObject/Runity/3D/Персонажи/Манекен-мужчина,326,mapped
+Runtime/Scripts/Кнопочки/МанекенRunity.cs,328,MenuItem,СоздатьДевушку,GameObject/Runity/3D/Персонажи/Манекен-женщина,GameObject/Runity/3D/Персонажи/Манекен-женщина,328,mapped
+Runtime/Scripts/Кнопочки/МанекенRunity.cs,330,MenuItem,СоздатьГнома,GameObject/Runity/3D/Персонажи/Гном-мужчина,GameObject/Runity/3D/Персонажи/Гном-мужчина,330,mapped
+Runtime/Scripts/Кнопочки/МанекенRunity.cs,332,MenuItem,СоздатьГномаДевушку,GameObject/Runity/3D/Персонажи/Гном-женщина,GameObject/Runity/3D/Персонажи/Гном-женщина,332,mapped
+Runtime/Scripts/Кнопочки/МанекенRunity.cs,334,MenuItem,СоздатьВеликана,GameObject/Runity/3D/Персонажи/Великан,GameObject/Runity/3D/Персонажи/Великан,334,mapped
+Runtime/Scripts/Кнопочки/МанекенRunity.cs,336,MenuItem,СоздатьСкелета,GameObject/Runity/3D/Персонажи/Скелет,GameObject/Runity/3D/Персонажи/Скелет,336,mapped
+Runtime/Scripts/Кнопочки/МанекенRunity.cs,338,MenuItem,СоздатьЗомби,GameObject/Runity/3D/Персонажи/Зомби,GameObject/Runity/3D/Персонажи/Зомби,338,mapped
+Runtime/Scripts/Кнопочки/МанекенRunity.cs,340,MenuItem,СоздатьПростого,GameObject/Runity/3D/Персонажи/Простой манекен,GameObject/Runity/3D/Персонажи/Простой манекен,340,mapped
+Runtime/Scripts/Кнопочки/НарезкаАнимации.cs,50,MenuItem,Открыть,Runity/Анимация/Нарезка анимации,Runity/Редакторы/Нарезка анимации,50,mapped
+Runtime/Scripts/Кнопочки/НарезкаАнимации.cs,53,MenuItem,ОткрытьДляВыбранного,Assets/Runity/Анимация/Нарезать,Assets/Runity/Анимация/Нарезать анимацию,53,mapped
+Runtime/Scripts/Кнопочки/НарезкаАнимации.cs,60,MenuItem,МожноНарезать,Assets/Runity/Анимация/Нарезать,Assets/Runity/Анимация/Нарезать анимацию,72,mapped
+Runtime/Scripts/Кнопочки/ОбновлениеRunity.cs,50,MenuItem,Проверить,Runity/Проект/Повторить обновление версии,Runity/Обслуживание/Повторить обновление версии,50,mapped
+Runtime/Scripts/Кнопочки/ОбновлениеПроекта.cs,42,MenuItem,СтеретьСохранения,Runity/Проект/Стереть сохранения,Runity/Обслуживание/Стереть сохранения,42,mapped
+Runtime/Scripts/Кнопочки/ОбновлениеПроекта.cs,56,MenuItem,Обновить,Runity/Проект/Обновить проект,Runity/Обслуживание/Обновить проект,56,mapped
+Runtime/Scripts/Кнопочки/ОбрезкаЗвука.cs,35,MenuItem,ОткрытьДляВыбранного,Assets/Runity/Звук/Редактировать звук,Assets/Runity/Звук/Редактор звука,36,mapped
+Runtime/Scripts/Кнопочки/ОбрезкаЗвука.cs,38,MenuItem,МожноОткрыть,Assets/Runity/Звук/Редактировать звук,Assets/Runity/Звук/Редактор звука,40,mapped
+Runtime/Scripts/Кнопочки/ОбрезкаЗвука.cs,41,MenuItem,ОткрытьПустое,Runity/Звук/Редактор звука,Runity/Редакторы/Редактор звука,44,mapped
+Runtime/Scripts/Кнопочки/ПакетыRunity.cs,29,MenuItem,Открыть,Runity/Проект/Пакеты и зависимости,Runity/Проект/Пакеты и зависимости,29,mapped
+Runtime/Scripts/Кнопочки/ПакетыRunity.cs,32,MenuItem,Модели,Runity/Редакторы/Модели и ProBuilder,Runity/Редакторы/Модели и ProBuilder,32,mapped
+Runtime/Scripts/Кнопочки/РаспаковкаАрхивов.cs,31,MenuItem,Переключить,Runity/Распаковывать архивы в проекте,Runity/Настройки/Автоматизация/Распаковывать архивы,31,mapped
+Runtime/Scripts/Кнопочки/РаспаковкаАрхивов.cs,34,MenuItem,ПоказатьГалочку,Runity/Распаковывать архивы в проекте,Runity/Настройки/Автоматизация/Распаковывать архивы,34,mapped
+Runtime/Scripts/Кнопочки/СоветникОптимизации.cs,34,MenuItem,Открыть,Runity/Диагностика/Советник по оптимизации,Runity/Диагностика/Советник по оптимизации,34,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,11,MenuItem,Материал,Assets/Create/Runity/Материалы/Материал,Assets/Create/Runity/Материалы/Материал,11,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,14,MenuItem,МатериалИзКонтекста,Assets/Runity/Материалы/Материал,Assets/Runity/Материалы/Материал,14,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,29,MenuItem,МатериалВоды,Assets/Runity/Материалы/Вода,Assets/Runity/Материалы/Вода,36,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,30,MenuItem,МатериалВоды,Assets/Create/Runity/Материалы/Вода,Assets/Create/Runity/Материалы/Вода,37,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,38,MenuItem,ФизическийМатериал,Assets/Runity/Материалы/Физический материал,Assets/Runity/Материалы/Физический материал,45,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,39,MenuItem,ФизическийМатериал,Assets/Create/Runity/Материалы/Физический материал,Assets/Create/Runity/Материалы/Физический материал,46,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,42,MenuItem,КадроваяАнимация,Assets/Runity/Анимация/Кадровая анимация,Assets/Runity/Анимация/Кадровая анимация,49,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,43,MenuItem,КадроваяАнимация,Assets/Create/Runity/Анимация/Кадровая анимация,Assets/Create/Runity/Анимация/Кадровая анимация,50,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,46,MenuItem,Вещь,Assets/Runity/Игровые данные/Вещь,Assets/Runity/Игровые данные/Вещь,53,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,47,MenuItem,Вещь,Assets/Create/Runity/Игровые данные/Вещь,Assets/Create/Runity/Игровые данные/Вещь,54,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,50,MenuItem,Диалог,Assets/Runity/Игровые данные/Диалог,Assets/Runity/Игровые данные/Диалог,57,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,51,MenuItem,Диалог,Assets/Create/Runity/Игровые данные/Диалог,Assets/Create/Runity/Игровые данные/Диалог,58,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,54,MenuItem,Задание,Assets/Runity/Игровые данные/Задание,Assets/Runity/Игровые данные/Задание,61,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,55,MenuItem,Задание,Assets/Create/Runity/Игровые данные/Задание,Assets/Create/Runity/Игровые данные/Задание,62,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,58,MenuItem,СписокСцен,Assets/Runity/Сцены/Список сцен,Assets/Runity/Сцены/Список сцен,65,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,59,MenuItem,СписокСцен,Assets/Create/Runity/Сцены/Список сцен,Assets/Create/Runity/Сцены/Список сцен,66,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,62,MenuItem,НастройкиГрафики,Assets/Runity/Настройки/Графика,Assets/Runity/Настройки/Графика,69,mapped
+Runtime/Scripts/Кнопочки/СозданиеАссетовRunity.cs,65,MenuItem,НастройкиПроекта,Assets/Runity/Настройки/Проект,Assets/Runity/Настройки/Проект,72,mapped
+Runtime/Scripts/Компоненты/ComponentKiller.cs,5,AddComponentMenu,,,,5,mapped
+Runtime/Scripts/Компоненты/Аниматор.cs,11,AddComponentMenu,,  Runity/Анимация/Аниматор,  Runity/Анимация/Аниматор,11,mapped
+Runtime/Scripts/Компоненты/АниматорИгрока.cs,54,AddComponentMenu,,  Runity/Анимация/Аниматор Игрока,  Runity/Анимация/Аниматор игрока,54,mapped
+Runtime/Scripts/Компоненты/Аптечка.cs,12,AddComponentMenu,,  Runity/Бой/Аптечка,  Runity/Бой и здоровье/Аптечка,12,mapped
+Runtime/Scripts/Компоненты/Атакер.cs,25,AddComponentMenu,,  Runity/Бой/Атакер,  Runity/Бой и здоровье/Атакер,25,mapped
+Runtime/Scripts/Компоненты/БанниХоп.cs,10,AddComponentMenu,,  Runity/Движение/Банни Хоп,  Runity/Персонажи/Банни-хоп,10,mapped
+Runtime/Scripts/Компоненты/Бег.cs,11,AddComponentMenu,,  Runity/Движение/Бег,  Runity/Персонажи/Бег,11,mapped
+Runtime/Scripts/Компоненты/БлокИнвентаря.cs,11,AddComponentMenu,,  Runity/Инвентарь/Блок Инвентаря,  Runity/Инвентарь/Блок инвентаря,11,mapped
+Runtime/Scripts/Компоненты/Брождение.cs,9,AddComponentMenu,,  Runity/Движение/Брождение,  Runity/Навигация/Брождение,9,mapped
+Runtime/Scripts/Компоненты/ВводТекста.cs,12,AddComponentMenu,,  Runity/Интерфейс/Элементы/Ввод Текста,  Runity/Интерфейс/Элементы/Ввод текста,12,mapped
+Runtime/Scripts/Компоненты/Верёвка2D.cs,11,AddComponentMenu,,  Runity/Физика/Соединения/Верёвка 2D,  Runity/Физика/Соединения/Верёвка 2D,11,mapped
+Runtime/Scripts/Компоненты/Ветер.cs,20,AddComponentMenu,,  Runity/Окружение/Ветер,  Runity/Окружение/Ветер,20,mapped
+Runtime/Scripts/Компоненты/Ветер.cs,391,MenuItem,Создать,GameObject/Runity/3D/Окружение/Ветер,GameObject/Runity/3D/Окружение/Ветер,391,mapped
+Runtime/Scripts/Компоненты/Взаимодействие.cs,12,AddComponentMenu,,  Runity/Механики/Взаимодействие,  Runity/Игровые механики/Взаимодействие,12,mapped
+Runtime/Scripts/Компоненты/Видео.cs,19,AddComponentMenu,,  Runity/Графика/Видео,  Runity/Графика/Видео,19,mapped
+Runtime/Scripts/Компоненты/ВидеоСКамеры.cs,13,AddComponentMenu,,  Runity/Интерфейс/Элементы/Видео С Камеры,  Runity/Интерфейс/Элементы/Видео с камеры,13,mapped
+Runtime/Scripts/Компоненты/Вода.cs,17,AddComponentMenu,,  Runity/Окружение/Вода 3D,  Runity/Окружение/Вода 3D,17,mapped
+Runtime/Scripts/Компоненты/Вода2D.cs,10,AddComponentMenu,,  Runity/Окружение/Вода 2D,  Runity/Окружение/Вода 2D,10,mapped
+Runtime/Scripts/Компоненты/Вращение.cs,15,AddComponentMenu,,  Runity/Движение/Вращение,  Runity/Движение/Вращение,15,mapped
+Runtime/Scripts/Компоненты/Выбор.cs,17,AddComponentMenu,,  Runity/Работа с объектами/Выбор,  Runity/Объекты/Выбор,17,mapped
+Runtime/Scripts/Компоненты/ВыборБлижайшейЦели.cs,12,AddComponentMenu,,  Runity/Движение/Навигация/Выбор Ближайшей Цели,  Runity/Навигация/Выбор ближайшей цели,12,mapped
+Runtime/Scripts/Компоненты/ВыводЗначения.cs,17,AddComponentMenu,,,,17,mapped
+Runtime/Scripts/Компоненты/ВыпадающийСписок.cs,14,AddComponentMenu,,  Runity/Интерфейс/Элементы/Выпадающий Список,  Runity/Интерфейс/Элементы/Выпадающий список,14,mapped
+Runtime/Scripts/Компоненты/Галочка.cs,12,AddComponentMenu,,  Runity/Интерфейс/Элементы/Галочка,  Runity/Интерфейс/Элементы/Галочка,12,mapped
+Runtime/Scripts/Компоненты/ГруппаИнтерфейса.cs,12,AddComponentMenu,,  Runity/Интерфейс/Группа Интерфейса,  Runity/Интерфейс/Группа интерфейса,12,mapped
+Runtime/Scripts/Компоненты/ГруппаЭлементов.cs,16,AddComponentMenu,,  Runity/Интерфейс/Группа Элементов,  Runity/Интерфейс/Группа элементов,16,mapped
+Runtime/Scripts/Компоненты/ЖурналЗаданий.cs,15,AddComponentMenu,,  Runity/Задания/Журнал Заданий,  Runity/Задания/Журнал заданий,15,mapped
+Runtime/Scripts/Компоненты/ЖёсткоеСоединение.cs,11,AddComponentMenu,,  Runity/Физика/Соединения/Жёсткое соединение 3D,  Runity/Физика/Соединения/Жёсткое соединение 3D,11,mapped
+Runtime/Scripts/Компоненты/Здоровье.cs,14,AddComponentMenu,,  Runity/Бой/Здоровье,  Runity/Бой и здоровье/Здоровье,14,mapped
+Runtime/Scripts/Компоненты/ЗонаЗдоровья.cs,13,AddComponentMenu,,  Runity/Бой/Зона Здоровья,  Runity/Бой и здоровье/Зона здоровья,13,mapped
+Runtime/Scripts/Компоненты/ЗонаСилы.cs,10,AddComponentMenu,,  Runity/Физика/Зоны/Зона силы,  Runity/Физика/Зоны/Зона силы,10,mapped
+Runtime/Scripts/Компоненты/ИгровоеМеню.cs,12,AddComponentMenu,,  Runity/Интерфейс/Игровое Меню,  Runity/Интерфейс/Игровое меню,12,mapped
+Runtime/Scripts/Компоненты/Инвентарь.cs,58,AddComponentMenu,,  Runity/Инвентарь/Инвентарь,  Runity/Инвентарь/Инвентарь,58,mapped
+Runtime/Scripts/Компоненты/Интерфейс.cs,25,AddComponentMenu,,  Runity/Интерфейс/Интерфейс,  Runity/Интерфейс/Интерфейс,25,mapped
+Runtime/Scripts/Компоненты/ИсточникЗвука.cs,11,AddComponentMenu,,  Runity/Звук/Источник звука,  Runity/Звук/Источник звука,11,mapped
+Runtime/Scripts/Компоненты/Камера.cs,20,AddComponentMenu,,  Runity/Камера,  Runity/Камера/Камера,20,mapped
+Runtime/Scripts/Компоненты/КамераВокругИгрока.cs,12,AddComponentMenu,,  Runity/Движение/Камера Вокруг Игрока,  Runity/Камера/Камера вокруг игрока,12,mapped
+Runtime/Scripts/Компоненты/Картинка.cs,39,AddComponentMenu,,  Runity/Интерфейс/Элементы/Картинка,  Runity/Интерфейс/Элементы/Картинка,39,mapped
+Runtime/Scripts/Компоненты/Касание.cs,11,AddComponentMenu,,  Runity/Механики/Касание,  Runity/Игровые механики/Касание,11,mapped
+Runtime/Scripts/Компоненты/КаталогВещей.cs,106,MenuItem,Обновить,Runity/Обновить каталог вещей,Runity/Проект/Обновить каталог вещей,106,mapped
+Runtime/Scripts/Компоненты/КнопкаИнтерфейса.cs,12,AddComponentMenu,,  Runity/Интерфейс/Элементы/Кнопка Интерфейса,  Runity/Интерфейс/Элементы/Кнопка интерфейса,12,mapped
+Runtime/Scripts/Компоненты/КоллайдерКапсула.cs,10,AddComponentMenu,,  Runity/Физика/Коллайдеры/Коллайдер капсула 3D,  Runity/Физика/Коллайдеры 3D/Капсула,10,mapped
+Runtime/Scripts/Компоненты/КоллайдерКапсула2D.cs,10,AddComponentMenu,,  Runity/Физика/Коллайдеры/Коллайдер капсула 2D,  Runity/Физика/Коллайдеры 2D/Капсула,10,mapped
+Runtime/Scripts/Компоненты/КоллайдерКруг2D.cs,10,AddComponentMenu,,  Runity/Физика/Коллайдеры/Коллайдер круг 2D,  Runity/Физика/Коллайдеры 2D/Круг,10,mapped
+Runtime/Scripts/Компоненты/КоллайдерКуб.cs,10,AddComponentMenu,,  Runity/Физика/Коллайдеры/Коллайдер куб 3D,  Runity/Физика/Коллайдеры 3D/Куб,10,mapped
+Runtime/Scripts/Компоненты/КоллайдерЛиния2D.cs,10,AddComponentMenu,,  Runity/Физика/Коллайдеры/Коллайдер линия 2D,  Runity/Физика/Коллайдеры 2D/Линия,10,mapped
+Runtime/Scripts/Компоненты/КоллайдерМодели.cs,11,AddComponentMenu,,  Runity/Физика/Коллайдеры/Коллайдер модели 3D,  Runity/Физика/Коллайдеры 3D/Модель,11,mapped
+Runtime/Scripts/Компоненты/КоллайдерПолигональный2D.cs,10,AddComponentMenu,,  Runity/Физика/Коллайдеры/Коллайдер полигональный 2D,  Runity/Физика/Коллайдеры 2D/Полигон,10,mapped
+Runtime/Scripts/Компоненты/КоллайдерПрямоугольник2D.cs,10,AddComponentMenu,,  Runity/Физика/Коллайдеры/Коллайдер прямоугольник 2D,  Runity/Физика/Коллайдеры 2D/Прямоугольник,10,mapped
+Runtime/Scripts/Компоненты/КоллайдерСфера.cs,10,AddComponentMenu,,  Runity/Физика/Коллайдеры/Коллайдер сфера 3D,  Runity/Физика/Коллайдеры 3D/Сфера,10,mapped
+Runtime/Scripts/Компоненты/Конвейер.cs,10,AddComponentMenu,,  Runity/Физика/Зоны/Конвейер,  Runity/Физика/Зоны/Конвейер,10,mapped
+Runtime/Scripts/Компоненты/КреплениеКГуманоиду.cs,8,AddComponentMenu,,  Runity/Персонажи/Крепление к гуманоиду,  Runity/Персонажи/Крепление к гуманоиду,8,mapped
+Runtime/Scripts/Компоненты/Курсор.cs,10,AddComponentMenu,,  Runity/Ввод/Курсор,  Runity/Управление/Курсор,10,mapped
+Runtime/Scripts/Компоненты/Лестница.cs,12,AddComponentMenu,,  Runity/Движение/Лестница,  Runity/Персонажи/Лестница,12,mapped
+Runtime/Scripts/Компоненты/Линия.cs,12,AddComponentMenu,,  Runity/Эффекты/Линия,  Runity/Эффекты/Линия,12,mapped
+Runtime/Scripts/Компоненты/Лодка.cs,10,AddComponentMenu,,  Runity/Движение/Транспорт/Лодка,  Runity/Транспорт/Лодка,10,mapped
+Runtime/Scripts/Компоненты/Лодка.cs,191,MenuItem,Создать,GameObject/Runity/3D/Транспорт/Лодка,GameObject/Runity/3D/Транспорт/Лодка,191,mapped
+Runtime/Scripts/Компоненты/Луч.cs,21,AddComponentMenu,,  Runity/Бой/Луч,  Runity/Бой и здоровье/Луч,21,mapped
+Runtime/Scripts/Компоненты/Масштабирование.cs,10,AddComponentMenu,,  Runity/Движение/Масштабирование,  Runity/Движение/Масштабирование,10,mapped
+Runtime/Scripts/Компоненты/Машина.cs,12,AddComponentMenu,,  Runity/Движение/Транспорт/Машина,  Runity/Транспорт/Машина,12,mapped
+Runtime/Scripts/Компоненты/МашинаСостояний.cs,67,AddComponentMenu,,  Runity/Работа с объектами/Машина состояний,  Runity/Логика/Машина состояний,67,mapped
+Runtime/Scripts/Компоненты/Мигание.cs,11,AddComponentMenu,,  Runity/Эффекты/Мигание,  Runity/Эффекты/Мигание,11,mapped
+Runtime/Scripts/Компоненты/Моделлер.cs,16,AddComponentMenu,,  Runity/Графика/Моделлер,  Runity/Графика/Моделлер,16,mapped
+Runtime/Scripts/Компоненты/Наведение.cs,15,AddComponentMenu,,  Runity/Движение/Наведение,  Runity/Движение/Наведение,15,mapped
+Runtime/Scripts/Компоненты/НавигационнаяКарта.cs,14,AddComponentMenu,,  Runity/Движение/Навигация/Навигационная Карта,  Runity/Навигация/Навигационная карта,14,mapped
+Runtime/Scripts/Компоненты/НавигационноеБрождение.cs,11,AddComponentMenu,,  Runity/Движение/Навигация/Навигационное Брождение,  Runity/Навигация/Навигационное брождение,11,mapped
+Runtime/Scripts/Компоненты/НавигационноеПатрулирование.cs,11,AddComponentMenu,,  Runity/Движение/Навигация/Навигационное Патрулирование,  Runity/Навигация/Навигационное патрулирование,11,mapped
+Runtime/Scripts/Компоненты/НавигационныйАгент.cs,12,AddComponentMenu,,  Runity/Движение/Навигация/Навигационный Агент,  Runity/Навигация/Навигационный агент,12,mapped
+Runtime/Scripts/Компоненты/НастройкиГрафики.cs,239,MenuItem,ОткрытьВРедакторе,Runity/Настройки/Графика,Runity/Настройки/Графика,239,mapped
+Runtime/Scripts/Компоненты/НастройкиПроекта.cs,273,MenuItem,ОткрытьВРедакторе,Runity/Настройки/Проект,Runity/Настройки/Проект,273,mapped
+Runtime/Scripts/Компоненты/Небо.cs,13,AddComponentMenu,,  Runity/Окружение/Небо,  Runity/Окружение/Небо,13,mapped
+Runtime/Scripts/Компоненты/ОбзорМышкой.cs,10,AddComponentMenu,,  Runity/Движение/Обзор Мышкой,  Runity/Камера/Обзор мышкой,10,mapped
+Runtime/Scripts/Компоненты/ОбъёмПлавучести.cs,9,AddComponentMenu,,  Runity/Физика/Объём плавучести,  Runity/Физика/Объём плавучести,9,mapped
+Runtime/Scripts/Компоненты/ОдносторонняяПлатформа.cs,11,AddComponentMenu,,  Runity/Физика/Зоны/Односторонняя платформа,  Runity/Физика/Зоны/Односторонняя платформа,11,mapped
+Runtime/Scripts/Компоненты/ОкноДиалога.cs,27,AddComponentMenu,,  Runity/Интерфейс/Элементы/Окно Диалога,  Runity/Интерфейс/Окно диалога,27,mapped
+Runtime/Scripts/Компоненты/ОтметкаЗадания.cs,9,AddComponentMenu,,  Runity/Задания/Отметка Задания,  Runity/Задания/Отметка задания,9,mapped
+Runtime/Scripts/Компоненты/Патрулирование.cs,15,AddComponentMenu,,  Runity/Движение/Патрулирование,  Runity/Навигация/Патрулирование,15,mapped
+Runtime/Scripts/Компоненты/Передвижение2D.cs,11,AddComponentMenu,,  Runity/Движение/Передвижение 2D,  Runity/Персонажи/Передвижение 2D,11,mapped
+Runtime/Scripts/Компоненты/Передвижение3D.cs,17,AddComponentMenu,,  Runity/Движение/Передвижение 3D,  Runity/Персонажи/Передвижение 3D,17,mapped
+Runtime/Scripts/Компоненты/Перемещение.cs,10,AddComponentMenu,,  Runity/Движение/Перемещение,  Runity/Движение/Перемещение,10,mapped
+Runtime/Scripts/Компоненты/Перетаскивание.cs,11,AddComponentMenu,,  Runity/Движение/Перетаскивание,  Runity/Движение/Перетаскивание,11,mapped
+Runtime/Scripts/Компоненты/Персонаж.cs,11,AddComponentMenu,,  Runity/Движение/Персонаж,  Runity/Персонажи/Персонаж,11,mapped
+Runtime/Scripts/Компоненты/ПлавноеДвижение.cs,11,AddComponentMenu,,  Runity/Движение/Плавное Движение,  Runity/Движение/Плавное движение,11,mapped
+Runtime/Scripts/Компоненты/Подбираемое.cs,10,AddComponentMenu,,  Runity/Инвентарь/Подбираемое,  Runity/Инвентарь/Подбираемое,10,mapped
+Runtime/Scripts/Компоненты/Покачивание.cs,9,AddComponentMenu,,  Runity/Движение/Покачивание,  Runity/Движение/Покачивание,9,mapped
+Runtime/Scripts/Компоненты/ПолеЗрения.cs,11,AddComponentMenu,,  Runity/Механики/Поле Зрения,  Runity/Игровые механики/Поле зрения,11,mapped
+Runtime/Scripts/Компоненты/ПорогКоординаты.cs,21,AddComponentMenu,,  Runity/Механики/Порог Координаты,  Runity/Игровые механики/Порог координаты,21,mapped
+Runtime/Scripts/Компоненты/ПрепятствиеНавигации.cs,17,AddComponentMenu,,  Runity/Движение/Навигация/Препятствие Навигации,  Runity/Навигация/Препятствие навигации,17,mapped
+Runtime/Scripts/Компоненты/Преследователь.cs,11,AddComponentMenu,,  Runity/Движение/Преследователь,  Runity/Навигация/Преследователь,11,mapped
+Runtime/Scripts/Компоненты/ПрефабыСохранений.cs,10,AddComponentMenu,,  Runity/Механики/Префабы сохранений,  Runity/Сохранения и сцены/Префабы сохранений,10,mapped
+Runtime/Scripts/Компоненты/ПрефабыСохранений.cs,48,MenuItem,ПодготовитьПрефабы,Runity/Подготовить префабы сохранений,Runity/Проект/Подготовить префабы сохранений,48,mapped
+Runtime/Scripts/Компоненты/Притяжение2D.cs,10,AddComponentMenu,,  Runity/Физика/Зоны/Притяжение 2D,  Runity/Физика/Зоны/Притяжение 2D,10,mapped
+Runtime/Scripts/Компоненты/ПроверкаПредмета.cs,9,AddComponentMenu,,  Runity/Инвентарь/Проверка предмета,  Runity/Инвентарь/Проверка предмета,9,mapped
+Runtime/Scripts/Компоненты/ПроигрывательКадров.cs,12,AddComponentMenu,,  Runity/Анимация/Проигрыватель Кадров,  Runity/Анимация/Проигрыватель кадров,12,mapped
+Runtime/Scripts/Компоненты/Прокрутка.cs,12,AddComponentMenu,,  Runity/Интерфейс/Прокрутка,  Runity/Интерфейс/Прокрутка,12,mapped
+Runtime/Scripts/Компоненты/Пружина.cs,11,AddComponentMenu,,  Runity/Физика/Соединения/Пружина 3D,  Runity/Физика/Соединения/Пружина 3D,11,mapped
+Runtime/Scripts/Компоненты/Пружина2D.cs,11,AddComponentMenu,,  Runity/Физика/Соединения/Пружина 2D,  Runity/Физика/Соединения/Пружина 2D,11,mapped
+Runtime/Scripts/Компоненты/Прыжок.cs,12,AddComponentMenu,,  Runity/Движение/Прыжок,  Runity/Персонажи/Прыжок,12,mapped
+Runtime/Scripts/Компоненты/Разрушитель.cs,9,AddComponentMenu,,  Runity/Работа с объектами/Создание и удаление/Разрушитель,  Runity/Объекты/Разрушитель,9,mapped
+Runtime/Scripts/Компоненты/Расположение.cs,21,AddComponentMenu,,  Runity/Интерфейс/Расположение,  Runity/Интерфейс/Расположение,21,mapped
+Runtime/Scripts/Компоненты/РеакцияНаКлавишу.cs,10,AddComponentMenu,,  Runity/Ввод/Реакция На Клавишу,  Runity/Управление/Реакция на клавишу,10,mapped
+Runtime/Scripts/Компоненты/РеакцияНаМышь.cs,10,AddComponentMenu,,  Runity/Ввод/Реакция На Мышь,  Runity/Управление/Реакция на мышь,10,mapped
+Runtime/Scripts/Компоненты/Свет.cs,28,AddComponentMenu,,  Runity/Графика/Свет,  Runity/Графика/Свет,28,mapped
+Runtime/Scripts/Компоненты/Свет2D.cs,29,AddComponentMenu,,  Runity/Графика/Свет 2D,  Runity/Графика/Свет 2D,29,mapped
+Runtime/Scripts/Компоненты/Секундомер.cs,12,AddComponentMenu,,  Runity/Механики/Секундомер,  Runity/Логика/Секундомер,12,mapped
+Runtime/Scripts/Компоненты/СкрытиеВдали.cs,11,AddComponentMenu,,  Runity/Графика/Оптимизация/Скрытие Вдали,  Runity/Оптимизация/Скрытие вдали,11,mapped
+Runtime/Scripts/Компоненты/СкрытиеЗаПрепятствиями.cs,13,AddComponentMenu,,  Runity/Графика/Оптимизация/Скрытие За Препятствиями,  Runity/Оптимизация/Скрытие за препятствиями,13,mapped
+Runtime/Scripts/Компоненты/Слайдер.cs,12,AddComponentMenu,,  Runity/Интерфейс/Элементы/Слайдер,  Runity/Интерфейс/Элементы/Слайдер,12,mapped
+Runtime/Scripts/Компоненты/След.cs,11,AddComponentMenu,,  Runity/Эффекты/След,  Runity/Эффекты/След,11,mapped
+Runtime/Scripts/Компоненты/Следование.cs,10,AddComponentMenu,,  Runity/Движение/Следование,  Runity/Движение/Следование,10,mapped
+Runtime/Scripts/Компоненты/Слот.cs,13,AddComponentMenu,,  Runity/Механики/Слот,  Runity/Объекты/Слот,13,mapped
+Runtime/Scripts/Компоненты/СлушательЗвука.cs,11,AddComponentMenu,,  Runity/Звук/Слушатель звука,  Runity/Звук/Слушатель звука,11,mapped
+Runtime/Scripts/Компоненты/СменаМатериала.cs,37,AddComponentMenu,,  Runity/Графика/Смена Материала,  Runity/Графика/Смена материала,38,mapped
+Runtime/Scripts/Компоненты/Снаряд.cs,15,AddComponentMenu,,  Runity/Бой/Снаряд,  Runity/Бой и здоровье/Снаряд,15,mapped
+Runtime/Scripts/Компоненты/Собеседник.cs,10,AddComponentMenu,,  Runity/Собеседник,  Runity/Игровые механики/Собеседник,10,mapped
+Runtime/Scripts/Компоненты/Сохраняемый.cs,14,AddComponentMenu,,  Runity/Механики/Сохраняемый,  Runity/Сохранения и сцены/Сохраняемый,14,mapped
+Runtime/Scripts/Компоненты/Сохраняемый.cs,456,AddComponentMenu,,,,456,mapped
+Runtime/Scripts/Компоненты/Спавнер.cs,10,AddComponentMenu,,  Runity/Работа с объектами/Создание и удаление/Спавнер,  Runity/Объекты/Спавнер,10,mapped
+Runtime/Scripts/Компоненты/СписокСцен.cs,47,MenuItem,ОткрытьВРедакторе,Runity/Проект/Список сцен,Runity/Проект/Список сцен,47,mapped
+Runtime/Scripts/Компоненты/Спрайтер.cs,14,AddComponentMenu,,  Runity/Графика/Спрайтер,  Runity/Графика/Спрайтер,14,mapped
+Runtime/Scripts/Компоненты/Сцены.cs,12,AddComponentMenu,,  Runity/Сцены,  Runity/Сохранения и сцены/Сцены,12,mapped
+Runtime/Scripts/Компоненты/Счётчик.cs,11,AddComponentMenu,,  Runity/Механики/Счётчик,  Runity/Логика/Счётчик,11,mapped
+Runtime/Scripts/Компоненты/ТаблицаРекордов.cs,36,AddComponentMenu,,  Runity/Механики/Таблица Рекордов,  Runity/Игровые механики/Таблица рекордов,36,mapped
+Runtime/Scripts/Компоненты/Тайлер.cs,12,AddComponentMenu,,  Runity/Графика/Тайлер,  Runity/Графика/Тайлер,12,mapped
+Runtime/Scripts/Компоненты/Таймер.cs,22,AddComponentMenu,,  Runity/Работа с объектами/Таймер,  Runity/Логика/Таймер,22,mapped
+Runtime/Scripts/Компоненты/Текст.cs,17,AddComponentMenu,,  Runity/Интерфейс/Элементы/Текст,  Runity/Интерфейс/Элементы/Текст,17,mapped
+Runtime/Scripts/Компоненты/ТелоОтПервогоЛица.cs,12,AddComponentMenu,,  Runity/Движение/Тело от первого лица,  Runity/Персонажи/Тело от первого лица,12,mapped
+Runtime/Scripts/Компоненты/Ткань.cs,31,AddComponentMenu,,  Runity/Окружение/Ткань,  Runity/Окружение/Ткань,31,mapped
+Runtime/Scripts/Компоненты/Ткань.cs,507,MenuItem,Создать,GameObject/Runity/3D/Окружение/Ткань,GameObject/Runity/3D/Окружение/Ткань,507,mapped
+Runtime/Scripts/Компоненты/Трасса.cs,12,AddComponentMenu,,  Runity/Механики/Трасса,  Runity/Игровые механики/Трасса,12,mapped
+Runtime/Scripts/Компоненты/Трасса.cs,139,AddComponentMenu,,,,139,mapped
+Runtime/Scripts/Компоненты/Туман.cs,11,AddComponentMenu,,  Runity/Окружение/Туман,  Runity/Окружение/Туман,11,mapped
+Runtime/Scripts/Компоненты/Управление.cs,16,AddComponentMenu,,  Runity/Ввод/Управление,  Runity/Управление/Управление,16,mapped
+Runtime/Scripts/Компоненты/ФизическоеТело.cs,12,AddComponentMenu,,  Runity/Физика/Физическое тело 3D,  Runity/Физика/Физическое тело 3D,12,mapped
+Runtime/Scripts/Компоненты/ФизическоеТело2D.cs,15,AddComponentMenu,,  Runity/Физика/Физическое тело 2D,  Runity/Физика/Физическое тело 2D,15,mapped
+Runtime/Scripts/Компоненты/Частицы.cs,16,AddComponentMenu,,  Runity/Эффекты/Частицы,  Runity/Эффекты/Частицы,16,mapped
+Runtime/Scripts/Компоненты/Чекпоинт.cs,12,AddComponentMenu,,  Runity/Бой/Чекпоинт,  Runity/Игровые механики/Чекпоинт,12,mapped
+Runtime/Scripts/Компоненты/Читер.cs,38,AddComponentMenu,,  Runity/Ввод/Читер,  Runity/Управление/Читер,38,mapped
+Runtime/Scripts/Компоненты/Шарнир.cs,11,AddComponentMenu,,  Runity/Физика/Соединения/Шарнир 3D,  Runity/Физика/Соединения/Шарнир 3D,11,mapped
+Runtime/Scripts/Компоненты/Шарнир2D.cs,11,AddComponentMenu,,  Runity/Физика/Соединения/Шарнир 2D,  Runity/Физика/Соединения/Шарнир 2D,11,mapped
+Runtime/Scripts/Компоненты/ЭкранЗагрузки.cs,17,AddComponentMenu,,  Runity/Интерфейс/Экран Загрузки,  Runity/Интерфейс/Экран загрузки,17,mapped
+Runtime/Scripts/Компоненты/ЭффектыЭкрана.cs,26,AddComponentMenu,,  Runity/Эффекты/Эффекты Экрана,  Runity/Эффекты/Эффекты экрана,26,mapped
+Runtime/Scripts/Компоненты/ЯчейкаИнвентаря.cs,17,AddComponentMenu,,  Runity/Инвентарь/Ячейка Инвентаря,  Runity/Инвентарь/Ячейка инвентаря,17,mapped
+Runtime/Scripts/Мамыпапы/Коллайдер2D.cs,8,AddComponentMenu,,,,8,mapped
+Runtime/Scripts/Мамыпапы/Коллайдер3D.cs,11,AddComponentMenu,,,,11,mapped
+Runtime/Scripts/Мамыпапы/Справка.cs,340,MenuItem,Открыть,Runity/Справка,Runity/Справка,382,mapped
+Runtime/Scripts/Сеть/ВладельческаяСинхронизация.cs,7,AddComponentMenu,,,,7,mapped
+Runtime/Scripts/Сеть/СетевойМост.cs,8,AddComponentMenu,,,,8,mapped
+Runtime/Scripts/Сеть/СетевойОбъект.cs,14,AddComponentMenu,,  Runity/Сеть/Сетевой Объект,  Runity/Сеть/Сетевой объект,14,mapped
+Runtime/Scripts/Сеть/СетевойЧат.cs,35,AddComponentMenu,,  Runity/Сеть/Сетевой Чат,  Runity/Сеть/Сетевой чат,35,mapped
+Runtime/Scripts/Сеть/Сеть.cs,16,AddComponentMenu,,  Runity/Сеть/Сеть,  Runity/Сеть/Сеть,16,mapped
+Runtime/Scripts/Сеть/СетьМеню.cs,9,MenuItem,СетьСМеню,GameObject/Runity/Сеть/Сеть с меню,GameObject/Runity/Сеть/Сеть с меню,9,mapped
+Runtime/Scripts/Сеть/СетьМеню.cs,83,MenuItem,СетевойИгрок,GameObject/Runity/3D/Игроки/Сетевой игрок,GameObject/Runity/3D/Игрок/Сетевой игрок,83,mapped
+Runtime/Scripts/Сеть/СетьМеню.cs,102,MenuItem,Чат,GameObject/Runity/Сеть/Чат,GameObject/Runity/Сеть/Чат,102,mapped
+Runtime/Scripts/Статика/Сохранения.cs,196,AddComponentMenu,,,,196,mapped
+Runtime/Scripts/Установщик/УстановщикЗависимостей.cs,37,MenuItem,Переключить,Runity/Сами ставить нужные пакеты Unity,Runity/Настройки/Автоматизация/Устанавливать нужные пакеты Unity,37,mapped
+Runtime/Scripts/Установщик/УстановщикЗависимостей.cs,44,MenuItem,ПоказатьГалочку,Runity/Сами ставить нужные пакеты Unity,Runity/Настройки/Автоматизация/Устанавливать нужные пакеты Unity,44,mapped
+Runtime/Scripts/Установщик/УстановщикЗависимостей.cs,51,MenuItem,ПроверитьВручную,Runity/Проверить зависимости Unity,Runity/Диагностика/Проверить зависимости Unity,51,mapped
+Editor/ComponentSearchWindow.cs,42,MenuItem,Open,Runity/Поиск компонентов,Runity/Поиск компонентов,42,mapped
+Editor/ComponentSearchWindow.cs,43,MenuItem,Open,GameObject/Runity/Найти компонент…,GameObject/Runity/Найти компонент…,43,mapped
+Editor/GameDataWindow.cs,61,MenuItem,Open,Runity/Игровые данные/Редактор,Runity/Редакторы/Редактор игровых данных,61,mapped
+Editor/PlayModeChangesWindow.cs,33,MenuItem,Open,Runity/Изменения Play Mode,Runity/Диагностика/Изменения Play Mode,33,mapped
+Editor/RunityImageFileTransaction.cs,546,MenuItem,RecoveryMenu,Tools/Runity/Восстановить сохранение изображений,Runity/Обслуживание/Восстановить сохранение изображений,546,mapped
+Editor/АтласКартинок.cs,26,MenuItem,Открыть,Runity/Изображения/Атлас картинок,Runity/Редакторы/Атлас картинок,26,mapped
+Editor/АтласКартинок.cs,29,MenuItem,ИзВыделенного,Assets/Runity/Изображения/Создать атлас,Assets/Runity/Изображения/Создать атлас,29,mapped
+Editor/АтласКартинок.cs,36,MenuItem,МожноСоздать,Assets/Runity/Изображения/Создать атлас,Assets/Runity/Изображения/Создать атлас,50,mapped
+Editor/ПодготовкаСборки.cs,23,MenuItem,Открыть,Runity/Подготовка и сборка игры,Runity/Проект/Подготовка и сборка игры,23,mapped
+Editor/РедакторАнимацийГуманоидов.cs,82,MenuItem,Открыть,Window/Runity/Редактор анимаций гуманоидов,Runity/Редакторы/Редактор анимаций гуманоидов,82,mapped
+Editor/РедакторАнимацийГуманоидов.cs,89,MenuItem,ОткрытьПерсонажа,GameObject/Runity/Редактировать анимацию,GameObject/Runity/Редактировать анимацию,89,mapped
+Editor/РедакторАнимацийГуманоидов.cs,92,MenuItem,МожноОткрытьПерсонажа,GameObject/Runity/Редактировать анимацию,GameObject/Runity/Редактировать анимацию,92,mapped
+Editor/РедакторАнимацийГуманоидов.cs,95,MenuItem,ОткрытьAnimator,CONTEXT/Animator/Редактировать анимацию,CONTEXT/Animator/Редактировать анимацию,95,mapped
+Editor/РедакторАнимацийГуманоидов.cs,103,MenuItem,ОткрытьАнимацию,Assets/Runity/Редактировать анимацию,Assets/Runity/Анимация/Редактировать анимацию,103,mapped
+Editor/РедакторАнимацийГуманоидов.cs,114,MenuItem,МожноОткрытьАнимацию,Assets/Runity/Редактировать анимацию,Assets/Runity/Анимация/Редактировать анимацию,117,mapped
+Editor/РедакторАнимацийГуманоидов.cs,147,MenuItem,ВыбратьКопию,Window/Runity/Восстановить анимацию,Runity/Обслуживание/Восстановить анимацию,151,mapped
+Editor/РедакторКартинок.cs,85,MenuItem,ОткрытьДляВыбранной,Assets/Runity/Редактор картинок,Assets/Runity/Изображения/Редактор картинок,86,mapped
+Editor/РедакторКартинок.cs,94,MenuItem,МожноОткрыть,Assets/Runity/Редактор картинок,Assets/Runity/Изображения/Редактор картинок,93,mapped
+Editor/РедакторКартинок.cs,102,MenuItem,ОткрытьПустой,Runity/Изображения/Редактор картинок,Runity/Редакторы/Редактор картинок,96,mapped
+Editor/РедакторКартинок.cs,105,MenuItem,СоздатьКартинку,Assets/Create/Runity/Изображение,Assets/Create/Runity/Изображение,99,mapped
+Editor/РедакторКартинок.УдалениеФона.cs,7,MenuItem,ОткрытьУдалениеДляВыбранной,Assets/Runity/Изображения/Убрать фон,Assets/Runity/Изображения/Убрать фон,7,mapped
+Editor/РедакторКартинок.УдалениеФона.cs,17,MenuItem,МожноУдалитьФон,Assets/Runity/Изображения/Убрать фон,Assets/Runity/Изображения/Убрать фон,17,mapped
+Editor/РедакторПозГуманоидов.cs,302,MenuItem,Открыть,Window/Runity/Редактор поз гуманоидов,Runity/Редакторы/Редактор поз гуманоидов,302,mapped

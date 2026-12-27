@@ -8,7 +8,7 @@ using UnityEngine;
 /// Плавно двигает, поворачивает и меняет размер объекта за указанное время: двери, лифты, всплывающие окна
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Плавное Движение", 0)]
+[AddComponentMenu("  Runity/Движение/Плавное движение", 1)]
 public class ПлавноеДвижение : RunityComponent
 {
     protected override void OnEnable() { }
@@ -158,9 +158,10 @@ internal class ПлавноеДвижениеEditor : RunityEditor<Плавно�
         Поле("Плавность", x => x.плавность,
             (title, value) => (ВидПлавности)EditorGUILayout.EnumPopup(title, value));
 
-        if (компонент.плавность == ВидПлавности.СвояКривая)
-            Поле("Своя кривая", x => x.своя, (title, value) => EditorGUILayout.CurveField(title, value));
+        if (ЕстьВыбранный(x => x.плавность == ВидПлавности.СвояКривая))
+            ПолеДля(x => x.плавность == ВидПлавности.СвояКривая, "Своя кривая", x => x.своя, (title, value) => EditorGUILayout.CurveField(title, value));
 
+        Отметить(nameof(ПлавноеДвижение.своя));
         Поле("В локальных координатах", x => x.вЛокальныхКоординатах,
             (title, value) => EditorGUILayout.Toggle(title, value));
 

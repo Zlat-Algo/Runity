@@ -11,7 +11,7 @@ public enum РежимСпрайтера { Обычный, Плитка, Рам�
 /// </summary>
 [RequireComponent(typeof(SpriteRenderer))]
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Графика/Спрайтер", 0)]
+[AddComponentMenu("  Runity/Графика/Спрайтер", 600)]
 public class Спрайтер : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<SpriteRenderer>();
@@ -152,17 +152,14 @@ internal class СпрайтерEditor : RunityEditor<Спрайтер>
 
         Пробел();
 
-        if (компонент.режим == РежимСпрайтера.Плитка)
-        {
-            Синхрополе("Целые кусочки плитки", x => x.целыеКусочкиПлитки,
-                (title, value) => EditorGUILayout.ToggleLeft(title, value));
-        }
-
-        if (компонент.режим == РежимСпрайтера.Плитка || компонент.режим == РежимСпрайтера.Рамка)
-        {
-            Синхрополе("Размер", x => x.размер,
-                (title, value) => EditorGUILayout.Vector2Field(title, value));
-        }
+        ОсновноеЕсли(true, nameof(Спрайтер.целыеКусочкиПлитки), nameof(Спрайтер.размер));
+        if (ЕстьВыбранный(x => x.режим == РежимСпрайтера.Плитка))
+            СинхрополеДля(x => x.режим == РежимСпрайтера.Плитка, "Целые кусочки плитки", x => x.целыеКусочкиПлитки,
+                (t, v) => EditorGUILayout.ToggleLeft(t, v));
+        if (ЕстьВыбранный(x => x.режим != РежимСпрайтера.Обычный))
+            СинхрополеДля(x => x.режим != РежимСпрайтера.Обычный, "Размер (м)", x => x.размер,
+                (t, v) => EditorGUILayout.Vector2Field(t, v));
+        Отметить(nameof(Спрайтер.целыеКусочкиПлитки), nameof(Спрайтер.размер));
 
         Пробел();
 

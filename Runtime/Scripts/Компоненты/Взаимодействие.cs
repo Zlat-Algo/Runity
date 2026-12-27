@@ -9,7 +9,7 @@ using UnityEngine.Events;
 /// Игрок может навестись на этот объект и нажать кнопку, чтобы что-то произошло
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Взаимодействие", 0)]
+[AddComponentMenu("  Runity/Игровые механики/Взаимодействие", 1300)]
 public class Взаимодействие : RunityComponent
 {
     protected override void OnEnable() => все.Add(this);
@@ -229,7 +229,7 @@ internal class ВзаимодействиеEditor : RunityEditor<Взаимод�
         Пробел();
 
         Поле("Кнопка", x => x.ЛКМВместоЕ,
-            (title, value) => GUILayout.Toolbar(value ? 1 : 0, new[] { new GUIContent("E", title.tooltip), new GUIContent("ЛКМ", title.tooltip) }) == 1);
+            (title, value) => EditorGUILayout.Popup(title, value ? 1 : 0, new[] { "E", "ЛКМ" }) == 1);
 
         Пробел();
 

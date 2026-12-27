@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Button))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Кнопка Интерфейса", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Кнопка интерфейса", 1107)]
 public class КнопкаИнтерфейса : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Button>();
@@ -38,12 +38,14 @@ public class КнопкаИнтерфейса : RunityComponent
         get
         {
             Text текст = GetComponentInChildren<Text>();
-            return текст != null ? текст.text : "";
+            if (текст != null) return текст.text;
+            TMPro.TMP_Text tmp = GetComponentInChildren<TMPro.TMP_Text>();
+            return tmp != null ? tmp.text : "";
         }
         set
         {
-            Text текст = GetComponentInChildren<Text>();
-            if (текст != null) текст.text = value;
+            Graphic текст = (Graphic)GetComponentInChildren<Text>() ?? GetComponentInChildren<TMPro.TMP_Text>();
+            ЗаписьТекста.Записать(текст, value);
         }
     }
 
@@ -70,8 +72,19 @@ internal class КнопкаИнтерфейсаEditor : RunityEditor<Кнопк�
     protected override void Отрисовать()
     {
 
-        Поле("Надпись", x => x.надпись,
-            (title, value) => EditorGUILayout.TextField(title, value));
+        Graphic Найти(КнопкаИнтерфейса x) => (Graphic)x.GetComponentInChildren<Text>() ?? x.GetComponentInChildren<TMPro.TMP_Text>();
+        EditorGUI.showMixedValue = IsChanged(x => (string)x.надпись);
+        EditorGUI.BeginChangeCheck();
+        string надпись = EditorGUILayout.TextField(Подпись("Надпись", nameof(КнопкаИнтерфейса.надпись)), компонент.надпись);
+        if (EditorGUI.EndChangeCheck())
+            ChangeOriginals("Надпись", x => Найти(x), x =>
+            {
+                x.надпись = надпись;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(Найти(x));
+            });
+        EditorGUI.showMixedValue = false;
+        if (ЕстьВыбранный(x => Найти(x) == null))
+            Текст("Для надписи добавьте дочерний Text или TextMeshPro. Кнопка продолжит работать без надписи.", MessageType.Info);
 
         Синхрополе("Активна", x => x.активна,
             (title, value) => EditorGUILayout.Toggle(title, value));

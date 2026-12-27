@@ -64,7 +64,7 @@ public sealed class ПереходМашины
 }
 
 /// <summary>Машина состояний с событиями Runity, условиями и именованными сигналами.</summary>
-[AddComponentMenu("  Runity/Работа с объектами/Машина состояний")]
+[AddComponentMenu("  Runity/Логика/Машина состояний", 1500)]
 public sealed class МашинаСостояний : RunityComponent
 {
     [SerializeField, КтоКоснулся("Участник сигнала")] List<СостояниеМашины> _состояния = new();

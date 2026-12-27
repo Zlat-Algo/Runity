@@ -12,7 +12,7 @@ public enum РежимПатрулирования { ПоКругу, ТудаИ�
 /// <summary>
 /// Объект ходит по указанным точкам и ждёт на каждой из них
 /// </summary>
-[AddComponentMenu("  Runity/Движение/Патрулирование", 0)]
+[AddComponentMenu("  Runity/Навигация/Патрулирование", 201)]
 public class Патрулирование : ДвижениеКТочке
 {
     [SerializeField] List<Transform> _точки = new List<Transform>();
@@ -135,6 +135,30 @@ public class Патрулирование : ДвижениеКТочке
 [CustomEditor(typeof(Патрулирование))]
 internal class ПатрулированиеEditor : ДвижениеКТочкеEditor<Патрулирование>
 {
+    void OnSceneGUI()
+    {
+        if (targets.Length == 1) ПатрулированиеEditor.РисоватьТочки(компонент.точки);
+    }
+
+    internal static void РисоватьТочки(System.Collections.Generic.List<Transform> точки)
+    {
+        if (Tools.current != Tool.Move || точки == null) return;
+        var показанные = new System.Collections.Generic.HashSet<Transform>();
+        for (int i = 0; i < точки.Count; i++)
+        {
+            Transform точка = точки[i];
+            if (точка == null || !показанные.Add(точка)) continue;
+            Handles.Label(точка.position, "Точка " + (i + 1));
+            EditorGUI.BeginChangeCheck();
+            Vector3 позиция = Handles.PositionHandle(точка.position, Quaternion.identity);
+            if (!EditorGUI.EndChangeCheck()) continue;
+            Undo.RecordObject(точка, "Переместить точку маршрута");
+            точка.position = позиция;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(точка);
+            EditorUtility.SetDirty(точка);
+        }
+    }
+
     protected override void Отрисовать()
     {
 

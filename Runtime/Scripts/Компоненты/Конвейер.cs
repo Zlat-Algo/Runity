@@ -7,7 +7,7 @@ using UnityEngine;
 /// Поверхность, которая сама везёт стоящие на ней объекты, как лента конвейера или эскалатор
 /// </summary>
 [RequireComponent(typeof(SurfaceEffector2D))]
-[AddComponentMenu("  Runity/Физика/Зоны/Конвейер", 0)]
+[AddComponentMenu("  Runity/Физика/Зоны/Конвейер", 518)]
 public class Конвейер : Эффектор2D
 {
     protected override bool нуженНетвёрдыйКоллайдер => false;
@@ -44,13 +44,13 @@ internal class КонвейерEditor : Эффектор2DEditor<Конвейе�
 
         ПроверитьКоллайдер();
 
-        Синхрополе("Скорость", x => x.скорость,
+        Синхрополе("Скорость ленты (м/с)", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Разброс", x => x.разброс,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Сила", x => x.сила,
+        Синхрополе("Передача скорости", x => x.сила,
             (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
 
         ОбщиеНастройки();

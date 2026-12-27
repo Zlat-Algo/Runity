@@ -16,7 +16,7 @@ public enum КудаВыводитьВидео { ПоверхЭкрана, Фо�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(VideoPlayer))]
-[AddComponentMenu("  Runity/Графика/Видео", 0)]
+[AddComponentMenu("  Runity/Графика/Видео", 606)]
 public class Видео : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<VideoPlayer>();
@@ -272,48 +272,55 @@ internal class ВидеоEditor : RunityEditor<Видео>
 {
     protected override void Отрисовать()
     {
-
-        Синхрополе("Ролик", x => x.ролик,
-            (title, value) => ПолеОбъекта<VideoClip>(title, value));
-
-        Синхрополе("Ссылка", x => x.ссылка,
-            (title, value) => EditorGUILayout.TextField(title, value));
-
-        if (!string.IsNullOrEmpty(компонент.ссылка))
+        VideoSource источник = компонент.оригинал.source;
+        EditorGUI.showMixedValue = IsChanged(x => x.оригинал.source);
+        EditorGUI.BeginChangeCheck();
+        var новыйИсточник = (VideoSource)EditorGUILayout.EnumPopup("Источник видео", источник);
+        if (EditorGUI.EndChangeCheck())
+            ChangeOriginals("Источник видео", x => x.оригинал, x =>
+            {
+                x.оригинал.source = новыйИсточник;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(x.оригинал);
+            });
+        EditorGUI.showMixedValue = false;
+        if (ЕстьВыбранный(x => x.оригинал.source == VideoSource.VideoClip))
+            СинхрополеДля(x => x.оригинал.source == VideoSource.VideoClip, "Ролик", x => x.ролик, (t, v) => ПолеОбъекта<VideoClip>(t, v));
+        if (ЕстьВыбранный(x => x.оригинал.source == VideoSource.Url))
         {
-            ПроверкаВидео.Отрисовать(компонент.ссылка);
+            ДляВыбранных(x => x.оригинал.source == VideoSource.Url, () =>
+            {
+                EditorGUI.showMixedValue = IsChanged(x => x.оригинал.url);
+                EditorGUI.BeginChangeCheck();
+                string url = EditorGUILayout.TextField("Ссылка", компонент.оригинал.url);
+                if (EditorGUI.EndChangeCheck())
+                    ChangeOriginals("Ссылка видео", x => x.оригинал, x =>
+                    {
+                        x.оригинал.url = url;
+                        x.оригинал.source = VideoSource.Url;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(x.оригинал);
+                    });
+                EditorGUI.showMixedValue = false;
+            });
+            ДляВыбранных(x => x.оригинал.source == VideoSource.Url, () =>
+            {
+                if (!string.IsNullOrEmpty(компонент.ссылка)) ПроверкаВидео.Отрисовать(компонент.ссылка);
+                else Текст("Укажите прямую ссылку на видеофайл.", MessageType.Info);
+            });
         }
+        Отметить(nameof(Видео.ролик), nameof(Видео.ссылка));
         Пробел();
-
-        Поле("Куда выводить", x => x.куда,
-            (title, value) => (КудаВыводитьВидео)EditorGUILayout.EnumPopup(title, value));
-
-        if (компонент.куда == КудаВыводитьВидео.ВКартинкуИнтерфейса)
-        {
-            Поле("Картинка", x => x.картинка,
-                (title, value) => ПолеОбъекта<RawImage>(title, value, true));
-        }
-        else if (компонент.куда == КудаВыводитьВидео.НаЭтомОбъекте && компонент.GetComponent<Renderer>() == null)
-        {
-            Текст("Добавьте этому объекту Моделлер или Спрайтер", MessageType.Warning);
-        }
-
+        Поле("Куда выводить", x => x.куда, (t, v) => (КудаВыводитьВидео)EditorGUILayout.EnumPopup(t, v));
+        if (ЕстьВыбранный(x => x.куда == КудаВыводитьВидео.ВКартинкуИнтерфейса))
+            ПолеДля(x => x.куда == КудаВыводитьВидео.ВКартинкуИнтерфейса, "Картинка", x => x.картинка, (t, v) => ПолеОбъекта<RawImage>(t, v, true));
+        Отметить(nameof(Видео.картинка));
+        if (ЕстьВыбранный(x => x.куда == КудаВыводитьВидео.НаЭтомОбъекте && x.GetComponent<Renderer>() == null))
+            Текст("Для вывода на объект добавьте Моделлер или Спрайтер.", MessageType.Warning);
         Пробел();
-
-        Синхрополе("Повторять", x => x.повторять,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-
-        Синхрополе("Играет на старте", x => x.играетНаСтарте,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-
-        Синхрополе("Скорость", x => x.скорость,
-            (title, value) => EditorGUILayout.FloatField(title, value));
-
-        Синхрополе("Громкость", x => x.громкость,
-            (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
-
+        Синхрополе("Повторять", x => x.повторять, (t, v) => EditorGUILayout.Toggle(t, v));
+        Синхрополе("Играет на старте", x => x.играетНаСтарте, (t, v) => EditorGUILayout.Toggle(t, v));
+        Синхрополе("Скорость (×)", x => x.скорость, (t, v) => EditorGUILayout.FloatField(t, v));
+        Синхрополе("Громкость", x => x.громкость, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
         Пробел();
-
         НачатьСобытия();
         ОтобразитьСобытие("При воспроизведении", "_приВоспроизведении");
         ОтобразитьСобытие("При паузе", "_приПаузе");
