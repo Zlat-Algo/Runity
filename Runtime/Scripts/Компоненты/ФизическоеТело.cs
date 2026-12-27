@@ -427,12 +427,26 @@ internal class ФизическоеТелоEditor : RunityEditor<Физичес�
             {
                 if (плотность)
                 {
-                    foreach (ФизическоеТело тело in components)
-                        if (!Application.isPlaying && тело.ПроверитьПлотность(() => Undo.RecordObject(тело.оригинал, "Пересчитать массу")))
+                    // Пересчёт выполняется при изменении настройки или по явной команде.
+                    if (!Application.isPlaying && GUILayout.Button("Пересчитать массу по коллайдерам"))
+                    {
+                        Undo.IncrementCurrentGroup();
+                        int группа = Undo.GetCurrentGroup();
+                        Undo.SetCurrentGroupName("Пересчитать массу по плотности");
+                        foreach (ФизическоеТело тело in components)
                         {
-                            PrefabUtility.RecordPrefabInstancePropertyModifications(тело.оригинал);
-                            EditorUtility.SetDirty(тело.оригинал);
+                            if (!тело.подчиняетсяФизике || !тело.использоватьПлотность) continue;
+                            if (тело.ПроверитьПлотность(() => Undo.RecordObject(тело.оригинал, "Пересчитать массу")))
+                            {
+                                PrefabUtility.RecordPrefabInstancePropertyModifications(тело.оригинал);
+                                EditorUtility.SetDirty(тело.оригинал);
+                            }
                         }
+                        Undo.CollapseUndoOperations(группа);
+                    }
+                    if (components.Length == 1 && компонент.оригинал != null)
+                        using (new EditorGUI.DisabledScope(true))
+                            EditorGUILayout.FloatField("Вычисленная масса (кг)", компонент.оригинал.mass);
                     bool нетОбъёма = ЕстьВыбранный(x => x.подчиняетсяФизике && x.использоватьПлотность && x.ОбъёмТела() <= 0);
                     if (нетОбъёма)
                         Текст("Для расчёта массы нужен включённый коллайдер с объёмом на этом теле.", MessageType.Warning);
@@ -447,7 +461,7 @@ internal class ФизическоеТелоEditor : RunityEditor<Физичес�
             ОсновноеЕсли(true, nameof(ФизическоеТело.автоЦентрТяжести));
             ОсновноеЕсли(ЕстьВыбранный(x => x.подчиняетсяФизике && !x.автоЦентрТяжести),
                 nameof(ФизическоеТело.центрТяжести));
-            Синхрополе("Автоцентр тяжести", x => x.автоЦентрТяжести,
+            Синхрополе("Автоматический центр тяжести", x => x.автоЦентрТяжести,
                 (title, value) => EditorGUILayout.Toggle(title, value));
             ДляВыбранных(x => x.подчиняетсяФизике && !x.автоЦентрТяжести, () =>
             {
@@ -456,7 +470,7 @@ internal class ФизическоеТелоEditor : RunityEditor<Физичес�
                         (title, value) => EditorGUILayout.Vector3Field(title, value));
             });
             Пробел();
-            Синхрополе("Движение (м/с)", x => x.движение,
+            Синхрополе("Линейная скорость (м/с)", x => x.движение,
                 (title, value) => EditorGUILayout.Vector3Field(title, value));
             Синхрополе("Замедление при движении", x => x.замедлениеПриДвижении,
                 (title, value) => EditorGUILayout.FloatField(title, value));
@@ -503,6 +517,51 @@ internal class ФизическоеТелоEditor : RunityEditor<Физичес�
             ЗакончитьСобытия();
         }
         EditorGUILayout.EndFoldoutHeaderGroup();
+    }
+}
+// Изменения геометрии из Inspector/Scene View пересчитывают массу вне отрисовки.
+[InitializeOnLoad]
+internal static class СинхронизацияПлотностиРедактора
+{
+    static readonly HashSet<ФизическоеТело> ожидающие = new HashSet<ФизическоеТело>();
+
+    static СинхронизацияПлотностиРедактора()
+    {
+        Undo.postprocessModifications += ОтследитьИзменения;
+    }
+
+    static UndoPropertyModification[] ОтследитьИзменения(UndoPropertyModification[] изменения)
+    {
+        if (Application.isPlaying) return изменения;
+        foreach (var изменение in изменения)
+        {
+            var объект = изменение.currentValue.target;
+            if (!(объект is Transform) && !(объект is Collider)) continue;
+            var компонент = (Component)объект;
+            var тело = компонент.GetComponentInParent<ФизическоеТело>();
+            if (тело != null && !EditorUtility.IsPersistent(тело)) ожидающие.Add(тело);
+        }
+        if (ожидающие.Count > 0)
+        {
+            EditorApplication.delayCall -= Пересчитать;
+            EditorApplication.delayCall += Пересчитать;
+        }
+        return изменения;
+    }
+
+    static void Пересчитать()
+    {
+        if (Application.isPlaying) { ожидающие.Clear(); return; }
+        foreach (var тело in ожидающие)
+        {
+            if (тело == null || !тело.использоватьПлотность || тело.оригинал == null) continue;
+            if (тело.ПроверитьПлотность(() => Undo.RecordObject(тело.оригинал, "Пересчитать массу по плотности")))
+            {
+                PrefabUtility.RecordPrefabInstancePropertyModifications(тело.оригинал);
+                EditorUtility.SetDirty(тело.оригинал);
+            }
+        }
+        ожидающие.Clear();
     }
 }
 #endif

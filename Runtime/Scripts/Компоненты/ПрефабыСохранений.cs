@@ -36,19 +36,13 @@ public class ПрефабыСохранений : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    static bool запланировано;
-
-    void OnValidate()
-    {
-        if (Application.isPlaying || запланировано) return;
-        запланировано = true;
-        EditorApplication.delayCall += ПодготовитьПрефабы;
-    }
-
+    // Подготовка записывает общие prefab-ассеты и выполняется только по команде.
     [MenuItem("Runity/Проект/Подготовить префабы сохранений", false, 304)]
     static void ПодготовитьПрефабы()
     {
-        запланировано = false;
+        if (!EditorUtility.DisplayDialog("Подготовить префабы сохранений?",
+            "Команда проверит каталоги в открытых сценах и сохранит изменённые префабы в Project. Проверьте ссылки в каталогах перед продолжением.",
+            "Подготовить", "Отмена")) return;
         foreach (ПрефабыСохранений каталог in FindObjectsByType<ПрефабыСохранений>(FindObjectsInactive.Include))
         {
             foreach (Сохраняемый префаб in каталог._префабы)
@@ -85,6 +79,8 @@ internal class ПрефабыСохраненийEditor : Editor
     {
         EditorGUILayout.HelpBox("Добавьте префабы объектов, которые появляются во время игры. В каждом префабе оставьте один Сохраняемый на корне.", MessageType.Info);
         DrawDefaultInspector();
+        if (!Application.isPlaying && GUILayout.Button("Подготовить префабы сохранений…"))
+            EditorApplication.ExecuteMenuItem("Runity/Проект/Подготовить префабы сохранений");
     }
 }
 #endif

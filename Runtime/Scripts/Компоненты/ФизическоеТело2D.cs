@@ -273,7 +273,7 @@ internal class ФизическоеТело2DEditor : RunityEditor<Физиче�
                 (title, value) => EditorGUILayout.FloatField(title, value));
             Пробел();
             ОсновноеЕсли(true, nameof(ФизическоеТело2D.движение), nameof(ФизическоеТело2D.замедлениеПриДвижении));
-            СинхрополеДля(x => x.режим == РежимФизическогоТела.Динамичное, "Движение (м/с)", x => x.движение,
+            СинхрополеДля(x => x.режим == РежимФизическогоТела.Динамичное, "Линейная скорость (м/с)", x => x.движение,
                 (title, value) => EditorGUILayout.Vector2Field(title, value));
             СинхрополеДля(x => x.режим == РежимФизическогоТела.Динамичное, "Замедление при движении", x => x.замедлениеПриДвижении,
                 (title, value) => EditorGUILayout.FloatField(title, value));

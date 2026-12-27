@@ -46,6 +46,22 @@ public class Сохраняемый : RunityComponent
         return true;
     }
 
+    [NonSerialized] internal bool конфликтНомера;
+
+    internal bool УстранитьКонфликтНомера()
+    {
+        if (string.IsNullOrEmpty(_номер) || !gameObject.scene.IsValid()) return false;
+        bool занят = FindObjectsByType<Сохраняемый>(FindObjectsInactive.Include)
+            .Any(с => с != this && с._номер == _номер && с.gameObject.scene == gameObject.scene);
+        if (!занят) { конфликтНомера = false; return false; }
+        Undo.RecordObject(this, "Назначить новый ID сохранения");
+        _номер = Guid.NewGuid().ToString("N");
+        конфликтНомера = false;
+        EditorUtility.SetDirty(this);
+        if (PrefabUtility.IsPartOfPrefabInstance(this)) PrefabUtility.RecordPrefabInstancePropertyModifications(this);
+        return true;
+    }
+
     void OnValidate()
     {
         if (Application.isPlaying) return;
@@ -82,7 +98,8 @@ public class Сохраняемый : RunityComponent
         _ключПрефаба = ключ;
         bool занят = !string.IsNullOrEmpty(_номер) && FindObjectsByType<Сохраняемый>(FindObjectsInactive.Include)
             .Any(с => с != this && с._номер == _номер && с.gameObject.scene == gameObject.scene);
-        if (string.IsNullOrEmpty(_номер) || занят)
+        конфликтНомера = занят;
+        if (string.IsNullOrEmpty(_номер))
         {
             _номер = Guid.NewGuid().ToString("N");
             изменено = true;
@@ -625,6 +642,20 @@ internal class СохраняемыйEditor : RunityEditor<Сохраняемы�
             "Сохраняйте и загружайте из событий: Сохраняемый - СохранитьИгру и ЗагрузитьИгру с названием ячейки, например «Слот1»");
 
         Пробел();
+
+        if (ЕстьВыбранный(x => x.конфликтНомера))
+        {
+            Текст("У выбранных объектов обнаружен повтор ID в сцене. Новый ID изменит связь с существующими сохранениями.", MessageType.Warning);
+            if (!Application.isPlaying && GUILayout.Button("Назначить новые ID объектам с конфликтом…") &&
+                EditorUtility.DisplayDialog("Изменить ID сохранения?", "ID выбранных объектов с подтверждённым конфликтом будут заменены. Старые сохранения могут потерять связь с ними.", "Изменить", "Отмена"))
+            {
+                Undo.IncrementCurrentGroup();
+                int группа = Undo.GetCurrentGroup();
+                foreach (Сохраняемый объект in components)
+                    if (объект.конфликтНомера) объект.УстранитьКонфликтНомера();
+                Undo.CollapseUndoOperations(группа);
+            }
+        }
 
         Текст("Для созданных в игре объектов добавьте их префабы в компонент «Префабы сохранений» на сцене. На префабе Сохраняемый должен быть на корне.");
         Отметить("образец");

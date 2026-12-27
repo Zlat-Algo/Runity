@@ -651,8 +651,24 @@ internal class КартинкаEditor : RunityEditor<Картинка>
 
         Поле("Размер", x => x.размер,
             (title, value) => (РазмерКартинки)EditorGUILayout.EnumPopup(title, value));
-        if (компонент.размер != РазмерКартинки.Свой && !Application.isPlaying)
-            foreach (Картинка картинка in components) картинка.ПодстроитьРазмер();
+        // Отрисовка не меняет RectTransform. При выборе размера setter подстраивает его сам.
+        if (!Application.isPlaying && ЕстьВыбранный(x => x.размер != РазмерКартинки.Свой))
+        {
+            if (GUILayout.Button("Подстроить выбранные картинки"))
+            {
+                Undo.IncrementCurrentGroup();
+                int группа = Undo.GetCurrentGroup();
+                Undo.SetCurrentGroupName("Подстроить размер картинок");
+                foreach (Картинка картинка in components)
+                {
+                    if (картинка.размер == РазмерКартинки.Свой) continue;
+                    Undo.RecordObject(картинка.transform, "Подстроить размер");
+                    картинка.ПодстроитьРазмер();
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(картинка.transform);
+                }
+                Undo.CollapseUndoOperations(группа);
+            }
+        }
 
         Поле("Прокрутка", x => x.прокрутка,
             (title, value) => EditorGUILayout.Vector2Field(title, value));
@@ -662,7 +678,9 @@ internal class КартинкаEditor : RunityEditor<Картинка>
             if (текстура.wrapMode != TextureWrapMode.Repeat)
             {
                 Текст("Чтобы картинка прокручивалась по кругу, у текстуры должен быть включён повтор", MessageType.Warning);
-                if (GUILayout.Button("Включить повтор у текстуры") && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(текстура)) is TextureImporter импорт)
+                if (GUILayout.Button("Включить повтор у общей текстуры…") &&
+                    EditorUtility.DisplayDialog("Изменить импорт текстуры?", "Настройка повлияет на все объекты, использующие эту текстуру.", "Изменить", "Отмена") &&
+                    AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(текстура)) is TextureImporter импорт)
                 {
                     импорт.wrapMode = TextureWrapMode.Repeat;
                     импорт.SaveAndReimport();
