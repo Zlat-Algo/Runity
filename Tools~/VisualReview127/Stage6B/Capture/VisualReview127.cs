@@ -18,6 +18,8 @@ public sealed class VisualReview127 : EditorWindow
     {
         public string component, inspector, state, theme, commit, file, error;
         public int width, height;
+        public float windowWidth, windowHeight;
+        public bool nativeWidthVerified;
         public float pixelsPerPoint, viewWidth;
         public double layoutMedianMs, layoutP95Ms, repaintMedianMs, repaintP95Ms, layoutBytes, repaintBytes;
         public int layoutSamples, repaintSamples;
@@ -33,11 +35,16 @@ public sealed class VisualReview127 : EditorWindow
     static Row current;
     static string output, hash;
     static double ready, deadline;
+    static float measuredViewWidth;
+    static int resizeAttempts;
+    static bool NativeWidth => Environment.GetEnvironmentVariable("RUNITY_VISUAL_NATIVE_WIDTH") == "1";
     static bool done;
     static string error;
     static Dictionary<Component, string> beforeDraw;
     static readonly List<double> layouts = new List<double>(), repaints = new List<double>();
     static long layoutBytes, repaintBytes;
+    static int layoutWarmup, repaintWarmup;
+    const int TimingWarmup = 30;
     static bool? allocationSupported;
     static bool AllocationSupported()
     {
@@ -65,6 +72,20 @@ public sealed class VisualReview127 : EditorWindow
     // Batch setup for a fresh editor launch. Unity's native theme switch can
     // reload the GUI domain, so theme selection precedes the capture process.
     public static void SetLight() => EditorPrefs.SetInt("UserSkin", 0);
+
+    // Persist the original preference across GUI domain reloads and failed captures.
+    // The launcher can call RestoreThemeFromBackup in a separate editor process.
+    public static void RestoreThemeFromBackup()
+    {
+        string path = Environment.GetEnvironmentVariable("RUNITY_VISUAL_THEME_BACKUP");
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+        var saved = File.ReadAllText(path).Split(':');
+        if (saved.Length != 2 || (saved[0] != "0" && saved[0] != "1") || !int.TryParse(saved[1], out int value))
+            throw new Exception("Invalid theme backup.");
+        if (saved[0] == "1") EditorPrefs.SetInt("UserSkin", value);
+        else EditorPrefs.DeleteKey("UserSkin");
+        File.Delete(path);
+    }
 
     public static void SetScale125()
     {
@@ -131,6 +152,10 @@ public sealed class VisualReview127 : EditorWindow
         string theme = Environment.GetEnvironmentVariable("RUNITY_VISUAL_THEME");
         if (theme == "light" || theme == "dark")
         {
+            string backup = Environment.GetEnvironmentVariable("RUNITY_VISUAL_THEME_BACKUP");
+            if (string.IsNullOrEmpty(backup)) throw new Exception("A theme backup path is required.");
+            if (!File.Exists(backup))
+                File.WriteAllText(backup, (EditorPrefs.HasKey("UserSkin") ? "1" : "0") + ":" + EditorPrefs.GetInt("UserSkin", 0));
             hadTheme = EditorPrefs.HasKey("UserSkin");
             previousTheme = EditorPrefs.GetInt("UserSkin", EditorGUIUtility.isProSkin ? 1 : 0);
             // Allows recovery after Unity reloads its GUI domain while switching
@@ -152,7 +177,15 @@ public sealed class VisualReview127 : EditorWindow
         bool quick = Environment.GetEnvironmentVariable("RUNITY_VISUAL_QUICK") == "1";
         bool all = Environment.GetEnvironmentVariable("RUNITY_VISUAL_ALL_CHECK") == "1";
         bool events = Environment.GetEnvironmentVariable("RUNITY_VISUAL_EVENTS") == "1";
-        if (events)
+        bool matrix = Environment.GetEnvironmentVariable("RUNITY_VISUAL_MATRIX") == "1";
+        if (matrix)
+            foreach (string name in File.ReadAllLines(types).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct())
+                foreach (int width in new[] { 260, 400, 800 })
+                {
+                    jobs.Enqueue((name.Trim(), width, "Основной"));
+                    jobs.Enqueue((name.Trim(), width, "Плотная настройка"));
+                }
+        else if (events)
             foreach (string name in new[] { "МашинаСостояний", "Здоровье", "ВыводЗначения" })
                 foreach (int width in new[] { 400, 800 }) jobs.Enqueue((name, width, "Связанные данные"));
         else if (all)
@@ -170,7 +203,7 @@ public sealed class VisualReview127 : EditorWindow
         else if (Environment.GetEnvironmentVariable("RUNITY_VISUAL_DETAILS_ONLY") != "1")
             foreach (string name in File.ReadAllLines(types).Where(s => !string.IsNullOrWhiteSpace(s)))
                 foreach (int width in new[] { 800, 260 }) jobs.Enqueue((name.Trim(), width, "Основной"));
-        if (!supplement && !scaleSample && !quick && !all && !events)
+        if (!supplement && !scaleSample && !quick && !all && !events && !matrix)
             foreach (string name in complex)
                 foreach (int width in new[] { 260, 400, 800 })
                     jobs.Enqueue((name, width, "Плотная настройка"));
@@ -179,7 +212,8 @@ public sealed class VisualReview127 : EditorWindow
         host.minSize = new Vector2(100, 100);
         host.maxSize = new Vector2(2000, 2000);
         host.position = new Rect(20, 20, 800, 700);
-        host.Show();
+        if (NativeWidth) host.ShowUtility();
+        else host.Show();
         host.Focus();
         Debug.Log("RUNITY_VISUAL127_WINDOW_READY");
         EditorApplication.update += Tick;
@@ -196,6 +230,14 @@ public sealed class VisualReview127 : EditorWindow
     static void RestoreTheme()
     {
         if (!changedTheme) return;
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RUNITY_VISUAL_THEME_BACKUP")))
+        {
+            RestoreThemeFromBackup();
+            changedTheme = false;
+            EditorApplication.quitting -= RestoreTheme;
+            SwitchTheme();
+            return;
+        }
         if (hadTheme) EditorPrefs.SetInt("UserSkin", previousTheme);
         else EditorPrefs.DeleteKey("UserSkin");
         changedTheme = false;
@@ -237,6 +279,8 @@ public sealed class VisualReview127 : EditorWindow
         Cleanup();
         done = false; error = null;
         layouts.Clear(); repaints.Clear(); layoutBytes = repaintBytes = 0;
+        layoutWarmup = repaintWarmup = 0;
+        measuredViewWidth = 0; resizeAttempts = 0;
         current = new Row {
             component = name, width = width, height = 700, state = state, commit = hash,
             theme = EditorGUIUtility.isProSkin ? "Тёмная" : "Светлая",
@@ -350,12 +394,12 @@ public sealed class VisualReview127 : EditorWindow
         editor = Editor.CreateEditor(component);
         if (editor == null) { error = "Unity не создала Editor."; done = true; return; }
         current.inspector = editor.GetType().FullName;
-        host.position = new Rect(20, 20, 800, 700);
+        host.position = new Rect(20, 20, NativeWidth ? width : 800, 700);
         float scale = EditorGUIUtility.pixelsPerPoint;
         target = new RenderTexture(Mathf.RoundToInt(width * scale), Mathf.RoundToInt(700 * scale), 24);
         target.Create();
         ready = EditorApplication.timeSinceStartup + 0.35;
-        deadline = ready + 25;
+        deadline = ready + (Timing ? 180 : 25);
         host.Focus();
         host.Repaint();
     }
@@ -442,6 +486,24 @@ public sealed class VisualReview127 : EditorWindow
                 }
                 EditorApplication.Exit(0); return;
             }
+            if (NativeWidth && current != null && !done && host != null && measuredViewWidth > 40
+                && EditorApplication.timeSinceStartup >= ready
+                && Mathf.Abs(measuredViewWidth - current.width) > 2)
+            {
+                if (resizeAttempts++ >= 12)
+                {
+                    error = "Не удалось получить запрошенную ширину окна. Фактическая область " + measuredViewWidth;
+                    done = true;
+                }
+                else
+                {
+                    var rect = host.position;
+                    rect.width = Mathf.Max(100, rect.width + current.width - measuredViewWidth);
+                    measuredViewWidth = 0;
+                    host.position = rect;
+                    ready = EditorApplication.timeSinceStartup + 0.35;
+                }
+            }
             if (!done && host != null) host.Repaint();
         }
         catch (Exception ex)
@@ -463,11 +525,13 @@ public sealed class VisualReview127 : EditorWindow
             Debug.Log("RUNITY_VISUAL127_GUI " + current.component + " " + current.width);
         }
         if (editor == null || target == null || current == null) return;
+        if (NativeWidth) measuredViewWidth = EditorGUIUtility.currentViewWidth;
         float scale = EditorGUIUtility.pixelsPerPoint;
         int pixelWidth = Mathf.RoundToInt(current.width * scale);
         int pixelHeight = Mathf.RoundToInt(current.height * scale);
         bool capture = Event.current.type == EventType.Repaint &&
             EditorApplication.timeSinceStartup >= ready && !done &&
+            (!NativeWidth || Mathf.Abs(measuredViewWidth - current.width) <= 2) &&
             (!Timing || layouts.Count >= TimingSamples && repaints.Count >= TimingSamples) &&
             true;
         var previous = RenderTexture.active;
@@ -495,8 +559,8 @@ public sealed class VisualReview127 : EditorWindow
             {
                 double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                 long allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
-                if (eventType == EventType.Layout && layouts.Count < TimingSamples) { layouts.Add(ms); layoutBytes += allocated; }
-                if (eventType == EventType.Repaint && repaints.Count < TimingSamples) { repaints.Add(ms); repaintBytes += allocated; }
+                if (eventType == EventType.Layout && layoutWarmup++ >= TimingWarmup && layouts.Count < TimingSamples) { layouts.Add(ms); layoutBytes += allocated; }
+                if (eventType == EventType.Repaint && repaintWarmup++ >= TimingWarmup && repaints.Count < TimingSamples) { repaints.Add(ms); repaintBytes += allocated; }
             }
             if (beforeDraw != null)
             {
@@ -525,6 +589,9 @@ public sealed class VisualReview127 : EditorWindow
             if (Environment.GetEnvironmentVariable("RUNITY_VISUAL_ALL_CHECK") == "1")
             {
                 current.viewWidth = EditorGUIUtility.currentViewWidth;
+                current.windowWidth = host != null ? host.position.width : 0;
+                current.windowHeight = host != null ? host.position.height : 0;
+                current.nativeWidthVerified = NativeWidth && Mathf.Abs(current.viewWidth - current.width) <= 2;
                 current.pixelsPerPoint = scale;
                 done = true;
                 return;
@@ -539,6 +606,9 @@ public sealed class VisualReview127 : EditorWindow
                     (EditorGUIUtility.isProSkin ? "dark" : "light") + (scale > 1.1f ? "-scaled" : "") + ".png";
                 File.WriteAllBytes(Path.Combine(output, filename), image.EncodeToPNG());
                 current.viewWidth = EditorGUIUtility.currentViewWidth;
+                current.windowWidth = host != null ? host.position.width : 0;
+                current.windowHeight = host != null ? host.position.height : 0;
+                current.nativeWidthVerified = NativeWidth && Mathf.Abs(current.viewWidth - current.width) <= 2;
                 current.pixelsPerPoint = scale;
                 current.file = filename;
                 done = true;
