@@ -1,5 +1,6 @@
 """Reconcile Stage 6 decisions with Stage 6B source changes. Run from the package root."""
 import csv
+import json
 import pathlib
 import re
 import subprocess
@@ -32,6 +33,8 @@ for line in (ROOT / "Tools~/STAGE6_INDIVIDUAL_DESIGN.md").read_text(encoding="ut
 changed = set(subprocess.check_output(
     ["git", "-c", "core.quotepath=false", "diff", "--name-only", BASE, "--", "Runtime", "Editor"],
     cwd=ROOT, encoding="utf-8").splitlines())
+checks_path = ROOT / "Tools~/Stage6BPerformance/InspectorChecks.json"
+checks = {r["component"]: r for r in json.loads(checks_path.read_text(encoding="utf-8-sig"))["rows"]} if checks_path.exists() else {}
 with (ROOT / "Tools~/STAGE6_DECISIONS.csv").open(encoding="utf-8-sig", newline="") as f:
     original = list(csv.DictReader(f))
 assert len(original) == 155 and len({r["тип"] for r in original}) == 155
@@ -48,6 +51,9 @@ for r in original:
     modified = path in changed
     deferred = r["статус"] == "отложено"
     requirement = design.get(name, r["решение"]) if deferred else r["решение"]
+    check = checks.get(name)
+    render = ("Проверена при 400 точках" if check and not check.get("error") else
+              check["error"] if check else "Нет прогона")
     evidence = ("Изменён " if modified else "Сохранён ") + path + ":" + str(line)
     if name == "ОтображениеЗначения":
         evidence += "; общий редактор ВыводЗначения"
@@ -57,12 +63,15 @@ for r in original:
         "категория": r["категория"], "тип": name, "исходный статус": r["статус"],
         "приоритет": "P0" if name in P0 else "P1",
         "требование": requirement,
-        "статус": ("открыто: изменения требуют проверки Unity" if modified else
+        "статус": (("изменено, отрисовка проверена" if render == "Проверена при 400 точках" else
+                    "изменено, отрисовка не подтверждена") if modified else
                    "соответствие проверено по исходнику") if deferred else
-                  "сохранён исходный статус, регрессия требует проверки",
+                  ("сохранён исходный статус, отрисовка проверена" if render == "Проверена при 400 точках" else
+                   "сохранён исходный статус, отрисовка не подтверждена"),
         "исходник": path, "доказательство": evidence,
         "проверка": r["проверка"].replace(" (Unity не подтверждено)", ""),
         "тест": tests.get(name, "Stage6RegressionRunner.Run и общие тесты матрицы"),
+        "отрисовка Unity": render,
         "ограничение": {
             "Свет": "Контекст направленного света и конуса проверен test_stage6b_existing.py; GUI открыт",
             "Подбираемое": "Выбор ресурса и имени проверен test_stage6b_existing.py; GUI открыт",

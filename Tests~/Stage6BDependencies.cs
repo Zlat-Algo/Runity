@@ -26,17 +26,20 @@ public static class Stage6BDependencies
     static void ColliderSelection()
     {
         var root = new GameObject("Collider selection");
+        var root2D = new GameObject("Collider selection 2D");
         Editor inspector = null;
         try
         {
             var solid = root.AddComponent<BoxCollider>();
-            var solid2D = root.AddComponent<BoxCollider2D>();
+            var otherSolid = root.AddComponent<SphereCollider>();
+            var solid2D = root2D.AddComponent<BoxCollider2D>();
             solid.isTrigger = false;
             solid2D.isTrigger = false;
             var touch = root.AddComponent<Касание>();
             root.AddComponent<Лестница>();
             root.AddComponent<Аптечка>();
-            Check(!solid.isTrigger && !solid2D.isTrigger, "Adding zone components changed unrelated colliders.");
+            root2D.AddComponent<Касание>();
+            Check(!solid.isTrigger && !otherSolid.isTrigger && !solid2D.isTrigger, "Adding zone components changed unrelated colliders.");
             inspector = Editor.CreateEditor(touch);
             Check(!solid.isTrigger && !solid2D.isTrigger, "Creating the Inspector changed unrelated colliders.");
         }
@@ -44,6 +47,7 @@ public static class Stage6BDependencies
         {
             if (inspector != null) Object.DestroyImmediate(inspector);
             Object.DestroyImmediate(root);
+            Object.DestroyImmediate(root2D);
         }
     }
 

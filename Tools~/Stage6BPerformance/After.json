@@ -1,0 +1,52 @@
+{
+    "entries": [
+        {
+            "type": "АниматорИгрока",
+            "firstMs": 1.9082,
+            "medianMs": 0.44830000000000005,
+            "p95Ms": 0.6877,
+            "bytesPerCreate": 0.0,
+            "samples": 30
+        },
+        {
+            "type": "Касание",
+            "firstMs": 1.0172,
+            "medianMs": 0.43185,
+            "p95Ms": 0.6478,
+            "bytesPerCreate": 0.0,
+            "samples": 30
+        },
+        {
+            "type": "ВыводЗначения",
+            "firstMs": 1.0291,
+            "medianMs": 0.4416,
+            "p95Ms": 0.7002,
+            "bytesPerCreate": 0.0,
+            "samples": 30
+        },
+        {
+            "type": "ГруппаЭлементов",
+            "firstMs": 0.7191,
+            "medianMs": 0.44105,
+            "p95Ms": 0.6849,
+            "bytesPerCreate": 0.0,
+            "samples": 30
+        },
+        {
+            "type": "Шарнир2D",
+            "firstMs": 0.8272,
+            "medianMs": 0.3398,
+            "p95Ms": 0.5576,
+            "bytesPerCreate": 0.0,
+            "samples": 30
+        },
+        {
+            "type": "Вода",
+            "firstMs": 1.0223,
+            "medianMs": 0.2958,
+            "p95Ms": 0.4404,
+            "bytesPerCreate": 0.0,
+            "samples": 30
+        }
+    ]
+}

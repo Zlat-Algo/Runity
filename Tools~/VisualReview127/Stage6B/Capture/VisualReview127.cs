@@ -19,6 +19,8 @@ public sealed class VisualReview127 : EditorWindow
         public string component, inspector, state, theme, commit, file, error;
         public int width, height;
         public float pixelsPerPoint, viewWidth;
+        public double layoutMedianMs, layoutP95Ms, repaintMedianMs, repaintP95Ms, layoutBytes, repaintBytes;
+        public int layoutSamples, repaintSamples;
     }
     static readonly List<Row> rows = new List<Row>();
     static readonly Queue<(string type, int width, string state)> jobs = new Queue<(string, int, string)>();
@@ -32,6 +34,14 @@ public sealed class VisualReview127 : EditorWindow
     static bool done;
     static string error;
     static Dictionary<Component, string> beforeDraw;
+    static readonly List<double> layouts = new List<double>(), repaints = new List<double>();
+    static long layoutBytes, repaintBytes;
+    static bool Timing => Environment.GetEnvironmentVariable("RUNITY_VISUAL_TIMING") == "1";
+    static double Percentile(List<double> values, double fraction)
+    {
+        var sorted = values.OrderBy(x => x).ToArray();
+        return sorted.Length == 0 ? 0 : sorted[Mathf.Clamp(Mathf.CeilToInt(sorted.Length * (float)fraction) - 1, 0, sorted.Length - 1)];
+    }
     static bool changedTheme, hadTheme;
     static int previousTheme;
     static readonly string[] complex = {
@@ -127,11 +137,19 @@ public sealed class VisualReview127 : EditorWindow
         bool supplement = Environment.GetEnvironmentVariable("RUNITY_VISUAL_SUPPLEMENT") == "1";
         bool scaleSample = Environment.GetEnvironmentVariable("RUNITY_VISUAL_SCALE_SAMPLE") == "1";
         bool quick = Environment.GetEnvironmentVariable("RUNITY_VISUAL_QUICK") == "1";
-        if (quick)
+        bool all = Environment.GetEnvironmentVariable("RUNITY_VISUAL_ALL_CHECK") == "1";
+        bool events = Environment.GetEnvironmentVariable("RUNITY_VISUAL_EVENTS") == "1";
+        if (events)
+            foreach (string name in new[] { "МашинаСостояний", "Здоровье", "ВыводЗначения" })
+                foreach (int width in new[] { 400, 800 }) jobs.Enqueue((name, width, "Связанные данные"));
+        else if (all)
+            foreach (string name in File.ReadAllLines(types).Where(s => !string.IsNullOrWhiteSpace(s)))
+                jobs.Enqueue((name.Trim(), 400, "Проверка отрисовки"));
+        else if (quick)
             foreach (string name in new[] { "АниматорИгрока", "Касание", "ВыводЗначения", "ГруппаЭлементов", "Шарнир2D", "Вода" })
                 foreach (int width in new[] { 260, 400, 800 }) jobs.Enqueue((name, width, "Плотная настройка"));
         else if (scaleSample)
-            foreach (string name in new[] { "Персонаж", "Здоровье", "МашинаСостояний", "ВыводЗначения" })
+            foreach (string name in new[] { "АниматорИгрока", "Касание", "ВыводЗначения", "ГруппаЭлементов" })
                 jobs.Enqueue((name, 400, "Плотная настройка"));
         else if (supplement)
             foreach (string name in new[] { "Бег", "Здоровье", "ВыводЗначения", "МашинаСостояний" })
@@ -139,7 +157,7 @@ public sealed class VisualReview127 : EditorWindow
         else if (Environment.GetEnvironmentVariable("RUNITY_VISUAL_DETAILS_ONLY") != "1")
             foreach (string name in File.ReadAllLines(types).Where(s => !string.IsNullOrWhiteSpace(s)))
                 foreach (int width in new[] { 800, 260 }) jobs.Enqueue((name.Trim(), width, "Основной"));
-        if (!supplement && !scaleSample && !quick)
+        if (!supplement && !scaleSample && !quick && !all && !events)
             foreach (string name in complex)
                 foreach (int width in new[] { 260, 400, 800 })
                     jobs.Enqueue((name, width, "Плотная настройка"));
@@ -185,7 +203,16 @@ public sealed class VisualReview127 : EditorWindow
         var result = new Dictionary<Component, string>();
         if (root == null) return result;
         foreach (var component in root.GetComponentsInChildren<Component>(true))
-            if (component != null) result[component] = EditorJsonUtility.ToJson(component);
+            if (component != null)
+            {
+                string json = EditorJsonUtility.ToJson(component);
+                // Light2D rebuilds its derived mesh bounds on the first repaint.
+                // All other serialized settings remain part of the comparison.
+                if (component.GetType().Name == "Light2D")
+                    json = System.Text.RegularExpressions.Regex.Replace(json,
+                        @"""m_LocalBounds"":\{""m_Center"":\{[^}]*\},""m_Extent"":\{[^}]*\}\}", @"""m_LocalBounds"":{}");
+                result[component] = json;
+            }
         return result;
     }
 
@@ -196,11 +223,18 @@ public sealed class VisualReview127 : EditorWindow
     {
         Cleanup();
         done = false; error = null;
+        layouts.Clear(); repaints.Clear(); layoutBytes = repaintBytes = 0;
         current = new Row {
             component = name, width = width, height = 700, state = state, commit = hash,
             theme = EditorGUIUtility.isProSkin ? "Тёмная" : "Светлая",
             pixelsPerPoint = EditorGUIUtility.pixelsPerPoint
         };
+        if (Environment.GetEnvironmentVariable("RUNITY_VISUAL_ALL_CHECK") == "1" &&
+            new[] { "ComponentKiller", "СетевойМост", "СторожСохранений", "ВладельческаяСинхронизация" }.Contains(name))
+        {
+            error = "Служебный компонент с побочными действиями при добавлении. Проверяется через владельца.";
+            done = true; return;
+        }
         Type type = FindType(name);
         if (type == null || type.IsAbstract || type.ContainsGenericParameters)
         {
@@ -221,6 +255,14 @@ public sealed class VisualReview127 : EditorWindow
         if (component == null) { error = "Unity не создала компонент."; done = true; return; }
         if (component is ГруппаЭлементов group && group.оригинал == null)
             group.режим = РежимГруппы.Сеткой;
+        if (component is БлокИнвентаря)
+        {
+            var groupBlock = root.GetComponent<ГруппаЭлементов>();
+            if (groupBlock != null && groupBlock.оригинал == null) groupBlock.режим = РежимГруппы.Сеткой;
+        }
+        if (component is СетевойОбъект network && network.синхронизироватьПоложение &&
+            root.GetComponent<ВладельческаяСинхронизация>() == null)
+            root.AddComponent<ВладельческаяСинхронизация>();
         if (movement != null)
         {
             var run = new SerializedObject(component);
@@ -412,6 +454,7 @@ public sealed class VisualReview127 : EditorWindow
         int pixelHeight = Mathf.RoundToInt(current.height * scale);
         bool capture = Event.current.type == EventType.Repaint &&
             EditorApplication.timeSinceStartup >= ready && !done &&
+            (!Timing || layouts.Count >= 30 && repaints.Count >= 30) &&
             true;
         var previous = RenderTexture.active;
         try
@@ -422,6 +465,11 @@ public sealed class VisualReview127 : EditorWindow
                 GL.Clear(true, true, EditorGUIUtility.isProSkin
                     ? new Color(.22f, .22f, .22f) : new Color(.76f, .76f, .76f));
             }
+            EventType eventType = Event.current.type;
+            bool measure = Timing && EditorApplication.timeSinceStartup >= ready &&
+                (eventType == EventType.Layout || eventType == EventType.Repaint);
+            long start = measure ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+            long bytes = measure ? GC.GetAllocatedBytesForCurrentThread() : 0;
             GUILayout.BeginArea(new Rect(0, 0, current.width, current.height));
             try
             {
@@ -429,21 +477,50 @@ public sealed class VisualReview127 : EditorWindow
                 editor.OnInspectorGUI();
             }
             finally { GUILayout.EndArea(); }
+            if (measure)
+            {
+                double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                long allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
+                if (eventType == EventType.Layout && layouts.Count < 30) { layouts.Add(ms); layoutBytes += allocated; }
+                if (eventType == EventType.Repaint && repaints.Count < 30) { repaints.Add(ms); repaintBytes += allocated; }
+            }
             if (beforeDraw != null)
             {
                 var after = Snapshot();
                 if (beforeDraw.Count != after.Count || beforeDraw.Any(p => !after.TryGetValue(p.Key, out string json) || json != p.Value))
+                {
                     error = "Inspector изменил сериализованные данные при пассивной отрисовке.";
+                    string path = Path.Combine(output, "mutation-" + current.component + "-" + current.width + ".txt");
+                    if (!File.Exists(path))
+                        File.WriteAllText(path, string.Join("\n", beforeDraw.Select(p =>
+                            p.Key.GetType().Name + "\nДо " + p.Value + "\nПосле " +
+                            (after.TryGetValue(p.Key, out string json) ? json : "<удалено>"))));
+                }
             }
             if (!capture) return;
+            if (Timing)
+            {
+                current.layoutSamples = layouts.Count; current.repaintSamples = repaints.Count;
+                current.layoutMedianMs = Percentile(layouts, .5); current.layoutP95Ms = Percentile(layouts, .95);
+                current.repaintMedianMs = Percentile(repaints, .5); current.repaintP95Ms = Percentile(repaints, .95);
+                current.layoutBytes = layoutBytes / (double)Math.Max(1, layouts.Count);
+                current.repaintBytes = repaintBytes / (double)Math.Max(1, repaints.Count);
+            }
+            if (Environment.GetEnvironmentVariable("RUNITY_VISUAL_ALL_CHECK") == "1")
+            {
+                current.viewWidth = EditorGUIUtility.currentViewWidth;
+                current.pixelsPerPoint = scale;
+                done = true;
+                return;
+            }
             var image = new Texture2D(pixelWidth, pixelHeight, TextureFormat.RGBA32, false);
             try
             {
                 image.ReadPixels(new Rect(0, 0, pixelWidth, pixelHeight), 0, 0);
                 image.Apply();
                 string filename = current.component + "-" + current.width + "-" +
-                    (current.state == "Основной" ? "main" : "detail") + "-" +
-                    (EditorGUIUtility.isProSkin ? "dark" : "light") + ".png";
+                    (current.state == "Основной" ? "main" : current.state == "Связанные данные" ? "events" : "detail") + "-" +
+                    (EditorGUIUtility.isProSkin ? "dark" : "light") + (scale > 1.1f ? "-scaled" : "") + ".png";
                 File.WriteAllBytes(Path.Combine(output, filename), image.EncodeToPNG());
                 current.viewWidth = EditorGUIUtility.currentViewWidth;
                 current.pixelsPerPoint = scale;
