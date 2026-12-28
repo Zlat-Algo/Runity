@@ -123,6 +123,7 @@ internal class ПрокруткаEditor : RunityEditor<Прокрутка>
         EditorGUI.showMixedValue = false;
         if (нетСодержимого && содержимое == null)
             Текст("Назначьте RectTransform с прокручиваемыми элементами.", MessageType.Warning);
+        EditorGUILayout.LabelField("Оси прокрутки", EditorStyles.boldLabel);
         ОсновноеЕсли(true, nameof(Прокрутка.инерция), nameof(Прокрутка.пружинитНаКраях));
         Синхрополе("Вертикальная", x => x.вертикальная,
             (title, value) => EditorGUILayout.Toggle(title, value));
@@ -130,6 +131,7 @@ internal class ПрокруткаEditor : RunityEditor<Прокрутка>
         Синхрополе("Горизонтальная", x => x.горизонтальная,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
+        EditorGUILayout.LabelField("Поведение", EditorStyles.boldLabel);
         Синхрополе("Инерция", x => x.инерция,
             (title, value) => EditorGUILayout.Toggle(title, value));
 

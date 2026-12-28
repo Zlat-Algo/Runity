@@ -115,15 +115,12 @@ internal class ГалочкаEditor : RunityEditor<Галочка>
         if (ЕстьВыбранный(x => Найти(x) == null))
         {
             Текст("Надпись необязательна. Для неё нужен дочерний Text или TextMeshPro.", MessageType.Info);
-            if (targets.Length == 1 && GUILayout.Button("Создать надпись"))
+            if (GUILayout.Button("Создать недостающие надписи"))
             {
-                if (Найти(компонент) == null)
-                {
-                    var текст = СозданиеПодписиИнспектора.Создать(компонент.transform, "Надпись");
-                    текст.text = "Галочка";
-                    текст.color = Color.white;
-                    GUIUtility.ExitGUI();
-                }
+                var родители = new System.Collections.Generic.List<Transform>();
+                foreach (var выбранный in components) родители.Add(выбранный.transform);
+                СозданиеПодписиИнспектора.СоздатьДляВыбранных(родители, "Галочка");
+                GUIUtility.ExitGUI();
             }
         }
 

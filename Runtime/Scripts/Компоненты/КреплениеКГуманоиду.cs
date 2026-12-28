@@ -46,6 +46,16 @@ public class КреплениеКГуманоиду : RunityComponent
 [CustomEditor(typeof(КреплениеКГуманоиду))]
 internal class КреплениеКГуманоидуEditor : RunityEditor<КреплениеКГуманоиду>
 {
+    static string[] именаКостей;
+    static string[] ИменаКостей()
+    {
+        if (именаКостей != null) return именаКостей;
+        именаКостей = new string[ГуманоидныеКости.Все.Count];
+        for (int i = 0; i < именаКостей.Length; i++)
+            именаКостей[i] = ГуманоидныеКости.Название(ГуманоидныеКости.Все[i]);
+        return именаКостей;
+    }
+
     protected override void Отрисовать()
     {
         НачатьСобытия();
@@ -68,19 +78,18 @@ internal class КреплениеКГуманоидуEditor : RunityEditor<Кр�
         SerializedProperty часть = serializedObject.FindProperty("_часть");
         EditorGUI.showMixedValue = часть.hasMultipleDifferentValues;
         int выбранная = 0;
-        var имена = new string[ГуманоидныеКости.Все.Count];
+        var имена = ИменаКостей();
         for (int i = 0; i < имена.Length; i++)
         {
             HumanBodyBones кость = ГуманоидныеКости.Все[i];
-            имена[i] = ГуманоидныеКости.Название(кость);
             if ((int)кость == часть.intValue) выбранная = i;
         }
         EditorGUI.BeginChangeCheck();
         выбранная = EditorGUILayout.Popup("Часть тела", выбранная, имена);
         if (EditorGUI.EndChangeCheck()) часть.intValue = (int)ГуманоидныеКости.Все[выбранная];
         EditorGUI.showMixedValue = false;
-        ОтобразитьСвойство("Смещение", "_смещение");
-        ОтобразитьСвойство("Поворот", "_поворот");
+        ОтобразитьСвойство("Локальное смещение", "_смещение");
+        ОтобразитьСвойство("Локальный поворот", "_поворот");
         ОтобразитьСвойство("Прикреплять при запуске", "_приЗапуске");
         ЗакончитьСобытия();
         bool МожноПрикрепить(КреплениеКГуманоиду выбранный)

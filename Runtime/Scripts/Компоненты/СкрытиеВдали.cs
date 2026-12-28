@@ -140,6 +140,7 @@ internal class СкрытиеВдалиEditor : RunityEditor<СкрытиеВд�
 {
     protected override void Отрисовать()
     {
+        EditorGUILayout.HelpBox("Скрываются отрисовщики объекта и, при включённой настройке, поведения кроме камер, слушателей и компонентов Runity.", MessageType.Info);
 
         Поле("Дальность", x => x.дальность, (title, value) => EditorGUILayout.FloatField(title, value));
         ОсновноеЕсли(true, nameof(СкрытиеВдали.выключатьПоведение));

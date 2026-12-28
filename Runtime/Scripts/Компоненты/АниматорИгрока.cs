@@ -449,22 +449,28 @@ public class АниматорИгрока : RunityComponent
 [CustomPropertyDrawer(typeof(АнимацияСостояния))]
 internal class АнимацияСостоянияDrawer : PropertyDrawer
 {
+    public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
+        => EditorGUIUtility.singleLineHeight * 2 + EditorGUIUtility.standardVerticalSpacing;
+
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
     {
-        Rect поле = EditorGUI.PrefixLabel(position, label);
-
-        SerializedProperty вид = property.FindPropertyRelative("вид");
-        bool гиф = вид.enumValueIndex == (int)ВидАнимации.Гиф;
-
-        Rect кнопка = new Rect(поле.x, поле.y, 42, поле.height);
-        if (GUI.Button(кнопка, new GUIContent(гиф ? "Гиф" : "Клип", "Нажмите, чтобы переключить: кадровая анимация Runity или обычный анимационный клип"), EditorStyles.miniButton))
-        {
-            вид.enumValueIndex = гиф ? (int)ВидАнимации.Клип : (int)ВидАнимации.Гиф;
-            гиф = !гиф;
-        }
-
-        Rect объект = new Rect(поле.x + 46, поле.y, поле.width - 46, поле.height);
-        EditorGUI.PropertyField(объект, property.FindPropertyRelative(гиф ? "кадры" : "клип"), GUIContent.none);
+        EditorGUI.BeginProperty(position, label, property);
+        var вид = property.FindPropertyRelative("вид");
+        Rect строка = new Rect(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+        EditorGUI.LabelField(строка, label);
+        float y = строка.yMax + EditorGUIUtility.standardVerticalSpacing;
+        float ширина = Mathf.Min(66, position.width * 0.4f);
+        Rect выбор = new Rect(position.x, y, ширина, EditorGUIUtility.singleLineHeight);
+        Rect значение = new Rect(выбор.xMax + 3, y, Mathf.Max(0, position.width - ширина - 3), EditorGUIUtility.singleLineHeight);
+        EditorGUI.showMixedValue = вид.hasMultipleDifferentValues;
+        EditorGUI.PropertyField(выбор, вид, GUIContent.none);
+        EditorGUI.showMixedValue = false;
+        if (!вид.hasMultipleDifferentValues)
+            EditorGUI.PropertyField(значение, property.FindPropertyRelative(
+                вид.enumValueIndex == (int)ВидАнимации.Гиф ? "кадры" : "клип"), GUIContent.none);
+        else
+            EditorGUI.LabelField(значение, "Разные типы анимации");
+        EditorGUI.EndProperty();
     }
 }
 
@@ -478,10 +484,11 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
     {
         SerializedProperty поле = serializedObject.FindProperty(имя);
         if (поле == null) return false;
-        SerializedProperty кадры = поле.FindPropertyRelative("кадры");
-        SerializedProperty клип = поле.FindPropertyRelative("клип");
-        return кадры != null && (кадры.hasMultipleDifferentValues || кадры.objectReferenceValue != null) ||
-               клип != null && (клип.hasMultipleDifferentValues || клип.objectReferenceValue != null);
+        SerializedProperty вид = поле.FindPropertyRelative("вид");
+        if (вид == null || вид.hasMultipleDifferentValues) return false;
+        SerializedProperty источник = поле.FindPropertyRelative(
+            вид.enumValueIndex == (int)ВидАнимации.Гиф ? "кадры" : "клип");
+        return источник != null && (источник.hasMultipleDifferentValues || источник.objectReferenceValue != null);
     }
 
     protected override void Отрисовать()
@@ -520,7 +527,7 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
         ОтобразитьСвойство("Прыгает", "_прыгает");
         ОтобразитьСвойство("Падает", "_падает");
         if (!Назначено("_стоит"))
-            Текст("Назначьте анимацию стояния как запасной вариант для состояний без клипа.", MessageType.Warning);
+            Текст("Назначьте выбранный источник анимации стояния для состояний без анимации.", MessageType.Warning);
 
         (string поле, string название)[] варианты = {
             ("_идётВлево", "Идёт влево"), ("_идётВверх", "Идёт вверх"), ("_идётВниз", "Идёт вниз"),

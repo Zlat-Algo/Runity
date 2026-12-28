@@ -216,20 +216,25 @@ internal class ПроигрывательКадровEditor : RunityEditor<Пр�
             Текст("Добавьте SpriteRenderer или Image на этот объект, чтобы показывать кадры.", MessageType.Warning);
         if (ЕстьВыбранный(x => x.анимация != null && x.анимация.количествоКадров == 0))
             Текст("В выбранной анимации нет кадров.", MessageType.Warning);
+        if (ЕстьВыбранный(x => x.анимация == null))
+            Текст("Назначьте кадровую анимацию для воспроизведения.", MessageType.Info);
         if (компонент.анимация != null && !IsChanged(x => x.анимация))
         {
+            EditorGUILayout.LabelField("Кадров", компонент.анимация.количествоКадров.ToString());
+            EditorGUILayout.LabelField("Частота кадров", компонент.анимация.кадровВСекунду.ToString("0.##") + " кадр/с");
             EditorGUILayout.LabelField("Повтор из анимации", компонент.анимация.повторять ? "Да" : "Нет");
             EditorGUILayout.LabelField("Длительность", компонент.анимация.общаяДлительность.ToString("0.##") + " с");
         }
         if (Application.isPlaying && targets.Length == 1)
         {
             EditorGUILayout.LabelField("Текущий кадр", ((int)компонент.текущийКадр + 1).ToString());
-            EditorGUILayout.BeginHorizontal();
-            Кнопка("Играть", x => x.Запустить());
+            bool узко = EditorGUIUtility.currentViewWidth < 400;
+            if (узко) EditorGUILayout.BeginVertical(); else EditorGUILayout.BeginHorizontal();
+            Кнопка("Играть сначала", x => x.Запустить());
             Кнопка("Пауза", x => x.Приостановить());
             Кнопка("Продолжить", x => x.Продолжить());
             Кнопка("Стоп", x => x.Остановить());
-            EditorGUILayout.EndHorizontal();
+            if (узко) EditorGUILayout.EndVertical(); else EditorGUILayout.EndHorizontal();
         }
 
         Пробел();

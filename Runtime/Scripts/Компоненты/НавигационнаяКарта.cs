@@ -58,6 +58,13 @@ public class НавигационнаяКарта : RunityComponent
     /// </summary>
     public void Просчитать()
     {
+#if UNITY_EDITOR
+        if (!Application.isPlaying && string.IsNullOrEmpty(gameObject.scene.path))
+        {
+            Debug.LogWarning("Runity: сохраните сцену перед расчётом навигационной карты.", this);
+            return;
+        }
+#endif
         оригинал.BuildNavMesh();
 
 #if UNITY_EDITOR
@@ -88,9 +95,8 @@ public class НавигационнаяКарта : RunityComponent
 
         string папка = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(путьСцены), System.IO.Path.GetFileNameWithoutExtension(путьСцены)).Replace('\\', '/');
         if (!AssetDatabase.IsValidFolder(папка)) AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(путьСцены).Replace('\\', '/'), System.IO.Path.GetFileNameWithoutExtension(путьСцены));
-        string путь = $"{папка}/Навигационная карта {gameObject.name}.asset";
-
-        AssetDatabase.DeleteAsset(путь);
+        string путь = AssetDatabase.GenerateUniqueAssetPath($"{папка}/Навигационная карта {gameObject.name}.asset");
+        if (оригинал.navMeshData == null) return;
         AssetDatabase.CreateAsset(оригинал.navMeshData, путь);
         EditorUtility.SetDirty(оригинал);
         UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
@@ -143,8 +149,10 @@ internal class НавигационнаяКартаEditor : RunityEditor<Нав�
 
         Пробел();
 
-        Кнопка("Открыть настройки агентов", () => EditorApplication.ExecuteMenuItem("Window/AI/Navigation"));
-        Кнопка("Просчитать", x => x.Просчитать());
+        Кнопка("Просчитать карту", x => x.Просчитать());
+        Текст("В редакторе расчёт сохраняет новый ресурс рядом со сценой. Предыдущие ресурсы остаются в Project.");
+        if (GUILayout.Button("Настройки типов агентов…"))
+            EditorApplication.ExecuteMenuItem("Window/AI/Navigation");
     }
 }
 #endif

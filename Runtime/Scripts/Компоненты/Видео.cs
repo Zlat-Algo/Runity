@@ -158,28 +158,63 @@ public class Видео : RunityComponent
     public Дробное длительность => (float)оригинал.length;
 
     RenderTexture текстура;
+    RawImage владелецТекстуры;
+    Texture прежняяТекстура;
+    RenderTexture прежняяЦельПлеера;
+    VideoPlayer подписанныйПлеер;
 
     void Start()
     {
-        оригинал.loopPointReached += _ => _приЗавершении.ВызватьИз(this, "приЗавершении");
-        оригинал.started += _ => _приВоспроизведении.ВызватьИз(this, "приВоспроизведении");
-        оригинал.seekCompleted += _ => _приПеремотке.ВызватьИз(this, "приПеремотке");
-        оригинал.errorReceived += (_, ошибка) => { последняяОшибка = ошибка; _приОшибке.ВызватьИз(this, "приОшибке"); };
+        подписанныйПлеер = оригинал;
+        подписанныйПлеер.loopPointReached += Завершилось;
+        подписанныйПлеер.started += Началось;
+        подписанныйПлеер.seekCompleted += Перемоталось;
+        подписанныйПлеер.errorReceived += Ошибка;
         НастроитьВывод();
+    }
+
+    void Завершилось(VideoPlayer _) => _приЗавершении.ВызватьИз(this, "приЗавершении");
+    void Началось(VideoPlayer _) => _приВоспроизведении.ВызватьИз(this, "приВоспроизведении");
+    void Перемоталось(VideoPlayer _) => _приПеремотке.ВызватьИз(this, "приПеремотке");
+    void Ошибка(VideoPlayer _, string ошибка)
+    {
+        последняяОшибка = ошибка;
+        _приОшибке.ВызватьИз(this, "приОшибке");
+    }
+
+    void ОсвободитьТекстуру()
+    {
+        if (текстура == null) return;
+        if (владелецТекстуры != null && владелецТекстуры.texture == текстура)
+            владелецТекстуры.texture = прежняяТекстура;
+        if (оригинал != null && оригинал.targetTexture == текстура)
+            оригинал.targetTexture = прежняяЦельПлеера;
+        текстура.Release();
+        Destroy(текстура);
+        текстура = null;
+        владелецТекстуры = null;
+        прежняяТекстура = null;
+        прежняяЦельПлеера = null;
     }
 
     void OnDestroy()
     {
-        if (текстура != null)
+        if (подписанныйПлеер != null)
         {
-            текстура.Release();
-            Destroy(текстура);
+            подписанныйПлеер.loopPointReached -= Завершилось;
+            подписанныйПлеер.started -= Началось;
+            подписанныйПлеер.seekCompleted -= Перемоталось;
+            подписанныйПлеер.errorReceived -= Ошибка;
         }
+        ОсвободитьТекстуру();
     }
 
     void НастроитьВывод()
     {
         if (оригинал == null) return;
+
+        if (текстура != null && (_куда != КудаВыводитьВидео.ВКартинкуИнтерфейса || _картинка != владелецТекстуры))
+            ОсвободитьТекстуру();
 
         switch (_куда)
         {
@@ -202,7 +237,13 @@ public class Видео : RunityComponent
                 оригинал.renderMode = VideoRenderMode.RenderTexture;
                 if (Application.isPlaying && _картинка != null)
                 {
-                    if (текстура == null) текстура = new RenderTexture(1280, 720, 0);
+                    if (текстура == null)
+                    {
+                        текстура = new RenderTexture(1280, 720, 0);
+                        владелецТекстуры = _картинка;
+                        прежняяТекстура = _картинка.texture;
+                        прежняяЦельПлеера = оригинал.targetTexture;
+                    }
                     оригинал.targetTexture = текстура;
                     _картинка.texture = текстура;
                 }
@@ -332,8 +373,28 @@ internal class ВидеоEditor : RunityEditor<Видео>
 }
 
 // Проверяет ссылку заранее: создаёт невидимый проигрыватель и пробует подготовить видео
+[InitializeOnLoad]
 internal static class ПроверкаВидео
 {
+    static ПроверкаВидео()
+    {
+        AssemblyReloadEvents.beforeAssemblyReload += Очистить;
+        EditorApplication.quitting += Очистить;
+        EditorApplication.playModeStateChanged += ПриСменеРежима;
+    }
+
+    static void ПриСменеРежима(PlayModeStateChange состояние)
+    {
+        if (состояние == PlayModeStateChange.ExitingEditMode || состояние == PlayModeStateChange.ExitingPlayMode)
+            Очистить();
+    }
+
+    static void Очистить()
+    {
+        EditorApplication.update -= Ждать;
+        if (проигрыватель != null) Object.DestroyImmediate(проигрыватель.gameObject);
+        проигрыватель = null;
+    }
     static string проверяемая;
     static string результат;
     static MessageType вид;
@@ -369,12 +430,15 @@ internal static class ПроверкаВидео
         проигрыватель.renderMode = VideoRenderMode.APIOnly;
         проигрыватель.source = VideoSource.Url;
         проигрыватель.url = ссылка;
-        проигрыватель.errorReceived += (_, ошибка) => Закончить($"Видео не открывается: {ошибка}", MessageType.Error);
-        проигрыватель.prepareCompleted += п => Закончить($"Видео открывается. Размер {п.width}×{п.height}, длина {п.length:0.#} с.", MessageType.Info);
-        проигрыватель.Prepare();
-
+        проигрыватель.errorReceived += (п, ошибка) => { if (п == проигрыватель) Закончить($"Видео не открывается: {ошибка}", MessageType.Error); };
+        проигрыватель.prepareCompleted += п => { if (п == проигрыватель) Закончить($"Видео открывается. Размер {п.width}×{п.height}, длина {п.length:0.#} с.", MessageType.Info); };
         начало = EditorApplication.timeSinceStartup;
         EditorApplication.update += Ждать;
+        try { проигрыватель.Prepare(); }
+        catch (System.Exception ошибка)
+        {
+            Закончить("Не удалось начать проверку видео: " + ошибка.Message, MessageType.Warning);
+        }
     }
 
     static void Ждать()
@@ -388,9 +452,7 @@ internal static class ПроверкаВидео
     {
         результат = текст;
         вид = тип;
-        EditorApplication.update -= Ждать;
-        if (проигрыватель != null) Object.DestroyImmediate(проигрыватель.gameObject);
-        проигрыватель = null;
+        Очистить();
         InternalEditorUtility.RepaintAllViews();
     }
 }

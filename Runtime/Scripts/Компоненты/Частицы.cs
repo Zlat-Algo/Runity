@@ -18,17 +18,7 @@ public class Частицы : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<ParticleSystem>();
 
-    void OnValidate()
-    {
-        Awake();
-#if UNITY_EDITOR
-        ParticleSystemRenderer отрисовщик = GetComponent<ParticleSystemRenderer>();
-        if (отрисовщик != null && отрисовщик.sharedMaterial == null)
-        {
-            отрисовщик.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/ParticlesUnlit.mat");
-        }
-#endif
-    }
+    void OnValidate() => Awake();
 
     /// <summary>
     /// Оригинальный компонент Unity
@@ -314,13 +304,23 @@ internal class ЧастицыEditor : RunityEditor<Частицы>
         пресет = (ПресетЧастиц)EditorGUILayout.EnumPopup(Подпись("Пресет", nameof(Частицы.ПрименитьПресет)), пресет);
         if (GUILayout.Button("Применить", GUILayout.Width(90)))
         {
+            Undo.IncrementCurrentGroup();
+            int группа = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("Пресет частиц");
             foreach (Частицы частицы in components)
             {
-                Undo.RecordObjects(new Object[] { частицы.оригинал, частицы.GetComponent<ParticleSystemRenderer>() }, "Пресет частиц");
+                var п = частицы.GetComponent<ParticleSystem>();
+                var р = частицы.GetComponent<ParticleSystemRenderer>();
+                if (п == null || р == null) continue;
+                Undo.RecordObjects(new Object[] { п, р }, "Пресет частиц");
                 частицы.ПрименитьПресет(пресет);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(п);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(р);
             }
+            Undo.CollapseUndoOperations(группа);
         }
         ЗакончитьГоризонтальнуюГруппу();
+        Текст("Применение заменяет настройки эффекта и очищает текущие частицы. Undo возвращает настройки.");
 
         Пробел();
 

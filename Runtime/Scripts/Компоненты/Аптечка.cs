@@ -54,12 +54,6 @@ public class Аптечка : RunityComponent
     readonly List<Renderer> спрятанные = new List<Renderer>();
     readonly List<Здоровье> внутри = new List<Здоровье>();
 
-    void Reset()
-    {
-        if (TryGetComponent(out Collider коллайдер)) коллайдер.isTrigger = true;
-        if (TryGetComponent(out Collider2D коллайдер2D)) коллайдер2D.isTrigger = true;
-    }
-
     void OnTriggerEnter(Collider другой) => Вошёл(ПоискОбъектов.Владелец(другой));
     void OnTriggerExit(Collider другой) => Вышел(ПоискОбъектов.Владелец(другой));
     void OnTriggerEnter2D(Collider2D другой) => Вошёл(ПоискОбъектов.Владелец(другой));
@@ -113,8 +107,9 @@ internal class АптечкаEditor : RunityEditor<Аптечка>
     protected override void Отрисовать()
     {
 
-        if (компонент.GetComponent<Collider>() == null && компонент.GetComponent<Collider2D>() == null)
-            Текст("Добавьте коллайдер и включите у него «Триггер»", MessageType.Warning);
+        ДиагностикаТриггераИнспектора.Отрисовать(components);
+        if (ЕстьВыбранный(x => (int)x.лечение <= 0))
+            Текст("Нулевое или отрицательное лечение не восстанавливает здоровье. Проверьте величину перед подбором.", MessageType.Warning);
 
         Пробел();
 

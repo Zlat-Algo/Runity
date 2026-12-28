@@ -40,11 +40,36 @@ internal class ТуманEditor : RunityEditor<Туман>
     protected override void Отрисовать()
     {
 
-        Поле("Цвет", x => Туман.цвет,
-            (title, value) => EditorGUILayout.ColorField(title, value));
-
-        Поле("Сила", x => Туман.сила,
-            (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
+        EditorGUILayout.HelpBox("Туман задаётся глобально для сцены. Изменения влияют на все камеры.", MessageType.Info);
+        var активнаяСцена = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        foreach (var выбранный in components)
+            if (выбранный.gameObject.scene != активнаяСцена)
+            {
+                EditorGUILayout.HelpBox("Для изменения тумана выберите объекты активной сцены.", MessageType.Warning);
+                return;
+            }
+        // RenderSettings принадлежит сцене. Запись выполняется только после изменения.
+        EditorGUI.BeginChangeCheck();
+        Color цвет = EditorGUILayout.ColorField("Цвет тумана", (Color)Туман.цвет);
+        bool изменитьЦвет = EditorGUI.EndChangeCheck();
+        EditorGUI.BeginChangeCheck();
+        float плотность = EditorGUILayout.Slider("Плотность", Туман.сила, 0, 1);
+        bool изменитьПлотность = EditorGUI.EndChangeCheck();
+        if (изменитьЦвет || изменитьПлотность)
+        {
+            UnityEngine.Object настройки = Unsupported.GetSerializedAssetInterfaceSingleton("RenderSettings");
+            if (настройки == null)
+            {
+                EditorGUILayout.HelpBox("Не удалось получить настройки сцены для отмены изменения.", MessageType.Warning);
+                return;
+            }
+            Undo.RecordObject(настройки, "Изменить туман");
+            if (изменитьЦвет) Туман.цвет = цвет;
+            if (изменитьПлотность) Туман.сила = плотность;
+            EditorUtility.SetDirty(настройки);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        }
     }
 }
 #endif

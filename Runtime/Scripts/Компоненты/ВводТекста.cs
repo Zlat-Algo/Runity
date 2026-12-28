@@ -100,6 +100,23 @@ public class ВводТекста : RunityComponent
 #if UNITY_EDITOR
 internal static class СозданиеПодписиИнспектора
 {
+    internal static void СоздатьДляВыбранных(System.Collections.Generic.IEnumerable<Transform> родители, string надпись)
+    {
+        Undo.IncrementCurrentGroup();
+        int группа = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Создать надписи");
+        foreach (Transform родитель in родители)
+        {
+            if (родитель == null || родитель.GetComponentInChildren<Text>(true) != null ||
+                родитель.GetComponentInChildren<TMPro.TMP_Text>(true) != null) continue;
+            Text текст = Создать(родитель, "Надпись");
+            Undo.RecordObject(текст, "Настроить надпись");
+            текст.text = надпись;
+            текст.color = Color.white;
+        }
+        Undo.CollapseUndoOperations(группа);
+    }
+
     internal static Text Создать(Transform родитель, string имя, Text образец = null)
     {
         var объект = new GameObject(имя, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));

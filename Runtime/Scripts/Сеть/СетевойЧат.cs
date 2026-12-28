@@ -374,12 +374,14 @@ internal class СетевойЧатEditor : RunityEditor<СетевойЧат>
         if (!Application.isPlaying && Сеть.главная == null && Unity.Netcode.NetworkManager.Singleton == null)
             Текст("Для сетевого обмена добавьте на сцену Сеть. Без подключения чат показывает сообщения локально.", MessageType.Info);
 
+        EditorGUILayout.LabelField("Интерфейс чата", EditorStyles.boldLabel);
         Синхрополе("Поле ввода", x => x.полеВвода,
             (title, value) => (ВводТекста)EditorGUILayout.ObjectField(title, value, typeof(ВводТекста), true));
         Синхрополе("Текст чата", x => x.текстЧата,
             (title, value) => (Текст)EditorGUILayout.ObjectField(title, value, typeof(Текст), true));
         Синхрополе("Текст игроков", x => x.текстИгроков,
             (title, value) => (Текст)EditorGUILayout.ObjectField(title, value, typeof(Текст), true));
+        EditorGUILayout.LabelField("Оформление сообщений", EditorStyles.boldLabel);
         Синхрополе("Сколько показывать", x => x.сколькоПоказывать,
             (title, value) => EditorGUILayout.IntField(title, value));
         Синхрополе("Максимум символов сообщения", x => x.длинаСообщения,

@@ -411,23 +411,29 @@ internal class ЗаписьИнвентаряDrawer : PropertyDrawer
         SerializedProperty название = property.FindPropertyRelative("название");
         SerializedProperty количество = property.FindPropertyRelative("количество");
 
-        Rect строка = new Rect(position.x, position.y, position.width - 70, EditorGUIUtility.singleLineHeight);
-        Rect число = new Rect(position.xMax - 65, position.y, 65, EditorGUIUtility.singleLineHeight);
-
+        float высота = EditorGUIUtility.singleLineHeight;
+        bool узко = Узко();
+        Rect строка = new Rect(position.x, position.y, position.width - (узко ? 0 : 70), высота);
+        Rect число = узко ? new Rect(position.x, position.y + высота + 2, position.width, высота) :
+            new Rect(position.xMax - 65, position.y, 65, высота);
         EditorGUI.PropertyField(строка, вещь, label);
-        EditorGUI.PropertyField(число, количество, GUIContent.none);
+        EditorGUI.PropertyField(число, количество, узко ? new GUIContent("Количество") : GUIContent.none);
 
         if (вещь.objectReferenceValue == null)
         {
-            Rect имя = new Rect(position.x, position.y + EditorGUIUtility.singleLineHeight + 2, position.width, EditorGUIUtility.singleLineHeight);
+            Rect имя = new Rect(position.x, position.y + (узко ? 2 : 1) * (высота + 2), position.width, высота);
             EditorGUI.PropertyField(имя, название, new GUIContent("  Или название"));
         }
     }
 
+    static bool Узко() => EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15 < 280;
+
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
     {
         bool безВещи = property.FindPropertyRelative("вещь").objectReferenceValue == null;
-        return EditorGUIUtility.singleLineHeight * (безВещи ? 2 : 1) + (безВещи ? 2 : 0);
+        // На узкой панели количество переносится на отдельную строку.
+        int строк = 1 + (безВещи ? 1 : 0) + (Узко() ? 1 : 0);
+        return EditorGUIUtility.singleLineHeight * строк + 2 * (строк - 1);
     }
 }
 

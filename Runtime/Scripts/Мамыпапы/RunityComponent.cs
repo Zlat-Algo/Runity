@@ -907,11 +907,24 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             ширина = Mathf.Max(40, EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15);
         float минимумЗначения = поле.propertyType == SerializedPropertyType.Boolean ? 22 :
             поле.propertyType == SerializedPropertyType.Integer || поле.propertyType == SerializedPropertyType.Float ? 65 : 110;
+        var (имя, единица) = ПолитикаИнспектора.РазобратьЕдиницу(подпись.text);
+        bool числовое = поле.propertyType == SerializedPropertyType.Float || поле.propertyType == SerializedPropertyType.Integer;
+        if (числовое && единица != null)
+        {
+            подпись = new GUIContent(подпись);
+            подпись.text = имя;
+            минимумЗначения += EditorStyles.miniLabel.CalcSize(new GUIContent(единица)).x + 6;
+        }
+        else единица = null;
+        if (поле.propertyType == SerializedPropertyType.Enum && поле.enumValueIndex >= 0 &&
+            поле.enumValueIndex < поле.enumDisplayNames.Length)
+            минимумЗначения = Mathf.Max(минимумЗначения,
+                EditorStyles.popup.CalcSize(new GUIContent(поле.enumDisplayNames[поле.enumValueIndex])).x + 20);
+        var план = ПолитикаИнспектора.ПланСтроки(подпись, ширина, минимумЗначения);
         GUIStyle стиль = EditorStyles.wordWrappedLabel;
-        float текст = EditorStyles.label.CalcSize(подпись).x + 4;
-        float колонка = Mathf.Min(Mathf.Max(64, ширина * .45f), 280);
-        bool ниже = ширина - Mathf.Min(текст, колонка) < минимумЗначения || текст > колонка;
-        float высотаПодписи = ниже ? Mathf.Max(строка, стиль.CalcHeight(подпись, ширина)) : строка;
+        bool ниже = план.сверху;
+        float колонка = план.колонка;
+        float высотаПодписи = план.высота;
         float высота = ниже ? высотаПодписи + EditorGUIUtility.standardVerticalSpacing + строка : строка;
         Rect область = EditorGUILayout.GetControlRect(false, высота);
         Rect r = Event.current.type == EventType.Layout ? new Rect(0, 0, ширина, высота) : EditorGUI.IndentedRect(область);
@@ -925,17 +938,28 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         EditorGUI.BeginProperty(r, подпись, поле);
         try
         {
+            Rect значение;
             if (ниже)
             {
                 GUI.Label(new Rect(r.x, r.y, r.width, высотаПодписи), подпись, стиль);
-                EditorGUI.PropertyField(new Rect(r.x, r.y + высотаПодписи + EditorGUIUtility.standardVerticalSpacing, r.width, строка), поле, GUIContent.none);
+                значение = new Rect(r.x, r.y + высотаПодписи + EditorGUIUtility.standardVerticalSpacing, r.width, строка);
             }
             else
             {
-                float ширинаПодписи = колонка;
+                // Галочка остаётся непосредственно рядом с подписью.
+                float ширинаПодписи = поле.propertyType == SerializedPropertyType.Boolean
+                    ? Mathf.Min(EditorStyles.label.CalcSize(подпись).x + 6, колонка) : колонка;
                 GUI.Label(new Rect(r.x, r.y, ширинаПодписи, строка), подпись, EditorStyles.label);
-                EditorGUI.PropertyField(new Rect(r.x + ширинаПодписи, r.y, Mathf.Max(0, r.width - ширинаПодписи), строка), поле, GUIContent.none);
+                значение = new Rect(r.x + ширинаПодписи, r.y, Mathf.Max(0, r.width - ширинаПодписи), строка);
             }
+            if (единица != null)
+            {
+                float ширинаЕдиницы = EditorStyles.miniLabel.CalcSize(new GUIContent(единица)).x + 4;
+                Rect суффикс = new Rect(значение.xMax - ширинаЕдиницы, значение.y, ширинаЕдиницы, строка);
+                значение.width = Mathf.Max(0, значение.width - ширинаЕдиницы - 2);
+                GUI.Label(суффикс, единица, EditorStyles.miniLabel);
+            }
+            EditorGUI.PropertyField(значение, поле, GUIContent.none);
         }
         finally
         {
@@ -1295,36 +1319,26 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             Записать(propertySecondInfo, component, value.y);
         }
 
-        EditorGUI.showMixedValue = IsChanged(Get);
-
-        EditorGUI.BeginChangeCheck();
-
-        НачатьГоризонтальнуюГруппу();
-
         bool2 value = Get(компонент);
-        /*GUILayout.Label(title);
-        GUILayout.Label("X", GUILayout.Width(25));
-        value.x = EditorGUILayout.Toggle(value.x, GUILayout.Width(25));
-        GUILayout.Label("Y", GUILayout.Width(25));
-        value.y = EditorGUILayout.Toggle(value.y);*/
+        bool Первое(T к) => Get(к).x;
+        bool Второе(T к) => Get(к).y;
         Rect rect = EditorGUILayout.GetControlRect();
         rect = EditorGUI.PrefixLabel(rect, Подпись(title, propertyFirstInfo.Name));
         Отметить(propertySecondInfo.Name);
-        float width = 30f;
-        EditorGUI.ToggleLeft(new Rect(rect.x, rect.y, width, rect.height),"X", value.x);
-        EditorGUI.ToggleLeft(new Rect(rect.x + width + 10f, rect.y, width, rect.height),"Y", value.y);
-        ЗакончитьГоризонтальнуюГруппу();
-
+        const float width = 30;
+        EditorGUI.showMixedValue = IsChanged(Первое);
+        EditorGUI.BeginChangeCheck();
+        bool x = EditorGUI.ToggleLeft(new Rect(rect.x, rect.y, width, rect.height), "X", value.x);
         if (EditorGUI.EndChangeCheck())
-        {
-            ChangeOriginals(
-                $"Change {title}",
-                component => component.оригинальныйКомпонент,
-                component => Set(component, value)
-            );
-        }
-
+            ИзменитьИзИнспектора(title, к => Записать(propertyFirstInfo, к, x));
+        EditorGUI.showMixedValue = IsChanged(Второе);
+        EditorGUI.BeginChangeCheck();
+        bool y = EditorGUI.ToggleLeft(new Rect(rect.x + width + 10, rect.y, width, rect.height), "Y", value.y);
+        if (EditorGUI.EndChangeCheck())
+            ИзменитьИзИнспектора(title, к => Записать(propertySecondInfo, к, y));
         EditorGUI.showMixedValue = false;
+        value.x = x;
+        value.y = y;
 
         return value;
     }
@@ -1336,29 +1350,54 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         bool пустоеОбязательное = propertyInfo.IsDefined(typeof(ОбязательноеAttribute), true) && ОтрисовкаАтрибутов.Пустое(текущее);
         float ширина = измереннаяШиринаИнспектора > 40 ? измереннаяШиринаИнспектора :
             Mathf.Max(40, EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15);
-        bool простоеПоле = typeof(TValue) != typeof(Vector2) && typeof(TValue) != typeof(Vector3) &&
-            typeof(TValue) != typeof(Color) && typeof(TValue) != typeof(Rect);
-        bool подписьСверху = простоеПоле && EditorStyles.label.CalcSize(подпись).x + 4 >
-            Mathf.Min(EditorGUIUtility.labelWidth, ширина - 65);
-        TValue НарисоватьПоле()
-        {
-            if (!подписьСверху) return drawer(подпись, текущее);
-            float высота = Mathf.Max(EditorGUIUtility.singleLineHeight,
-                EditorStyles.wordWrappedLabel.CalcHeight(подпись, ширина));
-            Rect область = EditorGUILayout.GetControlRect(false, высота);
-            GUI.Label(область, подпись, EditorStyles.wordWrappedLabel);
-            return drawer(GUIContent.none, текущее);
-        }
-        if (!пустоеОбязательное) return НарисоватьПоле();
-
-        подпись.tooltip = ОтрисовкаАтрибутов.ПодсказкаОбязательного(подпись.tooltip);
+        var (имя, единица) = ПолитикаИнспектора.РазобратьЕдиницу(подпись.text);
+        bool число = typeof(TValue) == typeof(float) || typeof(TValue) == typeof(int) ||
+            typeof(TValue) == typeof(Дробное) || typeof(TValue) == typeof(Число);
+        if (!число) единица = null;
+        if (единица != null) подпись.text = имя;
+        float ширинаЕдиницы = единица == null ? 0 : EditorStyles.miniLabel.CalcSize(new GUIContent(единица)).x + 8;
+        float минимум = текущее is Enum перечисление ? ПолитикаИнспектора.ШиринаЗначения(перечисление) :
+            typeof(TValue) == typeof(bool) || typeof(TValue) == typeof(Флажок) ? 22 : 65;
+        var план = ПолитикаИнспектора.ПланСтроки(подпись, ширина, минимум + ширинаЕдиницы);
+        float прежняяКолонка = EditorGUIUtility.labelWidth;
         Color былЦвет = GUI.color;
-        GUI.color = ОтрисовкаАтрибутов.цветОбязательного;
-        TValue value = НарисоватьПоле();
-        GUI.color = былЦвет;
-        ОтрисовкаАтрибутов.Обвести(GUILayoutUtility.GetLastRect());
-        return value;
+        if (пустоеОбязательное)
+        {
+            подпись.tooltip = ОтрисовкаАтрибутов.ПодсказкаОбязательного(подпись.tooltip);
+            GUI.color = ОтрисовкаАтрибутов.цветОбязательного;
+        }
+        try
+        {
+            EditorGUIUtility.labelWidth = typeof(TValue) == typeof(bool) || typeof(TValue) == typeof(Флажок)
+                ? Mathf.Min(EditorStyles.label.CalcSize(подпись).x + 6, план.колонка) : план.колонка;
+            if (план.сверху)
+            {
+                Rect область = EditorGUILayout.GetControlRect(false, план.высота);
+                GUI.Label(область, подпись, EditorStyles.wordWrappedLabel);
+            }
+            GUIContent метка = план.сверху ? GUIContent.none : подпись;
+            TValue результат;
+            if (единица == null) результат = drawer(метка, текущее);
+            else
+            {
+                EditorGUILayout.BeginHorizontal();
+                try
+                {
+                    результат = drawer(метка, текущее);
+                    GUILayout.Label(единица, EditorStyles.miniLabel, GUILayout.Width(ширинаЕдиницы - 4));
+                }
+                finally { EditorGUILayout.EndHorizontal(); }
+            }
+            if (пустоеОбязательное) ОтрисовкаАтрибутов.Обвести(GUILayoutUtility.GetLastRect());
+            return результат;
+        }
+        finally
+        {
+            EditorGUIUtility.labelWidth = прежняяКолонка;
+            GUI.color = былЦвет;
+        }
     }
+
     PropertyInfo GetPropertyInfo<TValue>(Expression<Func<T, TValue>> property)
     {
         // Если тип поля и свойства разный (например, float и Дробное), C# оборачивает свойство в преобразование

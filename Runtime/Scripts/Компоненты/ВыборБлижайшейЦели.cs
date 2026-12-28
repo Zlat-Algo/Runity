@@ -155,6 +155,11 @@ internal class ВыборБлижайшейЦелиEditor : RunityEditor<Выб�
     protected override void Отрисовать()
     {
 
+        Текст("Выбор сравнивает длины доступных путей по навигационной карте.");
+        if (ЕстьВыбранный(x => x.агент == null))
+            Текст("Для выбора цели нужен НавигационныйАгент на этом объекте.", MessageType.Warning);
+        if (targets.Length == 1 && (компонент.кандидаты == null || компонент.кандидаты.Count == 0) && !компонент.искатьПоТегам)
+            Текст("Добавьте кандидатов или включите поиск по тегам.", MessageType.Info);
         serializedObject.Update();
         ОтобразитьСвойство("Кандидаты", "_кандидаты");
         serializedObject.ApplyModifiedProperties();

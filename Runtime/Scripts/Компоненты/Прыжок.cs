@@ -333,17 +333,32 @@ internal class ПрыжокEditor : RunityEditor<Прыжок>
         if (ЕстьВыбранный(x => !x.TryGetComponent(out ФизическоеТелоЛюбое _)))
         {
             Текст("Прыжку нужно физическое тело. Добавьте его кнопкой ниже (или используйте Персонажа - у него свой прыжок)", MessageType.Warning);
-            НачатьГоризонтальнуюГруппу();
-            Кнопка("Физическое тело 2D", () => { foreach (Object цель in targets) if (!((Прыжок)цель).TryGetComponent(out ФизическоеТелоЛюбое _)) Undo.AddComponent<ФизическоеТело2D>(((Прыжок)цель).gameObject); });
-            Кнопка("Физическое тело 3D", () => { foreach (Object цель in targets) if (!((Прыжок)цель).TryGetComponent(out ФизическоеТелоЛюбое _)) Undo.AddComponent<ФизическоеТело>(((Прыжок)цель).gameObject); });
-            ЗакончитьГоризонтальнуюГруппу();
+            bool узко = EditorGUIUtility.currentViewWidth < 360;
+            if (узко) EditorGUILayout.BeginVertical(); else EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Физическое тело 2D"))
+                foreach (Прыжок x in components) if (!x.TryGetComponent(out ФизическоеТелоЛюбое _)) Undo.AddComponent<ФизическоеТело2D>(x.gameObject);
+            if (GUILayout.Button("Физическое тело 3D"))
+                foreach (Прыжок x in components) if (!x.TryGetComponent(out ФизическоеТелоЛюбое _)) Undo.AddComponent<ФизическоеТело>(x.gameObject);
+            if (узко) EditorGUILayout.EndVertical(); else EditorGUILayout.EndHorizontal();
         }
 
         Поле("Скорость прыжка (м/с)", x => x.силаПрыжка,
             (title, value) => EditorGUILayout.FloatField(title, value));
         // Сила прыжка - это скорость вверх, а высота зависит ещё и от гравитации. Подсказываем, как высоко получится
-        float тяжесть = компонент.TryGetComponent(out Rigidbody2D тело2D) ? Physics2D.gravity.magnitude * Mathf.Abs(тело2D.gravityScale) : Physics.gravity.magnitude;
-        if (тяжесть > 0.01f) Текст($"Высота прыжка примерно {(float)компонент.силаПрыжка * компонент.силаПрыжка / (2 * тяжесть):0.0#} м");
+        if (targets.Length == 1)
+        {
+            var выбранное = serializedObject.FindProperty("_тело").objectReferenceValue as ФизическоеТелоЛюбое;
+            var тело = выбранное != null ? выбранное : компонент.оригинал;
+            float тяжесть = 0;
+            if (тело is ФизическоеТело2D && компонент.TryGetComponent(out Rigidbody2D т2))
+                тяжесть = -Physics2D.gravity.y * т2.gravityScale;
+            else if (тело is ФизическоеТело && компонент.TryGetComponent(out Rigidbody т3) && т3.useGravity)
+                тяжесть = -Physics.gravity.y;
+            float скорость = компонент.силаПрыжка;
+            if (тяжесть > 0.01f)
+                Текст($"Высота без сопротивления при обычном прыжке: примерно {скорость * скорость / (2 * тяжесть):0.0#} м");
+            else Текст("Высота зависит от выбранного тела и направленной вниз гравитации.", MessageType.Info);
+        }
 
         Пробел();
 

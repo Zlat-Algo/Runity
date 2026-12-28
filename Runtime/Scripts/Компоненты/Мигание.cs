@@ -178,10 +178,10 @@ internal class МиганиеEditor : RunityEditor<Мигание>
     protected override void Отрисовать()
     {
 
-        Поле("Частота", x => x.частота,
+        Поле("Частота (Гц)", x => x.частота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Поле("Длительность одного мигания (с)", x => x.длительность,
+        Поле("Длительность серии (с)", x => x.длительность,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         ОсновноеЕсли(true, nameof(Мигание.бессмертиеВоВремяМигания));
@@ -192,6 +192,8 @@ internal class МиганиеEditor : RunityEditor<Мигание>
             Текст("Для защиты во время мигания добавьте Здоровье на этот объект.", MessageType.Warning);
         Поле("Мигать постоянно", x => x.мигатьПостоянно,
             (title, value) => EditorGUILayout.Toggle(title, value));
+        if (ЕстьВыбранный(x => x.мигатьПостоянно))
+            Текст("В постоянном режиме мигание продолжается до отключения режима или компонента.", MessageType.Info);
 
         Пробел();
 

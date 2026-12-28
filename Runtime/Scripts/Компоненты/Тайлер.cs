@@ -139,12 +139,60 @@ public class Тайлер : RunityComponent
 [CustomEditor(typeof(Тайлер))]
 internal class ТайлерEditor : RunityEditor<Тайлер>
 {
+    Grid выбраннаяСетка;
+    int? количество;
+
+    void Привязать(Grid сетка, bool создать)
+    {
+        if (targets.Length != 1 || EditorUtility.IsPersistent(компонент)) return;
+        Transform карта = компонент.transform;
+        if (PrefabUtility.IsPartOfPrefabInstance(карта) && PrefabUtility.GetOutermostPrefabInstanceRoot(карта.gameObject) != карта.gameObject)
+        {
+            Debug.LogWarning("Runity: измените родителя в режиме редактирования префаба.", компонент);
+            return;
+        }
+        if (!создать && (сетка == null || сетка.transform.IsChildOf(карта) || сетка.gameObject.scene != карта.gameObject.scene)) return;
+        Undo.IncrementCurrentGroup();
+        int группа = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Привязать карту к сетке");
+        Matrix4x4 до = карта.localToWorldMatrix;
+        if (создать)
+        {
+            var объект = new GameObject("Grid");
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(объект, карта.gameObject.scene);
+            Undo.RegisterCreatedObjectUndo(объект, "Создать сетку");
+            Undo.SetTransformParent(объект.transform, карта.parent, "Создать сетку");
+            Undo.RecordObject(объект.transform, "Настроить сетку");
+            объект.transform.localPosition = карта.localPosition;
+            объект.transform.localRotation = карта.localRotation;
+            объект.transform.localScale = карта.localScale;
+            сетка = Undo.AddComponent<Grid>(объект);
+        }
+        Undo.SetTransformParent(карта, сетка.transform, "Привязать карту");
+        Matrix4x4 после = карта.localToWorldMatrix;
+        for (int i = 0; i < 16; i++)
+            if (Mathf.Abs(до[i] - после[i]) > 0.0001f)
+            {
+                Undo.RevertAllDownToGroup(группа);
+                EditorUtility.DisplayDialog("Привязка карты", "Преобразование родителей не позволяет сохранить мировое положение точно. Изменения отменены.", "Понятно");
+                return;
+            }
+        PrefabUtility.RecordPrefabInstancePropertyModifications(карта);
+        Undo.CollapseUndoOperations(группа);
+    }
+
     protected override void Отрисовать()
     {
-
         if (ЕстьВыбранный(x => x.GetComponentInParent<Grid>() == null))
         {
-            Текст("Тайлеру нужен родитель с компонентом Grid. Проще всего создать его через меню Runity - 2D - Тайлер", MessageType.Error);
+            Текст("Для размещения плиток нужна родительская сетка.", MessageType.Warning);
+            using (new EditorGUI.DisabledScope(targets.Length != 1 || EditorUtility.IsPersistent(компонент)))
+            {
+                if (GUILayout.Button("Создать родительскую сетку")) Привязать(null, true);
+                выбраннаяСетка = (Grid)EditorGUILayout.ObjectField("Существующая сетка", выбраннаяСетка, typeof(Grid), true);
+                using (new EditorGUI.DisabledScope(выбраннаяСетка == null))
+                    if (GUILayout.Button("Привязать к сетке")) Привязать(выбраннаяСетка, false);
+            }
             Пробел();
         }
 
@@ -154,13 +202,29 @@ internal class ТайлерEditor : RunityEditor<Тайлер>
         Поле("Порядок отрисовки", x => x.порядокОтрисовки,
             (title, value) => EditorGUILayout.IntField(title, value));
 
-        Поле("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-
+        bool твёрдый = компонент.твёрдый;
+        EditorGUI.showMixedValue = IsChanged(x => (bool)x.твёрдый);
+        EditorGUI.BeginChangeCheck();
+        bool новый = EditorGUILayout.Toggle("Твёрдый", твёрдый);
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.IncrementCurrentGroup();
+            int группа = Undo.GetCurrentGroup();
+            foreach (Тайлер x in components)
+            {
+                var c = x.GetComponent<TilemapCollider2D>();
+                if (новый && c == null) Undo.AddComponent<TilemapCollider2D>(x.gameObject);
+                else if (!новый && c != null) Undo.DestroyObjectImmediate(c);
+            }
+            Undo.CollapseUndoOperations(группа);
+        }
+        EditorGUI.showMixedValue = false;
         Пробел();
-
-        Текст(targets.Length == 1 ? $"Плиток на карте: {компонент.количествоПлиток}" : "Выбрано карт: " + targets.Length);
-
+        if (targets.Length == 1)
+        {
+            if (GUILayout.Button("Посчитать плитки")) количество = компонент.количествоПлиток;
+            if (количество.HasValue) Текст("На момент подсчёта: " + количество.Value);
+        }
         Кнопка("Открыть палитру", () => EditorApplication.ExecuteMenuItem("Window/2D/Tile Palette"));
     }
 }

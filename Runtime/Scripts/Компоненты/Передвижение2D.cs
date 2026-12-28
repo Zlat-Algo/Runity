@@ -157,7 +157,7 @@ internal class Передвижение2DСверхуEditor : Передвиже
 
         ПредупреждениеПроУправление();
 
-        Поле("Скорость", x => x.скорость,
+        Поле("Скорость (м/с)", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Не цепляться за стены", x => x.неЦеплятьсяЗаСтены,
@@ -169,10 +169,11 @@ internal class Передвижение2DСверхуEditor : Передвиже
         EditorGUILayout.HelpBox("Пресеты меняют направления, гравитацию и вращение выбранных тел.", MessageType.Info);
         using (new EditorGUI.DisabledScope(Application.isPlaying))
         {
-            EditorGUILayout.BeginHorizontal();
+            bool узко = EditorGUIUtility.currentViewWidth < 330;
+            if (узко) EditorGUILayout.BeginVertical(); else EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button("Вид сверху")) ПрименитьСценарий(true);
             if (GUILayout.Button("Платформер")) ПрименитьСценарий(false);
-            EditorGUILayout.EndHorizontal();
+            if (узко) EditorGUILayout.EndVertical(); else EditorGUILayout.EndHorizontal();
         }
         GUILayout.Label("Объект сможет перемещаться");
 

@@ -234,6 +234,8 @@ internal class ЛодкаEditor : RunityEditor<Лодка>
 {
     protected override void Отрисовать()
     {
+        if (ЕстьВыбранный(x => x.GetComponent<Rigidbody>() == null))
+            Текст("Для тяги лодке нужно физическое тело 3D.", MessageType.Warning);
         Поле("Управление игроком", x => x.управляетИгрок,
             (title, value) => EditorGUILayout.Toggle(title, value));
         Поле("Вырезать воду в корпусе", x => x.вырезатьВоду,

@@ -248,6 +248,21 @@ public class ВыводЗначения : RunityComponent
 [CustomEditor(typeof(ВыводЗначения), true)]
 internal class ВыводЗначенияEditor : RunityEditor<ВыводЗначения>
 {
+    bool предпросмотр;
+
+    // Используем только учебные числа и настройки оформления. Источник не читается.
+    static string Пример(ВыводЗначения x)
+    {
+        int знаков = Mathf.Clamp((int)x.знаковПослеЗапятой, 0, 5);
+        string формат = "F" + знаков;
+        string значение = "37";
+        if (x.формат == ФорматВыводаЗначения.Проценты)
+            значение = (37d / 100 * 100).ToString(формат) + "%";
+        else if (x.формат == ФорматВыводаЗначения.ДваЗначения)
+            значение += (string)x.разделитель + "100";
+        return (string)x.текстДо + значение + (string)x.текстПосле;
+    }
+
     public override bool RequiresConstantRepaint() => Application.isPlaying;
 
     protected override void Отрисовать()
@@ -311,6 +326,15 @@ internal class ВыводЗначенияEditor : RunityEditor<ВыводЗна�
         Поле("Перед значением", x => x.текстДо, (title, value) => EditorGUILayout.TextField(title, value));
         Поле("После значения", x => x.текстПосле, (title, value) => EditorGUILayout.TextField(title, value));
         Поле("Если значение недоступно", x => x.еслиНедоступно, (title, value) => EditorGUILayout.TextField(title, value));
+        if (targets.Length == 1)
+        {
+            предпросмотр = EditorGUILayout.Foldout(предпросмотр, "Пример оформления", true);
+            if (предпросмотр)
+            {
+                EditorGUILayout.LabelField("Тестовые значения 37 и 100", EditorStyles.miniLabel);
+                EditorGUILayout.SelectableLabel(Пример(компонент), GUILayout.Height(EditorGUIUtility.singleLineHeight));
+            }
+        }
 
         if (компонент.формат != ФорматВыводаЗначения.Значение && !компонент.второйИсточник.ПустойИсточник &&
             (!компонент.второйИсточник.выбран || компонент.второйИсточник.НайтиЧлен() == null))

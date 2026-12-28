@@ -164,11 +164,18 @@ internal class РеакцияНаКлавишуEditor : RunityEditor<Реакц�
 
     protected override void Отрисовать()
     {
+        if (!IsChanged(x => x.клавиша) && !IsChanged(x => x.сКонтролом) &&
+            !IsChanged(x => x.сШифтом) && !IsChanged(x => x.сАльтом))
+        {
+            string сочетание = (компонент.сКонтролом ? "Ctrl + " : "") +
+                (компонент.сШифтом ? "Shift + " : "") + (компонент.сАльтом ? "Alt + " : "") + компонент.клавиша;
+            Текст("Основное сочетание: " + сочетание);
+        }
         if (GUILayout.Button(записываем ? "Отмена записи" : "Записать сочетание"))
             записываем = !записываем;
         if (записываем)
         {
-            Текст("Нажмите клавишу с нужными Ctrl, Shift или Alt. Esc отменяет запись.", MessageType.Info);
+            Текст("Нажмите клавишу с Ctrl, Shift или Alt. Esc отменяет запись. Запись заменит список дополнительных клавиш.", MessageType.Info);
             Event e = Event.current;
             if (e.type == EventType.KeyDown)
             {

@@ -99,8 +99,22 @@ internal class БрождениеEditor : ДвижениеКТочкеEditor<Б�
         Поле("До (с)", x => x.паузаМаксимальная,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        if (ЕстьВыбранный(x => x.паузаМинимальная > x.паузаМаксимальная))
+        if (ЕстьВыбранный(x => (float)x.паузаМинимальная > (float)x.паузаМаксимальная))
+        {
             Текст("Начало диапазона паузы больше конца. Исправьте границы.", MessageType.Warning);
+            if (GUILayout.Button("Поменять границы местами"))
+            {
+                Undo.RecordObjects(targets, "Исправить диапазон паузы");
+                foreach (Брождение x in components)
+                {
+                    if ((float)x.паузаМинимальная <= (float)x.паузаМаксимальная) continue;
+                    var минимум = x.паузаМинимальная;
+                    x.паузаМинимальная = x.паузаМаксимальная;
+                    x.паузаМаксимальная = минимум;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(x);
+                }
+            }
+        }
 
         Поле("Время до смены точки (с)", x => x.терпение,
             (title, value) => EditorGUILayout.FloatField(title, value));

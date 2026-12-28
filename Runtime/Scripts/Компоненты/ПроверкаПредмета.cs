@@ -55,7 +55,10 @@ internal sealed class ПроверкаПредметаEditor : Editor
             var проверка = (ПроверкаПредмета)объект;
             if (проверка.вещь == null || (проверка.инвентарь == null && проверка.GetComponent<Инвентарь>() == null))
             {
-                EditorGUILayout.HelpBox("Выберите вещь и назначьте инвентарь либо добавьте его на этот объект.", MessageType.Warning);
+                if (проверка.вещь == null)
+                    EditorGUILayout.HelpBox("Выберите вещь, количество которой нужно проверить.", MessageType.Warning);
+                if (проверка.инвентарь == null && проверка.GetComponent<Инвентарь>() == null)
+                    EditorGUILayout.HelpBox("Назначьте инвентарь или добавьте его на этот объект.", MessageType.Warning);
                 break;
             }
         }

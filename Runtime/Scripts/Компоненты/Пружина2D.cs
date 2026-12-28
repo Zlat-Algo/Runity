@@ -61,7 +61,7 @@ internal class Пружина2DEditor : Соединение2DEditor<Пружи�
         Синхрополе("Частота (Гц)", x => x.жёсткость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Затухание", x => x.затухание,
+        Синхрополе("Относительное затухание", x => x.затухание,
             (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
 
         Пробел();

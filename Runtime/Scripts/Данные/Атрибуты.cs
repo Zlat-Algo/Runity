@@ -198,6 +198,7 @@ internal class АтрибутRunityDrawer : PropertyDrawer
         МинимумAttribute минимум = Атрибут<МинимумAttribute>();
 
         EditorGUI.BeginProperty(position, подпись, property);
+        EditorGUI.BeginChangeCheck();
         if (диапазон != null && внутри.propertyType == SerializedPropertyType.Float)
         {
             EditorGUI.Slider(position, внутри, диапазон.минимум, диапазон.максимум, подпись);
@@ -219,12 +220,17 @@ internal class АтрибутRunityDrawer : PropertyDrawer
         {
             EditorGUI.PropertyField(position, внутри, подпись, true);
         }
+        bool изменено = EditorGUI.EndChangeCheck();
         EditorGUI.EndProperty();
 
-        if (минимум != null)
+        // Ограничение применяется только к явному изменению пользователя.
+        // Отрисовка не должна исправлять ранее сохранённые значения.
+        if (изменено && минимум != null)
         {
-            if (внутри.propertyType == SerializedPropertyType.Float && внутри.floatValue < минимум.минимум) внутри.floatValue = минимум.минимум;
-            if (внутри.propertyType == SerializedPropertyType.Integer && внутри.intValue < минимум.минимум) внутри.intValue = (int)минимум.минимум;
+            if (внутри.propertyType == SerializedPropertyType.Float && внутри.floatValue < минимум.минимум)
+                внутри.floatValue = минимум.минимум;
+            if (внутри.propertyType == SerializedPropertyType.Integer && внутри.intValue < минимум.минимум)
+                внутри.intValue = (int)минимум.минимум;
         }
 
         EditorGUI.EndDisabledGroup();

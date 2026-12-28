@@ -48,13 +48,6 @@ public class Чекпоинт : RunityComponent
     // На новой сцене прошлые чекпоинты не действуют
     static void ПриВыгрузке(Scene сцена) => последний = null;
 
-    void Reset()
-    {
-        // Без триггера игрок упирался бы в чекпоинт, как в стену
-        if (TryGetComponent(out Collider коллайдер)) коллайдер.isTrigger = true;
-        if (TryGetComponent(out Collider2D коллайдер2D)) коллайдер2D.isTrigger = true;
-    }
-
     /// <summary>
     /// Делает этот чекпоинт местом возрождения
     /// </summary>
@@ -99,9 +92,8 @@ internal class ЧекпоинтEditor : RunityEditor<Чекпоинт>
     protected override void Отрисовать()
     {
 
-        if (!компонент.TryGetComponent(out Collider к) && !компонент.TryGetComponent(out Collider2D к2))
-            Текст("Добавьте коллайдер и включите у него «Триггер» - по нему игрок отмечает чекпоинт", MessageType.Warning);
-
+        ДиагностикаТриггераИнспектора.Отрисовать(components);
+        Текст("Чекпоинт запоминает место возрождения. Повторное касание выбирает его последним, событие повторно не вызывается.");
         Пробел();
 
         ОтобразитьТеги("Кто сохраняется", "_теги");

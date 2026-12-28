@@ -213,14 +213,12 @@ internal class НавигационноеПатрулированиеEditor : Ru
     protected override void Отрисовать()
     {
 
-        serializedObject.Update();
-        ОтобразитьСвойство("Точки", "_точки");
-        serializedObject.ApplyModifiedProperties();
+        ПатрулированиеEditor.ОтобразитьМаршрут(serializedObject, targets.Length == 1 ? компонент.точки : null);
 
         Поле("Режим", x => x.режим,
             (title, value) => (РежимПатрулирования)EditorGUILayout.EnumPopup(title, value));
 
-        Поле("Ожидание на точке", x => x.ожиданиеНаТочке,
+        Поле("Ожидание на точке (с)", x => x.ожиданиеНаТочке,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Уступать цели", x => x.уступатьЦели,

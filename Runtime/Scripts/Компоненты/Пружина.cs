@@ -50,17 +50,18 @@ internal class ПружинаEditor : Соединение3DEditor<Пружин�
         Синхрополе("Жёсткость (Н/м)", x => x.жёсткость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Затухание", x => x.затухание,
+        Синхрополе("Демпфирование", x => x.затухание,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        if (ЕстьВыбранный(x => (float)x.максимальнаяДлина < (float)x.минимальнаяДлина))
-            Текст("Максимальная длина меньше минимальной. Проверьте границы пружины.", MessageType.Warning);
-
+        Текст("В пределах диапазона длин пружина не тянет тела друг к другу.");
         Синхрополе("Минимальная длина (м)", x => x.минимальнаяДлина,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Максимальная длина (м)", x => x.максимальнаяДлина,
             (title, value) => EditorGUILayout.FloatField(title, value));
+
+        if (ЕстьВыбранный(x => (float)x.максимальнаяДлина < (float)x.минимальнаяДлина))
+            Текст("Максимальная длина меньше минимальной. Проверьте границы пружины.", MessageType.Warning);
 
         Пробел();
 

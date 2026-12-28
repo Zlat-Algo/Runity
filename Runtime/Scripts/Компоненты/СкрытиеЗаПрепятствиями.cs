@@ -194,8 +194,25 @@ internal class СкрытиеЗаПрепятствиямиEditor : RunityEditor
 {
     public override bool RequiresConstantRepaint() => Application.isPlaying;
 
+    static UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset проверенный;
+    static double следующаяПроверка;
+    static bool отсечение;
+
+    static bool ЕстьОтсечение(UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp)
+    {
+        if (проверенный == urp && EditorApplication.timeSinceStartup < следующаяПроверка) return отсечение;
+        проверенный = urp;
+        следующаяПроверка = EditorApplication.timeSinceStartup + 1;
+        отсечение = false;
+        if (!urp.gpuResidentDrawerEnableOcclusionCullingInCameras) return false;
+        using var данные = new SerializedObject(urp);
+        var режим = данные.FindProperty("m_GPUResidentDrawerMode");
+        return отсечение = режим != null && режим.intValue != 0;
+    }
+
     protected override void Отрисовать()
     {
+        EditorGUILayout.HelpBox("Скрываются отрисовщики объекта. Дополнительно можно оставлять тени.", MessageType.Info);
         if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp && urp.gpuResidentDrawerEnableOcclusionCullingInCameras
             && new SerializedObject(urp).FindProperty("m_GPUResidentDrawerMode") is SerializedProperty режим && режим.intValue != 0)
             EditorGUILayout.HelpBox("В проекте включено «Отсечение заслонённых»: видеокарта сама не рисует закрытые обычные модели. Этот компонент всё ещё полезен для анимированных персонажей (их видеокарта так не скрывает), для событий «При скрытии» и на устройствах, где отсечение видеокартой не работает", MessageType.Info);

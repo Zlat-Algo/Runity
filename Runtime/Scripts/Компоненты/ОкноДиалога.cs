@@ -456,7 +456,7 @@ internal class ОкноДиалогаEditor : RunityEditor<ОкноДиалог�
 {
     protected override void Отрисовать()
     {
-
+        EditorGUILayout.LabelField("Оформление", EditorStyles.boldLabel);
         Поле("Панель", x => x.панель, (title, value) => ПолеОбъекта<GameObject>(title, value, true));
         Поле("Текст имени", x => x.текстИмени, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
         Поле("Текст реплики", x => x.текстРеплики, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
@@ -468,6 +468,7 @@ internal class ОкноДиалогаEditor : RunityEditor<ОкноДиалог�
 
         Пробел();
 
+        EditorGUILayout.LabelField("Управление разговором", EditorStyles.boldLabel);
         Поле("Букв в секунду", x => x.буквВСекунду, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Клавиша «дальше»", x => x.клавишаДальше, (title, value) => ВыборКлавиши.Поле(title, value, "ОкноДиалога" + компонент.GetHashCode()));
         Поле("Останавливать игру", x => x.останавливатьИгру, (title, value) => EditorGUILayout.Toggle(title, value));

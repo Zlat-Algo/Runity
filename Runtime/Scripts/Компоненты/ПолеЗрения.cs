@@ -273,7 +273,7 @@ internal class ПолеЗренияEditor : RunityEditor<ПолеЗрения>
         Поле("Дальность (м)", x => x.дальность,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Поле("Угол", x => x.угол,
+        Поле("Угол обзора (°)", x => x.угол,
             (title, value) => EditorGUILayout.Slider(title, value, 1, 360));
 
         if (ЕстьВыбранный(x => x.режим2D))
@@ -301,7 +301,7 @@ internal class ПолеЗренияEditor : RunityEditor<ПолеЗрения>
             ПолеДля(x => x.препятствияМешают, "Слои препятствий", x => x.слоиПрепятствий, ПолеСлоёв);
         }
 
-        Поле("Время между проверками", x => x.времяМеждуПроверками,
+        Поле("Время между проверками (с)", x => x.времяМеждуПроверками,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();

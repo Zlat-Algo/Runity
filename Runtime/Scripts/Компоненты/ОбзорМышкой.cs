@@ -93,7 +93,7 @@ internal class ОбзорМышкойEditor : RunityEditor<ОбзорМышко�
         Поле("Камера", x => x.камера,
             (title, value) => ПолеОбъекта<Transform>(title, value, true));
 
-        Поле("Чувствительность", x => x.чувствительность,
+        Поле("Чувствительность мыши", x => x.чувствительность,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Предельный наклон (°)", x => x.предельныйНаклон,

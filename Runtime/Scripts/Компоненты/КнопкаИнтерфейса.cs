@@ -84,9 +84,18 @@ internal class КнопкаИнтерфейсаEditor : RunityEditor<Кнопк�
             });
         EditorGUI.showMixedValue = false;
         if (ЕстьВыбранный(x => Найти(x) == null))
-            Текст("Для надписи добавьте дочерний Text или TextMeshPro. Кнопка продолжит работать без надписи.", MessageType.Info);
+        {
+            Текст("Надпись необязательна. Поддерживаются Text и TextMeshPro.", MessageType.Info);
+            if (GUILayout.Button("Создать недостающие надписи"))
+            {
+                var родители = new System.Collections.Generic.List<Transform>();
+                foreach (var выбранный in components) родители.Add(выбранный.transform);
+                СозданиеПодписиИнспектора.СоздатьДляВыбранных(родители, "Кнопка");
+                GUIUtility.ExitGUI();
+            }
+        }
 
-        Синхрополе("Активна", x => x.активна,
+        Синхрополе("Доступна для взаимодействия", x => x.активна,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
         Пробел();

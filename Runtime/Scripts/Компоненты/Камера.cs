@@ -329,7 +329,7 @@ internal class КамераEditor : RunityEditor<Камера>
         }
         if (ЕстьВыбранный(x => x.перспектива))
         {
-            СинхрополеДля(x => x.перспектива, "Угол обзора", x => x.уголОбзора,
+            СинхрополеДля(x => x.перспектива, "Угол обзора (°)", x => x.уголОбзора,
                 (title, value) => EditorGUILayout.Slider(title, value, 1, 179));
         }
         Отметить(nameof(Камера.размер), nameof(Камера.уголОбзора));
@@ -361,10 +361,52 @@ internal class КамераEditor : RunityEditor<Камера>
         Отметить(nameof(Камера.фоновыйЦвет), nameof(Камера.постобработка), nameof(Камера.сглаживание));
         if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset)
         {
-            Синхрополе("Постобработка", x => x.постобработка,
-                (title, value) => EditorGUILayout.Toggle(title, value));
-            Синхрополе("Сглаживание", x => x.сглаживание,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+            // GetUniversalAdditionalCameraData добавляет компонент при его отсутствии.
+            // Чтение инспектора использует только существующие данные.
+            if (ЕстьВыбранный(x => x.GetComponent<UniversalAdditionalCameraData>() == null))
+            {
+                Текст("Для настроек URP нужны дополнительные данные камеры.", MessageType.Info);
+                Кнопка("Добавить данные URP", () =>
+                {
+                    int группа = Undo.GetCurrentGroup();
+                    Undo.SetCurrentGroupName("Добавить данные URP");
+                    foreach (var к in components)
+                        if (к.GetComponent<UniversalAdditionalCameraData>() == null)
+                            Undo.AddComponent<UniversalAdditionalCameraData>(к.gameObject);
+                    Undo.CollapseUndoOperations(группа);
+                });
+            }
+            НастройкаURP("Постобработка", д => д.renderPostProcessing,
+                (д, в) => д.renderPostProcessing = в);
+            НастройкаURP("Сглаживание", д => д.antialiasing != AntialiasingMode.None,
+                (д, в) => д.antialiasing = в ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None);
+        }
+    }
+
+    void НастройкаURP(string название, Func<UniversalAdditionalCameraData, bool> прочитать,
+        Action<UniversalAdditionalCameraData, bool> записать)
+    {
+        var данные = new System.Collections.Generic.List<UniversalAdditionalCameraData>();
+        foreach (var к in components)
+        {
+            var д = к.GetComponent<UniversalAdditionalCameraData>();
+            if (д != null) данные.Add(д);
+        }
+        if (данные.Count == 0) return;
+        bool значение = прочитать(данные[0]);
+        bool прежнийMixed = EditorGUI.showMixedValue;
+        EditorGUI.showMixedValue = данные.Exists(д => прочитать(д) != значение);
+        EditorGUI.BeginChangeCheck();
+        bool новое = EditorGUILayout.Toggle(название, значение);
+        bool изменено = EditorGUI.EndChangeCheck();
+        EditorGUI.showMixedValue = прежнийMixed;
+        if (!изменено) return;
+        Undo.RecordObjects(данные.ToArray(), название);
+        foreach (var д in данные)
+        {
+            записать(д, новое);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(д);
+            EditorUtility.SetDirty(д);
         }
     }
 }

@@ -181,27 +181,49 @@ public class Свет2D : RunityComponent
 internal class Свет2DEditor : RunityEditor<Свет2D>
 {
     static UniversalRenderPipelineAsset проверенный;
-    static bool найден;
+    static Camera камераПроверки;
+    static string состояние;
     static double следующаяПроверка;
-    static bool Есть2DRenderer()
+
+    static string СостояниеRenderer()
     {
-        if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return false;
-        if (проверенный == urp && EditorApplication.timeSinceStartup < следующаяПроверка) return найден;
+        if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp)
+            return "Для 2D-света нужен URP с 2D Renderer.";
+        Camera камера = Camera.main;
+        if (проверенный == urp && камераПроверки == камера && EditorApplication.timeSinceStartup < следующаяПроверка)
+            return состояние;
         проверенный = urp;
+        камераПроверки = камера;
         следующаяПроверка = EditorApplication.timeSinceStartup + 1;
-        using var данные = new SerializedObject(urp);
-        var список = данные.FindProperty("m_RendererDataList");
-        if (список == null || !список.isArray) return найден = true;
-        for (int i = 0; i < список.arraySize; i++)
-            if (список.GetArrayElementAtIndex(i).objectReferenceValue != null &&
-                список.GetArrayElementAtIndex(i).objectReferenceValue.GetType().Name == "Renderer2DData") return найден = true;
-        return найден = false;
+        var список = urp.rendererDataList;
+        bool есть = false;
+        for (int i = 0; i < список.Length; i++) есть |= список[i] is Renderer2DData;
+        if (!есть) return состояние = "В URP нет 2D Renderer. Добавьте его в список отрисовщиков проекта.";
+        if (камера == null) return состояние = "2D Renderer есть в URP. Главная камера не назначена, её отрисовщик проверить нельзя.";
+        int индекс = -1;
+        var данныеКамеры = камера.GetComponent<UniversalAdditionalCameraData>();
+        if (данныеКамеры != null)
+        {
+            using var данные = new SerializedObject(данныеКамеры);
+            var свойство = данные.FindProperty("m_RendererIndex");
+            if (свойство != null) индекс = свойство.intValue;
+        }
+        if (индекс < 0)
+        {
+            using var данные = new SerializedObject(urp);
+            var свойство = данные.FindProperty("m_DefaultRendererIndex");
+            if (свойство == null) return состояние = "2D Renderer есть в URP. Проверьте отрисовщик главной камеры.";
+            индекс = свойство.intValue;
+        }
+        if (индекс >= список.Length || !(список[индекс] is Renderer2DData))
+            return состояние = "2D Renderer есть в URP, но главная камера использует другой отрисовщик.";
+        return состояние = null;
     }
 
     protected override void Отрисовать()
     {
-        if (!Есть2DRenderer())
-            Текст("Для 2D-света нужен 2D Renderer в настройках URP.", MessageType.Warning);
+        string состояние = СостояниеRenderer();
+        if (состояние != null) Текст(состояние, MessageType.Info);
         EnumField("Тип", x => x.тип, (component, value) => component.тип = value);
         Синхрополе("Цвет", x => x.цвет, (t, v) => EditorGUILayout.ColorField(t, v));
         Синхрополе("Яркость", x => x.яркость, (t, v) => EditorGUILayout.FloatField(t, v));

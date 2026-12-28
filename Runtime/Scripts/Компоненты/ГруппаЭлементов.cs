@@ -180,6 +180,26 @@ public class ГруппаЭлементов : RunityComponent
 [CustomEditor(typeof(ГруппаЭлементов))]
 internal class ГруппаЭлементовEditor : RunityEditor<ГруппаЭлементов>
 {
+    bool КнопкаРежима(РежимГруппы режим, string имя, int вид)
+    {
+        Rect r = GUILayoutUtility.GetRect(54, 43, GUILayout.ExpandWidth(true));
+        bool выбран = !IsChanged(x => x.режим) && компонент.режим == режим;
+        bool нажата = GUI.Toggle(r, выбран, GUIContent.none, GUI.skin.button);
+        if (Event.current.type == EventType.Repaint)
+        {
+            Color цвет = EditorGUIUtility.isProSkin ? new Color(.75f, .75f, .75f) : new Color(.3f, .3f, .3f);
+            float x = r.center.x - 12, y = r.y + 5;
+            for (int i = 0; i < 4; i++)
+            {
+                float dx = вид == 0 ? 0 : вид == 1 ? i * 6 : (i % 2) * 9 + 3;
+                float dy = вид == 0 ? i * 4 : вид == 1 ? 6 : (i / 2) * 8 + 3;
+                EditorGUI.DrawRect(new Rect(x + dx, y + dy, 4, 3), цвет);
+            }
+            GUI.Label(new Rect(r.x, r.y + 23, r.width, 18), имя, EditorStyles.centeredGreyMiniLabel);
+        }
+        return нажата && !выбран;
+    }
+
     void СменитьРежим(РежимГруппы режим, bool толькоБезРаскладки)
     {
         foreach (var группа in components)
@@ -247,14 +267,15 @@ internal class ГруппаЭлементовEditor : RunityEditor<Группа�
             if (GUILayout.Button("Сеткой")) СменитьРежим(РежимГруппы.Сеткой, true);
             if (!ЕстьВыбранный(x => x.оригинал != null)) return;
         }
-        EditorGUI.showMixedValue = IsChanged(x => x.режим);
-        EditorGUI.BeginChangeCheck();
-        var режим = (РежимГруппы)EditorGUILayout.EnumPopup(Подпись("Режим", nameof(ГруппаЭлементов.режим)), компонент.режим);
-        if (EditorGUI.EndChangeCheck())
-        {
-            СменитьРежим(режим, false);
-        }
-        EditorGUI.showMixedValue = false;
+        EditorGUILayout.LabelField("Расположение", EditorStyles.boldLabel);
+        EditorGUILayout.BeginHorizontal();
+        bool вертикально = КнопкаРежима(РежимГруппы.Вертикально, "Столбец", 0);
+        bool горизонтально = КнопкаРежима(РежимГруппы.Горизонтально, "Строка", 1);
+        bool сеткой = КнопкаРежима(РежимГруппы.Сеткой, "Сетка", 2);
+        EditorGUILayout.EndHorizontal();
+        if (вертикально) СменитьРежим(РежимГруппы.Вертикально, false);
+        if (горизонтально) СменитьРежим(РежимГруппы.Горизонтально, false);
+        if (сеткой) СменитьРежим(РежимГруппы.Сеткой, false);
         СинхрополеДля(x => x.оригинал != null, "Отступ между", x => x.отступМежду,
             (title, value) => EditorGUILayout.FloatField(title, value));
         СинхрополеДля(x => x.оригинал != null, "Поля", x => x.поля,

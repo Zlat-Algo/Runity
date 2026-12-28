@@ -111,14 +111,6 @@ public class Машина : RunityComponent, IУправляемаяСкорос
             if (!коллайдер.isTrigger && коллайдер.sharedMaterial == null) коллайдер.sharedMaterial = безТрения;
     }
 
-    void Reset()
-    {
-        if (!TryGetComponent(out Rigidbody своё)) return;
-        своё.mass = 1000;
-        своё.interpolation = RigidbodyInterpolation.Interpolate;
-        своё.centerOfMass = new Vector3(0, -0.3f, 0);
-    }
-
     void FixedUpdate()
     {
         if (тело == null || тело.isKinematic) return;
@@ -170,8 +162,28 @@ internal class МашинаEditor : RunityEditor<Машина>
     protected override void Отрисовать()
     {
 
-        if (компонент.GetComponentInChildren<Collider>() == null)
-            Текст("Добавьте машине коллайдер (например, Коллайдер куб), иначе она провалится сквозь дорогу", MessageType.Warning);
+        foreach (Машина машина in components)
+        {
+            Rigidbody тело = машина.GetComponent<Rigidbody>();
+            bool форма = тело != null && System.Array.Exists(машина.GetComponentsInChildren<Collider>(),
+                c => c.enabled && !c.isTrigger && c.attachedRigidbody == тело);
+            if (!форма) Текст(машина.name + ": нужен включённый твёрдый коллайдер, связанный с телом машины.", MessageType.Warning);
+        }
+        Текст("Настройка кузова задаёт массу 1000, интерполяцию и центр масс (0, −0,3, 0).");
+        if (GUILayout.Button("Настроить кузов…") && EditorUtility.DisplayDialog("Настроить кузов?",
+            "Масса, интерполяция и центр масс выбранных тел будут заменены.", "Настроить", "Отмена"))
+        {
+            foreach (Машина машина in components)
+            {
+                Rigidbody тело = машина.GetComponent<Rigidbody>();
+                if (тело == null) continue;
+                Undo.RecordObject(тело, "Настроить кузов машины");
+                тело.mass = 1000;
+                тело.interpolation = RigidbodyInterpolation.Interpolate;
+                тело.centerOfMass = new Vector3(0, -0.3f, 0);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(тело);
+            }
+        }
 
         Пробел();
 

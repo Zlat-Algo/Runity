@@ -13,13 +13,16 @@ public abstract class Эффектор2D : RunityComponent
     protected virtual void Awake()
     {
         оригинальныйКомпонент = GetComponent<Effector2D>();
-        if (TryGetComponent(out Collider2D коллайдер))
+        var коллайдеры = GetComponents<Collider2D>();
+        // При нескольких формах выбор должен быть сделан явно в Inspector.
+        if (коллайдеры.Length == 1)
         {
-            коллайдер.usedByEffector = true;
-            if (нуженНетвёрдыйКоллайдер) коллайдер.isTrigger = true;
+            коллайдеры[0].usedByEffector = true;
+            if (нуженНетвёрдыйКоллайдер) коллайдеры[0].isTrigger = true;
         }
     }
-    void OnValidate() => Awake();
+    void OnValidate() => оригинальныйКомпонент = GetComponent<Effector2D>();
+    internal bool ТребуетТриггер => нуженНетвёрдыйКоллайдер;
     /// <summary>
     /// Оригинальный компонент Unity
     /// </summary>
@@ -49,10 +52,25 @@ internal abstract class Эффектор2DEditor<T> : RunityEditor<T> where T : 
 {
     protected void ПроверитьКоллайдер()
     {
-        if (!компонент.TryGetComponent(out Collider2D _))
+        foreach (T объект in components)
         {
-            Текст("Добавьте этому объекту 2D-коллайдер: он задаёт форму зоны", MessageType.Error);
-            Пробел();
+            var коллайдеры = объект.GetComponents<Collider2D>();
+            if (System.Array.Exists(коллайдеры, c => c.enabled && c.usedByEffector &&
+                (!объект.ТребуетТриггер || c.isTrigger))) continue;
+            Текст(объект.name + ": эффектору нужен включённый 2D-коллайдер с разрешённым воздействием.", MessageType.Warning);
+            foreach (Collider2D c in коллайдеры)
+            {
+                if (!c.enabled) continue;
+                if (GUILayout.Button("Настроить " + c.GetType().Name + " (" + System.Array.IndexOf(коллайдеры, c) + ")"))
+                {
+                    if (объект.ТребуетТриггер && !c.isTrigger &&
+                        !EditorUtility.DisplayDialog("Включить триггер?", "Коллайдер перестанет быть твёрдым. Проверьте, не используется ли он другими компонентами.", "Включить", "Отмена")) continue;
+                    Undo.RecordObject(c, "Настроить коллайдер эффектора");
+                    c.usedByEffector = true;
+                    if (объект.ТребуетТриггер) c.isTrigger = true;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(c);
+                }
+            }
         }
     }
 

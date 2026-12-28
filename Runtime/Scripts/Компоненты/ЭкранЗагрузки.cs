@@ -318,13 +318,33 @@ internal class ЭкранЗагрузкиEditor : RunityEditor<ЭкранЗаг�
 
         if (!EditorUtility.IsPersistent(компонент))
         {
-            Текст($"Экрану не нужно лежать на сцене. Сохраните его образцом (префабом) в папке Resources с именем «{ЭкранЗагрузки.имяОбразца}» - " +
-                  "или создайте готовый через правый клик в окне Project - Create - Runity - Интерфейс - Экран загрузки", MessageType.Warning);
+            Текст("Сохраните копию экрана. Для автоматической загрузки нужны папка Resources и имя «Экран загрузки». Объект сцены останется на месте.", MessageType.Info);
+            using (new EditorGUI.DisabledScope(targets.Length != 1 ||
+                PrefabUtility.IsPartOfPrefabInstance(компонент) && PrefabUtility.GetOutermostPrefabInstanceRoot(компонент.gameObject) != компонент.gameObject))
+            {
+                if (GUILayout.Button("Сохранить копию префаба…"))
+                {
+                    string путь = EditorUtility.SaveFilePanelInProject("Сохранить экран загрузки", ЭкранЗагрузки.имяОбразца, "prefab", "Выберите папку для копии");
+                    if (!string.IsNullOrEmpty(путь))
+                    {
+                        if (AssetDatabase.LoadMainAssetAtPath(путь) != null)
+                        {
+                            EditorUtility.DisplayDialog("Файл уже существует", "Выберите свободный путь. Существующий префаб сохранён без изменений.", "Понятно");
+                            return;
+                        }
+                        if ((!путь.Contains("/Resources/") || System.IO.Path.GetFileNameWithoutExtension(путь) != ЭкранЗагрузки.имяОбразца) &&
+                            !EditorUtility.DisplayDialog("Копия экрана", "Для автоматической загрузки требуется имя «" +
+                                ЭкранЗагрузки.имяОбразца + "» в Resources. Эту копию потребуется назначить вручную.", "Сохранить копию", "Отмена"))
+                            return;
+                        GameObject копия = PrefabUtility.SaveAsPrefabAsset(компонент.gameObject, путь);
+                        if (копия != null) { Selection.activeObject = копия; EditorGUIUtility.PingObject(копия); }
+                        else Debug.LogError("Runity: не удалось сохранить копию экрана.", компонент);
+                    }
+                }
+            }
         }
         else if (компонент.transform.root.name != ЭкранЗагрузки.имяОбразца || !AssetDatabase.GetAssetPath(компонент).Contains("/Resources/"))
-        {
-            Текст($"Чтобы экран появлялся при переходах, выберите его в компоненте Сцены. А чтобы он работал во всём проекте сам, положите его в папку Resources с именем «{ЭкранЗагрузки.имяОбразца}»", MessageType.Info);
-        }
+            Текст($"Для автоматического появления разместите префаб в Resources под именем «{ЭкранЗагрузки.имяОбразца}» или назначьте его в компоненте Сцены.", MessageType.Info);
 
         Пробел();
 

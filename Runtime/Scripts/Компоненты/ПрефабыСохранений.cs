@@ -43,7 +43,12 @@ public class ПрефабыСохранений : MonoBehaviour
         if (!EditorUtility.DisplayDialog("Подготовить префабы сохранений?",
             "Команда проверит каталоги в открытых сценах и сохранит изменённые префабы в Project. Проверьте ссылки в каталогах перед продолжением.",
             "Подготовить", "Отмена")) return;
-        foreach (ПрефабыСохранений каталог in FindObjectsByType<ПрефабыСохранений>(FindObjectsInactive.Include))
+        ПодготовитьКаталоги(FindObjectsByType<ПрефабыСохранений>(FindObjectsInactive.Include));
+    }
+
+    internal static void ПодготовитьКаталоги(IEnumerable<ПрефабыСохранений> каталоги)
+    {
+        foreach (ПрефабыСохранений каталог in каталоги)
         {
             foreach (Сохраняемый префаб in каталог._префабы)
             {
@@ -72,6 +77,7 @@ public class ПрефабыСохранений : MonoBehaviour
 }
 
 #if UNITY_EDITOR
+[CanEditMultipleObjects]
 [CustomEditor(typeof(ПрефабыСохранений))]
 internal class ПрефабыСохраненийEditor : Editor
 {
@@ -79,8 +85,13 @@ internal class ПрефабыСохраненийEditor : Editor
     {
         EditorGUILayout.HelpBox("Добавьте префабы объектов, которые появляются во время игры. В каждом префабе оставьте один Сохраняемый на корне.", MessageType.Info);
         DrawDefaultInspector();
-        if (!Application.isPlaying && GUILayout.Button("Подготовить префабы сохранений…"))
-            EditorApplication.ExecuteMenuItem("Runity/Проект/Подготовить префабы сохранений");
+        if (!Application.isPlaying && GUILayout.Button("Подготовить префабы выбранных каталогов…") &&
+            EditorUtility.DisplayDialog("Подготовить префабы?", "Команда сохранит изменения в общих ресурсах префабов из выбранных каталогов. Проверьте ссылки и систему контроля версий.", "Подготовить", "Отмена"))
+        {
+            var каталоги = new List<ПрефабыСохранений>();
+            foreach (Object цель in targets) if (цель is ПрефабыСохранений каталог) каталоги.Add(каталог);
+            ПрефабыСохранений.ПодготовитьКаталоги(каталоги);
+        }
     }
 }
 #endif

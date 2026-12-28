@@ -298,24 +298,24 @@ internal class НавигационныйАгентEditor : Передвижен
 
         Пробел();
 
-        Синхрополе("Скорость", x => x.скорость,
+        Синхрополе("Скорость (м/с)", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Ускорение", x => x.ускорение,
+        Синхрополе("Ускорение (м/с²)", x => x.ускорение,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Скорость поворота", x => x.скоростьПоворота,
+        Синхрополе("Скорость поворота (°/с)", x => x.скоростьПоворота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
 
-        Синхрополе("Базовое смещение", x => x.базовоеСмещение,
+        Синхрополе("Базовое смещение (м)", x => x.базовоеСмещение,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Высота", x => x.высота,
+        Синхрополе("Высота (м)", x => x.высота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Радиус", x => x.радиус,
+        Синхрополе("Радиус (м)", x => x.радиус,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Обходить других", x => x.обходитьДругих,
@@ -328,6 +328,8 @@ internal class НавигационныйАгентEditor : Передвижен
                 (title, value) => EditorGUILayout.IntSlider(title, value, 0, 99));
         }
 
+        if (ЕстьВыбранный(x => x.оригинал == null || !x.оригинал.enabled))
+            Текст("Для движения включите NavMeshAgent. При отключённом агенте движение по карте недоступно.", MessageType.Info);
         if (Application.isPlaying && ЕстьВыбранный(x => x.оригинал.isActiveAndEnabled && !x.оригинал.isOnNavMesh))
             Текст("Агент находится вне навигационной карты. Просчитайте карту и проверьте положение объекта.", MessageType.Warning);
 
@@ -339,7 +341,7 @@ internal class НавигационныйАгентEditor : Передвижен
         Поле("Продолжать преследование", x => x.продолжатьПреследование,
             (title, value) => EditorGUILayout.Toggle(title, value));
 
-        Синхрополе("Зона достижения цели", x => x.зонаДостиженияЦели,
+        Синхрополе("Радиус достижения (м)", x => x.зонаДостиженияЦели,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         if (компонент.GetComponent<РасширениеАгента>() != null)

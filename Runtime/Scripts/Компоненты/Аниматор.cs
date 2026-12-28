@@ -136,6 +136,10 @@ internal class АниматорEditor : RunityEditor<Аниматор>
         Синхрополе("Контроллер", x => x.контроллер,
             (title, value) => ПолеОбъекта<RuntimeAnimatorController>(title, value));
 
+        RuntimeAnimatorController контроллер = компонент.контроллер;
+        bool смешанный = IsChanged(x => x.контроллер);
+        if (!смешанный && контроллер == null)
+            Текст("Контроллер не назначен. Выберите существующий Animator Controller для воспроизведения.", MessageType.Info);
         Синхрополе("Скорость", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
@@ -147,7 +151,48 @@ internal class АниматорEditor : RunityEditor<Аниматор>
 
         Пробел();
 
-        Кнопка("Открыть схему анимаций", () => EditorApplication.ExecuteMenuItem("Window/Animation/Animator"));
+        if (!смешанный && контроллер != null)
+        {
+            RuntimeAnimatorController основной = контроллер;
+            if (основной is AnimatorOverrideController замена) основной = замена.runtimeAnimatorController;
+            if (основной is UnityEditor.Animations.AnimatorController схема)
+            {
+                bool естьСостояния = false;
+                foreach (var слой in схема.layers)
+                    if (слой.stateMachine != null && (слой.stateMachine.states.Length > 0 || слой.stateMachine.stateMachines.Length > 0))
+                        естьСостояния = true;
+                if (!естьСостояния) Текст("В контроллере пока нет состояний анимации.", MessageType.Info);
+                const string ключ = "Runity.Аниматор.Параметры";
+                bool открыто = SessionState.GetBool(ключ, false);
+                bool новое = EditorGUILayout.Foldout(открыто, "Параметры контроллера", true);
+                if (новое != открыто) SessionState.SetBool(ключ, новое);
+                if (новое)
+                {
+                    var параметры = схема.parameters;
+                    foreach (AnimatorControllerParameterType тип in new[] {
+                        AnimatorControllerParameterType.Bool, AnimatorControllerParameterType.Trigger,
+                        AnimatorControllerParameterType.Float, AnimatorControllerParameterType.Int })
+                    {
+                        string заголовок = тип switch
+                        {
+                            AnimatorControllerParameterType.Bool => "Условия",
+                            AnimatorControllerParameterType.Trigger => "Триггеры",
+                            AnimatorControllerParameterType.Float => "Дробные числа",
+                            _ => "Целые числа"
+                        };
+                        foreach (var параметр in параметры)
+                            if (параметр.type == тип)
+                                EditorGUILayout.LabelField(заголовок, параметр.name);
+                    }
+                    if (параметры.Length == 0) EditorGUILayout.LabelField("Параметров нет");
+                }
+            }
+            if (GUILayout.Button("Открыть схему анимаций"))
+            {
+                Selection.activeObject = контроллер;
+                EditorApplication.ExecuteMenuItem("Window/Animation/Animator");
+            }
+        }
     }
 }
 #endif

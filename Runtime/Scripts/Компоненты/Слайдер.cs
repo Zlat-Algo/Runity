@@ -98,6 +98,8 @@ internal class СлайдерEditor : RunityEditor<Слайдер>
         bool неверныеГраницы = ЕстьВыбранный(x => (float)x.максимум < (float)x.минимум);
         if (неверныеГраницы)
             Текст("Максимум должен быть не меньше минимума.", MessageType.Warning);
+        if (разныеГраницы)
+            Текст("У выбранных ползунков разные границы. Значение можно задать числом.", MessageType.Info);
         Синхрополе("Значение", x => x.значение,
             (title, value) => разныеГраницы || неверныеГраницы ? EditorGUILayout.FloatField(title, value) :
                 EditorGUILayout.Slider(title, value, компонент.минимум, компонент.максимум));

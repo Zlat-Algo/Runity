@@ -122,13 +122,6 @@ public class Касание : RunityComponent
     /// </summary>
     public IReadOnlyList<GameObject> объектыВнутри => внутриОбъекты;
 
-    void Reset()
-    {
-        // Касание работает только с триггером: через обычный коллайдер нельзя пройти
-        if (TryGetComponent(out Collider коллайдер)) коллайдер.isTrigger = true;
-        if (TryGetComponent(out Collider2D коллайдер2D)) коллайдер2D.isTrigger = true;
-    }
-
     void Вход(GameObject объект)
     {
         if (!enabled || !теги.Подходит(объект)) return;
@@ -214,35 +207,7 @@ internal class КасаниеEditor : RunityEditor<Касание>
     protected override void Отрисовать()
     {
 
-        if (ЕстьВыбранный(x => x.GetComponent<Collider>() == null && x.GetComponent<Collider2D>() == null))
-            Текст("Добавьте коллайдер объектам без формы, например Коллайдер куб.", MessageType.Error);
-        if (ЕстьВыбранный(x =>
-        {
-            Collider c = x.GetComponent<Collider>();
-            Collider2D c2 = x.GetComponent<Collider2D>();
-            return (c != null && !c.isTrigger) || (c2 != null && !c2.isTrigger);
-        }))
-        {
-            Текст("Коллайдер не пропускает внутрь. Включите у него «Триггер» - или нажмите кнопку", MessageType.Warning);
-            if (GUILayout.Button("Сделать триггером"))
-            {
-                foreach (Касание касание in components)
-                {
-                    Collider c = касание.GetComponent<Collider>();
-                    Collider2D c2 = касание.GetComponent<Collider2D>();
-                    if (c != null && !c.isTrigger)
-                    {
-                        Undo.RecordObject(c, "Триггер"); c.isTrigger = true;
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(c);
-                    }
-                    if (c2 != null && !c2.isTrigger)
-                    {
-                        Undo.RecordObject(c2, "Триггер"); c2.isTrigger = true;
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(c2);
-                    }
-                }
-            }
-        }
+        ДиагностикаТриггераИнспектора.Отрисовать(components);
 
         // Триггеры Unity замечают только тех, у кого есть физическое тело (или Персонаж) - у входящего или у самой зоны
         if (ЕстьВыбранный(x => x.GetComponentInParent<Rigidbody>() == null && x.GetComponentInParent<Rigidbody2D>() == null))
@@ -272,6 +237,49 @@ internal class КасаниеEditor : RunityEditor<Касание>
         {
             Пробел();
             Текст(компонент.внутри ? $"Внутри: {компонент.сколькоВнутри}" : "Внутри никого нет");
+        }
+    }
+}
+#endif
+
+#if UNITY_EDITOR
+// Коллайдер может обслуживать другие механизмы. Изменяем только явно выбранный.
+internal static class ДиагностикаТриггераИнспектора
+{
+    internal static void Отрисовать<T>(T[] объекты) where T : Component
+    {
+        foreach (T объект in объекты)
+        {
+            if (объект == null) continue;
+            bool готово = System.Array.Exists(объект.GetComponents<Collider>(), c => c.enabled && c.isTrigger) ||
+                          System.Array.Exists(объект.GetComponents<Collider2D>(), c => c.enabled && c.isTrigger);
+            if (готово) continue;
+            var кандидаты = new List<Component>();
+            foreach (var c in объект.GetComponents<Collider>()) if (c.enabled && !c.isTrigger) кандидаты.Add(c);
+            foreach (var c in объект.GetComponents<Collider2D>()) if (c.enabled && !c.isTrigger) кандидаты.Add(c);
+            string имя = объекты.Length > 1 ? объект.name + ": " : "";
+            EditorGUILayout.HelpBox(имя + (кандидаты.Count == 0
+                ? "Нет включённого коллайдера-триггера. Добавьте подходящую форму."
+                : "Включённый коллайдер не является триггером. Выберите форму, предназначенную для зоны."),
+                MessageType.Warning);
+            if (кандидаты.Count == 0) continue;
+            if (GUILayout.Button(имя + "Выбрать коллайдер…"))
+            {
+                var меню = new GenericMenu();
+                for (int i = 0; i < кандидаты.Count; i++)
+                {
+                    Component c = кандидаты[i];
+                    меню.AddItem(new GUIContent(c.GetType().Name + " (" + (i + 1) + ")"), false, () =>
+                    {
+                        if (c == null) return;
+                        Undo.RecordObject(c, "Включить триггер");
+                        if (c is Collider c3) c3.isTrigger = true;
+                        else if (c is Collider2D c2) c2.isTrigger = true;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(c);
+                    });
+                }
+                меню.ShowAsContext();
+            }
         }
     }
 }

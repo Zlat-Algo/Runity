@@ -670,8 +670,9 @@ public class RunityCustomObjects
         }
         else
         {
-            СоздатьОбразецЭкранаЗагрузки("Assets/Resources");
-            EditorUtility.DisplayDialog("Экран загрузки", $"Создан образец экрана загрузки: {путь}. Класть его на сцену не нужно: он появится сам при каждом переходе через Сцены и исчезнет после загрузки. Чтобы изменить его вид, откройте образец двойным щелчком", "Понятно");
+            путь = СоздатьОбразецЭкранаЗагрузки("Assets/Resources");
+            if (string.IsNullOrEmpty(путь)) return;
+            EditorUtility.DisplayDialog("Экран загрузки", $"Создан образец экрана загрузки: {путь}. Чтобы изменить его вид, откройте образец двойным щелчком", "Понятно");
         }
         Selection.activeObject = AssetDatabase.LoadAssetAtPath<GameObject>(путь);
         EditorGUIUtility.PingObject(Selection.activeObject);
@@ -731,7 +732,19 @@ public class RunityCustomObjects
 
         System.IO.Directory.CreateDirectory(папкаResources);
         string путь = $"{папкаResources}/{ЭкранЗагрузки.имяОбразца}.prefab";
-        PrefabUtility.SaveAsPrefabAsset(основа.gameObject, путь);
+        if (AssetDatabase.LoadMainAssetAtPath(путь) != null)
+        {
+            Debug.LogWarning("Runity: ресурс экрана уже существует. Выберите другую папку Resources или используйте существующий ресурс.");
+            Object.DestroyImmediate(основа.gameObject);
+            return null;
+        }
+        // Существующий ресурс остаётся нетронутым. Созданный объект удаляется только после сохранения копии.
+        GameObject сохранено = PrefabUtility.SaveAsPrefabAsset(основа.gameObject, путь);
+        if (сохранено == null)
+        {
+            Debug.LogError("Runity: не удалось сохранить экран загрузки. Исходный объект оставлен в сцене.", основа);
+            return null;
+        }
         Object.DestroyImmediate(основа.gameObject);
         AssetDatabase.Refresh();
         return путь;

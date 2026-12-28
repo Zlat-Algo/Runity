@@ -366,6 +366,26 @@ internal static class ПолитикаИнспектора
         return (текст, null);
     }
 
+    // Один расчёт используется при выборе положения подписи и при рисовании.
+    // Ширина значения учитывает выбранный пункт, а не только ширину подписи.
+    internal static (bool сверху, float колонка, float высота) ПланСтроки(
+        GUIContent подпись, float ширина, float минимумЗначения)
+    {
+        float текст = EditorLabelWidth(подпись);
+        float колонка = Mathf.Min(Mathf.Max(64, ширина * .45f), 280);
+        bool сверху = текст > колонка || ширина - колонка < минимумЗначения;
+        float высота = сверху ? Mathf.Max(UnityEditor.EditorGUIUtility.singleLineHeight,
+            UnityEditor.EditorStyles.wordWrappedLabel.CalcHeight(подпись, Mathf.Max(1, ширина))) :
+            UnityEditor.EditorGUIUtility.singleLineHeight;
+        return (сверху, колонка, высота);
+    }
+
+    static float EditorLabelWidth(GUIContent подпись) =>
+        UnityEditor.EditorStyles.label.CalcSize(подпись).x + 4;
+
+    internal static float ШиринаЗначения(Enum значение) => значение == null ? 90 :
+        Mathf.Max(90, UnityEditor.EditorStyles.popup.CalcSize(new GUIContent(НазваниеЗначения(значение))).x + 20);
+
     internal static string ПодсказкаСЕдиницей(string подсказка, string единица)
     {
         if (единица == null || !единицы.TryGetValue(единица, out string описание)) return подсказка;
@@ -383,6 +403,18 @@ internal static class ПолитикаИнспектора
         if (значение == null) return "";
         return (значение.GetType().Name, значение.ToString()) switch
         {
+            ("ТипСвета", "Направленный") => "Направленный",
+            ("ТипСвета", "ИзТочки") => "Из точки",
+            ("ТипСвета", "Точечный") => "Из точки",
+            ("ТипСвета", "Прожектор") => "Конус",
+            ("ТипСвета", "Конус") => "Конус",
+            ("ТипСвета2D", "ИзТочки") => "Из точки",
+            ("ТипСвета2D", "Глобальный") => "Глобальный",
+            ("ТипСвета2D", "ПоФормеСпрайта") => "По форме спрайта",
+            ("ТипСвета2D", "Произвольный") => "Произвольный контур",
+            ("ПереходПорога", "СталВыше") => "Координата стала больше",
+            ("ПереходПорога", "СталНиже") => "Координата стала меньше",
+            ("ПереходПорога", "ВЛюбуюСторону") => "В любую сторону",
             ("ВидПлавности", "ПлавноСОбеихСторон") => "Плавное начало и конец",
             ("ВидПовтора", "ТудаСюда") => "Туда и обратно",
             ("ОтносительноЧегоДвижение", "ОтносительноСебя") => "Относительно объекта",
@@ -396,13 +428,16 @@ internal static class ПолитикаИнспектора
 
     internal static Enum ВыборЗначения(GUIContent подпись, Enum значение)
     {
+        подпись = new GUIContent(подпись);
+        string выбранное = "Выбрано — " + НазваниеЗначения(значение);
+        подпись.tooltip = string.IsNullOrEmpty(подпись.tooltip) ? выбранное : подпись.tooltip + "\n" + выбранное;
         Type тип = значение.GetType();
         if (Attribute.IsDefined(тип, typeof(FlagsAttribute)))
             return UnityEditor.EditorGUILayout.EnumPopup(подпись, значение);
         if (!вариантыПеречислений.TryGetValue(тип, out var набор))
         {
-            Array значения = Enum.GetValues(тип);
-            набор = (значения, значения.Cast<Enum>().Select(v => new GUIContent(НазваниеЗначения(v))).ToArray());
+            Enum[] значения = Enum.GetValues(тип).Cast<Enum>().Distinct().ToArray();
+            набор = (значения, значения.Select(v => new GUIContent(НазваниеЗначения(v))).ToArray());
             вариантыПеречислений[тип] = набор;
         }
         int индекс = Array.IndexOf(набор.значения, значение);
