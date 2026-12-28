@@ -1,0 +1,432 @@
+[
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Башня.unity",
+    "decision": "hold",
+    "reason": "Unsupported property types in capture. Review scene or prefab references and overrides.",
+    "capture": "inconclusive",
+    "yaml": "graph-equal",
+    "reserialized_changed_fields": [],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Призрак - встреча.asset",
+    "decision": "hold",
+    "reason": "Captured properties and candidate reserialization match. Review before accepting.",
+    "capture": "capture-equal",
+    "yaml": "graph-equal",
+    "reserialized_changed_fields": [],
+    "dependencies_removed": [],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - в пути.asset",
+    "decision": "hold",
+    "reason": "Captured properties and candidate reserialization match. Review before accepting.",
+    "capture": "capture-equal",
+    "yaml": "graph-equal",
+    "reserialized_changed_fields": [],
+    "dependencies_removed": [],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - портал открыт.asset",
+    "decision": "hold",
+    "reason": "Captured properties and candidate reserialization match. Review before accepting.",
+    "capture": "capture-equal",
+    "yaml": "graph-equal",
+    "reserialized_changed_fields": [],
+    "dependencies_removed": [],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - просьба.asset",
+    "decision": "hold",
+    "reason": "Captured properties and candidate reserialization match. Review before accepting.",
+    "capture": "capture-equal",
+    "yaml": "graph-equal",
+    "reserialized_changed_fields": [],
+    "dependencies_removed": [],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Деревня.unity",
+    "decision": "hold",
+    "reason": "Unsupported property types in capture. Review scene or prefab references and overrides.",
+    "capture": "inconclusive",
+    "yaml": "graph-equal",
+    "reserialized_changed_fields": [],
+    "dependencies_removed": [],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Вода.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "disabledShaderPasses",
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Дерево.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Камень.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Лава.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Мантия.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Металл.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Перья.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Платье.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Плита.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Призрак.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "disabledShaderPasses",
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Рубаха.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Слизь.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "disabledShaderPasses",
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Стражник.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Трава.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тропинка.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тёмный камень.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли горят.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли тлеют.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Шерсть.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Яд.asset",
+    "decision": "hold",
+    "reason": "Unity changed candidate serialized fields. Review shader migration and visual behavior.",
+    "capture": "capture-different",
+    "yaml": "graph-different",
+    "reserialized_changed_fields": [
+      "disabledShaderPasses",
+      "m_InvalidKeywords",
+      "m_Shader",
+      "m_ValidKeywords"
+    ],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Меню.unity",
+    "decision": "hold",
+    "reason": "Unsupported property types in capture. Review scene or prefab references and overrides.",
+    "capture": "inconclusive",
+    "yaml": "graph-equal",
+    "reserialized_changed_fields": [],
+    "dependencies_removed": [],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Сетевая игра.unity",
+    "decision": "hold",
+    "reason": "Unsupported property types in capture. Review scene or prefab references and overrides.",
+    "capture": "inconclusive",
+    "yaml": "graph-equal",
+    "reserialized_changed_fields": [],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Сетевой игрок.prefab",
+    "decision": "hold",
+    "reason": "Captured properties or dependencies differ. Review the dependency change.",
+    "capture": "capture-different",
+    "yaml": "graph-equal",
+    "reserialized_changed_fields": [],
+    "dependencies_removed": [
+      "DEPENDENCY|Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader|933532a4fcc9baf4fa0491de14d08ed7"
+    ],
+    "dependencies_added": []
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Экран загрузки.prefab",
+    "decision": "hold",
+    "reason": "Unsupported property types in capture. Review scene or prefab references and overrides.",
+    "capture": "inconclusive",
+    "yaml": "graph-equal",
+    "reserialized_changed_fields": [],
+    "dependencies_removed": [],
+    "dependencies_added": []
+  }
+]

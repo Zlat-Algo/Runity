@@ -1,0 +1,182 @@
+[
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Башня.unity",
+    "result": "graph-equal",
+    "original_graph": "f116b304cafd213d8c01ef66870bfc8d0c77b10642e8d451e34c15893bc3f1ee",
+    "serialized_graph": "f116b304cafd213d8c01ef66870bfc8d0c77b10642e8d451e34c15893bc3f1ee"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Призрак - встреча.asset",
+    "result": "graph-equal",
+    "original_graph": "d7181248393e1909f16559a201f96653517517e4130100191db6be14e8af050c",
+    "serialized_graph": "d7181248393e1909f16559a201f96653517517e4130100191db6be14e8af050c"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - в пути.asset",
+    "result": "graph-equal",
+    "original_graph": "097bf428a8b8700e2d1bd3d7d26fa0590032aa9938eab211d593e7a61f66885b",
+    "serialized_graph": "097bf428a8b8700e2d1bd3d7d26fa0590032aa9938eab211d593e7a61f66885b"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - портал открыт.asset",
+    "result": "graph-equal",
+    "original_graph": "d16e0baeeba8f6396f7cb420f782cbb052e76c6350699d5f8bb834a850a5eda2",
+    "serialized_graph": "d16e0baeeba8f6396f7cb420f782cbb052e76c6350699d5f8bb834a850a5eda2"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - просьба.asset",
+    "result": "graph-equal",
+    "original_graph": "bba50cac05e7e7ce628d5eb157483f235e20cb022acb3ef59990c6ae63192198",
+    "serialized_graph": "bba50cac05e7e7ce628d5eb157483f235e20cb022acb3ef59990c6ae63192198"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Деревня.unity",
+    "result": "graph-equal",
+    "original_graph": "213e729495e4cd1dfb35b2574abc1bceb615b97598dc7e316c9fa1447d020e48",
+    "serialized_graph": "213e729495e4cd1dfb35b2574abc1bceb615b97598dc7e316c9fa1447d020e48"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Вода.asset",
+    "result": "graph-different",
+    "original_graph": "c1581c9ee6e776b640527d035baa34d75ba060b92587d54f571303ba7ce6195b",
+    "serialized_graph": "f993ede58ddd4b9f33552de077213fe68b9c98e916a4f4962d0ddce10374250d"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Дерево.asset",
+    "result": "graph-different",
+    "original_graph": "d05b67d164595a9555d5cbd1d76ba4ae9e1058167e2a8459080ae1bd37d8c290",
+    "serialized_graph": "817335aba82796d56c54219af330abb2084250339e4d42c57b89eab8e8ec186c"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Камень.asset",
+    "result": "graph-different",
+    "original_graph": "13978d21483b9c5c53cf7a66afa2e04d60d1b2d84b615649ec594a792e370da4",
+    "serialized_graph": "d647c6a548bd05c37064d829343a37471f5189d43f97656c885267911d74e587"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Лава.asset",
+    "result": "graph-different",
+    "original_graph": "a67272c73bd13227e2237a6ccb8415de4b122c3519dec0457ea64aa6c2cf5759",
+    "serialized_graph": "7af0701a109eed0f2679e3faf7111022d3e387ff137fbcd3341887f32a558aec"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Мантия.asset",
+    "result": "graph-different",
+    "original_graph": "1ff79009090bb26714ddcd3ec79e8ef19a351f6e741c27a42564329050288f91",
+    "serialized_graph": "31b2e40c8ce37c0887820d38457afda95dfb9bd1a0aac4d9738f875bc66e5acd"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Металл.asset",
+    "result": "graph-different",
+    "original_graph": "ec7d065edae17c7986afe67bdbe3fa3346902a7bbcd790437da7173264865d3c",
+    "serialized_graph": "f96fded18b2d12a6c1046506cad8cf2fa071dc9fef294980f155f9dc13bf4900"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Перья.asset",
+    "result": "graph-different",
+    "original_graph": "1c1c266dffb58ce857d46aaa6de661d530769e87ff2e413492cc4b5af914c4d2",
+    "serialized_graph": "539bb6f118782c6bf2976a52824377c4b89610d31dc387b6a593f5792d9cecd7"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Платье.asset",
+    "result": "graph-different",
+    "original_graph": "1df187e777e9af83cf3147642ae129f8cb00e1105fb077d1146d0cd06875ed3a",
+    "serialized_graph": "3f1f6b5deea8dbc76a2142c4bc2d14468ce5ab2394e77e93fc65d4b48d05eab9"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Плита.asset",
+    "result": "graph-different",
+    "original_graph": "bf7e353c9cb0c980dd1fc2f8a51885a32d5efb3d6d382975dc059b6ee8f2c71e",
+    "serialized_graph": "e4cd3ddc1307421b9fbbdac7d6266e02fc2ade0255ce22ad9248b4ee39a98c7e"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Призрак.asset",
+    "result": "graph-different",
+    "original_graph": "27a956133cc8a458dfa80a8c4c80e4f15abfdb9b1f3645f18a956a5a7e23065e",
+    "serialized_graph": "d7fb979019b5df9bc5bfe1b777cb43b7725e2069df5868f2521f4a8854bdba61"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Рубаха.asset",
+    "result": "graph-different",
+    "original_graph": "f9d25717c6c2be77e768810a52be6fcb944e54cb4775a1773bf81da28b30d6db",
+    "serialized_graph": "80211e27412611eb4715386295bdbd42aed214e749ab60d0b524cb71d6774755"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Слизь.asset",
+    "result": "graph-different",
+    "original_graph": "f6ba3e1c5c1da2cb32e9522b7efb034faab4424223fd7c73a47798ae99e456c8",
+    "serialized_graph": "3c822fe2363bc8123501b11f099ad20713180cd3108d7f53080da8daaf71711a"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Стражник.asset",
+    "result": "graph-different",
+    "original_graph": "be39c0db77f37bd8786db602541c87523fb70ddc164846306a2751aa6f54e4c4",
+    "serialized_graph": "9774844f0e96d811bb62140d901115a14367b1192c044af81e3c34d7413c5381"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Трава.asset",
+    "result": "graph-different",
+    "original_graph": "9a211c06a22d23f12673a126454f52bc2eaf428ef20821ff4fcd32cc426be132",
+    "serialized_graph": "1f389d48a3b32a22aa458d89ed0d8b4e02d40c25d775fb78bc328a15328bc232"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тропинка.asset",
+    "result": "graph-different",
+    "original_graph": "441a325b5112725bd3c0f572e1a0e898f518a1f94525567b10649f3dbf2a644d",
+    "serialized_graph": "66b7ae2c069e885c873ed25fdbe3f31fd3611798874dc2b3993da6e9d7c16a79"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тёмный камень.asset",
+    "result": "graph-different",
+    "original_graph": "a3e70ad497fb5e08cf4a7d274e2767fa55dd52eed097e61bdd0f781f123a55f1",
+    "serialized_graph": "e173d4b5d2ff6ccb37e9b135e607d3daa1cc87846f3cf4a22057b55f18dc342a"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли горят.asset",
+    "result": "graph-different",
+    "original_graph": "a9854c457d92f65a38db1caed7abae8df7856179ecd680c7d8e8f99424605487",
+    "serialized_graph": "edc26feb130ece0763fcff067a74e4caeb8f8b3a0599f5136dc7cde0b6ccec9d"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли тлеют.asset",
+    "result": "graph-different",
+    "original_graph": "11e51b97064b650faa04b670d873004ab016f80eb49d82affc354cebeaf4986c",
+    "serialized_graph": "8ce4288b2d9e8c71b442d1bde77c0b4f3468f86c21812c0aa324c641fe8d4401"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Шерсть.asset",
+    "result": "graph-different",
+    "original_graph": "c4d1a58b36b9a9ae98b4c1c65a5afddbafcfe66b7d895493b197705b6426402f",
+    "serialized_graph": "6b70f2657626bcdf795e6cbb487ebf591be2cd195215beb5456b3f9a00916e6e"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Яд.asset",
+    "result": "graph-different",
+    "original_graph": "46bfc014f4dd61977cb6348d7b6386978ede5e4a6b1bddb1fca19897936e6542",
+    "serialized_graph": "410d757af70e9cf3ddab0a770a5b2c7b12033122fa71361a6117265802d07a11"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Меню.unity",
+    "result": "graph-equal",
+    "original_graph": "1beb8082018b80ed9c0820018a10aba5684612430cda7fe2db23f7cfbed23cb5",
+    "serialized_graph": "1beb8082018b80ed9c0820018a10aba5684612430cda7fe2db23f7cfbed23cb5"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Сетевая игра.unity",
+    "result": "graph-equal",
+    "original_graph": "d0afaca96f30aa9ded7f680e279d6f87c4d96d318672f9980abb97626d673703",
+    "serialized_graph": "d0afaca96f30aa9ded7f680e279d6f87c4d96d318672f9980abb97626d673703"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Сетевой игрок.prefab",
+    "result": "graph-equal",
+    "original_graph": "a092683280c36a1753081e226fc264d96ebfb5b8df5fd55444fcffaa04c379dd",
+    "serialized_graph": "a092683280c36a1753081e226fc264d96ebfb5b8df5fd55444fcffaa04c379dd"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Экран загрузки.prefab",
+    "result": "graph-equal",
+    "original_graph": "23aadff8a12343f0d1d9a85fee026b77484873468951c6933d7da5ef6061a572",
+    "serialized_graph": "23aadff8a12343f0d1d9a85fee026b77484873468951c6933d7da5ef6061a572"
+  }
+]

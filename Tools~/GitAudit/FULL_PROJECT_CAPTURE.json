@@ -1,0 +1,632 @@
+[
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Башня.unity",
+    "baseline_blob": "565a5d5c24730946a186639c7cdcd040480ec873",
+    "candidate_blob": "9da07983fb9dcb2b874d1a33eff4404c282c7e87",
+    "baseline_meta_blob": "9a7b312498abf2593433d0cc5cd7258c71a93e13",
+    "candidate_meta_blob": "9a7b312498abf2593433d0cc5cd7258c71a93e13",
+    "result": "inconclusive",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured-limited",
+        "sha256": "b2cb18fb2f5c445008781cc68509acf9033f26ec324491fae4c85ec922bb1c5d",
+        "lines": 97472
+      },
+      "candidate": {
+        "status": "captured-limited",
+        "sha256": "a4bf0890925a7bb87ed0565fea082fbac8fa7df8a7fee7c0f687a8741d369a15",
+        "lines": 97471
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Призрак - встреча.asset",
+    "baseline_blob": "2a79e15d45065b6f8a795db326ef13f8c9da8fa2",
+    "candidate_blob": "42f815d2feb7eb02266bdc08905044c11278403b",
+    "baseline_meta_blob": "c1b2c1564642942a96fa4367c2c20971588e0cb5",
+    "candidate_meta_blob": "c1b2c1564642942a96fa4367c2c20971588e0cb5",
+    "result": "capture-equal",
+    "observed_capture_equal": true,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "1fb535037505c7d99c17feb25345cc6ad33106d8dd61302f7ae01109e58ce3ab",
+        "lines": 48
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "1fb535037505c7d99c17feb25345cc6ad33106d8dd61302f7ae01109e58ce3ab",
+        "lines": 48
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - в пути.asset",
+    "baseline_blob": "bbcf2bafaaa27b4748dedccdb33535fd11e31e07",
+    "candidate_blob": "311a08aa3ca2232525453a56f41f34460995f993",
+    "baseline_meta_blob": "9f98c11f2d38e1ee8847be8746837e6abd488e3b",
+    "candidate_meta_blob": "9f98c11f2d38e1ee8847be8746837e6abd488e3b",
+    "result": "capture-equal",
+    "observed_capture_equal": true,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "cd4fac7da757a285fb94b0687f2b2a937cab07be04615ca3ef81dff926e06ba5",
+        "lines": 29
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "cd4fac7da757a285fb94b0687f2b2a937cab07be04615ca3ef81dff926e06ba5",
+        "lines": 29
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - портал открыт.asset",
+    "baseline_blob": "64cd82fd60ae69a3879ab1cd2dc12a3ea55814ee",
+    "candidate_blob": "3d2bfbce061990674cb230f59a920ed2ee0c0b5b",
+    "baseline_meta_blob": "a20b306ac03d9f5ce75f348a425f8706e7ac5d80",
+    "candidate_meta_blob": "a20b306ac03d9f5ce75f348a425f8706e7ac5d80",
+    "result": "capture-equal",
+    "observed_capture_equal": true,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "b345b8cce03a0407356ff5d0b5de02c91e23fcd335679e54889672e8078b6527",
+        "lines": 29
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "b345b8cce03a0407356ff5d0b5de02c91e23fcd335679e54889672e8078b6527",
+        "lines": 29
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - просьба.asset",
+    "baseline_blob": "9b988a6b9d413361b05fde9d15f5d4e30c3cad31",
+    "candidate_blob": "7271a3705d7ae13a5994291e6d8209326c332f05",
+    "baseline_meta_blob": "cf3a3321b3a7fee011fe73ac135aa5c4a4a57e61",
+    "candidate_meta_blob": "cf3a3321b3a7fee011fe73ac135aa5c4a4a57e61",
+    "result": "capture-equal",
+    "observed_capture_equal": true,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "92520201be9045b13b1b0d11481b7f7c098e76beb0dca5e0fd5f9e18c19fba81",
+        "lines": 79
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "92520201be9045b13b1b0d11481b7f7c098e76beb0dca5e0fd5f9e18c19fba81",
+        "lines": 79
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Деревня.unity",
+    "baseline_blob": "13cc546ac8d804329b4d2c8db13ee3dfc2358201",
+    "candidate_blob": "0978fe0fb38eadbb732890bb530878a0a90be86f",
+    "baseline_meta_blob": "9d03390468f9919fb3adb7e86cbe2366a4aaca7c",
+    "candidate_meta_blob": "9d03390468f9919fb3adb7e86cbe2366a4aaca7c",
+    "result": "inconclusive",
+    "observed_capture_equal": true,
+    "captures": {
+      "baseline": {
+        "status": "captured-limited",
+        "sha256": "11e3341d358c9f2765fd8e07d559a967af11804a099865efb376e3fbe9d5b15b",
+        "lines": 55649
+      },
+      "candidate": {
+        "status": "captured-limited",
+        "sha256": "11e3341d358c9f2765fd8e07d559a967af11804a099865efb376e3fbe9d5b15b",
+        "lines": 55649
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Вода.asset",
+    "baseline_blob": "cc8d4f8d4e09c1b7640eed95c4146707a7002881",
+    "candidate_blob": "ba5edc2c4a608111ddce08ccfd52d500ca014689",
+    "baseline_meta_blob": "8bf838cc0b0a47c604b5f0be0b7c1f4337242f2d",
+    "candidate_meta_blob": "8bf838cc0b0a47c604b5f0be0b7c1f4337242f2d",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "1c732280b218ba34843b8879bdc79b305a6d274b1c0557d9d75dc01ad921f385",
+        "lines": 350
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "a4ddd69a2e2504a44f7ffc39f6177eed96939730fc49281a7ad21fb63f1fc834",
+        "lines": 356
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Дерево.asset",
+    "baseline_blob": "d28b01d0e1ee3e35ad71d6096e935831e99d3a6b",
+    "candidate_blob": "c1a14a48525054e8aa0369b3f6d38d049557c364",
+    "baseline_meta_blob": "84c71e50d7cb3dc79b0bd25b8aba5d033bb7f628",
+    "candidate_meta_blob": "84c71e50d7cb3dc79b0bd25b8aba5d033bb7f628",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "ddab1d3e71c4dc9a25cbeb3e7c8a8d58adb44a6aef6ea449998cfc2c95ca1371",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "6301cfbde87a5ae3486e2a8e99bb45e8594ad406fbdd60d57d82f38e2ce1469c",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Камень.asset",
+    "baseline_blob": "66363e7f2fee487c0ca44bfb9a03aebc6f139b74",
+    "candidate_blob": "27449ea24a2e67ebc041687a9faa6bfb895160ec",
+    "baseline_meta_blob": "bc792bce4900ea6a9f04c140441126a577f00c2e",
+    "candidate_meta_blob": "bc792bce4900ea6a9f04c140441126a577f00c2e",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "e68f7ab4e1cf89e621cbd59cda4a04a943f31fc3db9948277b5cb3023cf4b622",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "bb40df8ff35fce60c5b6fd3fcd8ac992fd371fcedb5f0186a51a9f4091d0522a",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Лава.asset",
+    "baseline_blob": "2720440e5eb529724b78dfeb77cc2ff44d73834f",
+    "candidate_blob": "65cda4f9ef27573eff7e2a6ba614618abc3e93a1",
+    "baseline_meta_blob": "fd2c3b1fc4c6a0d0ee8beba68463d613fd2cb76e",
+    "candidate_meta_blob": "fd2c3b1fc4c6a0d0ee8beba68463d613fd2cb76e",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "87320e27bd8781362424a24aa7e8ac243cc94bbc90098d047da62dffb9bfc200",
+        "lines": 347
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "729cfc46ca2b985739adba384d48a554f4aa660a97ad95712e15fa00045f8023",
+        "lines": 353
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Мантия.asset",
+    "baseline_blob": "b6342d20b83aefbec9a1abe7014c9843528da6a2",
+    "candidate_blob": "991a9fcc1dcf069fc3c3a8d03b5842b683a8b7c6",
+    "baseline_meta_blob": "e08aeb5453ea2ad6c0c8fa2cbc8f979fbca18a0c",
+    "candidate_meta_blob": "e08aeb5453ea2ad6c0c8fa2cbc8f979fbca18a0c",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "789f588354869b1c80b343dc2141eeef5bbcdb71c30ec40eac0a37d0ec5bbe46",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "b5cf38a66957e24962cb301a67563bfd694f1c412ea45a3d8a147cca2cd93fc4",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Металл.asset",
+    "baseline_blob": "b29643c440c8a16ac9b5ba3ceba55b3d56e733c3",
+    "candidate_blob": "7dc6ed06fb63503cd325071e9df55781d3b8992e",
+    "baseline_meta_blob": "91e6dbe5670c1c051173d252078d5e7971a94043",
+    "candidate_meta_blob": "91e6dbe5670c1c051173d252078d5e7971a94043",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "6c26851e5e62a913865d8358ae021e4ffafda9265519e537b60d178966f2f118",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "0de63e4e6301e98da1f421b2ea3366c82ccf70d575691f43f90a09705112e78c",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Перья.asset",
+    "baseline_blob": "fb95ef28fb8587deb3d94eea6a8bce3254762b91",
+    "candidate_blob": "3d9cfd0bfb0fc4b0a12bc44ff4afc4754222ff28",
+    "baseline_meta_blob": "9443b53bc47793ddb891e5a4e895302da9370fc9",
+    "candidate_meta_blob": "9443b53bc47793ddb891e5a4e895302da9370fc9",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "4f2fd8fba50fc8a0a0c8a36e8a8350ef3338566049d41e2a04aaf6ca33758fc9",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "8c96d143441d45ce7a46497084876c094429a016cc4d18720aa89e1fcfe28605",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Платье.asset",
+    "baseline_blob": "778d646e20aae052017153315bc2e72ce1bbd0e3",
+    "candidate_blob": "15cbe28fed73375199652aa4548294d6e7f652d7",
+    "baseline_meta_blob": "aa52581695a0c8244c81b5a033d90bbc37ad7a1a",
+    "candidate_meta_blob": "aa52581695a0c8244c81b5a033d90bbc37ad7a1a",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "e4da36cd6507999ade005429af99b6e49910e5692463d2e35cb0b12c0aee264e",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "28344219eb7c45197e00ebeac44bc9fec28f738e8226a4dfc6d3f46934c0f38c",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Плита.asset",
+    "baseline_blob": "f0b7dfe0453425b906f27b7d3add85a1609e4f37",
+    "candidate_blob": "ed884a1ef8090895ec847a756c186b0989d54810",
+    "baseline_meta_blob": "e3c67cefb1aee5a9d02c62793b58554c360f599d",
+    "candidate_meta_blob": "e3c67cefb1aee5a9d02c62793b58554c360f599d",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "fec8d990231fc4234f3b8bfceed10f0ab27eac12e77afb3548defb76566da1ba",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "a486967ebcc42906e58c57eced4f3169179018debff41ada7a78a8f90a06d23c",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Призрак.asset",
+    "baseline_blob": "0c1c60e14f75cb6a4794ab16147074358686f333",
+    "candidate_blob": "8aa6f27e7d6b81203349dc0dda011aef5b7df9a2",
+    "baseline_meta_blob": "a2f109d2cc1f7a4a712f015a1e4d762db6fa4410",
+    "candidate_meta_blob": "a2f109d2cc1f7a4a712f015a1e4d762db6fa4410",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "cf564a108aff5c82ecf274c9259403b2cba89593cbac7dbc1c1921fa91ef51ef",
+        "lines": 350
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "1714e10d629c715486d1616047a218b98b2e71f6ce1cc6e71c2b122d064bf3d6",
+        "lines": 356
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Рубаха.asset",
+    "baseline_blob": "3835666003a4a6d067ec063e717deea95d3a8b43",
+    "candidate_blob": "24a04874e6a9a7558d3a4467b7f53f22d8b87a1a",
+    "baseline_meta_blob": "bec7ccbebec80fd23bb9bd459a0b0db7ade2532d",
+    "candidate_meta_blob": "bec7ccbebec80fd23bb9bd459a0b0db7ade2532d",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "5d9c2c1a4f18248a05c8971765df90c2297b253d74248555c58bca2d2415eae4",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "defeb5222a37fc8a8c1947b7b9d38944e12731b3b4d38a97fcd584d50e1c2c3a",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Слизь.asset",
+    "baseline_blob": "e726afd498f114e08a6790522fb509e6fa0f7724",
+    "candidate_blob": "d8b783c53f53197d830b2e618aae734bea5e43df",
+    "baseline_meta_blob": "07c25f54434943df9eade14bcd6807a284acb6f2",
+    "candidate_meta_blob": "07c25f54434943df9eade14bcd6807a284acb6f2",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "d7f78d947fa4803787fe553b33de3d730d43ddffdff82da1ccab87def82b4231",
+        "lines": 350
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "c0c36fc2eb8215b1c6b59ce2af3662bab295d7ddf4a0bbf4e4bd6f8e3defdd28",
+        "lines": 356
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Стражник.asset",
+    "baseline_blob": "7f9b2a4cabbf677f290a4a99e8ce62a0ab10e579",
+    "candidate_blob": "f365111f1a4b13dbac11c9e54080c63c33b1c744",
+    "baseline_meta_blob": "924965245efbb3e88dec27c6d0a422d433a004ef",
+    "candidate_meta_blob": "924965245efbb3e88dec27c6d0a422d433a004ef",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "68310d54590aa513fdb6d8030747db05fde9111e406d50ae585527c44524d566",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "f329ef4dccb44ab91100732565f36326b67b2941fdd8af3ca1a73d94ad5cfc0d",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Трава.asset",
+    "baseline_blob": "da8d1a8a1d446d8270b3acc4fe48806bb513bed3",
+    "candidate_blob": "30b9e20a0198912f6e2092049ae2422610789795",
+    "baseline_meta_blob": "25ae530fcf674cda6e45bc25eaad2876de0b38a2",
+    "candidate_meta_blob": "25ae530fcf674cda6e45bc25eaad2876de0b38a2",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "24c7dedd828871cf6ef1addc6633cd0a9dce871d91ec38116df2dbaaebe3123a",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "a2918c52c8aaed5d9386da6d3990bcb05a62db3cf4466b5a04a0578453a21ff6",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тропинка.asset",
+    "baseline_blob": "60e96b4ae7ddac3aed47b3aad190d07bc5288ea8",
+    "candidate_blob": "038c5c32d7bbb58a4c0c43f2a4ac4a2fc53ddc29",
+    "baseline_meta_blob": "1c37e0c48006a1c39de7be05c1d894dc04d1dbf5",
+    "candidate_meta_blob": "1c37e0c48006a1c39de7be05c1d894dc04d1dbf5",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "48f7edca0e39bd215aea9656f4ede0237fa7b01ed66cc3f2395f685c3261877b",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "917c32d2443981777ca9336614d0f7c65eb47c81cf68ea1c479c9a56a28329a6",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тёмный камень.asset",
+    "baseline_blob": "4b913f7bc02a7d32821bd1aa060fe3401dfe4da0",
+    "candidate_blob": "bffc876faa95a79c3bab1fd95aa192820b9fdee0",
+    "baseline_meta_blob": "bbaa1558e2d90ecca6e531d65592d38d542cf099",
+    "candidate_meta_blob": "bbaa1558e2d90ecca6e531d65592d38d542cf099",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "4b54f68bfbbae60da5565a149b42df2ef9798afb75cbde0133581ca614717f73",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "dd841bb297f42700300358114a00cd3f40b84d8dddbd1fb9ed5830a2c08d85f2",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли горят.asset",
+    "baseline_blob": "a57ecccff6f3afe256f15ae950d2bf9d9de13c90",
+    "candidate_blob": "9792ac0ea56869c7581d0cb0b20b53788fc79f34",
+    "baseline_meta_blob": "f90a8b122c3d89e4f2ec29393790a05a9091736d",
+    "candidate_meta_blob": "f90a8b122c3d89e4f2ec29393790a05a9091736d",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "b2833a1b1097d9b9f22a75d30b9d9771610117bfdfc062cd26614c003ba10e7f",
+        "lines": 347
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "43e873f89dec8410ee56c2ffa556d94f375d2f4b5a376beb2dcb8a41a712483b",
+        "lines": 353
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли тлеют.asset",
+    "baseline_blob": "a47c0d10dcf9d206c74966c6cf3a6d50f39c2938",
+    "candidate_blob": "cb5851cbb2264368dc5b0809d07e4f713a582124",
+    "baseline_meta_blob": "c10e1d8caba6743fd1b32856760a50ca211ed0c1",
+    "candidate_meta_blob": "c10e1d8caba6743fd1b32856760a50ca211ed0c1",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "19ea8f8a25cb9660e8fd87006bf6d58446539dab565a0a52097c047e2c525a16",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "972ebc9dbc4df09f6456bd970f910f326812b5228fb199f3b3b4741ad638b7a6",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Шерсть.asset",
+    "baseline_blob": "35295a87a03fef123c55fcbd713c88020b74052a",
+    "candidate_blob": "b2b96f2d1eeea70e6cf91d02651deb48df7f016b",
+    "baseline_meta_blob": "efb7b25df15b1c5a118ae6e68186029ac4d137da",
+    "candidate_meta_blob": "efb7b25df15b1c5a118ae6e68186029ac4d137da",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "f0b854d7ef2ab661d050b88832bc70a4929147c2e2256c9c283515d481f239d8",
+        "lines": 346
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "ac9122d2acfa537e868d586d421b9015944ed883bf57a81df146ec228660a296",
+        "lines": 352
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Яд.asset",
+    "baseline_blob": "73a521ff0f601579ead362180f72d0ddeb01865a",
+    "candidate_blob": "0a35c38e947ee7b66e3bf90c9dcb613782f25584",
+    "baseline_meta_blob": "924891f0c9f96ee1f51522c43f773d5780709f9e",
+    "candidate_meta_blob": "924891f0c9f96ee1f51522c43f773d5780709f9e",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "77c7dbacd7935e547ab64dd0b4ae41635ceda4b32d258fe191bd8189f9884a7e",
+        "lines": 350
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "67e135a46789041e7bfa5b72b5d81df499f37fd20778e80bebd9227c91cca564",
+        "lines": 356
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Меню.unity",
+    "baseline_blob": "ab8b036cf2f779ee9d5eabac33c9197188c981ab",
+    "candidate_blob": "d6a1a780033f15987411336f42bea2f6b16f618d",
+    "baseline_meta_blob": "228ef09f9c4c93b6e437a5cbb57945b603a6567e",
+    "candidate_meta_blob": "228ef09f9c4c93b6e437a5cbb57945b603a6567e",
+    "result": "inconclusive",
+    "observed_capture_equal": true,
+    "captures": {
+      "baseline": {
+        "status": "captured-limited",
+        "sha256": "09d597d17f94a6d7e1ff1db515f257b823d4bf241d73de569ac31cd1a2d5da62",
+        "lines": 4063
+      },
+      "candidate": {
+        "status": "captured-limited",
+        "sha256": "09d597d17f94a6d7e1ff1db515f257b823d4bf241d73de569ac31cd1a2d5da62",
+        "lines": 4063
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Сетевая игра.unity",
+    "baseline_blob": "6312ff2f38b2e04c83428fae250178e22b1ce67c",
+    "candidate_blob": "55602aece7a4effe1834817b355f2c1d9f7ee7ea",
+    "baseline_meta_blob": "705e17d4e318dfbeefcbd28e0b62e858ebc7b802",
+    "candidate_meta_blob": "705e17d4e318dfbeefcbd28e0b62e858ebc7b802",
+    "result": "inconclusive",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured-limited",
+        "sha256": "0bc589c5c36f9b6f61d6a8a074dd3608e6890107e1cfff5e912c567d3f312377",
+        "lines": 9433
+      },
+      "candidate": {
+        "status": "captured-limited",
+        "sha256": "257d5febbf1374f2af21bfadb99cdda18161eef20df2c2da9d74b18c9b01c9fd",
+        "lines": 9432
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Сетевой игрок.prefab",
+    "baseline_blob": "3ee7520792e89cdb01d8d5722b1d1e19250e19a5",
+    "candidate_blob": "e35f53bec309f43ff06f0e623af47006297a0331",
+    "baseline_meta_blob": "94e1e5873aed61c236c09a86704096c7246c9f28",
+    "candidate_meta_blob": "94e1e5873aed61c236c09a86704096c7246c9f28",
+    "result": "capture-different",
+    "observed_capture_equal": false,
+    "captures": {
+      "baseline": {
+        "status": "captured",
+        "sha256": "daf1d6dd27470c42e42626153ccdb43218aa74fa3ad4505686cff1906923563c",
+        "lines": 335
+      },
+      "candidate": {
+        "status": "captured",
+        "sha256": "b7200b1ea4c9d2861ed18edf90141c1ef8ca584cb43329b76d0d3e723d7d3b8b",
+        "lines": 334
+      }
+    }
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Экран загрузки.prefab",
+    "baseline_blob": "360b81b7a92f70834e05e852102f12c0c3780241",
+    "candidate_blob": "3bc1d2c8fef5349542a5d38baa4d017ef6dc0ff3",
+    "baseline_meta_blob": "2015a44171cb542a9b7f3cdc13f83eafd70ee1ed",
+    "candidate_meta_blob": "2015a44171cb542a9b7f3cdc13f83eafd70ee1ed",
+    "result": "inconclusive",
+    "observed_capture_equal": true,
+    "captures": {
+      "baseline": {
+        "status": "captured-limited",
+        "sha256": "31dde29617ea141e547b14bc69d8efc8699eb6dd1e6c78032534d40ece44ebce",
+        "lines": 1529
+      },
+      "candidate": {
+        "status": "captured-limited",
+        "sha256": "31dde29617ea141e547b14bc69d8efc8699eb6dd1e6c78032534d40ece44ebce",
+        "lines": 1529
+      }
+    }
+  }
+]

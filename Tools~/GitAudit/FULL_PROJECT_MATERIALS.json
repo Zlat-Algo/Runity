@@ -1,0 +1,282 @@
+[
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Вода.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Дерево.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Камень.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Лава.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Мантия.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Металл.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Перья.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Платье.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Плита.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Призрак.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Рубаха.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Слизь.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Стражник.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Трава.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тропинка.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тёмный камень.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли горят.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли тлеют.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Шерсть.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Яд.asset",
+    "changed_named_properties": [
+      "m_SavedProperties.m_Floats / _Mode",
+      "m_SavedProperties.m_Floats / _UVSec"
+    ],
+    "other_changed_fields": [
+      "DEPENDENCY",
+      "m_InvalidKeywords",
+      "m_InvalidKeywords.Array.size",
+      "m_SavedProperties.m_Floats",
+      "m_SavedProperties.m_Floats.Array.size"
+    ]
+  }
+]
