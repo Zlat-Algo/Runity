@@ -84,6 +84,11 @@ public sealed class VisualReview127 : EditorWindow
     public static void Run()
     {
         Debug.Log("RUNITY_STAGE6B_VISUAL_START");
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RUNITY_STAGE6B_BENCH_OUT")))
+        {
+            Type bench = Type.GetType("Stage6BPerformance, Assembly-CSharp-Editor", true);
+            bench.GetMethod("Run").Invoke(null, null);
+        }
         if (!Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/Stage6BValidation/"))
             throw new Exception("Use the isolated visual review project.");
         output = Environment.GetEnvironmentVariable("RUNITY_VISUAL_OUT");
@@ -204,6 +209,7 @@ public sealed class VisualReview127 : EditorWindow
         }
         root = name == "ВыводЗначения"
             ? new GameObject("Пример " + name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+            : name == "ГруппаЭлементов" ? new GameObject("Пример " + name, typeof(RectTransform))
             : new GameObject("Пример " + name);
         // A real scene hierarchy provides selectable references for the Inspector.
         var reference = new GameObject("Цель");
@@ -213,6 +219,8 @@ public sealed class VisualReview127 : EditorWindow
             ? root.AddComponent<Передвижение3D>() : null;
         var component = root.AddComponent(type);
         if (component == null) { error = "Unity не создала компонент."; done = true; return; }
+        if (component is ГруппаЭлементов group && group.оригинал == null)
+            group.режим = РежимГруппы.Сеткой;
         if (movement != null)
         {
             var run = new SerializedObject(component);
