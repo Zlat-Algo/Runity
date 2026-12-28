@@ -494,7 +494,8 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
     protected override void Отрисовать()
     {
 
-        EditorGUILayout.BeginHorizontal();
+        bool вСтроку = ШиринаИнспектора >= 340;
+        if (вСтроку) EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button(new GUIContent("Найти анимации в папке...", "Разложит анимации из папки по состояниям по их названиям: Idle, Walk, Run, Jump, Fall, Land, Hit, Attack, Death (и русские). Человеку (Humanoid) подходят человеческие анимации от любых моделей")))
         {
             string папка = EditorUtility.OpenFolderPanel("Папка с анимациями", Application.dataPath, "");
@@ -513,11 +514,10 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
             }
         }
         Animator основа = компонент.GetComponentInChildren<Animator>();
-        GUI.enabled = основа != null && основа.avatar != null && основа.avatar.isHuman;
-        if (GUILayout.Button(new GUIContent("Анимации манекена", "Поставит анимации манекена Runity в пустые состояния. Подходит любому человеку (Humanoid)")))
-            foreach (UnityEngine.Object цель in targets) МанекенRunity.АнимацииМанекена((АниматорИгрока)цель);
-        GUI.enabled = true;
-        EditorGUILayout.EndHorizontal();
+        using (new EditorGUI.DisabledScope(основа == null || основа.avatar == null || !основа.avatar.isHuman))
+            if (GUILayout.Button(new GUIContent("Анимации манекена", "Поставит анимации манекена Runity в пустые состояния. Подходит любому человеку (Humanoid)")))
+                foreach (UnityEngine.Object цель in targets) МанекенRunity.АнимацииМанекена((АниматорИгрока)цель);
+        if (вСтроку) EditorGUILayout.EndHorizontal();
 
         Пробел();
 

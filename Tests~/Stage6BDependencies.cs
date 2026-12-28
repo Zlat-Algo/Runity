@@ -100,7 +100,7 @@ public static class Stage6BDependencies
                 var handlers = field.GetValue(player) as Delegate;
                 if (handlers == null) continue;
                 foreach (var handler in handlers.GetInvocationList())
-                    Check(handler.Target != video, "Video retained a subscription to " + name);
+                    Check(!ReferenceEquals(handler.Target, video), "Video retained a subscription to " + name);
             }
         }
         finally { Object.DestroyImmediate(root); }

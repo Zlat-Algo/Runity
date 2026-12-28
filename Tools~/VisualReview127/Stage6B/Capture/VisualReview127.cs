@@ -31,6 +31,7 @@ public sealed class VisualReview127 : EditorWindow
     static double ready, deadline;
     static bool done;
     static string error;
+    static Dictionary<Component, string> beforeDraw;
     static bool changedTheme, hadTheme;
     static int previousTheme;
     static readonly string[] complex = {
@@ -82,6 +83,7 @@ public sealed class VisualReview127 : EditorWindow
 
     public static void Run()
     {
+        Debug.Log("RUNITY_STAGE6B_VISUAL_START");
         if (!Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/Stage6BValidation/"))
             throw new Exception("Use the isolated visual review project.");
         output = Environment.GetEnvironmentVariable("RUNITY_VISUAL_OUT");
@@ -141,7 +143,7 @@ public sealed class VisualReview127 : EditorWindow
         host.minSize = new Vector2(100, 100);
         host.maxSize = new Vector2(2000, 2000);
         host.position = new Rect(20, 20, 800, 700);
-        host.ShowUtility();
+        host.Show();
         host.Focus();
         Debug.Log("RUNITY_VISUAL127_WINDOW_READY");
         EditorApplication.update += Tick;
@@ -170,7 +172,16 @@ public sealed class VisualReview127 : EditorWindow
         if (editor != null) DestroyImmediate(editor);
         if (target != null) { target.Release(); DestroyImmediate(target); }
         if (root != null) DestroyImmediate(root);
-        editor = null; target = null; root = null;
+        editor = null; target = null; root = null; beforeDraw = null;
+    }
+
+    static Dictionary<Component, string> Snapshot()
+    {
+        var result = new Dictionary<Component, string>();
+        if (root == null) return result;
+        foreach (var component in root.GetComponentsInChildren<Component>(true))
+            if (component != null) result[component] = EditorJsonUtility.ToJson(component);
+        return result;
     }
 
     static Type FindType(string name) => TypeCache.GetTypesDerivedFrom<MonoBehaviour>()
@@ -272,6 +283,7 @@ public sealed class VisualReview127 : EditorWindow
         }
         serialized.ApplyModifiedPropertiesWithoutUndo();
         Selection.activeGameObject = root;
+        beforeDraw = Snapshot();
         editor = Editor.CreateEditor(component);
         if (editor == null) { error = "Unity не создала Editor."; done = true; return; }
         current.inspector = editor.GetType().FullName;
@@ -409,6 +421,12 @@ public sealed class VisualReview127 : EditorWindow
                 editor.OnInspectorGUI();
             }
             finally { GUILayout.EndArea(); }
+            if (beforeDraw != null)
+            {
+                var after = Snapshot();
+                if (beforeDraw.Count != after.Count || beforeDraw.Any(p => !after.TryGetValue(p.Key, out string json) || json != p.Value))
+                    error = "Inspector изменил сериализованные данные при пассивной отрисовке.";
+            }
             if (!capture) return;
             var image = new Texture2D(pixelWidth, pixelHeight, TextureFormat.RGBA32, false);
             try

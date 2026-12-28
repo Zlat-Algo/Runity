@@ -7,6 +7,23 @@ import subprocess
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BASE = "9709a615bca16c2b5802de7c81da803a98fdfea9"
 P0 = set("Тайлер Касание Лестница Прыжок ЭкранЗагрузки БлокИнвентаря ПрефабыСохранений КнопкаИнтерфейса Галочка Видео Мигание Частицы СетевойОбъект Вода ЗонаЗдоровья АниматорИгрока".split())
+tests = {
+    "Тайлер": "Stage6BDependencies.GridTransform",
+    "Касание": "Stage6BDependencies.ColliderSelection",
+    "Лестница": "Stage6BDependencies.ColliderSelection",
+    "Аптечка": "Stage6BDependencies.ColliderSelection",
+    "Видео": "Stage6BDependencies.VideoSubscriptions",
+    "Частицы": "Stage6BDependencies.ParticleUndo",
+    "Мигание": "Stage6BSafety.Run",
+    "ЗонаЗдоровья": "Stage6BSafety.Run",
+    "КнопкаИнтерфейса": "test_stage6b_ui.py",
+    "Галочка": "test_stage6b_ui.py",
+    "ВыводЗначения": "test_stage6b_ui.py",
+    "ЭкранЗагрузки": "test_stage6b_ui.py",
+    "Свет": "test_stage6b_existing.py",
+    "Подбираемое": "test_stage6b_existing.py",
+    "ВоротаТрассы": "test_stage6b_existing.py",
+}
 design = {}
 for line in (ROOT / "Tools~/STAGE6_INDIVIDUAL_DESIGN.md").read_text(encoding="utf-8-sig").splitlines():
     cells = [x.strip() for x in line.split("|")]
@@ -45,11 +62,12 @@ for r in original:
                   "сохранён исходный статус, регрессия требует проверки",
         "исходник": path, "доказательство": evidence,
         "проверка": r["проверка"].replace(" (Unity не подтверждено)", ""),
+        "тест": tests.get(name, "Stage6RegressionRunner.Run и общие тесты матрицы"),
         "ограничение": {
             "Свет": "Контекст направленного света и конуса проверен test_stage6b_existing.py; GUI открыт",
             "Подбираемое": "Выбор ресурса и имени проверен test_stage6b_existing.py; GUI открыт",
             "ВоротаТрассы": "Связь с трассой проверена test_stage6b_existing.py; игровой проход открыт",
-        }.get(name, "Индивидуальная интерактивная проверка не подтверждена")
+        }.get(name, "В Unity не подтверждено — " + r["проверка"].replace(" (Unity не подтверждено)", ""))
     })
 with (ROOT / "Tools~/STAGE6B_DECISIONS.csv").open("w", encoding="utf-8", newline="") as f:
     w = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")

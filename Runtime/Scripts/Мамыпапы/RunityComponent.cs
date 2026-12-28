@@ -379,6 +379,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     }
 
     float измереннаяШиринаИнспектора, ожидаемаяШиринаИнспектора;
+    protected float ШиринаИнспектора => измереннаяШиринаИнспектора > 40
+        ? измереннаяШиринаИнспектора : Mathf.Max(40, EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15);
 
     public sealed override void OnInspectorGUI()
     {
