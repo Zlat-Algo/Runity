@@ -1,0 +1,3038 @@
+[
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Combat/Атака без оружия 01 (великан).anim",
+    "result": "structure-equal",
+    "baseline": "7d1341f7bc9cc280ef4be56b97641682a7b3b4a74ab1af7b196dca23682f4fc7",
+    "candidate": "7d1341f7bc9cc280ef4be56b97641682a7b3b4a74ab1af7b196dca23682f4fc7"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Combat/Получение урона 01 (великан).anim",
+    "result": "structure-equal",
+    "baseline": "8d03c96687b3848a0e36303eacd273102f85592d7919fea53b5c70d0eb1a8ff5",
+    "candidate": "8d03c96687b3848a0e36303eacd273102f85592d7919fea53b5c70d0eb1a8ff5"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Run/Бег 01 — влево (великан).anim",
+    "result": "structure-equal",
+    "baseline": "870838bbecd1eb9a53657429f7998b0503876096629ccd401cc7177fcbc0dd88",
+    "candidate": "870838bbecd1eb9a53657429f7998b0503876096629ccd401cc7177fcbc0dd88"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Run/Бег 01 — вперёд (великан).anim",
+    "result": "structure-equal",
+    "baseline": "dd40e918a0a411c04aa6fb57b32e3e08afc18f8859b0b5ed22cfb373a8a0d9f1",
+    "candidate": "dd40e918a0a411c04aa6fb57b32e3e08afc18f8859b0b5ed22cfb373a8a0d9f1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Run/Бег 01 — вперёд влево (великан).anim",
+    "result": "structure-equal",
+    "baseline": "4df030775cbcfbe884607001d4f58f98340f4507e5eea8590f4481b19482fdff",
+    "candidate": "4df030775cbcfbe884607001d4f58f98340f4507e5eea8590f4481b19482fdff"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Run/Бег 01 — вперёд вправо (великан).anim",
+    "result": "structure-equal",
+    "baseline": "cd4c4f91ccb69a4686d3f4a94e5396fd7ea13bbfff9532f054dc979d89f1a9e2",
+    "candidate": "cd4c4f91ccb69a4686d3f4a94e5396fd7ea13bbfff9532f054dc979d89f1a9e2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Run/Бег 01 — вправо (великан).anim",
+    "result": "structure-equal",
+    "baseline": "93c5e37b84d5db13177a46e339865577a67434c540b31e110655ea0d7d98d2a4",
+    "candidate": "93c5e37b84d5db13177a46e339865577a67434c540b31e110655ea0d7d98d2a4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Walk/Ходьба 01 — влево (великан).anim",
+    "result": "structure-equal",
+    "baseline": "f1e8b95a74c0066f577ea1cd92a4504445c8a550fe3415cf4cb930eb6e60032b",
+    "candidate": "f1e8b95a74c0066f577ea1cd92a4504445c8a550fe3415cf4cb930eb6e60032b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Walk/Ходьба 01 — вперёд (великан).anim",
+    "result": "structure-equal",
+    "baseline": "abd789d4510aa7242f3cb7ef28575f043c2ca1608e433e0c3acc725dac4de546",
+    "candidate": "abd789d4510aa7242f3cb7ef28575f043c2ca1608e433e0c3acc725dac4de546"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Walk/Ходьба 01 — вперёд влево (великан).anim",
+    "result": "structure-equal",
+    "baseline": "46a0caabb781f190934aa3509913b2b0976b0a991c0f11a904b6311c9d1eb18d",
+    "candidate": "46a0caabb781f190934aa3509913b2b0976b0a991c0f11a904b6311c9d1eb18d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Walk/Ходьба 01 — вперёд вправо (великан).anim",
+    "result": "structure-equal",
+    "baseline": "d8f4a21e376366d88d8899cfc2e2980b684f3a237511311a9eec4ab2e3f440d5",
+    "candidate": "d8f4a21e376366d88d8899cfc2e2980b684f3a237511311a9eec4ab2e3f440d5"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Walk/Ходьба 01 — вправо (великан).anim",
+    "result": "structure-equal",
+    "baseline": "03567ab6d4df2509b9358387ee8e06955de3c8b0d856c4633f2038bef069e2d1",
+    "candidate": "03567ab6d4df2509b9358387ee8e06955de3c8b0d856c4633f2038bef069e2d1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Walk/Ходьба 01 — назад (великан).anim",
+    "result": "structure-equal",
+    "baseline": "f8c938e913a343c94293ab9a18021a6fbe0abe9536dcfa4862690157cadfa880",
+    "candidate": "f8c938e913a343c94293ab9a18021a6fbe0abe9536dcfa4862690157cadfa880"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Walk/Ходьба 01 — назад влево (великан).anim",
+    "result": "structure-equal",
+    "baseline": "2542cb1f21bf2892d5e89a473b18f6ea9a59794bce662723730fe1e44ae7aec0",
+    "candidate": "2542cb1f21bf2892d5e89a473b18f6ea9a59794bce662723730fe1e44ae7aec0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Movement/Walk/Ходьба 01 — назад вправо (великан).anim",
+    "result": "structure-equal",
+    "baseline": "9b13cc155c31005cba1ce10addef2c73e1f2b151fccbd5178d55a74d696baf14",
+    "candidate": "9b13cc155c31005cba1ce10addef2c73e1f2b151fccbd5178d55a74d696baf14"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Покой 01 (великан).anim",
+    "result": "structure-equal",
+    "baseline": "0bfd8fc181a73ce3b260b056c4e51f501c4d3376340f311d2476a65fc240aa2e",
+    "candidate": "0bfd8fc181a73ce3b260b056c4e51f501c4d3376340f311d2476a65fc240aa2e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Покой 01 — действие 01 (великан).anim",
+    "result": "structure-equal",
+    "baseline": "404d063099e2162cdb1bcdfff560b1abdad302ce4e674ad6aa9e670845b91975",
+    "candidate": "404d063099e2162cdb1bcdfff560b1abdad302ce4e674ad6aa9e670845b91975"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Покой 01 — действие 02 вариант А (великан).anim",
+    "result": "structure-equal",
+    "baseline": "85b11ace49797e7e3474ee06a294db0dd9709f7fa6d3b4902352e19717e32abe",
+    "candidate": "85b11ace49797e7e3474ee06a294db0dd9709f7fa6d3b4902352e19717e32abe"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Великан/Анимации/Покой 01 — действие 02 вариант Б (великан).anim",
+    "result": "structure-equal",
+    "baseline": "2bddb551277ff429619cf1d63f9dbb3b81808c8e70be608c77aad4e98c983b3a",
+    "candidate": "2bddb551277ff429619cf1d63f9dbb3b81808c8e70be608c77aad4e98c983b3a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/1H/Атака 01 1 рука слева (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "4e430e26909aae169693d3e039317fdde5a1cf308fea73bc5d204fee162aea81",
+    "candidate": "4e430e26909aae169693d3e039317fdde5a1cf308fea73bc5d204fee162aea81"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/1H/Атака 01 1 рука справа (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "346d837530edbd3b3b5952e97c8dd9e611ee8e1195939c41cd5fc158b6edadb6",
+    "candidate": "346d837530edbd3b3b5952e97c8dd9e611ee8e1195939c41cd5fc158b6edadb6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/1H/Атака 02 1 рука справа (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "17b0a2c823ca52369e14a815bc2dde5da1a9bdfb928c4a49da504464418df2eb",
+    "candidate": "17b0a2c823ca52369e14a815bc2dde5da1a9bdfb928c4a49da504464418df2eb"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/1H/Боевая стойка 01 1 рука (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d6e3a19ed3db903dc5a1a823eaa65471bad8620bdbb0a7b0e52d4d5404cb697c",
+    "candidate": "d6e3a19ed3db903dc5a1a823eaa65471bad8620bdbb0a7b0e52d4d5404cb697c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/2H/Атака 01 2 руки (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "7ff0c2f3e4d0f79c6205df8b430060924700b3cb75a9e5add8017d15da86472b",
+    "candidate": "7ff0c2f3e4d0f79c6205df8b430060924700b3cb75a9e5add8017d15da86472b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/2H/Боевая стойка 01 2 руки (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "9144a9b5f033d48c74c91e4e6e4e60277f1565bfc6fe11edfac24cb7a21b9c84",
+    "candidate": "9144a9b5f033d48c74c91e4e6e4e60277f1565bfc6fe11edfac24cb7a21b9c84"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/Polearm/Атака древковым снаряжением 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8dd87743d17933a9798f3e394ecbe1e815cedf891ddd4556899e5851ec45d35e",
+    "candidate": "8dd87743d17933a9798f3e394ecbe1e815cedf891ddd4556899e5851ec45d35e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/Polearm/Стойка с древковым снаряжением 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "df1ecd94394544a856d162023f5db5480404ab5fde458baf95d259f56ca276da",
+    "candidate": "df1ecd94394544a856d162023f5db5480404ab5fde458baf95d259f56ca276da"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/Shield/Атака со щитом 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b12c99e84b6c9132bda0984f11d0c2dfd388b3de7063d5b4d506be0cb00659dd",
+    "candidate": "b12c99e84b6c9132bda0984f11d0c2dfd388b3de7063d5b4d506be0cb00659dd"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/Боевая стойка 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "6c9b659730f0a9f92464ae3ac381cfd2b682e5876ffe8411f79ccd8747753831",
+    "candidate": "6c9b659730f0a9f92464ae3ac381cfd2b682e5876ffe8411f79ccd8747753831"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/Получение урона в бою 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "abe3d4b8dbb8265d9333e0f66267ab97a837d9bf6b403b04d814f4ac72eec131",
+    "candidate": "abe3d4b8dbb8265d9333e0f66267ab97a837d9bf6b403b04d814f4ac72eec131"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Combat/Смерть 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "21c14b183756f5832f32cd53f3ce4f11fa5b3b5b046b38342e3f296e50ff2af0",
+    "candidate": "21c14b183756f5832f32cd53f3ce4f11fa5b3b5b046b38342e3f296e50ff2af0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Idles/Покой 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "1eacbfda2817086ca51d039c276e5da3f65c8f69145ccac5f226db162a3c876d",
+    "candidate": "1eacbfda2817086ca51d039c276e5da3f65c8f69145ccac5f226db162a3c876d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Idles/Покой 01 — Покой 02 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "48c505abd4b2ffdec97725c3efb272e8fed2e72ed1cfbc8c8583e2610cfd0105",
+    "candidate": "48c505abd4b2ffdec97725c3efb272e8fed2e72ed1cfbc8c8583e2610cfd0105"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Idles/Покой 02 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "95029677d5fa3263a50e08ddef265e9b3c47d20ec641e33582445c022bdbe8e1",
+    "candidate": "95029677d5fa3263a50e08ddef265e9b3c47d20ec641e33582445c022bdbe8e1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Idles/Покой 02 — Покой 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "122a591bbd7700cd15f68ba56fbd78bf07cc8a6938e40945dfd367b9fbdd8be8",
+    "candidate": "122a591bbd7700cd15f68ba56fbd78bf07cc8a6938e40945dfd367b9fbdd8be8"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Jump/Падение 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "395c3a2eefe9aa92965f85b46801e573e57ddc567fb50a01c69e4147febf7427",
+    "candidate": "395c3a2eefe9aa92965f85b46801e573e57ddc567fb50a01c69e4147febf7427"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Jump/Прыжок 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "420b5824e50187e7cf121cbc60f63d4c577cb79528ca784dac70d9b844556ca2",
+    "candidate": "420b5824e50187e7cf121cbc60f63d4c577cb79528ca784dac70d9b844556ca2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Jump/Прыжок 01 — начало (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "76ac17dd5414bc96d9bfdc1c06eb3f437b4c07e39b80bb691377cb909307db29",
+    "candidate": "76ac17dd5414bc96d9bfdc1c06eb3f437b4c07e39b80bb691377cb909307db29"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Jump/Прыжок 01 — приземление (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "300bc8f231ea41138b284e6fdf7f3435a02707c461eb9aab62ada1e86e36ce04",
+    "candidate": "300bc8f231ea41138b284e6fdf7f3435a02707c461eb9aab62ada1e86e36ce04"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Run/Бег 01 влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8a15f43b428eb9ac779a8dac784f41628c42401b2f2158d04805b66cae1f63d6",
+    "candidate": "8a15f43b428eb9ac779a8dac784f41628c42401b2f2158d04805b66cae1f63d6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Run/Бег 01 вперёд (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d1d0d485db1953674a4a8dd58c90c5bf80afc0c2056fa8c61e5f068d1d1a2c63",
+    "candidate": "d1d0d485db1953674a4a8dd58c90c5bf80afc0c2056fa8c61e5f068d1d1a2c63"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Run/Бег 01 вперёд влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "fe9391d2bab928cc5b1601b06b89683ab97a96dfcf54e7a9d42e6fd60eff6f2d",
+    "candidate": "fe9391d2bab928cc5b1601b06b89683ab97a96dfcf54e7a9d42e6fd60eff6f2d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Run/Бег 01 вперёд вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "f2ceb24ba7842a1ee4280c43297d8ea99ddc380556f2a42c067453a01a74d0f0",
+    "candidate": "f2ceb24ba7842a1ee4280c43297d8ea99ddc380556f2a42c067453a01a74d0f0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Run/Бег 01 вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "329e1719e3a3086d843d6aabae2c12d84eaacf7f3a56e142e49c1fc407dc6d6c",
+    "candidate": "329e1719e3a3086d843d6aabae2c12d84eaacf7f3a56e142e49c1fc407dc6d6c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Run/Бег 01 назад (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "290c088b94cb55038fade2670cc357b00882c82bc1dd2a29746f0499a85eddfa",
+    "candidate": "290c088b94cb55038fade2670cc357b00882c82bc1dd2a29746f0499a85eddfa"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Run/Бег 01 назад влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "f940d2c8ba69e33b4e31dc126b3682d2b2c856ab7d7fb550083c5e1829395c89",
+    "candidate": "f940d2c8ba69e33b4e31dc126b3682d2b2c856ab7d7fb550083c5e1829395c89"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Run/Бег 01 назад вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b465c88f97e425950ceb840957725617567e651e2d4e3a5b4fe333d5cf44b5ad",
+    "candidate": "b465c88f97e425950ceb840957725617567e651e2d4e3a5b4fe333d5cf44b5ad"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Sprint/Спринт 01 влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "67973a26790cf43d655e6b3ee56f885fce61f15e993e0eea49c74d1dcc73ab2d",
+    "candidate": "67973a26790cf43d655e6b3ee56f885fce61f15e993e0eea49c74d1dcc73ab2d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Sprint/Спринт 01 вперёд (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d8f505c3297068fe922a04b39e00e2c03ec3318b27a130c48ed823621147eb64",
+    "candidate": "d8f505c3297068fe922a04b39e00e2c03ec3318b27a130c48ed823621147eb64"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Sprint/Спринт 01 вперёд влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "0f6908fdfb8b202e7b4bfafa36e09957cad5fc6691f7a6cbea5854585e551f01",
+    "candidate": "0f6908fdfb8b202e7b4bfafa36e09957cad5fc6691f7a6cbea5854585e551f01"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Sprint/Спринт 01 вперёд вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e09a4d7b6f3c9e5d1e0d55676673006385ec740c295934d44552e5a8592a5893",
+    "candidate": "e09a4d7b6f3c9e5d1e0d55676673006385ec740c295934d44552e5a8592a5893"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Sprint/Спринт 01 вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "25bc2df1f2e85d9d3fd7378c0a4d42b4374c706fbe917cb953ea09b97d4dd3d2",
+    "candidate": "25bc2df1f2e85d9d3fd7378c0a4d42b4374c706fbe917cb953ea09b97d4dd3d2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "aed9bcfc881ee7f0de9c1536e93a3e6bd2ed7d04eef8d08627e4ab58c5ca1c0f",
+    "candidate": "aed9bcfc881ee7f0de9c1536e93a3e6bd2ed7d04eef8d08627e4ab58c5ca1c0f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 вперёд влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "9a63e2cd1e39f12ee0a64f11d1cabb9483c2e084d53f3f27debbfb5192e26261",
+    "candidate": "9a63e2cd1e39f12ee0a64f11d1cabb9483c2e084d53f3f27debbfb5192e26261"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 вперёд вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "9d2df1625f7dafc109c12e3d8afdb048a35fc4a7645a31989b7f01665fac5546",
+    "candidate": "9d2df1625f7dafc109c12e3d8afdb048a35fc4a7645a31989b7f01665fac5546"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "52256a728e5c8a0e41dae14e9a8395a7072ee875f68cec04d3ed021198e67525",
+    "candidate": "52256a728e5c8a0e41dae14e9a8395a7072ee875f68cec04d3ed021198e67525"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 назад влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "14e6dc38d69fdc86a3a7361173e51ad698e3c4f8e91c2c5e33b419f46900fba1",
+    "candidate": "14e6dc38d69fdc86a3a7361173e51ad698e3c4f8e91c2c5e33b419f46900fba1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 назад вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "27c1325a6399a8d14db849fcf7d4cb4fd48d0a45cf1b952ed7f9a497cb32d344",
+    "candidate": "27c1325a6399a8d14db849fcf7d4cb4fd48d0a45cf1b952ed7f9a497cb32d344"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Turn/Поворот 01 влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "ceaea7bcbf902d32bba9809b6d315529a69825c5a3943cbd0bfd8878c1746cb6",
+    "candidate": "ceaea7bcbf902d32bba9809b6d315529a69825c5a3943cbd0bfd8878c1746cb6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Turn/Поворот 01 вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "7b2d7bc29bc09f78b346158da1453ad843f14bd48291fd46864403be07a21c90",
+    "candidate": "7b2d7bc29bc09f78b346158da1453ad843f14bd48291fd46864403be07a21c90"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Walk/Ходьба 01 влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d8487cb2eb230ff7767c7740b64f720a68c26e9bc9e7c2600fb3a09a93fece44",
+    "candidate": "d8487cb2eb230ff7767c7740b64f720a68c26e9bc9e7c2600fb3a09a93fece44"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Walk/Ходьба 01 вперёд (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "eac2d299d1bf140ba82c5fbe5e500e19cc1d8899f1d1dfefb47debc93771fa3b",
+    "candidate": "eac2d299d1bf140ba82c5fbe5e500e19cc1d8899f1d1dfefb47debc93771fa3b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Walk/Ходьба 01 вперёд влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b902f854838acb5ea481e801fe72d958f8fbbd1fb15abd44103f91f157cfb7d9",
+    "candidate": "b902f854838acb5ea481e801fe72d958f8fbbd1fb15abd44103f91f157cfb7d9"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Walk/Ходьба 01 вперёд вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "f2c635aebef3a586c4ad7de3ca3eeb622c1fa24e537b6e4e5992d63c51b0cc42",
+    "candidate": "f2c635aebef3a586c4ad7de3ca3eeb622c1fa24e537b6e4e5992d63c51b0cc42"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Walk/Ходьба 01 вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "937da1d2756cbe8e091f29bd0ed40c9ae815f1e837ab1632e56b21b236eee5b2",
+    "candidate": "937da1d2756cbe8e091f29bd0ed40c9ae815f1e837ab1632e56b21b236eee5b2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Walk/Ходьба 01 назад (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "6297d16f6b9e1948271ffc85f832c87af671cabc45b741f6f07f17a1aae2355e",
+    "candidate": "6297d16f6b9e1948271ffc85f832c87af671cabc45b741f6f07f17a1aae2355e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Walk/Ходьба 01 назад влево (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e0784655788f745e1255db20eede2fffdc7e14812d8bd002f40693460b165292",
+    "candidate": "e0784655788f745e1255db20eede2fffdc7e14812d8bd002f40693460b165292"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Movement/Walk/Ходьба 01 назад вправо (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "0ccd4794630c168fa42a141d207ffe67f4bb0e039c9d57fafeeeb756b256a342",
+    "candidate": "0ccd4794630c168fa42a141d207ffe67f4bb0e039c9d57fafeeeb756b256a342"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Женские/Social/Conversation/Разговор 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "c6d480bf0a4280b08d62791e357e348d7a63efe2e400e31207a0b98f1596f399",
+    "candidate": "c6d480bf0a4280b08d62791e357e348d7a63efe2e400e31207a0b98f1596f399"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/1H/Атака 01 1 рука слева (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "7bf92bb09d5cdc1a6524a96d1d61ef9ad10f28fa5fdbee1a6ae582ac9dc37f02",
+    "candidate": "7bf92bb09d5cdc1a6524a96d1d61ef9ad10f28fa5fdbee1a6ae582ac9dc37f02"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/1H/Атака 01 1 рука справа (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "b13fdaa30183a573a9bf379674ca6b09e9ca4ae222b26d687f8ca5014da45e5f",
+    "candidate": "b13fdaa30183a573a9bf379674ca6b09e9ca4ae222b26d687f8ca5014da45e5f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/1H/Атака 02 1 рука справа (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "35de29f0154a51732607c072bd65ce423949683e46078b17d22dee270f04f0bc",
+    "candidate": "35de29f0154a51732607c072bd65ce423949683e46078b17d22dee270f04f0bc"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/1H/Боевая стойка 01 1 рука (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e80d51c1e6747c5d2826b4bfacfbbad49187a2ab903f4f53343acd76732be9d6",
+    "candidate": "e80d51c1e6747c5d2826b4bfacfbbad49187a2ab903f4f53343acd76732be9d6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/2H/Атака 01 2 руки (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e7e6c7123c03cff01d55157520e245da69633d6f078dfbded7221f622afd2aba",
+    "candidate": "e7e6c7123c03cff01d55157520e245da69633d6f078dfbded7221f622afd2aba"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/2H/Боевая стойка 01 2 руки (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a59ee3b4e7e554876d5ae84a48f4153deba48b0f873046eb640248a4be3fdf26",
+    "candidate": "a59ee3b4e7e554876d5ae84a48f4153deba48b0f873046eb640248a4be3fdf26"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/Polearm/Атака древковым снаряжением 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c0cbd8071d43fd4115da228da15e2f65a8cd5e2ed5e3fec83f81565f288444f3",
+    "candidate": "c0cbd8071d43fd4115da228da15e2f65a8cd5e2ed5e3fec83f81565f288444f3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/Polearm/Стойка с древковым снаряжением 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "f89bfb42993737e1a5d0c217a21cf04f97f947e4dfb66db648831a6a4e982eb1",
+    "candidate": "f89bfb42993737e1a5d0c217a21cf04f97f947e4dfb66db648831a6a4e982eb1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/Shield/Атака со щитом 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "cbca7062d098d0a0703dac1b5ff27f5a168dcfedb08374d1c925fc961185a0e9",
+    "candidate": "cbca7062d098d0a0703dac1b5ff27f5a168dcfedb08374d1c925fc961185a0e9"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/Боевая стойка 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "750cee8875d3e262a5dae00cd9a94ebeabb4ade3925117f27870b087ce756986",
+    "candidate": "750cee8875d3e262a5dae00cd9a94ebeabb4ade3925117f27870b087ce756986"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/Получение урона в бою 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c7325c561cf9ce1158342b112b6e5cdd09811ac6b713e07cda061592f6164a46",
+    "candidate": "c7325c561cf9ce1158342b112b6e5cdd09811ac6b713e07cda061592f6164a46"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Combat/Смерть 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a92825523fc57fa29b407aa87ba291f9d2447cf5833e95caf550b06da8bd2ca5",
+    "candidate": "a92825523fc57fa29b407aa87ba291f9d2447cf5833e95caf550b06da8bd2ca5"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Idles/Покой 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "7b5b8cc081f7438bc1590b7d02dd4ef1ef22bf646e87d82ca12bde9bb5b47f9c",
+    "candidate": "7b5b8cc081f7438bc1590b7d02dd4ef1ef22bf646e87d82ca12bde9bb5b47f9c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Idles/Покой 01 — Покой 02 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "fb5d9c678baf9e22befa7a878a7b859746cda4cc229c12a188b874be92c8b659",
+    "candidate": "fb5d9c678baf9e22befa7a878a7b859746cda4cc229c12a188b874be92c8b659"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Idles/Покой 02 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "fc4be809e087b47eb20fa851ddfbfe8e43c7462b2f80217540961f922c950e97",
+    "candidate": "fc4be809e087b47eb20fa851ddfbfe8e43c7462b2f80217540961f922c950e97"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Idles/Покой 02 — Покой 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "1efbf252bee79a79f0244b372719af7553f0b0bd764c814dc7336d783d3a11d6",
+    "candidate": "1efbf252bee79a79f0244b372719af7553f0b0bd764c814dc7336d783d3a11d6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Jump/Падение 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "bb0ff5a1b8b8a616f06cd5d4b372752fbd0fc790bc390503b6a045d3bc409722",
+    "candidate": "bb0ff5a1b8b8a616f06cd5d4b372752fbd0fc790bc390503b6a045d3bc409722"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Jump/Прыжок 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "6a799117ee0824e3d7e374eab0c2ba3478849628b77cb27f7afeb606d6b7a93a",
+    "candidate": "6a799117ee0824e3d7e374eab0c2ba3478849628b77cb27f7afeb606d6b7a93a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Jump/Прыжок 01 — начало (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "154091577a5162fbfeb935044dba1db8e75dccf9c9b945c458dfeceaf142d36a",
+    "candidate": "154091577a5162fbfeb935044dba1db8e75dccf9c9b945c458dfeceaf142d36a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Jump/Прыжок 01 — приземление (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "20d54cc8592e0457c0df3494402390ae062528f08da189452d2fcb972dc2ace4",
+    "candidate": "20d54cc8592e0457c0df3494402390ae062528f08da189452d2fcb972dc2ace4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Run/Бег 01 влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "5820356917ab169531f95dcd91adf57a55e80bf6e7440bfa2c77decf88477225",
+    "candidate": "5820356917ab169531f95dcd91adf57a55e80bf6e7440bfa2c77decf88477225"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Run/Бег 01 вперёд (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "dd1ed60976b30d9095d0e4103ae5d7589efe27ee483a970f50c7c3b312cfb9e7",
+    "candidate": "dd1ed60976b30d9095d0e4103ae5d7589efe27ee483a970f50c7c3b312cfb9e7"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Run/Бег 01 вперёд влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "32bfc939ed979c49bae11efefadfabb1c18dd51ad9ad7c4194eeecd7294d105b",
+    "candidate": "32bfc939ed979c49bae11efefadfabb1c18dd51ad9ad7c4194eeecd7294d105b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Run/Бег 01 вперёд вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "682eab791ed753e35d511c4acd6eb2bc98cd0c9802b830511c7d8f743673daf4",
+    "candidate": "682eab791ed753e35d511c4acd6eb2bc98cd0c9802b830511c7d8f743673daf4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Run/Бег 01 вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "db00df2e407908121ebaff71c3579f67d3a146ac09a9026c408f69bbcfcbaa7e",
+    "candidate": "db00df2e407908121ebaff71c3579f67d3a146ac09a9026c408f69bbcfcbaa7e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Run/Бег 01 назад (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "d8f3260a6f3cfa47fd886fcac0ae00db1459b5cc8bab82f89034762d730807bf",
+    "candidate": "d8f3260a6f3cfa47fd886fcac0ae00db1459b5cc8bab82f89034762d730807bf"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Run/Бег 01 назад влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "607765115301c8eb9f0de77bf4e43133f0df254e88b06c6e28009c58daca1a72",
+    "candidate": "607765115301c8eb9f0de77bf4e43133f0df254e88b06c6e28009c58daca1a72"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Run/Бег 01 назад вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "cdcd5093dde68a1edf9eebc35efbcf62fceee45f49bdc30aee7c7028b1e95b9e",
+    "candidate": "cdcd5093dde68a1edf9eebc35efbcf62fceee45f49bdc30aee7c7028b1e95b9e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Sprint/Спринт 01 влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "bbcfa674acaccaed8bea52b7a2c23581edd833fe93c29e34abad08c13b41d6c2",
+    "candidate": "bbcfa674acaccaed8bea52b7a2c23581edd833fe93c29e34abad08c13b41d6c2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Sprint/Спринт 01 вперёд (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "2f794b5c2b1f888569ecce69428999cb0deac814ed2ccd3ddd832266f9e8e480",
+    "candidate": "2f794b5c2b1f888569ecce69428999cb0deac814ed2ccd3ddd832266f9e8e480"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Sprint/Спринт 01 вперёд влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "b921b1c1a1616306519f1b189f8a7f4196ac915756296214c2dfb6687ea50168",
+    "candidate": "b921b1c1a1616306519f1b189f8a7f4196ac915756296214c2dfb6687ea50168"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Sprint/Спринт 01 вперёд вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "be124b384d04f31c2898a9fc0c78223ddb5a9b5f0de8a2243d4e6a130ca014c2",
+    "candidate": "be124b384d04f31c2898a9fc0c78223ddb5a9b5f0de8a2243d4e6a130ca014c2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Sprint/Спринт 01 вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "06e529be8c316d2ef05ad447109d30bc2f4e461710c25840b17f827b3e6b0888",
+    "candidate": "06e529be8c316d2ef05ad447109d30bc2f4e461710c25840b17f827b3e6b0888"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "4445c4942bd55e8e4f467a34770c66a0a69f9b4c579dc662e1266f3c8e2bedf9",
+    "candidate": "4445c4942bd55e8e4f467a34770c66a0a69f9b4c579dc662e1266f3c8e2bedf9"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 вперёд влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e3a84e293a91aa818ad233bf7abd31addade6285f8c7d04f18753001dbefb309",
+    "candidate": "e3a84e293a91aa818ad233bf7abd31addade6285f8c7d04f18753001dbefb309"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 вперёд вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "905a509160e366420e046ca79083d70b406e5ef152b6cb3ecdae26a434f71980",
+    "candidate": "905a509160e366420e046ca79083d70b406e5ef152b6cb3ecdae26a434f71980"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "7917a739bb96ab16eb20e24bb6e89203382ee211cc24ea2961579f719c4eb339",
+    "candidate": "7917a739bb96ab16eb20e24bb6e89203382ee211cc24ea2961579f719c4eb339"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 назад влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "1edf068eb4d0e6748a8594dd66465354f30d14f77d3cc609ae14a836378fdd6f",
+    "candidate": "1edf068eb4d0e6748a8594dd66465354f30d14f77d3cc609ae14a836378fdd6f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 назад вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "1b158684b98dd6d6daa91387f3747b00c0b03d658209ba7526d4bdc2235659cc",
+    "candidate": "1b158684b98dd6d6daa91387f3747b00c0b03d658209ba7526d4bdc2235659cc"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Turn/Поворот 01 влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "ade00222ef6fc13bc57308ced8db3af223385e0e317a9a90799babe4417804b0",
+    "candidate": "ade00222ef6fc13bc57308ced8db3af223385e0e317a9a90799babe4417804b0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Turn/Поворот 01 вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "112e535684f67cf5dc1715a93f5b0312af4f9d758a02b88606d56b8eac4ecded",
+    "candidate": "112e535684f67cf5dc1715a93f5b0312af4f9d758a02b88606d56b8eac4ecded"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Walk/Ходьба 01 влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e73147b487faf7cc40fdbbfd947e32197d5ed21081208a11b318ee8719173852",
+    "candidate": "e73147b487faf7cc40fdbbfd947e32197d5ed21081208a11b318ee8719173852"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Walk/Ходьба 01 вперёд (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "6549d43338de958104d8e2caa8abc38288bd1b9b9b48095ba80df7eadc459551",
+    "candidate": "6549d43338de958104d8e2caa8abc38288bd1b9b9b48095ba80df7eadc459551"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Walk/Ходьба 01 вперёд влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c45db66db0d8b2478cbd252373313fc6997039e7a5f2501a9ebd3c9a9e4d2e52",
+    "candidate": "c45db66db0d8b2478cbd252373313fc6997039e7a5f2501a9ebd3c9a9e4d2e52"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Walk/Ходьба 01 вперёд вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "b60d8c5a93e300856f121ed46acb163c75a8fe3f0f547e9b9785ef71c2aa77ac",
+    "candidate": "b60d8c5a93e300856f121ed46acb163c75a8fe3f0f547e9b9785ef71c2aa77ac"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Walk/Ходьба 01 вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "b95e2abb08ce9f7aec59eba9228b1a95d74fa26f5cb5a13baf384da08ceebbaa",
+    "candidate": "b95e2abb08ce9f7aec59eba9228b1a95d74fa26f5cb5a13baf384da08ceebbaa"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Walk/Ходьба 01 назад (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e3cb9d94d6506c1300bcfc9b05ffe7a3db7b18ab9e8ddb1b609f28294e294051",
+    "candidate": "e3cb9d94d6506c1300bcfc9b05ffe7a3db7b18ab9e8ddb1b609f28294e294051"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Walk/Ходьба 01 назад влево (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "8b1c21883bd6d4c8346a3621e32ff4a0725972fa795acf2864ba492dce175099",
+    "candidate": "8b1c21883bd6d4c8346a3621e32ff4a0725972fa795acf2864ba492dce175099"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Movement/Walk/Ходьба 01 назад вправо (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "d88924c95915a18cb97f24b82accf35cff8f438c4eb93d11d7aabab0dcade695",
+    "candidate": "d88924c95915a18cb97f24b82accf35cff8f438c4eb93d11d7aabab0dcade695"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Мужские/Social/Conversation/Разговор 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "68abfd0ab587fdbe9671e7be1c0de5b94aca1640ba955a294434f257da718401",
+    "candidate": "68abfd0ab587fdbe9671e7be1c0de5b94aca1640ba955a294434f257da718401"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Сжатые кисти 01 (гном).anim",
+    "result": "structure-equal",
+    "baseline": "efc65d7791216ce8aeeedad7cb8c87965dfa1e299b3382e8f9664875cb7de40c",
+    "candidate": "efc65d7791216ce8aeeedad7cb8c87965dfa1e299b3382e8f9664875cb7de40c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание древкового снаряжения 01 (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "945ddce7c135179f70bb1d5716e301a382d4223e3f0dc6f623e31e5a6348dd6a",
+    "candidate": "945ddce7c135179f70bb1d5716e301a382d4223e3f0dc6f623e31e5a6348dd6a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание древкового снаряжения 01 (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "445a70bc5aacad9a31bd01d6f136c7751fc2257fcca7c60f7fff7c8efd9bd151",
+    "candidate": "445a70bc5aacad9a31bd01d6f136c7751fc2257fcca7c60f7fff7c8efd9bd151"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание предмета двумя руками 01 (гном).anim",
+    "result": "structure-equal",
+    "baseline": "cb797a3c5e5c6f1b65fa51b25a0ae161cb3073273873d46f38174b7207d5496f",
+    "candidate": "cb797a3c5e5c6f1b65fa51b25a0ae161cb3073273873d46f38174b7207d5496f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание предмета у плеча 01 слева (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "67590229778649af73651e39a9b9a40454852395aee867150697800960db5e87",
+    "candidate": "67590229778649af73651e39a9b9a40454852395aee867150697800960db5e87"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание предмета у плеча 01 слева (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "720a7cc6d44806b2485da347a30330714a4763d64c2af1f7d957b18a32521ef4",
+    "candidate": "720a7cc6d44806b2485da347a30330714a4763d64c2af1f7d957b18a32521ef4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание предмета у плеча 01 справа (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "5fe71e00b897952d6efc74484e3d326d9dc64b4659a7ba56b578633d0158309b",
+    "candidate": "5fe71e00b897952d6efc74484e3d326d9dc64b4659a7ba56b578633d0158309b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание предмета у плеча 01 справа (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c609223c644ec5155363d695974b026e433ceaeca93c18f0e46bfe2661609e5d",
+    "candidate": "c609223c644ec5155363d695974b026e433ceaeca93c18f0e46bfe2661609e5d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание предмета у плеча 02 слева (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "f3622c0b42739652b726cd11cd3b4d72599660f7ceee31cb77be0850fb0bfc2c",
+    "candidate": "f3622c0b42739652b726cd11cd3b4d72599660f7ceee31cb77be0850fb0bfc2c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание предмета у плеча 02 слева (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a20312e0a84c92a522100fd166b0abaa1a3b3a7575c94e62fa765128e829eea0",
+    "candidate": "a20312e0a84c92a522100fd166b0abaa1a3b3a7575c94e62fa765128e829eea0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание предмета у плеча 02 справа (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "aa662c7e50734e4af0f354b091a65d3a6de14539155c832faf3c48004309ca3c",
+    "candidate": "aa662c7e50734e4af0f354b091a65d3a6de14539155c832faf3c48004309ca3c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание предмета у плеча 02 справа (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "28f4c38b0d6e4bde2fbbc288a728ed928e4e14c360486574970f64d9a36be944",
+    "candidate": "28f4c38b0d6e4bde2fbbc288a728ed928e4e14c360486574970f64d9a36be944"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание снаряжения 01 2 руки (гном, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8fcc6d96a50996a0ab9b621fdde4c4a3359249166a73a9a05a0e172fa033a445",
+    "candidate": "8fcc6d96a50996a0ab9b621fdde4c4a3359249166a73a9a05a0e172fa033a445"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Гном/Анимации/Позы/Удержание снаряжения 01 2 руки (гном, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "523a8cd098f04db7b5d6984a47ad4e05c64e810aa3bb829f86370ac07ca0070c",
+    "candidate": "523a8cd098f04db7b5d6984a47ad4e05c64e810aa3bb829f86370ac07ca0070c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Зомби/Анимации/Атака 01 (зомби).anim",
+    "result": "structure-equal",
+    "baseline": "3c76cd730aa61fd3a2ce50aa337e42f998124a66e2beae5d1623705542fb1203",
+    "candidate": "3c76cd730aa61fd3a2ce50aa337e42f998124a66e2beae5d1623705542fb1203"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Зомби/Анимации/Действие в покое 01 01 (зомби).anim",
+    "result": "structure-equal",
+    "baseline": "5588a183adc47cc440c66ad41da9ed265ac64ed4df02238ff512b98cab644c24",
+    "candidate": "5588a183adc47cc440c66ad41da9ed265ac64ed4df02238ff512b98cab644c24"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Зомби/Анимации/Покой 01 (зомби).anim",
+    "result": "structure-equal",
+    "baseline": "56a0475e81a208e0bbec42491d1038546de52b7b2a118871f083bfc60c17e2e2",
+    "candidate": "56a0475e81a208e0bbec42491d1038546de52b7b2a118871f083bfc60c17e2e2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Зомби/Анимации/Получение урона 01 (зомби).anim",
+    "result": "structure-equal",
+    "baseline": "643328d1e76d3d53a58b592c53152d57a2646e0d70c050f17c692e3a0f10df57",
+    "candidate": "643328d1e76d3d53a58b592c53152d57a2646e0d70c050f17c692e3a0f10df57"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Зомби/Анимации/Смерть 01 вариант А (зомби).anim",
+    "result": "structure-equal",
+    "baseline": "881af8277ae3a362af3b2e39ef450a4918dd6e8c67bd9a43168ea155c67d606a",
+    "candidate": "881af8277ae3a362af3b2e39ef450a4918dd6e8c67bd9a43168ea155c67d606a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Зомби/Анимации/Смерть 01 вариант Б (зомби).anim",
+    "result": "structure-equal",
+    "baseline": "7a14bfe976dc8fca348b6e403bb394584696ed7090a9c884f009d33777368c44",
+    "candidate": "7a14bfe976dc8fca348b6e403bb394584696ed7090a9c884f009d33777368c44"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Зомби/Анимации/Ходьба 01 (зомби).anim",
+    "result": "structure-equal",
+    "baseline": "f355ae7fcdf87ec41764e107c9327660a170d83f603c7d2b8bee0ced8325acf4",
+    "candidate": "f355ae7fcdf87ec41764e107c9327660a170d83f603c7d2b8bee0ced8325acf4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Зомби/Анимации/Ходьба 01 справа вариант М (зомби).anim",
+    "result": "structure-equal",
+    "baseline": "b5bb641ee6e4562254e9faee6c54ac97a6f859c9492f58cb5a2dc61f6d19a1d1",
+    "candidate": "b5bb641ee6e4562254e9faee6c54ac97a6f859c9492f58cb5a2dc61f6d19a1d1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Скелет/Анимации/Combat/Атака 01 (скелет).anim",
+    "result": "structure-equal",
+    "baseline": "f719df008b047cfb3cfce0df93222355a40cbced0a5440221617e1f04faeb83f",
+    "candidate": "f719df008b047cfb3cfce0df93222355a40cbced0a5440221617e1f04faeb83f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Скелет/Анимации/Combat/Получение урона 01 (скелет).anim",
+    "result": "structure-equal",
+    "baseline": "426c98461361ff4cedf88befe879718b6c5120907db5b479e55f2c7cdd9b6ba3",
+    "candidate": "426c98461361ff4cedf88befe879718b6c5120907db5b479e55f2c7cdd9b6ba3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Скелет/Анимации/Combat/Смерть 01 вариант А (скелет).anim",
+    "result": "structure-equal",
+    "baseline": "501a9a20dff1c0fdbf82aa142a58b2eab689e8be2b4042287bce02a33415e4ab",
+    "candidate": "501a9a20dff1c0fdbf82aa142a58b2eab689e8be2b4042287bce02a33415e4ab"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Скелет/Анимации/Combat/Смерть 01 вариант Б (скелет).anim",
+    "result": "structure-equal",
+    "baseline": "3b103c593ce90c4cf1191289588e4f6328e03c913ba02da1d6c257e0bb1eee61",
+    "candidate": "3b103c593ce90c4cf1191289588e4f6328e03c913ba02da1d6c257e0bb1eee61"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Скелет/Анимации/Combat/Смерть 01 вариант В (скелет).anim",
+    "result": "structure-equal",
+    "baseline": "3f5eae3a8cc3f67bc40e4bbd31787c27f000f814e353c32339d13946a0568087",
+    "candidate": "3f5eae3a8cc3f67bc40e4bbd31787c27f000f814e353c32339d13946a0568087"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Скелет/Анимации/Movement/Ходьба 01 — вперёд (скелет).anim",
+    "result": "structure-equal",
+    "baseline": "973e873729e595a94d9628b2575d60309ce62e204fbea4e720cad3371165cee6",
+    "candidate": "973e873729e595a94d9628b2575d60309ce62e204fbea4e720cad3371165cee6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Скелет/Анимации/Действие в покое 01 01 (скелет).anim",
+    "result": "structure-equal",
+    "baseline": "6b357dcc00013eb6f4728c1cb0ed2c13ac119683aa75948717fedf8c82cd7a81",
+    "candidate": "6b357dcc00013eb6f4728c1cb0ed2c13ac119683aa75948717fedf8c82cd7a81"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Скелет/Анимации/Действие в покое 01 02 (скелет).anim",
+    "result": "structure-equal",
+    "baseline": "7e4104969258fa268ac3bc23ae3a805f3bc1ada88b7eaba6db3f9944632c6e2b",
+    "candidate": "7e4104969258fa268ac3bc23ae3a805f3bc1ada88b7eaba6db3f9944632c6e2b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Скелет/Анимации/Покой 01 (скелет).anim",
+    "result": "structure-equal",
+    "baseline": "9d6ed503d8f3d1c315b05c6f24fd85d6a8c3c2fa326bd9e8f0dd0b8b97281b3d",
+    "candidate": "9d6ed503d8f3d1c315b05c6f24fd85d6a8c3c2fa326bd9e8f0dd0b8b97281b3d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/AssaultRifle/Выстрел из автоматической винтовки 01 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "701798d11b83a1498ea2427639f8f26bd4b71efe5b4c85be4d8f1476fc9f7bb1",
+    "candidate": "701798d11b83a1498ea2427639f8f26bd4b71efe5b4c85be4d8f1476fc9f7bb1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/AssaultRifle/Перезарядка автоматической винтовки 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "c8d965c318dd1d2708eff3612933c98ea6bce69ecda6d6f05baa13250e3d22d3",
+    "candidate": "c8d965c318dd1d2708eff3612933c98ea6bce69ecda6d6f05baa13250e3d22d3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/AssaultRifle/Прицеливание из автоматической винтовки 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "731cc74091d4f68fe59ed428674fbe5c75903c0691279677d346bdf17f21f373",
+    "candidate": "731cc74091d4f68fe59ed428674fbe5c75903c0691279677d346bdf17f21f373"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Bazooka/Выстрел из пускового снаряжения 01 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "0129739e8b522ee10c5e90cc9f893f297cd987ced3bebf2baa885078278fe955",
+    "candidate": "0129739e8b522ee10c5e90cc9f893f297cd987ced3bebf2baa885078278fe955"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Bazooka/Перезарядка пускового снаряжения 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "ec57c9b5153514f4906d45fded3753f99e89841d45427f920071ebdf8f873a95",
+    "candidate": "ec57c9b5153514f4906d45fded3753f99e89841d45427f920071ebdf8f873a95"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Bazooka/Прицеливание из пускового снаряжения 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b0bd91affe7b9eb55637f5a3fd3b475f5ee8a6c13aafb5526469b4308ffd3b74",
+    "candidate": "b0bd91affe7b9eb55637f5a3fd3b475f5ee8a6c13aafb5526469b4308ffd3b74"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Bow/Выстрел из лука 01 — выпуск (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "bda4db82b9366cf01c2d7ee2eb3355441283577a4a2c59cfc163c712694ece3c",
+    "candidate": "bda4db82b9366cf01c2d7ee2eb3355441283577a4a2c59cfc163c712694ece3c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Bow/Выстрел из лука 01 — подготовка (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "06479457132c17005767edd5264adbea8bba982ff7bb6e439c6a3852c0864804",
+    "candidate": "06479457132c17005767edd5264adbea8bba982ff7bb6e439c6a3852c0864804"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Bow/Выстрел из лука 01 — удержание (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d07d7cd8a20fc26c549e552e537c4d6a92a9afb84dcb2d844c61e47da08a2f2a",
+    "candidate": "d07d7cd8a20fc26c549e552e537c4d6a92a9afb84dcb2d844c61e47da08a2f2a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Bow/Покой с луком 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "a03c56ff9f383bd69267a9530a3d8283ec104aa63464ee76b6d266f1de8be4a8",
+    "candidate": "a03c56ff9f383bd69267a9530a3d8283ec104aa63464ee76b6d266f1de8be4a8"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Bow/Покой с луком 02 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "c8e1d5204a9f162c0a2c592d77b25f868acc6ee8452357b101ba3cef5a21ce9b",
+    "candidate": "c8e1d5204a9f162c0a2c592d77b25f868acc6ee8452357b101ba3cef5a21ce9b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Grenade/Бросок гранаты 01 слева (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "c006a588ef2471b4181bc3091f007248e1c2fcff18cf74d02256c9adf3097734",
+    "candidate": "c006a588ef2471b4181bc3091f007248e1c2fcff18cf74d02256c9adf3097734"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Gun/Выстрел из двух пистолетов 01 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "784c83beb80b91f6d2812caad719929db9156ec6118ba018c489a2e9f929ab80",
+    "candidate": "784c83beb80b91f6d2812caad719929db9156ec6118ba018c489a2e9f929ab80"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Gun/Выстрел из пистолета 01 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "7be4598f56e16d7522a862b0cf377dd2cf7bc251c0882752c8699f6a285e05cf",
+    "candidate": "7be4598f56e16d7522a862b0cf377dd2cf7bc251c0882752c8699f6a285e05cf"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Gun/Выстрел из пистолета 02 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "0144681d36636e0fc15e24410499b9cfb53db355fd6bebd8a0e0ea4874b9876e",
+    "candidate": "0144681d36636e0fc15e24410499b9cfb53db355fd6bebd8a0e0ea4874b9876e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Gun/Перезарядка двух пистолетов 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "0d5a7fd1c68a1b858cb9adf842e9667cab70e8c91ffe1d597003deca1cc494ea",
+    "candidate": "0d5a7fd1c68a1b858cb9adf842e9667cab70e8c91ffe1d597003deca1cc494ea"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Gun/Перезарядка пистолета 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "422dd671e7a0f78417fc80dadb16c4aee71a955fe9e4f23b3a655c0466ee2b66",
+    "candidate": "422dd671e7a0f78417fc80dadb16c4aee71a955fe9e4f23b3a655c0466ee2b66"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Gun/Перезарядка пистолета 02 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "ef236ff80bb61c684f60c824d16ce5bc7e4e13c8e70df0381f3ef4372bc0ba39",
+    "candidate": "ef236ff80bb61c684f60c824d16ce5bc7e4e13c8e70df0381f3ef4372bc0ba39"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Gun/Прицеливание из двух пистолетов 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "0dd2e0b40335d86b206d12fa6d3fe5adeab7c9b34272232b218a7ee3713ad811",
+    "candidate": "0dd2e0b40335d86b206d12fa6d3fe5adeab7c9b34272232b218a7ee3713ad811"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Gun/Прицеливание из пистолета 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "dbd2e7abdb7c32c9b81f51344cb371883c59d23421abfea515018f39c57fa0bb",
+    "candidate": "dbd2e7abdb7c32c9b81f51344cb371883c59d23421abfea515018f39c57fa0bb"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Gun/Прицеливание из пистолета 02 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "113666af632d9647e0217ab6814c8cca1d89c74b37501f14555bfb9df6f7c3d0",
+    "candidate": "113666af632d9647e0217ab6814c8cca1d89c74b37501f14555bfb9df6f7c3d0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Rifle/Выстрел из винтовки 01 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "7bdfca6c40c95e324677f8f561dfaddf7b3d040d3b75adce43e88b1731e845f0",
+    "candidate": "7bdfca6c40c95e324677f8f561dfaddf7b3d040d3b75adce43e88b1731e845f0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Rifle/Перезарядка винтовки 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "1ab59e58cf7e9814480e6a56c98fd7e06155daabba471d5fef3c8b66bab74445",
+    "candidate": "1ab59e58cf7e9814480e6a56c98fd7e06155daabba471d5fef3c8b66bab74445"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Rifle/Прицеливание из винтовки 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "ef07953d328be3e234f2e543b17b24e679188b378607ddd9afa92403e8c7197b",
+    "candidate": "ef07953d328be3e234f2e543b17b24e679188b378607ddd9afa92403e8c7197b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Call/Призыв 01 1 рука слева (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "1a60bf235a8a7c253bff5c466ac869c7756e2a69ed57f653bc1bdbed22d39c3a",
+    "candidate": "1a60bf235a8a7c253bff5c466ac869c7756e2a69ed57f653bc1bdbed22d39c3a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Call/Призыв 01 1 рука слева — подготовка (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e0d62006bad616060196416f0f013822f2ce3e4835f41f66da64f722be04964a",
+    "candidate": "e0d62006bad616060196416f0f013822f2ce3e4835f41f66da64f722be04964a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Call/Призыв 01 1 рука слева — произнесение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e46963e7b2c38304bf1e0dc969db5de65fc4816d1c14659445cc45a1ffd4a6dc",
+    "candidate": "e46963e7b2c38304bf1e0dc969db5de65fc4816d1c14659445cc45a1ffd4a6dc"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука слева (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d2f277da187367038624af7492c252a50bc581c3ca273e62d15c85fb8a388de2",
+    "candidate": "d2f277da187367038624af7492c252a50bc581c3ca273e62d15c85fb8a388de2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука слева — подготовка (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "cb0bae3f578d6d9d63b5b5fd5be027d9a025658caf91fd6630588228f0bcf480",
+    "candidate": "cb0bae3f578d6d9d63b5b5fd5be027d9a025658caf91fd6630588228f0bcf480"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука слева — произнесение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "dbba7a6f39b5afe1739d80547ad7b2cc6df426a3069d505098939f3cf9b3ede3",
+    "candidate": "dbba7a6f39b5afe1739d80547ad7b2cc6df426a3069d505098939f3cf9b3ede3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "062144f1e9b914859cc46d5a6a6dc2d214530b7f0d5830ee7b0ca2a19262293d",
+    "candidate": "062144f1e9b914859cc46d5a6a6dc2d214530b7f0d5830ee7b0ca2a19262293d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука справа — подготовка (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b067f11ea439581547f07e267543e0a5403918864becc32d213fcf1f40bf884b",
+    "candidate": "b067f11ea439581547f07e267543e0a5403918864becc32d213fcf1f40bf884b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука справа — произнесение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8aae832d721397d3ee2815e104a2f3ce598e665150f567fb5481f5a80c130f3a",
+    "candidate": "8aae832d721397d3ee2815e104a2f3ce598e665150f567fb5481f5a80c130f3a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 2 руки (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8af99a6aef6e47e9f95dd3ff1f6f87bc9273f59349fc0f5be8726c5c7c84315c",
+    "candidate": "8af99a6aef6e47e9f95dd3ff1f6f87bc9273f59349fc0f5be8726c5c7c84315c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 2 руки — подготовка (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8e3e9b0ca1c0de316f0ab7d1b9e8e1e05fe5832f0252aad9a5fa3d29434cb0bd",
+    "candidate": "8e3e9b0ca1c0de316f0ab7d1b9e8e1e05fe5832f0252aad9a5fa3d29434cb0bd"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 2 руки — произнесение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "37c451505642f01174620e2760094d382fae92a3df3b76ec1132482f8590b2ef",
+    "candidate": "37c451505642f01174620e2760094d382fae92a3df3b76ec1132482f8590b2ef"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Omnidirectional/Круговая магическая атака 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "3dcaa3e6ef7e626c3397ac6ca3f9d987766583614a23f5667ebf5ccc15007bf7",
+    "candidate": "3dcaa3e6ef7e626c3397ac6ca3f9d987766583614a23f5667ebf5ccc15007bf7"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Omnidirectional/Круговая магическая атака 01 — подготовка (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "6e91e6f81ab76cc5c8538eb1e5cd32127ba84cabb196aa248c2e1951499ea767",
+    "candidate": "6e91e6f81ab76cc5c8538eb1e5cd32127ba84cabb196aa248c2e1951499ea767"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/MagicAttacks/Omnidirectional/Круговая магическая атака 01 — произнесение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "91cda623b527f7969ea15cf4a4abfe392675532c24f68c1f2c7a58843fb758df",
+    "candidate": "91cda623b527f7969ea15cf4a4abfe392675532c24f68c1f2c7a58843fb758df"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/Получение урона при заклинании 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "85b37e2f074e708abb2cbcbf527e6986c565114fc79a0c5bf6f5547e03fecef3",
+    "candidate": "85b37e2f074e708abb2cbcbf527e6986c565114fc79a0c5bf6f5547e03fecef3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/Произнесение заклинания 01 вход (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "4ffcec3fa9294f2b253510f5e625ad47084f3fd1dfe8441e0010cd704977ecde",
+    "candidate": "4ffcec3fa9294f2b253510f5e625ad47084f3fd1dfe8441e0010cd704977ecde"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/Произнесение заклинания 01 выход (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8068a41e47e9da0ba3a2612274bb40f3637bc4197c8798036c8fa5207baefa21",
+    "candidate": "8068a41e47e9da0ba3a2612274bb40f3637bc4197c8798036c8fa5207baefa21"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Spellcasting/Стойка заклинателя 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "f1ef2789d8bf00dd1b59707b214cb2ef6459d294bfc6d17e24a8ab97dce8afee",
+    "candidate": "f1ef2789d8bf00dd1b59707b214cb2ef6459d294bfc6d17e24a8ab97dce8afee"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Thrown/Ball/Бросок мяча 01 справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "43f9fc56a447abca20352a323a2b08324d14cc6537845e99d678b897f7104448",
+    "candidate": "43f9fc56a447abca20352a323a2b08324d14cc6537845e99d678b897f7104448"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Thrown/Ball/Бросок мяча 01 справа — удержание (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "34017d1b4d4eb251d37d3b54ca77fc5036e4f835f112ae136644fbd6fe67a591",
+    "candidate": "34017d1b4d4eb251d37d3b54ca77fc5036e4f835f112ae136644fbd6fe67a591"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Thrown/Boomerang/Бросок бумеранга 01 справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e2cc84fc057398edda2c58915dd93ad1980dbb2e57f4116a3014ca90bfa8f7ae",
+    "candidate": "e2cc84fc057398edda2c58915dd93ad1980dbb2e57f4116a3014ca90bfa8f7ae"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Thrown/Boomerang/Бросок бумеранга 01 справа — ловля (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "945ff5bf9c0f3a768e3fd9b54fd69482a1cbbbec3c203ccf370a08cc2dca2824",
+    "candidate": "945ff5bf9c0f3a768e3fd9b54fd69482a1cbbbec3c203ccf370a08cc2dca2824"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Thrown/Boomerang/Бросок бумеранга 01 справа — ожидание (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b497df6be053a9f8bf54e73a73b0407fd0b6f06a1fd720d75855ef7ed267fe27",
+    "candidate": "b497df6be053a9f8bf54e73a73b0407fd0b6f06a1fd720d75855ef7ed267fe27"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Thrown/Boomerang/Бросок бумеранга 01 справа — удержание (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b2fdbee153eb058951b1f23edf61ce0ae3fa7107510901f47262dd18b21f6419",
+    "candidate": "b2fdbee153eb058951b1f23edf61ce0ae3fa7107510901f47262dd18b21f6419"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Thrown/Weapon/Spear/Бросок копья 01 справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "104b9e44a0f78763da8e924511e1996294e881bfef72b91a67a2f78faaad950e",
+    "candidate": "104b9e44a0f78763da8e924511e1996294e881bfef72b91a67a2f78faaad950e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Thrown/Weapon/Spear/Бросок копья 01 справа — удержание (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "1df342837751e0d022cf82c9ba44990355c0e4bb720a19b1957ecffb1dac3152",
+    "candidate": "1df342837751e0d022cf82c9ba44990355c0e4bb720a19b1957ecffb1dac3152"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Thrown/Weapon/Бросок снаряжения 01 справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "64c20af8f69731562b594552247abf05114572bb4ce7b52b9361614db3e76cb6",
+    "candidate": "64c20af8f69731562b594552247abf05114572bb4ce7b52b9361614db3e76cb6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Thrown/Weapon/Бросок снаряжения 01 справа — удержание (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d31885b92c85f05d7d3e544270c4eee61baf7ef3afdbc7df28952f7ca6012e86",
+    "candidate": "d31885b92c85f05d7d3e544270c4eee61baf7ef3afdbc7df28952f7ca6012e86"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Боевая стойка 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "9966d44dbecff38c9f1b6b758b1f76877487c7b20a12bfb0c5a9d91a0fcc4473",
+    "candidate": "9966d44dbecff38c9f1b6b758b1f76877487c7b20a12bfb0c5a9d91a0fcc4473"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Получение урона 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "fd84f67ec5de1468ec9de2aa1d5e6d0888cd2a5dfcab922455da243cab400b63",
+    "candidate": "fd84f67ec5de1468ec9de2aa1d5e6d0888cd2a5dfcab922455da243cab400b63"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Получение урона 02 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "2fd5b56f18af5b53c9dedc6a55b653ed670aa4028e25cb18c8b87bf8f027be85",
+    "candidate": "2fd5b56f18af5b53c9dedc6a55b653ed670aa4028e25cb18c8b87bf8f027be85"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Получение урона в бою 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "91320e85d961355eeb7f593877b7668a62766fd2907fe8daedbef5ca6221a9f6",
+    "candidate": "91320e85d961355eeb7f593877b7668a62766fd2907fe8daedbef5ca6221a9f6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Смерть 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e039d8bf5a04acaaef3d1aa5bdc4ba0961d43fc82124902d8f5dce81e135f541",
+    "candidate": "e039d8bf5a04acaaef3d1aa5bdc4ba0961d43fc82124902d8f5dce81e135f541"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Смерть 02 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "2709816fdea7250b172b47e71ce623b57ebd4ae6f1d33ad64b22e62d86e159ef",
+    "candidate": "2709816fdea7250b172b47e71ce623b57ebd4ae6f1d33ad64b22e62d86e159ef"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Смерть 03 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "319186bfb44495e41f2b1a2d38ffa966362e3bb00c42f0c52d2983c283ac1a5f",
+    "candidate": "319186bfb44495e41f2b1a2d38ffa966362e3bb00c42f0c52d2983c283ac1a5f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Combat/Смерть в бою 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "553b5500a17fc83a16eda718a7c4e0e9509e7afb6a41a78ae4a3795495c69009",
+    "candidate": "553b5500a17fc83a16eda718a7c4e0e9509e7afb6a41a78ae4a3795495c69009"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Военная стойка 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "7833e65e23a6f6b41496a0f9f69e8c0899a3496ece0694d236b14a9e6e0461ce",
+    "candidate": "7833e65e23a6f6b41496a0f9f69e8c0899a3496ece0694d236b14a9e6e0461ce"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Военная стойка 01 — Покой 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b703bb9749891dffd7af933085863ef0298106e71ede3cd2f1a58fb5eacfd360",
+    "candidate": "b703bb9749891dffd7af933085863ef0298106e71ede3cd2f1a58fb5eacfd360"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d313b369c73f9d9d4e1b8a180461a58d99b810bce7b01ecfd78c7dd193050255",
+    "candidate": "d313b369c73f9d9d4e1b8a180461a58d99b810bce7b01ecfd78c7dd193050255"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 01 — Военная стойка 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "817919bb08bc8693ee7e6ffb250c484435481b31c2ebb7609a871f6aaad5ce53",
+    "candidate": "817919bb08bc8693ee7e6ffb250c484435481b31c2ebb7609a871f6aaad5ce53"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 01 — Покой 02 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "7bedb04706e6e8702fa4d324444dbc8e94f5abb36cfabcf26284643ad811c16f",
+    "candidate": "7bedb04706e6e8702fa4d324444dbc8e94f5abb36cfabcf26284643ad811c16f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 01 — Покой 03 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e68208299d3911f16754ec996eea9d59d8f0028a020c7395129d02277fb3195a",
+    "candidate": "e68208299d3911f16754ec996eea9d59d8f0028a020c7395129d02277fb3195a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 01 — Покой 04 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "a50215706cefc42f2d6dd226eff37b4e49cc9fa84c3d2a8054a5c25c36b87afb",
+    "candidate": "a50215706cefc42f2d6dd226eff37b4e49cc9fa84c3d2a8054a5c25c36b87afb"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 02 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b0289b34a9d16df05bcf39a737f16a9138a5ef008534b5f0b776587a304818d6",
+    "candidate": "b0289b34a9d16df05bcf39a737f16a9138a5ef008534b5f0b776587a304818d6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 02 — Покой 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "939e904beb77962acbedc1375e94c54fd0e5c7b632eb05e431170f6eb1115231",
+    "candidate": "939e904beb77962acbedc1375e94c54fd0e5c7b632eb05e431170f6eb1115231"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 03 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "068dc0135525186d2526ed2e15a10f465ff7ce3bebc5cf8747d105c0aa5e4692",
+    "candidate": "068dc0135525186d2526ed2e15a10f465ff7ce3bebc5cf8747d105c0aa5e4692"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 03 — Покой 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "5b74f83e49900da22e26b57ceace099a21155c2f814271e5f6964154b3ef5d12",
+    "candidate": "5b74f83e49900da22e26b57ceace099a21155c2f814271e5f6964154b3ef5d12"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 04 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "274df1e18915ba7d3d8d9b5a2e63af91b9f70ae9ab9b55c8faf64528ad1f3b73",
+    "candidate": "274df1e18915ba7d3d8d9b5a2e63af91b9f70ae9ab9b55c8faf64528ad1f3b73"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Idles/Покой 04 — Покой 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e0c1aba8e34bc4ad5b49275331b83e8a36ffa6ba87972ea70f2b7693e79c07be",
+    "candidate": "e0c1aba8e34bc4ad5b49275331b83e8a36ffa6ba87972ea70f2b7693e79c07be"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Misc/Unsheathe/Извлечение снаряжения 01 сзади слева (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "0a4d1d8b4ebe257e892ce37db0fd999c15a2d38bb073cda1af51a7cf9a60f07f",
+    "candidate": "0a4d1d8b4ebe257e892ce37db0fd999c15a2d38bb073cda1af51a7cf9a60f07f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Misc/Unsheathe/Извлечение снаряжения 01 сзади справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "ad80ffb41f62e64fdb193aa5515e039c7664ee6b92211ca5c420cd47fe860d8f",
+    "candidate": "ad80ffb41f62e64fdb193aa5515e039c7664ee6b92211ca5c420cd47fe860d8f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Misc/Unsheathe/Извлечение снаряжения 02 сзади слева (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "331684c9a58f515bf065a3c93dea3353966d2dbb5c5d4f28e4098839e07c516d",
+    "candidate": "331684c9a58f515bf065a3c93dea3353966d2dbb5c5d4f28e4098839e07c516d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Misc/Unsheathe/Извлечение снаряжения 02 сзади справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "189e04ed78eb4b9312510548b260a25fdc98f095336ca20de1a3ea253a1d69b1",
+    "candidate": "189e04ed78eb4b9312510548b260a25fdc98f095336ca20de1a3ea253a1d69b1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Misc/Unsheathe/Извлечение снаряжения у пояса 01 справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8a9ce4477275cf4e999ab0f5d9b403587da8b54ad75aca3ecb640ae9755bdc3d",
+    "candidate": "8a9ce4477275cf4e999ab0f5d9b403587da8b54ad75aca3ecb640ae9755bdc3d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Misc/Unsheathe/Убирание снаряжения 01 сзади слева (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b12351902928a712fb8f5a00d83ff202006b21df201d737e70e84d753668c701",
+    "candidate": "b12351902928a712fb8f5a00d83ff202006b21df201d737e70e84d753668c701"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Misc/Unsheathe/Убирание снаряжения 01 сзади справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "69660040de07dcf6b4becf26bec47bf84cc8b49954a1006f3f73822e9e68532f",
+    "candidate": "69660040de07dcf6b4becf26bec47bf84cc8b49954a1006f3f73822e9e68532f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Misc/Unsheathe/Убирание снаряжения 02 сзади слева (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "695ffbebd7cc9732c60d2686995535ca607be9138bca2345c1e3b0c9325072ba",
+    "candidate": "695ffbebd7cc9732c60d2686995535ca607be9138bca2345c1e3b0c9325072ba"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Misc/Unsheathe/Убирание снаряжения 02 сзади справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "a92b41c6461ad5fe055ae234bea9ff9bf80179f1f187a2144d8018f1c160103a",
+    "candidate": "a92b41c6461ad5fe055ae234bea9ff9bf80179f1f187a2144d8018f1c160103a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Misc/Unsheathe/Убирание снаряжения у пояса 01 справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "fb751534b6fe7439cbc70040e66f53fa1660df72edc217c2770c52ff55c39a2b",
+    "candidate": "fb751534b6fe7439cbc70040e66f53fa1660df72edc217c2770c52ff55c39a2b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Jump/Падение 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "7d71bec4d14223430cbad6f825a7ab02c1322c23a7971448e2b701ff46442925",
+    "candidate": "7d71bec4d14223430cbad6f825a7ab02c1322c23a7971448e2b701ff46442925"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Jump/Прыжок 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "a98c0620cc0fb5d2c104bc5eb7dfadb7305fe87f9f5e453a5244b673ff89cbdc",
+    "candidate": "a98c0620cc0fb5d2c104bc5eb7dfadb7305fe87f9f5e453a5244b673ff89cbdc"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Jump/Прыжок 01 — начало (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d0bf51d10a44a308c2c84e76b0a17b96e0c8613f286c1aa74ce3a5a27d146bce",
+    "candidate": "d0bf51d10a44a308c2c84e76b0a17b96e0c8613f286c1aa74ce3a5a27d146bce"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Jump/Прыжок 01 — приземление (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8b5970650796c551624c0778a5c52bbb6a47f1352089700fb67200deec19da5b",
+    "candidate": "8b5970650796c551624c0778a5c52bbb6a47f1352089700fb67200deec19da5b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Run/Бег 01 влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "3d58e4e1ccaaf88c976f046405dc89bf5392cc3be180a8e3b3946a2aec67ad33",
+    "candidate": "3d58e4e1ccaaf88c976f046405dc89bf5392cc3be180a8e3b3946a2aec67ad33"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Run/Бег 01 вперёд (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "63b38e58e344ddd900998a49f7e8ae25f4817c637a5c7afe54a0ad8f1c37782a",
+    "candidate": "63b38e58e344ddd900998a49f7e8ae25f4817c637a5c7afe54a0ad8f1c37782a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Run/Бег 01 вперёд влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "55d128fca33e61fbc59b763cd95fa6c3c558441ba9a7bbeea0026ffe5da7d513",
+    "candidate": "55d128fca33e61fbc59b763cd95fa6c3c558441ba9a7bbeea0026ffe5da7d513"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Run/Бег 01 вперёд вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e18b71fc992705d431e5add0da15f3a17d915086122e12ff1929e841ca5a8809",
+    "candidate": "e18b71fc992705d431e5add0da15f3a17d915086122e12ff1929e841ca5a8809"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Run/Бег 01 вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "ab33c236c9167114a96da64aacbfc87f84cf7147a8c8f3355de2b7bd90bce881",
+    "candidate": "ab33c236c9167114a96da64aacbfc87f84cf7147a8c8f3355de2b7bd90bce881"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Run/Бег 01 назад (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "961afa5692ea0a890d0b2a0773042196861bf525b163044075ceade000f3dc04",
+    "candidate": "961afa5692ea0a890d0b2a0773042196861bf525b163044075ceade000f3dc04"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Run/Бег 01 назад влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "13142b2c4031d10568f4d4a67596b728bbf7ccd448af0c09df7bda567a067b14",
+    "candidate": "13142b2c4031d10568f4d4a67596b728bbf7ccd448af0c09df7bda567a067b14"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Run/Бег 01 назад вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e7251cbc4fd0165fc941ab39f57cb37e9cb5ce673f34c56e51add9268987adff",
+    "candidate": "e7251cbc4fd0165fc941ab39f57cb37e9cb5ce673f34c56e51add9268987adff"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Sprint/Спринт 01 влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "9414fa03aaba8b20270a2bf8db22cc4b0f7a9903467e6a24efcd8e92b3a5027a",
+    "candidate": "9414fa03aaba8b20270a2bf8db22cc4b0f7a9903467e6a24efcd8e92b3a5027a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Sprint/Спринт 01 вперёд (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "45bb75b86decb5aceb71d2dd89e2b29414c7bb37db7c3e0cb568e56ff71f42ed",
+    "candidate": "45bb75b86decb5aceb71d2dd89e2b29414c7bb37db7c3e0cb568e56ff71f42ed"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Sprint/Спринт 01 вперёд влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "a2c988afd5a4bbd81dc467474c3dc97b1d3a64b70f655630a8776a1b415865d1",
+    "candidate": "a2c988afd5a4bbd81dc467474c3dc97b1d3a64b70f655630a8776a1b415865d1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Sprint/Спринт 01 вперёд вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "25a1c5e2ba8a755dc87e92f395891ffc526c890bf85085323b838d6229d6ed3f",
+    "candidate": "25a1c5e2ba8a755dc87e92f395891ffc526c890bf85085323b838d6229d6ed3f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Sprint/Спринт 01 вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "2b942d456f805134a3713112c70931e247223f02cc36e2ca236955b75e5f5564",
+    "candidate": "2b942d456f805134a3713112c70931e247223f02cc36e2ca236955b75e5f5564"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "82fd4ed6be355d684c8673a67432f2e86535dfef99475e0528e23da3fd3f86ad",
+    "candidate": "82fd4ed6be355d684c8673a67432f2e86535dfef99475e0528e23da3fd3f86ad"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 вперёд влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "3e0d606edb46a962f72351419221dd2ab37d938167088b69bb4a086b58ca88b2",
+    "candidate": "3e0d606edb46a962f72351419221dd2ab37d938167088b69bb4a086b58ca88b2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 вперёд вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "3c24fab2af300f65ea627d838363def682edc3b6053496d4e38f2b8e9115d1b9",
+    "candidate": "3c24fab2af300f65ea627d838363def682edc3b6053496d4e38f2b8e9115d1b9"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "58fdf53ff17acfc07b665ffc8a2f1d813d03477c108f48858f84e1a4dc502e0c",
+    "candidate": "58fdf53ff17acfc07b665ffc8a2f1d813d03477c108f48858f84e1a4dc502e0c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 назад влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "aaa462694cf80a5b6cec1988d6c6eaeb530d3f377ffe2b042ff6b36ab202aacd",
+    "candidate": "aaa462694cf80a5b6cec1988d6c6eaeb530d3f377ffe2b042ff6b36ab202aacd"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Strafe/StrafeRun/Боковой бег 01 назад вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "be979c4fc34d4e4a56e5f1d3b84b99125a0ae0d56b9915d500cc35fead290642",
+    "candidate": "be979c4fc34d4e4a56e5f1d3b84b99125a0ae0d56b9915d500cc35fead290642"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Turn/Поворот 01 влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "36ceffdb9296ea2449751e9ea7dd0d368ab407663cf7354bfa80b82913f4464b",
+    "candidate": "36ceffdb9296ea2449751e9ea7dd0d368ab407663cf7354bfa80b82913f4464b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Turn/Поворот 01 вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "61bd2edbb1596e29ccf4aef00de0d740be09f3786f3866d3dbd701cd738d956a",
+    "candidate": "61bd2edbb1596e29ccf4aef00de0d740be09f3786f3866d3dbd701cd738d956a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Walk/Ходьба 01 влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "72d39a82de5f797f5a48351c246b87f535342f85b436a98de5ce45a470378584",
+    "candidate": "72d39a82de5f797f5a48351c246b87f535342f85b436a98de5ce45a470378584"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Walk/Ходьба 01 вперёд (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d2d219e1edffe3933622aedcbc51bd0f6e0fd6a9666651356f19f1af4871ac5c",
+    "candidate": "d2d219e1edffe3933622aedcbc51bd0f6e0fd6a9666651356f19f1af4871ac5c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Walk/Ходьба 01 вперёд влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "5c23a4930fb485464cbb0ce6ee744d6d43d34c8b211bf12bc6825e7b031634e0",
+    "candidate": "5c23a4930fb485464cbb0ce6ee744d6d43d34c8b211bf12bc6825e7b031634e0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Walk/Ходьба 01 вперёд вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "a991c4bb2ce4bae76345e06a3137df3e619cc76af114ee1ed4f8121db4f2a5be",
+    "candidate": "a991c4bb2ce4bae76345e06a3137df3e619cc76af114ee1ed4f8121db4f2a5be"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Walk/Ходьба 01 вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "6eea9a7aa5b02ef35092a7a9a4b5b2136362a1ab542d8667426c5e2dd21910ca",
+    "candidate": "6eea9a7aa5b02ef35092a7a9a4b5b2136362a1ab542d8667426c5e2dd21910ca"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Walk/Ходьба 01 назад (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "dc94974c3ae92deb4f8a294b7340b14adbf5a208b54a08b151919121aca1171f",
+    "candidate": "dc94974c3ae92deb4f8a294b7340b14adbf5a208b54a08b151919121aca1171f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Walk/Ходьба 01 назад влево (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "5663bdb67d128a40a648c59ba975b41bc696c32aed725534a598b4379ff6b5f3",
+    "candidate": "5663bdb67d128a40a648c59ba975b41bc696c32aed725534a598b4379ff6b5f3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Movement/Walk/Ходьба 01 назад вправо (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b82e0c9bbd26e51b389885a06c16b770d15e4418db89484dace9f2ec5eaa9d2d",
+    "candidate": "b82e0c9bbd26e51b389885a06c16b770d15e4418db89484dace9f2ec5eaa9d2d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Conversation/Разговор 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8640d414996818321167138d5332fce3b16d7547748841d087b45861613016c0",
+    "candidate": "8640d414996818321167138d5332fce3b16d7547748841d087b45861613016c0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Poses/Танцевальная поза 01 — завершение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b21f73821dd52bd76350aece7918240b3bdeb51e4c52badab2a7765bee032761",
+    "candidate": "b21f73821dd52bd76350aece7918240b3bdeb51e4c52badab2a7765bee032761"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Poses/Танцевальная поза 01 — начало (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b0fafb1b1c5171f4ae8a4c98e59353c3ebccd06f84909d2d04079382849db3b4",
+    "candidate": "b0fafb1b1c5171f4ae8a4c98e59353c3ebccd06f84909d2d04079382849db3b4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Poses/Танцевальная поза 01 — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "7f19790be0ff0b82e91551c2ddad800006715ed31e032962c23a35f01a241597",
+    "candidate": "7f19790be0ff0b82e91551c2ddad800006715ed31e032962c23a35f01a241597"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Poses/Танцевальная поза 02 — завершение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "9010eeb77010cdc55bfb15effa08b9a6064e661ea1f01556a94b4787c83de807",
+    "candidate": "9010eeb77010cdc55bfb15effa08b9a6064e661ea1f01556a94b4787c83de807"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Poses/Танцевальная поза 02 — начало (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "02a2fdac0073d8f21b878de83e3c82d8c6c23f6b595a418a47c6f71f2131b8eb",
+    "candidate": "02a2fdac0073d8f21b878de83e3c82d8c6c23f6b595a418a47c6f71f2131b8eb"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Poses/Танцевальная поза 02 — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "662266737dad91e9a940e7a0e14a7969f380ee6ae8f52fc05eb8221220fb90ea",
+    "candidate": "662266737dad91e9a940e7a0e14a7969f380ee6ae8f52fc05eb8221220fb90ea"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Steps/Танец 01 — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "54c93a9c203e87000f4c3c8c2a608f19bc735f3d08543dcbab76b375d824072e",
+    "candidate": "54c93a9c203e87000f4c3c8c2a608f19bc735f3d08543dcbab76b375d824072e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Steps/Танец 02 — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "3320ec6bd56dc6e68c5bb10aa42af12cf2bf0fafd22193eeb90e86acc6cf8ff6",
+    "candidate": "3320ec6bd56dc6e68c5bb10aa42af12cf2bf0fafd22193eeb90e86acc6cf8ff6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Steps/Танец 03 — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "dcce886445b75ef5187e5c32d77d64e77ecb0f371d8d57b37598bbcab84efb57",
+    "candidate": "dcce886445b75ef5187e5c32d77d64e77ecb0f371d8d57b37598bbcab84efb57"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Steps/Танец 04 — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "2fddd44dbc84803e483fb8d5520ab6f3bc8268a3ada69f15fe28d945e91e6d9e",
+    "candidate": "2fddd44dbc84803e483fb8d5520ab6f3bc8268a3ada69f15fe28d945e91e6d9e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Steps/Танец 05 — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d4c8156662be338c5619d9ccde72f11d04543bbc98f057ad9c3a95bed783dc7e",
+    "candidate": "d4c8156662be338c5619d9ccde72f11d04543bbc98f057ad9c3a95bed783dc7e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Social/Dance/Steps/Танец 06 — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "ed607fb94b7cfca2d9b784bb79820b4a1db611e266cc13b4fa420c277c1d1855",
+    "candidate": "ed607fb94b7cfca2d9b784bb79820b4a1db611e266cc13b4fa420c277c1d1855"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Farming/Пахота 01 справа — завершение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "282f79fa573d7374ec1fd25775e0e486da9df18e93343661e98378099d4a6ee5",
+    "candidate": "282f79fa573d7374ec1fd25775e0e486da9df18e93343661e98378099d4a6ee5"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Farming/Пахота 01 справа — начало (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8b7eed2e3633c2a8dc18d02008cf63f35271b183db3e8578345b095797d1bc41",
+    "candidate": "8b7eed2e3633c2a8dc18d02008cf63f35271b183db3e8578345b095797d1bc41"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Farming/Пахота 01 справа — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "86cf002275c0305e61baaad440d28b95e0683814852a46efece47b658dd3c7b1",
+    "candidate": "86cf002275c0305e61baaad440d28b95e0683814852a46efece47b658dd3c7b1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Fishing/Вываживание рыбы 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "7743dd1a69c11c6f23e66339c96190126255b910a750c72db54f0f823e72178e",
+    "candidate": "7743dd1a69c11c6f23e66339c96190126255b910a750c72db54f0f823e72178e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Fishing/Вытягивание при рыбалке 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "596aa9d8cf93e0bb163ae56292a5f3100a0194f23c8633d1757dd8cbe3ee2140",
+    "candidate": "596aa9d8cf93e0bb163ae56292a5f3100a0194f23c8633d1757dd8cbe3ee2140"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Fishing/Вытягивание при рыбалке 02 — завершение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "574435ac6687b031ef528242f1834ea8a0f6aafd438eb0548cdc391a034dc721",
+    "candidate": "574435ac6687b031ef528242f1834ea8a0f6aafd438eb0548cdc391a034dc721"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Fishing/Вытягивание при рыбалке 02 — начало (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "ecf549f2dc8d6386152a6a549a3a7fc20334c851da56897361c834b18c41dd37",
+    "candidate": "ecf549f2dc8d6386152a6a549a3a7fc20334c851da56897361c834b18c41dd37"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Fishing/Вытягивание при рыбалке 02 — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "1a10f2ef31bc6eb43846131b717127b6ffa78290fedcd377f4eafc08dc185df4",
+    "candidate": "1a10f2ef31bc6eb43846131b717127b6ffa78290fedcd377f4eafc08dc185df4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Fishing/Заброс удочки 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "bfefd83638f26e9c159dff9c2c9353f966652edae26d45ed9c527b1348e87bc3",
+    "candidate": "bfefd83638f26e9c159dff9c2c9353f966652edae26d45ed9c527b1348e87bc3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Fishing/Рыбалка 01 — завершение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "5dd65bb550b97ed3d5e85db67f8197381898f3f2e5afac5c09a8d4480d3d7b60",
+    "candidate": "5dd65bb550b97ed3d5e85db67f8197381898f3f2e5afac5c09a8d4480d3d7b60"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Fishing/Рыбалка 01 — начало (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "39fb9fc7fd21d27e3e72f8cca84dc718c23cf1e8b34ea77d8c81573035444d35",
+    "candidate": "39fb9fc7fd21d27e3e72f8cca84dc718c23cf1e8b34ea77d8c81573035444d35"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Fishing/Рыбалка 01 — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "04f1355573ef5835c4ab75c0c0b823377ec1c8e2d9ea100cc846b447d22cea5f",
+    "candidate": "04f1355573ef5835c4ab75c0c0b823377ec1c8e2d9ea100cc846b447d22cea5f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Gathering/Сбор 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "b45087ff37ed228d26988eea23470c4681bd5d50c285f241b26f16430d082d33",
+    "candidate": "b45087ff37ed228d26988eea23470c4681bd5d50c285f241b26f16430d082d33"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Gathering/Сбор 02 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "fabc8f592c29889eab11f133969b37291d692813656690bc47284964d834643a",
+    "candidate": "fabc8f592c29889eab11f133969b37291d692813656690bc47284964d834643a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Gathering/Сбор 03 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "9d885f6edc1a435b5ee08b64d4b8cb6de7534c64cd530fdd92222587165ee9b8",
+    "candidate": "9d885f6edc1a435b5ee08b64d4b8cb6de7534c64cd530fdd92222587165ee9b8"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Hammering/Работа молотом по земле 01 слева — завершение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "91823a1a17645e3bbb9fcc0c5def0fcf84eb62e35e243d8e8b5d4668ead99f17",
+    "candidate": "91823a1a17645e3bbb9fcc0c5def0fcf84eb62e35e243d8e8b5d4668ead99f17"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Hammering/Работа молотом по земле 01 слева — начало (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "087885b67211ada837a45b7e1a48de71a6df00692d05a38868ad97f3ba942b93",
+    "candidate": "087885b67211ada837a45b7e1a48de71a6df00692d05a38868ad97f3ba942b93"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Hammering/Работа молотом по земле 01 слева — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "5f69e85026c42df528afadc3ef243cae7c31b20f5744aad5f02a3075a7165bd3",
+    "candidate": "5f69e85026c42df528afadc3ef243cae7c31b20f5744aad5f02a3075a7165bd3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Hammering/Работа молотом по земле 01 справа — завершение (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "8dc645bf8c303c510fefdbf2481b245f1c08ea2e38e13ce6e70401d6ff887e25",
+    "candidate": "8dc645bf8c303c510fefdbf2481b245f1c08ea2e38e13ce6e70401d6ff887e25"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Hammering/Работа молотом по земле 01 справа — начало (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "7a44fc22c7a9c9574ed71f1fb1f873a897dbf63d5f2cb78fef4e97c4955b229c",
+    "candidate": "7a44fc22c7a9c9574ed71f1fb1f873a897dbf63d5f2cb78fef4e97c4955b229c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Hammering/Работа молотом по земле 01 справа — цикл (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "03df3ea2fe3a4f4ae6e36dbf0dca06c79ecd287d80586ffea96bb254c2ef8b6a",
+    "candidate": "03df3ea2fe3a4f4ae6e36dbf0dca06c79ecd287d80586ffea96bb254c2ef8b6a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Mining/Добыча одной рукой 01 слева — у земли (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "eef8293e23978337feed7dfc80dfb09699f4f1d8258cf1ad04c5ac824185fa1e",
+    "candidate": "eef8293e23978337feed7dfc80dfb09699f4f1d8258cf1ad04c5ac824185fa1e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Mining/Добыча одной рукой 01 слева — у стены (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "3263e77df76c842ef1018dad4e821c1eab5012f30aed1f18a18a16d8a14f56a1",
+    "candidate": "3263e77df76c842ef1018dad4e821c1eab5012f30aed1f18a18a16d8a14f56a1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Mining/Добыча одной рукой 01 справа — у земли (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "a4ee1c3ff6c9d23d8e74ce0438a64102776ae786c6ed6a1cd0c177bfcab826af",
+    "candidate": "a4ee1c3ff6c9d23d8e74ce0438a64102776ae786c6ed6a1cd0c177bfcab826af"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Женские/Work/Mining/Добыча одной рукой 01 справа — у стены (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "e23b09d10820955c64a3fb98ab573012a0c0165542f579037b693301145964ac",
+    "candidate": "e23b09d10820955c64a3fb98ab573012a0c0165542f579037b693301145964ac"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/AssaultRifle/Выстрел из автоматической винтовки 01 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "17f2f28de22231935865e84f615f7226ef64d9086b7b85698f5a35c48c64a6b7",
+    "candidate": "17f2f28de22231935865e84f615f7226ef64d9086b7b85698f5a35c48c64a6b7"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/AssaultRifle/Перезарядка автоматической винтовки 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "84606755fcc7ba71f2c7e589c058554015b390fa42263e53cc95d01514abd76b",
+    "candidate": "84606755fcc7ba71f2c7e589c058554015b390fa42263e53cc95d01514abd76b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/AssaultRifle/Прицеливание из автоматической винтовки 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c5db80f26b88dee67eb1925be50e7a9f411cbc487393dba1aadf483a532b8b38",
+    "candidate": "c5db80f26b88dee67eb1925be50e7a9f411cbc487393dba1aadf483a532b8b38"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Bazooka/Выстрел из пускового снаряжения 01 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "55813a12b96ca3053aacea0ae6d4e416e2c8547771e2e94f5223b4a1df0ddc4d",
+    "candidate": "55813a12b96ca3053aacea0ae6d4e416e2c8547771e2e94f5223b4a1df0ddc4d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Bazooka/Перезарядка пускового снаряжения 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "29a259cc24d9d6c377a77e0716aa85850a56c28e5f7a1240ba5755b0472e8228",
+    "candidate": "29a259cc24d9d6c377a77e0716aa85850a56c28e5f7a1240ba5755b0472e8228"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Bazooka/Прицеливание из пускового снаряжения 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "b8c1dc2ee275b0642d0d357c8cec2b693f1d48d3aba44dca0ea2cd43976c2594",
+    "candidate": "b8c1dc2ee275b0642d0d357c8cec2b693f1d48d3aba44dca0ea2cd43976c2594"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Bow/Выстрел из лука 01 — выпуск (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "5962120345661fdca6990fd5c3321a8175e540b5a9769987995de0f61d0ce391",
+    "candidate": "5962120345661fdca6990fd5c3321a8175e540b5a9769987995de0f61d0ce391"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Bow/Выстрел из лука 01 — подготовка (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "864157a276cfba6968ab79fd4ff4d039d8cddf90ec0ce004c8ee88ed695c391e",
+    "candidate": "864157a276cfba6968ab79fd4ff4d039d8cddf90ec0ce004c8ee88ed695c391e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Bow/Выстрел из лука 01 — удержание (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "0a1a6eb8ea2a04f36249527808df338709812bf8f9229e04d3428d8eb67cd6b7",
+    "candidate": "0a1a6eb8ea2a04f36249527808df338709812bf8f9229e04d3428d8eb67cd6b7"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Bow/Покой с луком 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "718ffb1f845643edda3410d0728c592470a1a77a615302abf0f2f76396927fb3",
+    "candidate": "718ffb1f845643edda3410d0728c592470a1a77a615302abf0f2f76396927fb3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Bow/Покой с луком 02 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "3fdf1f363c5b36adabdcd0785b40c55f40da4b8be97ccae43f3d09ffaa7e5a32",
+    "candidate": "3fdf1f363c5b36adabdcd0785b40c55f40da4b8be97ccae43f3d09ffaa7e5a32"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Grenade/Бросок гранаты 01 слева (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a798f35b182b3782b66e2f721eacf26d1e1220dea6036902f337013fa2fca242",
+    "candidate": "a798f35b182b3782b66e2f721eacf26d1e1220dea6036902f337013fa2fca242"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Gun/Выстрел из двух пистолетов 01 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "60f836c45188dffeda996dd3223ef39c0444985c0e745ea82ab8cf67a9d733bc",
+    "candidate": "60f836c45188dffeda996dd3223ef39c0444985c0e745ea82ab8cf67a9d733bc"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Gun/Выстрел из пистолета 01 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "acc31240fc837b2d74abf6202ab0991a4840bc8c3366c274ffc3f06fcda88df9",
+    "candidate": "acc31240fc837b2d74abf6202ab0991a4840bc8c3366c274ffc3f06fcda88df9"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Gun/Выстрел из пистолета 02 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "09622a4ff2078103bf138e4c5ce7f49986ea1f533075e8fa7ced3f3e74560022",
+    "candidate": "09622a4ff2078103bf138e4c5ce7f49986ea1f533075e8fa7ced3f3e74560022"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Gun/Перезарядка двух пистолетов 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "b64b22a8c9588c5610f796cfd49fb8651930b18d4f1b6346fbf0ad969c57f0fc",
+    "candidate": "b64b22a8c9588c5610f796cfd49fb8651930b18d4f1b6346fbf0ad969c57f0fc"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Gun/Перезарядка пистолета 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "2ce26a0bc64b664516c873216530fef56ec515c0a37e3d5e5eefc64935d85579",
+    "candidate": "2ce26a0bc64b664516c873216530fef56ec515c0a37e3d5e5eefc64935d85579"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Gun/Перезарядка пистолета 02 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "06526d94d48ddda5a35cf0882543c673b83db10d4e47d4eabdd59a859db39e5e",
+    "candidate": "06526d94d48ddda5a35cf0882543c673b83db10d4e47d4eabdd59a859db39e5e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Gun/Прицеливание из двух пистолетов 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "16643dee035e18f91e53b192c02d1526e2daa0d00a61458c937e5df199101fa6",
+    "candidate": "16643dee035e18f91e53b192c02d1526e2daa0d00a61458c937e5df199101fa6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Gun/Прицеливание из пистолета 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c1120ff5f797079dd40b1d2bd32bcb357f8e744c77a50b44ff3c2487bb31b2c9",
+    "candidate": "c1120ff5f797079dd40b1d2bd32bcb357f8e744c77a50b44ff3c2487bb31b2c9"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Gun/Прицеливание из пистолета 02 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "bb4d4a9ec35d7332c001b4b5f07b6d56ba45a44f3ecda0c3f00771ff53f315a6",
+    "candidate": "bb4d4a9ec35d7332c001b4b5f07b6d56ba45a44f3ecda0c3f00771ff53f315a6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Rifle/Выстрел из винтовки 01 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "d1c88797dab9434b29fdd915515af7b086dabd8e8416152d600d4cabb37ea90e",
+    "candidate": "d1c88797dab9434b29fdd915515af7b086dabd8e8416152d600d4cabb37ea90e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Rifle/Перезарядка винтовки 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a3b9ec5da45472e1c854a90636af9c31949fe4fe1c8e397bbcaf577015a28be5",
+    "candidate": "a3b9ec5da45472e1c854a90636af9c31949fe4fe1c8e397bbcaf577015a28be5"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Rifle/Прицеливание из винтовки 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "4614b94fe3dc72ee6672185882ed3dc7d08aac8ca8a06894b138a3902b8aecdc",
+    "candidate": "4614b94fe3dc72ee6672185882ed3dc7d08aac8ca8a06894b138a3902b8aecdc"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Call/Призыв 01 1 рука слева (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "30ca00da148982a0b734701f95d7eeb7ea918858873fc10905a3ff8d3f57e7ae",
+    "candidate": "30ca00da148982a0b734701f95d7eeb7ea918858873fc10905a3ff8d3f57e7ae"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Call/Призыв 01 1 рука слева — подготовка (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c22f90b47f3176f2a57cf64e601dd81a480ec84c6e49c7f8deedd7b2d370286d",
+    "candidate": "c22f90b47f3176f2a57cf64e601dd81a480ec84c6e49c7f8deedd7b2d370286d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Call/Призыв 01 1 рука слева — произнесение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "791adad58001d6247b6d5afdf516a8baaa6b491da09f346ce7ee736613378e48",
+    "candidate": "791adad58001d6247b6d5afdf516a8baaa6b491da09f346ce7ee736613378e48"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука слева (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "b4fd0b766745704756e5c65aca65ac860cc111708fd4a860b3797d4a41097f8b",
+    "candidate": "b4fd0b766745704756e5c65aca65ac860cc111708fd4a860b3797d4a41097f8b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука слева — подготовка (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "bf83b048c345db21c318aee02c1afc0f5d423bdd1edcc84651aafc58291d8a28",
+    "candidate": "bf83b048c345db21c318aee02c1afc0f5d423bdd1edcc84651aafc58291d8a28"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука слева — произнесение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a8803831f68bfc000130d7c19ad4ed2a3483677db431d31726051718f46419d0",
+    "candidate": "a8803831f68bfc000130d7c19ad4ed2a3483677db431d31726051718f46419d0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "22504c1f803612e5cfff909d846593e2d40e84e9397349b4e541f9fe7ad52392",
+    "candidate": "22504c1f803612e5cfff909d846593e2d40e84e9397349b4e541f9fe7ad52392"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука справа — подготовка (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "27fd73e17f895304c178e7b4e48dbcdb93a4d778765f17cbd597eb3c3c463f5b",
+    "candidate": "27fd73e17f895304c178e7b4e48dbcdb93a4d778765f17cbd597eb3c3c463f5b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 1 рука справа — произнесение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "9ccd61545afe021378ddb0a3ed3fef04ac77407e1eefe9d92724b4cf1545cadf",
+    "candidate": "9ccd61545afe021378ddb0a3ed3fef04ac77407e1eefe9d92724b4cf1545cadf"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 2 руки (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "aff9d4809934899669fc15ea518803fe053d939dcf0c8dba1ea191534ac5fb2c",
+    "candidate": "aff9d4809934899669fc15ea518803fe053d939dcf0c8dba1ea191534ac5fb2c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 2 руки — подготовка (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "700dce1b4b749909cb16b1adec64d4ae682901ead337fec4133fcf14341ae77e",
+    "candidate": "700dce1b4b749909cb16b1adec64d4ae682901ead337fec4133fcf14341ae77e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Directional/Магическая атака 01 прямо 2 руки — произнесение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c06e29cffc8df39a391cd914407025b5025533b897eed74778ebabb2495d6d41",
+    "candidate": "c06e29cffc8df39a391cd914407025b5025533b897eed74778ebabb2495d6d41"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Omnidirectional/Круговая магическая атака 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e6720462e6a5356bc6dc5c3c4a3146f0bf206b7c2ec53290c259789a22b64194",
+    "candidate": "e6720462e6a5356bc6dc5c3c4a3146f0bf206b7c2ec53290c259789a22b64194"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Omnidirectional/Круговая магическая атака 01 — подготовка (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a331e5e0bf6a0f4652eaa8d972ecc96ad5a2885543c9fde2111dff3c07ac56b7",
+    "candidate": "a331e5e0bf6a0f4652eaa8d972ecc96ad5a2885543c9fde2111dff3c07ac56b7"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/MagicAttacks/Omnidirectional/Круговая магическая атака 01 — произнесение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "692cc59b60b2642bb1c0b516047449f31f5e57bb931f96bb8ffc42dcf7b42598",
+    "candidate": "692cc59b60b2642bb1c0b516047449f31f5e57bb931f96bb8ffc42dcf7b42598"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/Получение урона при заклинании 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e81566ef044a7a51d078cf2611bb860c803108290ae5a1efc4eca7810ee6fa37",
+    "candidate": "e81566ef044a7a51d078cf2611bb860c803108290ae5a1efc4eca7810ee6fa37"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/Произнесение заклинания 01 вход (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c5cfe1941f1842c4f507e17aac1c89e98057f66e40596809f6fc5e39d3d64d48",
+    "candidate": "c5cfe1941f1842c4f507e17aac1c89e98057f66e40596809f6fc5e39d3d64d48"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/Произнесение заклинания 01 выход (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "8748491562d7580e44387b77bfa7f2883fe5b69f6ca7452cf35bf07a35a8a175",
+    "candidate": "8748491562d7580e44387b77bfa7f2883fe5b69f6ca7452cf35bf07a35a8a175"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Spellcasting/Стойка заклинателя 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "7137e5381cc8993c643a4b37ceb6f7c01e5e0ba485bc08e5772b2fddcfed1557",
+    "candidate": "7137e5381cc8993c643a4b37ceb6f7c01e5e0ba485bc08e5772b2fddcfed1557"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Thrown/Ball/Бросок мяча 01 справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "ae33fdee6791b7c4d188a2c7b67bfa102dd91bc501e42a652f326466d4d30888",
+    "candidate": "ae33fdee6791b7c4d188a2c7b67bfa102dd91bc501e42a652f326466d4d30888"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Thrown/Ball/Бросок мяча 01 справа — удержание (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "2e8746869a994386767eb5c8b59fd90328af0d3a167d3e6cfbfc3cf9b73c916f",
+    "candidate": "2e8746869a994386767eb5c8b59fd90328af0d3a167d3e6cfbfc3cf9b73c916f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Thrown/Boomerang/Бросок бумеранга 01 справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e9b55f98c5fbc68363bbb014da342ba740f66f74ea30ea8c5b641395ba9e02b0",
+    "candidate": "e9b55f98c5fbc68363bbb014da342ba740f66f74ea30ea8c5b641395ba9e02b0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Thrown/Boomerang/Бросок бумеранга 01 справа — ловля (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "9e7afe4424a3cba4b9bb9e9ff30313235a4c27ef9428c18069d29fd44ef8165f",
+    "candidate": "9e7afe4424a3cba4b9bb9e9ff30313235a4c27ef9428c18069d29fd44ef8165f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Thrown/Boomerang/Бросок бумеранга 01 справа — ожидание (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e613216d2aac43dbb8afe527517271f6e527de8a46640902e0deb1f3bf1fecc3",
+    "candidate": "e613216d2aac43dbb8afe527517271f6e527de8a46640902e0deb1f3bf1fecc3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Thrown/Boomerang/Бросок бумеранга 01 справа — удержание (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "521c17642c9a6ccb02e0a0df452b7d8c5d3bcf7b13bdad1633fd9e0c82d4276a",
+    "candidate": "521c17642c9a6ccb02e0a0df452b7d8c5d3bcf7b13bdad1633fd9e0c82d4276a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Thrown/Weapon/Spear/Бросок копья 01 справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "bd81ca37d3fb1411a3c6aaf988e6261b80cc634aa99d87779016bcb5a6c4f881",
+    "candidate": "bd81ca37d3fb1411a3c6aaf988e6261b80cc634aa99d87779016bcb5a6c4f881"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Thrown/Weapon/Spear/Бросок копья 01 справа — удержание (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "d8436dcfa73af7eb521a66d9c534700366f46b96775d5e56fddccd04b297acdc",
+    "candidate": "d8436dcfa73af7eb521a66d9c534700366f46b96775d5e56fddccd04b297acdc"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Thrown/Weapon/Бросок снаряжения 01 справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "8bc25700c5dfb07a7de1f478d3a25c454611cde101e8a0a4c681e2b62c9938aa",
+    "candidate": "8bc25700c5dfb07a7de1f478d3a25c454611cde101e8a0a4c681e2b62c9938aa"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Thrown/Weapon/Бросок снаряжения 01 справа — удержание (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "bc817722005ca877404b44bc28019a4e8abafa72036ca4d4f2a337cb0f65ec19",
+    "candidate": "bc817722005ca877404b44bc28019a4e8abafa72036ca4d4f2a337cb0f65ec19"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Боевая стойка 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "13a3cf7e065df8e931dd36313f94633f96bea53ebd46be6d9f5d003f8c85255b",
+    "candidate": "13a3cf7e065df8e931dd36313f94633f96bea53ebd46be6d9f5d003f8c85255b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Получение урона 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "479269de48c4ea15928afd43395ed8833218c70c55eb83bf5034cfa2d119ec74",
+    "candidate": "479269de48c4ea15928afd43395ed8833218c70c55eb83bf5034cfa2d119ec74"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Получение урона 02 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "576434312e486b3ff894879b5cef9efb30c0731fee41dbd5dbfe51eac57834b3",
+    "candidate": "576434312e486b3ff894879b5cef9efb30c0731fee41dbd5dbfe51eac57834b3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Получение урона в бою 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "4c8af993752311e199ecd2f3f1927d767c2e0997c25ab7545175d34a74dcb3ca",
+    "candidate": "4c8af993752311e199ecd2f3f1927d767c2e0997c25ab7545175d34a74dcb3ca"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Смерть 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "9047f779db243eea5f440b938c00810e24e99287788251ea89b4b17f43fb57d4",
+    "candidate": "9047f779db243eea5f440b938c00810e24e99287788251ea89b4b17f43fb57d4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Смерть 02 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e5b21f82efd329dc85124789e0d42884419134a975e7cabbfe07e7b9007e1776",
+    "candidate": "e5b21f82efd329dc85124789e0d42884419134a975e7cabbfe07e7b9007e1776"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Смерть 03 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "91ad05a9485ba86812abf04e62b3e4cbe3eb86677b544cdfe0fe1e527faa36ab",
+    "candidate": "91ad05a9485ba86812abf04e62b3e4cbe3eb86677b544cdfe0fe1e527faa36ab"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Combat/Смерть в бою 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "7040ea193368f25492e6744d7e0c845ee7262b5e931bf0305bfb9b19090ad7fb",
+    "candidate": "7040ea193368f25492e6744d7e0c845ee7262b5e931bf0305bfb9b19090ad7fb"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Военная стойка 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "d8789935e6566f5d02a169729a6045f218cb36d9737e1d50cb21182418e57c31",
+    "candidate": "d8789935e6566f5d02a169729a6045f218cb36d9737e1d50cb21182418e57c31"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Военная стойка 01 — Покой 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "94b8494893076447fbd19aaf16a7bda278a5e45b568180a4347782c6435ae0d4",
+    "candidate": "94b8494893076447fbd19aaf16a7bda278a5e45b568180a4347782c6435ae0d4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "24972c2fd0b1330245041b39c0201d7332936235ca6b304b97b1758210b0bd49",
+    "candidate": "24972c2fd0b1330245041b39c0201d7332936235ca6b304b97b1758210b0bd49"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 01 — Военная стойка 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "f71a6fda6634f51ac13df02cfbcacc25e2fae211a2d7886ab359d9dab4c47f03",
+    "candidate": "f71a6fda6634f51ac13df02cfbcacc25e2fae211a2d7886ab359d9dab4c47f03"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 01 — Покой 02 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "3c25149b23696801d6748a57a19df80807ad3245789f43822bf75c8936f87047",
+    "candidate": "3c25149b23696801d6748a57a19df80807ad3245789f43822bf75c8936f87047"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 01 — Покой 03 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "cd1af7e055e0930934d70f4a4fcfc213b6fa3cdf61cf7a4000b34f87cbc89be5",
+    "candidate": "cd1af7e055e0930934d70f4a4fcfc213b6fa3cdf61cf7a4000b34f87cbc89be5"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 01 — Покой 04 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "7d3cfe5d30b41149a28f4a7e97d1f8c8af91050ff3b838f706cf90c853b759a8",
+    "candidate": "7d3cfe5d30b41149a28f4a7e97d1f8c8af91050ff3b838f706cf90c853b759a8"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 02 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "8a99c787bb01cad765201d62ae7768a2fb72b9e282203ac9a78bb64a2b704bab",
+    "candidate": "8a99c787bb01cad765201d62ae7768a2fb72b9e282203ac9a78bb64a2b704bab"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 02 — Покой 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "d7d31a83059e03110a853c0f89e8fa7a950c90dae60f325246aff76de7ec754b",
+    "candidate": "d7d31a83059e03110a853c0f89e8fa7a950c90dae60f325246aff76de7ec754b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 03 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c677b71ae690236ac47bb1b0e8f3980905847b132deb2e3b4024697bb1a544e0",
+    "candidate": "c677b71ae690236ac47bb1b0e8f3980905847b132deb2e3b4024697bb1a544e0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 03 — Покой 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "75b5995138a8fa6ad089957d14126fbc9f0671822b4e790f28d645e1a3dd38cb",
+    "candidate": "75b5995138a8fa6ad089957d14126fbc9f0671822b4e790f28d645e1a3dd38cb"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 04 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "cb8363873c89b08097573340b9797f403efcd5350509829020b11d592cef5d0e",
+    "candidate": "cb8363873c89b08097573340b9797f403efcd5350509829020b11d592cef5d0e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Idles/Покой 04 — Покой 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "97b307eb8b836622254ed3fe7359d9b1aeee98f2d79ee7ea4777a238402a3d44",
+    "candidate": "97b307eb8b836622254ed3fe7359d9b1aeee98f2d79ee7ea4777a238402a3d44"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Misc/Unsheathe/Извлечение снаряжения 01 сзади слева (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "3edaab9047c637eb3b2905ab14ab5009600193cbc00d3e137c8a6420b50a503a",
+    "candidate": "3edaab9047c637eb3b2905ab14ab5009600193cbc00d3e137c8a6420b50a503a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Misc/Unsheathe/Извлечение снаряжения 01 сзади справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "4c316a78f0c3355ff24da347c36525ba410602e1f6d9ba4218958751781e41d3",
+    "candidate": "4c316a78f0c3355ff24da347c36525ba410602e1f6d9ba4218958751781e41d3"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Misc/Unsheathe/Извлечение снаряжения 02 сзади слева (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "cb879cd80f9301f77e6d238737940c85881976f12c7c14b697977a921905bfea",
+    "candidate": "cb879cd80f9301f77e6d238737940c85881976f12c7c14b697977a921905bfea"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Misc/Unsheathe/Извлечение снаряжения 02 сзади справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "fab12f37c55092f5d6201ee1904d654a3e11e85ac06439f1d6c468f0973960aa",
+    "candidate": "fab12f37c55092f5d6201ee1904d654a3e11e85ac06439f1d6c468f0973960aa"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Misc/Unsheathe/Извлечение снаряжения у пояса 01 справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "efaba9f9eb03c595dbf8a2d91c9d8b07e092322c1111e72e39abd64d91f08f14",
+    "candidate": "efaba9f9eb03c595dbf8a2d91c9d8b07e092322c1111e72e39abd64d91f08f14"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Misc/Unsheathe/Убирание снаряжения 01 сзади слева (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "9739f342cd2ace2f16297fd6e52de31b91a4b353c00610dc14ad9d2464efe4bf",
+    "candidate": "9739f342cd2ace2f16297fd6e52de31b91a4b353c00610dc14ad9d2464efe4bf"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Misc/Unsheathe/Убирание снаряжения 01 сзади справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "886763c197339828f12016576232c8403a20e8a5f969b6579021079110e767ca",
+    "candidate": "886763c197339828f12016576232c8403a20e8a5f969b6579021079110e767ca"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Misc/Unsheathe/Убирание снаряжения 02 сзади слева (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "523c8643e51772eb81f83063ab5a2cd093c3d10903dbe0c3ee9d340de6c30640",
+    "candidate": "523c8643e51772eb81f83063ab5a2cd093c3d10903dbe0c3ee9d340de6c30640"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Misc/Unsheathe/Убирание снаряжения 02 сзади справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a808af482fb5c1eb15a3d723dc81ad57b047af382c0392c387096676eaecb64a",
+    "candidate": "a808af482fb5c1eb15a3d723dc81ad57b047af382c0392c387096676eaecb64a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Misc/Unsheathe/Убирание снаряжения у пояса 01 справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e5bd068c2a87a6f31e1ee33e8b7776677bda03a70f2014c10080010866b45d82",
+    "candidate": "e5bd068c2a87a6f31e1ee33e8b7776677bda03a70f2014c10080010866b45d82"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Jump/Падение 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "66c4aaf299109c3ec3362a456fb2be8cc4348f2fd4e7bdb6eca2a3ef28a234d5",
+    "candidate": "66c4aaf299109c3ec3362a456fb2be8cc4348f2fd4e7bdb6eca2a3ef28a234d5"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Jump/Прыжок 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "ce1e926d029ad507a048d9aea0a22ff8002b0ab2b90f4c00c90f973d27d92efe",
+    "candidate": "ce1e926d029ad507a048d9aea0a22ff8002b0ab2b90f4c00c90f973d27d92efe"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Jump/Прыжок 01 — начало (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "00cdbf7f1d03bcb668fe29a982a1991005f3638791075bc21a82da692f37a696",
+    "candidate": "00cdbf7f1d03bcb668fe29a982a1991005f3638791075bc21a82da692f37a696"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Jump/Прыжок 01 — приземление (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a6b796d8728508a83fa90c8eed0119edd95e67247f77370373feffaa5542ce1b",
+    "candidate": "a6b796d8728508a83fa90c8eed0119edd95e67247f77370373feffaa5542ce1b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Run/Бег 01 влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "0a0d4439c4c6f3eba4fd47bb4f420b906c7050472aa1b53ba495f3615f984b48",
+    "candidate": "0a0d4439c4c6f3eba4fd47bb4f420b906c7050472aa1b53ba495f3615f984b48"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Run/Бег 01 вперёд (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "724fd41b7f56b714bf0b95cf2acc98b93c972c5c1d0ed77aac65eda3b0964429",
+    "candidate": "724fd41b7f56b714bf0b95cf2acc98b93c972c5c1d0ed77aac65eda3b0964429"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Run/Бег 01 вперёд влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "6d77427bb0cff8ed31f75d8cd2939e9c790e4c2d8f53f90ee0fe1e1fcc03a64a",
+    "candidate": "6d77427bb0cff8ed31f75d8cd2939e9c790e4c2d8f53f90ee0fe1e1fcc03a64a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Run/Бег 01 вперёд вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "3050c1252207c35c8395b6c6a2323b62c43d8f923fbddf54f0fe16834de2ad0d",
+    "candidate": "3050c1252207c35c8395b6c6a2323b62c43d8f923fbddf54f0fe16834de2ad0d"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Run/Бег 01 вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a32778ad74ee1e11e35e003ec6bf3cab2a6bd7455b44bb6b2872e099809fd904",
+    "candidate": "a32778ad74ee1e11e35e003ec6bf3cab2a6bd7455b44bb6b2872e099809fd904"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Run/Бег 01 назад (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "7a87a9919751aad8383e12b475b51de284448a807ccdff94410326fa7ed2c2fa",
+    "candidate": "7a87a9919751aad8383e12b475b51de284448a807ccdff94410326fa7ed2c2fa"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Run/Бег 01 назад влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "1a51a91a1764154b7a74748875d6c6445f015498dcb9ab7519c9808ff89bb360",
+    "candidate": "1a51a91a1764154b7a74748875d6c6445f015498dcb9ab7519c9808ff89bb360"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Run/Бег 01 назад вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c426e219a7c2d8741f6c232caa6a0225e13bd5ec0a6530c10a554d61714368d4",
+    "candidate": "c426e219a7c2d8741f6c232caa6a0225e13bd5ec0a6530c10a554d61714368d4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Sprint/Спринт 01 влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "375cc8e4018018c3b49b7333aabc59f3099f7f9259d42ed56c3d3efea4de092f",
+    "candidate": "375cc8e4018018c3b49b7333aabc59f3099f7f9259d42ed56c3d3efea4de092f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Sprint/Спринт 01 вперёд (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "5f8ca6894a68df8fa6f65042d3f3f88ed2f665e6449d52103b215ff0a5abf4af",
+    "candidate": "5f8ca6894a68df8fa6f65042d3f3f88ed2f665e6449d52103b215ff0a5abf4af"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Sprint/Спринт 01 вперёд влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "86107fef761e0426fcc4c9d682b8fa7210b60f47fc2d515f2233d2e0a31e8184",
+    "candidate": "86107fef761e0426fcc4c9d682b8fa7210b60f47fc2d515f2233d2e0a31e8184"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Sprint/Спринт 01 вперёд вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "03fb1eadd6cbcff238832b4a6e1a9085c06dded794443ca5b9fa4f2c3ad8200c",
+    "candidate": "03fb1eadd6cbcff238832b4a6e1a9085c06dded794443ca5b9fa4f2c3ad8200c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Sprint/Спринт 01 вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "482b6d8312f0bafe4c2f12f9bace7d75664f406db605e6e929d334e20ed37bd6",
+    "candidate": "482b6d8312f0bafe4c2f12f9bace7d75664f406db605e6e929d334e20ed37bd6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "27f9135b5f81bac0bb4b1d7e2a3125ad992e193d711f41c6df4a7077ed2eb3f6",
+    "candidate": "27f9135b5f81bac0bb4b1d7e2a3125ad992e193d711f41c6df4a7077ed2eb3f6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 вперёд влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "5153e08d35e76ebb4eb18ca72c3a3c2a5f4dfbed397904d4029a6d2ed3ed3a21",
+    "candidate": "5153e08d35e76ebb4eb18ca72c3a3c2a5f4dfbed397904d4029a6d2ed3ed3a21"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 вперёд вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "1c3ca38c73690cb65b93f85e47c50384f6cdd4603f6ceba59413e9e018e3520e",
+    "candidate": "1c3ca38c73690cb65b93f85e47c50384f6cdd4603f6ceba59413e9e018e3520e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "20830152907b81b2b44d1f5a5f0bfec34fc150b2cba312b04580eef3fd991888",
+    "candidate": "20830152907b81b2b44d1f5a5f0bfec34fc150b2cba312b04580eef3fd991888"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 назад влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "84450ead834f28549047ba0f44fcfb97c452b81655e98eeb73cda492a624332c",
+    "candidate": "84450ead834f28549047ba0f44fcfb97c452b81655e98eeb73cda492a624332c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Strafe/StrafeRun/Боковой бег 01 назад вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e23e5eb06f58c5200f3a6460b206adbbaeb5db95df67478e6376a045216a6a30",
+    "candidate": "e23e5eb06f58c5200f3a6460b206adbbaeb5db95df67478e6376a045216a6a30"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Turn/Поворот 01 влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "89c8ca5d77174ae95284904543484e0ed76864b226aa1804220a82a2df9b0e93",
+    "candidate": "89c8ca5d77174ae95284904543484e0ed76864b226aa1804220a82a2df9b0e93"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Turn/Поворот 01 вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "ba10c33e147f3277b6c11ed746f2caba0af26418c15691c3537cb1dbd4d17714",
+    "candidate": "ba10c33e147f3277b6c11ed746f2caba0af26418c15691c3537cb1dbd4d17714"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Walk/Ходьба 01 влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "d20cb0930cfc6d4a5dcc355be1bb5a8a3352d996d796d693a3262b08e024f2c4",
+    "candidate": "d20cb0930cfc6d4a5dcc355be1bb5a8a3352d996d796d693a3262b08e024f2c4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Walk/Ходьба 01 вперёд (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "797457737b764fb62c512367158c643613cbb2f7bc0b7581354dd0923c5ad478",
+    "candidate": "797457737b764fb62c512367158c643613cbb2f7bc0b7581354dd0923c5ad478"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Walk/Ходьба 01 вперёд влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "82ef06ae7d6232df176a2955cac8afa41c279c2fab915380c79c1d20e3ed1afc",
+    "candidate": "82ef06ae7d6232df176a2955cac8afa41c279c2fab915380c79c1d20e3ed1afc"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Walk/Ходьба 01 вперёд вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "2491a665a6dc10f794e719340b319d3d8e5e6930fb06936939fc16ca0557ab6f",
+    "candidate": "2491a665a6dc10f794e719340b319d3d8e5e6930fb06936939fc16ca0557ab6f"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Walk/Ходьба 01 вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "39d7ddf436184bdc75a8660dd9aad44c58c5ad8e4843b6f02250e2db5f8ffde0",
+    "candidate": "39d7ddf436184bdc75a8660dd9aad44c58c5ad8e4843b6f02250e2db5f8ffde0"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Walk/Ходьба 01 назад (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "68e854b3639f24f0be53b940e3f37d961dd9c50ca4e0cf8ab876fc83a0a11817",
+    "candidate": "68e854b3639f24f0be53b940e3f37d961dd9c50ca4e0cf8ab876fc83a0a11817"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Walk/Ходьба 01 назад влево (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "695a2721c8ae0bd16c2d64c0393e8b4b89a2de4c6789f2afb50c2a4c90acb383",
+    "candidate": "695a2721c8ae0bd16c2d64c0393e8b4b89a2de4c6789f2afb50c2a4c90acb383"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Movement/Walk/Ходьба 01 назад вправо (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "057c4c693e5e1336c6334b8b18d4badd115e91f9be8fd5c8d3cb5957ceebc807",
+    "candidate": "057c4c693e5e1336c6334b8b18d4badd115e91f9be8fd5c8d3cb5957ceebc807"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Conversation/Разговор 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e19d161e3c55ca2c8bd92a4ac31d26eee0fbe6fdcfa555f10a637027a014bde4",
+    "candidate": "e19d161e3c55ca2c8bd92a4ac31d26eee0fbe6fdcfa555f10a637027a014bde4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Poses/Танцевальная поза 01 — завершение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "732448d06660db7ff802d7f7c9d1562ceedd6a4ca8d43004962ecbb8c00a6163",
+    "candidate": "732448d06660db7ff802d7f7c9d1562ceedd6a4ca8d43004962ecbb8c00a6163"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Poses/Танцевальная поза 01 — начало (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "81fd17961fc078235477256c76dfc7f478fc738e8a3bafc0fa0a08e93ded2fd1",
+    "candidate": "81fd17961fc078235477256c76dfc7f478fc738e8a3bafc0fa0a08e93ded2fd1"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Poses/Танцевальная поза 01 — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a11680fc21e80d7cb63af507a5121c778eacf226c5584cc91192abccf716db1c",
+    "candidate": "a11680fc21e80d7cb63af507a5121c778eacf226c5584cc91192abccf716db1c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Poses/Танцевальная поза 02 — завершение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "011da408e9634784d235e4178170553c2c0d01e547e29bf4d423bc0ff2822e3c",
+    "candidate": "011da408e9634784d235e4178170553c2c0d01e547e29bf4d423bc0ff2822e3c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Poses/Танцевальная поза 02 — начало (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "19134e857d877343fb1fffe5642c52551a38957a205c64d31a3ec8dc259bd648",
+    "candidate": "19134e857d877343fb1fffe5642c52551a38957a205c64d31a3ec8dc259bd648"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Poses/Танцевальная поза 02 — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "fe9a64271bcac1d8411d0938c72ae919fbf244bcb33abea1a95b369327147ad2",
+    "candidate": "fe9a64271bcac1d8411d0938c72ae919fbf244bcb33abea1a95b369327147ad2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Steps/Танец 01 — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "043ce2d9de11a5087d8a9b480a62321c85b1edce7e14fdd8b84e76bd928af361",
+    "candidate": "043ce2d9de11a5087d8a9b480a62321c85b1edce7e14fdd8b84e76bd928af361"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Steps/Танец 02 — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "d191381eb6595e18302801b56234a28ee5c2c2252b4b7be62b571ac9f2048848",
+    "candidate": "d191381eb6595e18302801b56234a28ee5c2c2252b4b7be62b571ac9f2048848"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Steps/Танец 03 — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "55b9b96f2685a54a06b54d1365003ad32681e5c330a07f9bdcfee128a850a683",
+    "candidate": "55b9b96f2685a54a06b54d1365003ad32681e5c330a07f9bdcfee128a850a683"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Steps/Танец 04 — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "9ae2bf9c7badde6189012e431f6da24548553661db3b43a11d309d841f215dd2",
+    "candidate": "9ae2bf9c7badde6189012e431f6da24548553661db3b43a11d309d841f215dd2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Steps/Танец 05 — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "9311b36024d167c48613cd91317653a990073abaf462b7bf6fdafc16e89097e5",
+    "candidate": "9311b36024d167c48613cd91317653a990073abaf462b7bf6fdafc16e89097e5"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Social/Dance/Steps/Танец 06 — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "4986dda20e7bb1c2639e065e4150795d4c939f043400029a00317cbdd486c0a6",
+    "candidate": "4986dda20e7bb1c2639e065e4150795d4c939f043400029a00317cbdd486c0a6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Farming/Пахота 01 справа — завершение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "3ce0812e13a287ca2749422a6bff0d323c744216cd62800eb768038916dc0594",
+    "candidate": "3ce0812e13a287ca2749422a6bff0d323c744216cd62800eb768038916dc0594"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Farming/Пахота 01 справа — начало (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "9343f0b137cf0126ae95a12c8ace0fce0b52c625fede18dfb0b861e9f9f50bd4",
+    "candidate": "9343f0b137cf0126ae95a12c8ace0fce0b52c625fede18dfb0b861e9f9f50bd4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Farming/Пахота 01 справа — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "762d5cae6331b2dd412698e6dd721511190c7b9dfb5b9a79daeb565abe758df5",
+    "candidate": "762d5cae6331b2dd412698e6dd721511190c7b9dfb5b9a79daeb565abe758df5"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Fishing/Вываживание рыбы 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "faf96bc6c12213f91577d3a9735dea54faf007ac50d1e7da37d4f2b1a4646ad8",
+    "candidate": "faf96bc6c12213f91577d3a9735dea54faf007ac50d1e7da37d4f2b1a4646ad8"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Fishing/Вытягивание при рыбалке 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "bf1a89dbd26ed0f0185c6c9290f64dceebe67d73316d7f2267d75b729b97d775",
+    "candidate": "bf1a89dbd26ed0f0185c6c9290f64dceebe67d73316d7f2267d75b729b97d775"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Fishing/Вытягивание при рыбалке 02 — завершение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "4e1df38076fe244df6560983bcc4a9f33f8541e4dde97915d76880a16c910ea8",
+    "candidate": "4e1df38076fe244df6560983bcc4a9f33f8541e4dde97915d76880a16c910ea8"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Fishing/Вытягивание при рыбалке 02 — начало (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "89aedf5562b64932d619c9767bf7e927ea5d1fa04f2b42e1d9041d2f9575d1e2",
+    "candidate": "89aedf5562b64932d619c9767bf7e927ea5d1fa04f2b42e1d9041d2f9575d1e2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Fishing/Вытягивание при рыбалке 02 — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "10108f008a8aa1c57570a4424aeea812aea69061bea6808068b02a150b6e952e",
+    "candidate": "10108f008a8aa1c57570a4424aeea812aea69061bea6808068b02a150b6e952e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Fishing/Заброс удочки 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "bf6457b15369d385c3e9a9c45dcab0e23228254b22ccb29309eaf38007afb675",
+    "candidate": "bf6457b15369d385c3e9a9c45dcab0e23228254b22ccb29309eaf38007afb675"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Fishing/Рыбалка 01 — завершение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "dcd866bcf3b3156ec2e997899c2e4f78dbc593fed0f3dc318cd1d33a33840023",
+    "candidate": "dcd866bcf3b3156ec2e997899c2e4f78dbc593fed0f3dc318cd1d33a33840023"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Fishing/Рыбалка 01 — начало (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "fec02caa4578afa8e72c86f7a946d340b3ec6fe91a5a1a195685728bea696751",
+    "candidate": "fec02caa4578afa8e72c86f7a946d340b3ec6fe91a5a1a195685728bea696751"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Fishing/Рыбалка 01 — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "46c9a40f9c13eb726a55ddef7a237835128811bbebb148726675d37a6a80df81",
+    "candidate": "46c9a40f9c13eb726a55ddef7a237835128811bbebb148726675d37a6a80df81"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Gathering/Сбор 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "4556994ed22f164f8497157744336faff0b5d02c619bdd9c3a16f39a420d25dd",
+    "candidate": "4556994ed22f164f8497157744336faff0b5d02c619bdd9c3a16f39a420d25dd"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Gathering/Сбор 02 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "e9410d6a008cc07e86af55d1ba749732816f544dee437be77a4c17c333c9c9ad",
+    "candidate": "e9410d6a008cc07e86af55d1ba749732816f544dee437be77a4c17c333c9c9ad"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Gathering/Сбор 03 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "99fa5c33b23f44fd8eeec3ac297daa28859020dab853a21c1d00e986d1f0ace2",
+    "candidate": "99fa5c33b23f44fd8eeec3ac297daa28859020dab853a21c1d00e986d1f0ace2"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Hammering/Работа молотом по земле 01 слева — завершение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "952a0edc94e9a73ca8227659415ff9424feb510204290fe449d40fce4dd01f12",
+    "candidate": "952a0edc94e9a73ca8227659415ff9424feb510204290fe449d40fce4dd01f12"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Hammering/Работа молотом по земле 01 слева — начало (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "7c611d98e99aba36bfeae9145f82979fd629f8fc56f6525cb968a98543cd74cb",
+    "candidate": "7c611d98e99aba36bfeae9145f82979fd629f8fc56f6525cb968a98543cd74cb"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Hammering/Работа молотом по земле 01 слева — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c43f069462cfaf515435b81469daa15f6bc92305d992782a1c4e7d2f2a6d167b",
+    "candidate": "c43f069462cfaf515435b81469daa15f6bc92305d992782a1c4e7d2f2a6d167b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Hammering/Работа молотом по земле 01 справа — завершение (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "b57bfbccec40b4cf03f112bddaa2658fdc809ea2a3cfa625629dbd1b0f478dad",
+    "candidate": "b57bfbccec40b4cf03f112bddaa2658fdc809ea2a3cfa625629dbd1b0f478dad"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Hammering/Работа молотом по земле 01 справа — начало (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "88c3c93cd8323592262e689895f61ee0aa7226684238d25df19a13cedb6fb16c",
+    "candidate": "88c3c93cd8323592262e689895f61ee0aa7226684238d25df19a13cedb6fb16c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Hammering/Работа молотом по земле 01 справа — цикл (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "453cda4ba61c6d2798cf4fd9d8d6ad8aea3eda0c3e57e8c785d9be81cd2f07f4",
+    "candidate": "453cda4ba61c6d2798cf4fd9d8d6ad8aea3eda0c3e57e8c785d9be81cd2f07f4"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Mining/Добыча одной рукой 01 слева — у земли (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "7c6627a75ea27e65a486ec8fb40168f57e4444b79072de34430cd1929f084968",
+    "candidate": "7c6627a75ea27e65a486ec8fb40168f57e4444b79072de34430cd1929f084968"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Mining/Добыча одной рукой 01 слева — у стены (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "2949d7df5f771a1ea931ea394a1397942c9d82e55c79366d65368b68cb07663e",
+    "candidate": "2949d7df5f771a1ea931ea394a1397942c9d82e55c79366d65368b68cb07663e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Mining/Добыча одной рукой 01 справа — у земли (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "808a3e1178c0c12fe4f0d426489c76b6879f952873600fd4601890390b7b98dc",
+    "candidate": "808a3e1178c0c12fe4f0d426489c76b6879f952873600fd4601890390b7b98dc"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Мужские/Work/Mining/Добыча одной рукой 01 справа — у стены (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "535d59c449cdb833803bc2effa2a1ed7850d0a7789eb92d1894cb94608f1d814",
+    "candidate": "535d59c449cdb833803bc2effa2a1ed7850d0a7789eb92d1894cb94608f1d814"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Сжатые кисти 01 (человек).anim",
+    "result": "structure-equal",
+    "baseline": "afc7246283a9c4ea61b57f43260be690c1e43d207779afb39bc12eb1af02e5f6",
+    "candidate": "afc7246283a9c4ea61b57f43260be690c1e43d207779afb39bc12eb1af02e5f6"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание автоматической винтовки 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "17c23c3b85950896eef29f1c30f18f975137c0ef97b2053e9f057eef5046373a",
+    "candidate": "17c23c3b85950896eef29f1c30f18f975137c0ef97b2053e9f057eef5046373a"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание автоматической винтовки 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "9a49e6f65804f71b0c01c8b2b82bccffb4ae06dd43fcb948d0d7042704ec37df",
+    "candidate": "9a49e6f65804f71b0c01c8b2b82bccffb4ae06dd43fcb948d0d7042704ec37df"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание винтовки 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "9383a511f346e08bf0d9ed7c97557d92440ed2c403b6046a6be134c51d57467e",
+    "candidate": "9383a511f346e08bf0d9ed7c97557d92440ed2c403b6046a6be134c51d57467e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание винтовки 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "a32a28b54c92116fa11e643cf76db7f0e1e200320a7d8d31c7aa372cd01f7648",
+    "candidate": "a32a28b54c92116fa11e643cf76db7f0e1e200320a7d8d31c7aa372cd01f7648"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание книги 01 слева (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "c601f03b1f416ac5754d70ed237add853daa703dc600c6e44c9b3fbc86085392",
+    "candidate": "c601f03b1f416ac5754d70ed237add853daa703dc600c6e44c9b3fbc86085392"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание книги 01 слева (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "f97809cda2f3526c4b4e3a7b0327d5353c090f15eae1a9bd2528690f086c1a6b",
+    "candidate": "f97809cda2f3526c4b4e3a7b0327d5353c090f15eae1a9bd2528690f086c1a6b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание книги 01 справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d2cc1bdca79463f35cd689a2d998bf40074e7cf646be8738578edfd1c12ebbc5",
+    "candidate": "d2cc1bdca79463f35cd689a2d998bf40074e7cf646be8738578edfd1c12ebbc5"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание книги 01 справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "c992345cbf78b47120d7e0b9d5603bc7f806224d8ed99fc84d7b3a88b8fb0c8c",
+    "candidate": "c992345cbf78b47120d7e0b9d5603bc7f806224d8ed99fc84d7b3a88b8fb0c8c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание предмета двумя руками 01 (человек).anim",
+    "result": "structure-equal",
+    "baseline": "93b40f55445feffc7a395108b96b875373dd62baae9ab6f0c69969834b1478ee",
+    "candidate": "93b40f55445feffc7a395108b96b875373dd62baae9ab6f0c69969834b1478ee"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание предмета двумя руками 02 (человек).anim",
+    "result": "structure-equal",
+    "baseline": "28dfc57428ae1cd52aa621340d9d200d6b41542bdcd8c8c50c53514846dadd71",
+    "candidate": "28dfc57428ae1cd52aa621340d9d200d6b41542bdcd8c8c50c53514846dadd71"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание предмета у плеча 01 слева (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "63f8a4f85f5cf1193f68ff4d11fe1b003fb63a71f4d0c85b50a7c76cf3fc6dcf",
+    "candidate": "63f8a4f85f5cf1193f68ff4d11fe1b003fb63a71f4d0c85b50a7c76cf3fc6dcf"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание предмета у плеча 01 слева (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "6cdf99bb6ec7b5f7210b1941a737e813eeb4efee8f5a7913a2b6f5bd278cfa97",
+    "candidate": "6cdf99bb6ec7b5f7210b1941a737e813eeb4efee8f5a7913a2b6f5bd278cfa97"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание предмета у плеча 01 справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "d2262e09fd8c06574c17148b6e721c02b4af2f74e5c46103577aa9688744cecb",
+    "candidate": "d2262e09fd8c06574c17148b6e721c02b4af2f74e5c46103577aa9688744cecb"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание предмета у плеча 01 справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "9a6c65cd6c8b6f32cbcb7bc64d22c1839d072a2263fd21ff880e655539a4537b",
+    "candidate": "9a6c65cd6c8b6f32cbcb7bc64d22c1839d072a2263fd21ff880e655539a4537b"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание предмета у плеча 02 слева (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "f8085d958af18a54f55cb8231838e8205cac8c64ad3f6e7f09b464fb7be02bed",
+    "candidate": "f8085d958af18a54f55cb8231838e8205cac8c64ad3f6e7f09b464fb7be02bed"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание предмета у плеча 02 слева (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "d9ab08f5ec024861314e091d16f3dd0fa882177434007dd589f060022cc1506c",
+    "candidate": "d9ab08f5ec024861314e091d16f3dd0fa882177434007dd589f060022cc1506c"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание предмета у плеча 02 справа (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "244e45c17883e94181dbcdb564941488626951699859430cf6462811435da268",
+    "candidate": "244e45c17883e94181dbcdb564941488626951699859430cf6462811435da268"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание предмета у плеча 02 справа (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "ba9ccbd5bc8aadb9b0403b14c64714e7d4c642fe67165d1c24ae3eaa8b47ee17",
+    "candidate": "ba9ccbd5bc8aadb9b0403b14c64714e7d4c642fe67165d1c24ae3eaa8b47ee17"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание пускового снаряжения 01 (человек, женщина).anim",
+    "result": "structure-equal",
+    "baseline": "49302d9c305029a66d3e9bcc69d4305236d7fba09ce2b908c236534c84afa74e",
+    "candidate": "49302d9c305029a66d3e9bcc69d4305236d7fba09ce2b908c236534c84afa74e"
+  },
+  {
+    "path": "Assets/Runity/Runtime/Персонажи/Человек/Анимации/Позы/Удержание пускового снаряжения 01 (человек, мужчина).anim",
+    "result": "structure-equal",
+    "baseline": "3849f6cdbeec7e9f5436184a2c9eb172bdd71116112b483598d0a7a9392d0224",
+    "candidate": "3849f6cdbeec7e9f5436184a2c9eb172bdd71116112b483598d0a7a9392d0224"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Башня.unity",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Призрак - встреча.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - в пути.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - портал открыт.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - просьба.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Деревня.unity",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Вода.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Дерево.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Камень.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Лава.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Мантия.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Металл.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Перья.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Платье.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Плита.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Призрак.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Рубаха.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Слизь.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Стражник.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Трава.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тропинка.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тёмный камень.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли горят.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли тлеют.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Шерсть.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Яд.asset",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Меню.unity",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Сетевая игра.unity",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Сетевой игрок.prefab",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  },
+  {
+    "path": "Assets/Runity/Примеры/Демо-игра/Экран загрузки.prefab",
+    "result": "inconclusive",
+    "reason": "Import or GUID check incomplete"
+  }
+]
