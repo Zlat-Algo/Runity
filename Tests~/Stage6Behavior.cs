@@ -246,6 +246,125 @@ public static class Stage6Behavior
         }
         finally { Object.DestroyImmediate(zoneRoot); Object.DestroyImmediate(victim); }
     }
+    public static void LegacyScenes()
+    {
+        if (!Application.isBatchMode || !Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/"))
+            throw new NotSupportedException("Requires isolated batch project");
+        const string folder = "Assets/Stage6BLegacy";
+        if (!AssetDatabase.IsValidFolder(folder)) throw new NotSupportedException("Legacy assets absent");
+        var scenes = AssetDatabase.FindAssets("t:Scene", new[] { folder });
+        var prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { folder });
+        Check(scenes.Length == 4 && prefabs.Length > 0, "Legacy fixture incomplete");
+        int missing = 0, components = 0;
+        void Inspect(GameObject go, string path)
+        {
+            foreach (var t in go.GetComponentsInChildren<Transform>(true))
+            {
+                int count = GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject);
+                if (count > 0) Debug.LogWarning("LEGACY_MISSING " + path + " / " + t.name + " " + count);
+                missing += count;
+                components += t.GetComponents<Component>().Length;
+            }
+        }
+        foreach (string guid in scenes)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            try { foreach (var root in scene.GetRootGameObjects()) Inspect(root, path); }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
+            Debug.Log("LEGACY_SCENE_LOADED " + path);
+        }
+        foreach (string guid in prefabs)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try { Inspect(root, path); }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+            Debug.Log("LEGACY_PREFAB_LOADED " + path);
+        }
+        Debug.Log("LEGACY_SUMMARY scenes=" + scenes.Length + " prefabs=" + prefabs.Length +
+            " components=" + components + " missing=" + missing);
+        Check(missing == 0, "Legacy missing scripts: " + missing);
+    }
+    public static void ZoneEvents()
+    {
+        if (!Application.isPlaying) throw new NotSupportedException("Health events require Play Mode");
+        var zoneRoot = new GameObject("Zone events"); var victim = new GameObject("Victim events");
+        bool tracing = ТрассаСобытий.Включена;
+        try
+        {
+            var zone = zoneRoot.AddComponent<ЗонаЗдоровья>(); Call(zone, "Awake");
+            var touch = zoneRoot.GetComponent<Касание>();
+            var health = victim.AddComponent<Здоровье>();
+            health.текущее = 8;
+            foreach (string fieldName in new[] { "_приИзмененииЗдоровья", "_приУроне", "_приЛечении", "_когдаЗакончилосьЗдоровье" })
+            {
+                var field = typeof(Здоровье).GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+                Check(field != null, "Missing event field " + fieldName);
+                field.SetValue(health, new События { события = new List<Событие> { default } });
+            }
+            var inside = (List<GameObject>)typeof(Касание).GetField("внутриОбъекты", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(touch);
+            inside.Add(victim);
+            ТрассаСобытий.Включена = true; ТрассаСобытий.Очистить();
+            zone.изменение = -1; zone.задержка = 0; Call(zone, "Update");
+            Check(health.текущее == 7 && (int)zone.сколькоЦелей == 1, "Damage did not start");
+            int Calls(string name) => Array.FindAll(ТрассаСобытий.Снимок(), r =>
+                r.владелец == health && r.этап == "Вызов" && r.событие.StartsWith(name + "/")).Length;
+            Check(Calls("приИзмененииЗдоровья") == 1 && Calls("приУроне") == 1 &&
+                Calls("приЛечении") == 0 && Calls("когдаЗакончилосьЗдоровье") == 0, "Damage event counts wrong");
+            typeof(Касание).GetField("ждётГотовности", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(touch, true);
+            zone.изменение = 0; Call(zone, "Update");
+            Check(health.текущее == 7 && (int)zone.сколькоЦелей == 0 &&
+                Calls("приИзмененииЗдоровья") == 1 && Calls("приУроне") == 1 &&
+                Calls("приЛечении") == 0 && Calls("когдаЗакончилосьЗдоровье") == 0, "Zero changed health or events");
+        }
+        finally
+        {
+            ТрассаСобытий.Включена = tracing; ТрассаСобытий.Очистить();
+            Object.DestroyImmediate(zoneRoot); Object.DestroyImmediate(victim);
+        }
+    }
+    public static void ParticleRoundTrip()
+    {
+        if (Application.isPlaying) throw new NotSupportedException("Serialized particle snapshots require Edit Mode");
+        var root = new GameObject("Particle parameters");
+        var child = new GameObject("Child particles");
+        child.transform.SetParent(root.transform, false);
+        try
+        {
+            var wrapper = root.AddComponent<Частицы>(); Call(wrapper, "Awake");
+            var p = root.GetComponent<ParticleSystem>(); var r = root.GetComponent<ParticleSystemRenderer>();
+            var cp = child.AddComponent<ParticleSystem>(); var cr = child.GetComponent<ParticleSystemRenderer>();
+            var cm = cp.main; cm.startLifetime = 6; cm.startSpeed = 4;
+            var m = p.main; m.startLifetime = 7; m.startSpeed = 9; m.startSize = 2; m.gravityModifier = 2;
+            var shape = p.shape; shape.radius = 3; shape.angle = 40;
+            var emission = p.emission; emission.rateOverTime = 13;
+            r.renderMode = ParticleSystemRenderMode.Billboard;
+            string Snapshot(Object obj) => EditorJsonUtility.ToJson(obj);
+            string before = Snapshot(p), rendererBefore = Snapshot(r), childBefore = Snapshot(cp), childRendererBefore = Snapshot(cr);
+            Preset(wrapper); Undo.FlushUndoRecordObjects();
+            string after = Snapshot(p), rendererAfter = Snapshot(r);
+            Check(before != after && rendererBefore != rendererAfter, "Preset did not modify serialized parameters");
+            Check(Mathf.Approximately(p.main.startLifetime.constant, 1.5f) &&
+                Mathf.Approximately(p.main.startSpeed.constant, 15) && Mathf.Approximately(p.main.startSize.constant, .05f) &&
+                Mathf.Approximately(p.main.gravityModifier.constant, 0) && p.main.loop && p.main.duration == 1 &&
+                p.main.simulationSpace == ParticleSystemSimulationSpace.World &&
+                p.shape.enabled && p.shape.shapeType == ParticleSystemShapeType.Cone &&
+                Mathf.Approximately(p.shape.radius, 8) && Mathf.Approximately(p.shape.angle, 0) &&
+                Mathf.Approximately(p.emission.rateOverTime.constant, 200) && p.emission.burstCount == 0 &&
+                p.colorOverLifetime.enabled && !p.sizeOverLifetime.enabled &&
+                r.renderMode == ParticleSystemRenderMode.Stretch && Mathf.Approximately(r.lengthScale, 3),
+                "Rain preset settings differ");
+            Check(Snapshot(cp) == childBefore && Snapshot(cr) == childRendererBefore, "Child settings changed");
+            Undo.PerformUndo();
+            Check(Snapshot(p) == before && Snapshot(r) == rendererBefore, "Serialized preset Undo differs");
+            Check(Snapshot(cp) == childBefore && Snapshot(cr) == childRendererBefore, "Undo changed child settings");
+            Undo.PerformRedo();
+            Check(Snapshot(p) == after && Snapshot(r) == rendererAfter, "Serialized preset Redo differs");
+            Check(Snapshot(cp) == childBefore && Snapshot(cr) == childRendererBefore, "Redo changed child settings");
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
     public static void ParticleUndo()
     {
         var go = new GameObject("Particle preset test");

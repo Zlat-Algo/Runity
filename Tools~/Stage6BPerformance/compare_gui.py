@@ -12,6 +12,15 @@ def percentile(values, fraction):
 
 
 def index_capture(document, sha, samples=300):
+    for field in ("runId", "unityVersion", "platform", "graphicsDevice", "graphicsDeviceType", "theme"):
+        if not document.get(field):
+            raise ValueError(f"Missing capture metadata: {field}")
+    if document.get("commit") != sha or document.get("timingMode") != "long":
+        raise ValueError("Wrong capture commit or timing mode")
+    if not document.get("nativeWidth") or document.get("warmupSamples", 0) < 30:
+        raise ValueError("Native width and warmup are required")
+    if document.get("requestedSamples", 0) < samples:
+        raise ValueError("Insufficient requested samples")
     rows = document.get("rows")
     if not isinstance(rows, list) or not rows:
         raise ValueError("Empty capture")
@@ -41,6 +50,17 @@ def index_capture(document, sha, samples=300):
 def compare(bases, candidates, base_sha, candidate_sha, samples=300, series=3):
     if len(bases) < series or len(candidates) < series or len(bases) != len(candidates):
         raise ValueError(f"Provide at least {series} matched independent series")
+    documents = bases + candidates
+    base_ids = [d.get("runId") for d in bases]
+    candidate_ids = [d.get("runId") for d in candidates]
+    if len(set(base_ids)) != len(base_ids) or len(set(candidate_ids)) != len(candidate_ids):
+        raise ValueError("Run IDs must be unique within each side")
+    if set(base_ids) != set(candidate_ids):
+        raise ValueError("Base and candidate run IDs must be paired")
+    for field in ("unityVersion", "platform", "graphicsDevice", "graphicsDeviceType", "theme",
+                  "warmupSamples", "requestedSamples"):
+        if len({d.get(field) for d in documents}) != 1:
+            raise ValueError(f"Unmatched capture metadata: {field}")
     groups = [index_capture(d, base_sha, samples) for d in bases]
     groups += [index_capture(d, candidate_sha, samples) for d in candidates]
     keys = set(groups[0])
@@ -93,4 +113,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

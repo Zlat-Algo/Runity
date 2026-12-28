@@ -138,6 +138,8 @@ public sealed class VisualReview127 : EditorWindow
         output = Environment.GetEnvironmentVariable("RUNITY_VISUAL_OUT");
         hash = Environment.GetEnvironmentVariable("RUNITY_VISUAL_HASH");
         string types = Environment.GetEnvironmentVariable("RUNITY_VISUAL_TYPES");
+        if (Timing && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RUNITY_VISUAL_RUN_ID")))
+            throw new Exception("Set RUNITY_VISUAL_RUN_ID for independent timing series.");
         if (string.IsNullOrEmpty(output) || string.IsNullOrEmpty(hash) || !File.Exists(types))
             throw new Exception("Set RUNITY_VISUAL_OUT, RUNITY_VISUAL_HASH and RUNITY_VISUAL_TYPES.");
         Directory.CreateDirectory(output);
@@ -145,7 +147,19 @@ public sealed class VisualReview127 : EditorWindow
         if (File.Exists(checkpoint))
         {
             Manifest saved = JsonUtility.FromJson<Manifest>(File.ReadAllText(checkpoint));
-            if (saved?.rows != null) rows.AddRange(saved.rows);
+            if (saved?.rows != null)
+            {
+                var expected = BuildManifest();
+                if (string.IsNullOrEmpty(saved.runId) || saved.runId != expected.runId || saved.commit != expected.commit
+                    || saved.unityVersion != expected.unityVersion || saved.platform != expected.platform
+                    || saved.graphicsDevice != expected.graphicsDevice || saved.graphicsDeviceType != expected.graphicsDeviceType
+                    || saved.theme != expected.theme || saved.pixelsPerPoint != expected.pixelsPerPoint
+                    || saved.warmupSamples != expected.warmupSamples || saved.requestedSamples != expected.requestedSamples
+                    || saved.timingMode != expected.timingMode
+                    || saved.nativeWidth != expected.nativeWidth)
+                    throw new Exception("Capture checkpoint belongs to a different run.");
+                rows.AddRange(saved.rows);
+            }
         }
         if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RUNITY_VISUAL_SCALE_BACKUP")))
             EditorApplication.quitting += RestoreScale;
@@ -445,7 +459,7 @@ public sealed class VisualReview127 : EditorWindow
                 current.error = error;
                 rows.Add(current);
                 File.WriteAllText(Path.Combine(output, "capture.json"),
-                    JsonUtility.ToJson(new Manifest { rows = rows.ToArray() }, true));
+                    JsonUtility.ToJson(BuildManifest(), true));
                 current = null;
                 Debug.Log("RUNITY_VISUAL127_SAVED " + rows.Count);
                 Cleanup();
@@ -513,7 +527,30 @@ public sealed class VisualReview127 : EditorWindow
         }
     }
 
-    [Serializable] sealed class Manifest { public Row[] rows; }
+    [Serializable] sealed class Manifest
+    {
+        public string runId, commit, unityVersion, platform, graphicsDevice, graphicsDeviceType, timingMode, theme;
+        public float pixelsPerPoint;
+        public int warmupSamples, requestedSamples;
+        public bool nativeWidth;
+        public Row[] rows;
+    }
+
+    static Manifest BuildManifest() => new Manifest {
+        runId = Environment.GetEnvironmentVariable("RUNITY_VISUAL_RUN_ID") ?? hash + "-" + (EditorGUIUtility.isProSkin ? "dark" : "light"),
+        commit = hash,
+        unityVersion = Application.unityVersion,
+        platform = Application.platform.ToString(),
+        graphicsDevice = SystemInfo.graphicsDeviceName,
+        graphicsDeviceType = SystemInfo.graphicsDeviceType.ToString(),
+        theme = EditorGUIUtility.isProSkin ? "dark" : "light",
+        pixelsPerPoint = EditorGUIUtility.pixelsPerPoint,
+        timingMode = Timing ? (TimingSamples == 300 ? "long" : "short") : "off",
+        warmupSamples = Timing ? TimingWarmup : 0,
+        requestedSamples = Timing ? TimingSamples : 0,
+        nativeWidth = NativeWidth,
+        rows = rows.ToArray()
+    };
 
     static Row observed, repainted;
     static int TimingSamples => Environment.GetEnvironmentVariable("RUNITY_VISUAL_TIMING_LONG") == "1" ? 300 : 30;

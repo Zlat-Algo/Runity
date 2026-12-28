@@ -14,12 +14,15 @@ public static class Stage6BPlayMode
     static Здоровье health;
     static int frame, lastUnityFrame;
     static string scenario;
+    static bool failed;
     static Stage6BPlayMode() { EditorApplication.update += Tick; }
 
     public static void Run()
     {
         if (!Application.isBatchMode || !Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/"))
             throw new Exception("Use isolated validation project.");
+        failed = false;
+        frame = 0; lastUnityFrame = -1;
         SessionState.SetInt(Key, 1);
         EditorApplication.isPlaying = true;
     }
@@ -44,6 +47,20 @@ public static class Stage6BPlayMode
                 scenario = "T05 textures";
                 Stage6Behavior.VideoTextures();
                 Debug.Log("RUNITY_REWORK_PASS T05 textures Play Mode");
+                scenario = "T10 zone events";
+                try
+                {
+                    Stage6Behavior.ZoneEvents();
+                    Debug.Log("RUNITY_REWORK_PASS T10 zone events Play Mode");
+                }
+                catch (NotSupportedException e)
+                {
+                    failed = true; Debug.LogWarning("RUNITY_REWORK_SKIP T10 " + e.Message);
+                }
+                catch (Exception e)
+                {
+                    failed = true; Debug.LogException(e); Debug.LogError("RUNITY_REWORK_FAIL T10 zone events");
+                }
                 scenario = "T09 blink";
                 root = new GameObject("Stage6B Play blink");
                 visible = root.AddComponent<SpriteRenderer>();
@@ -80,10 +97,10 @@ public static class Stage6BPlayMode
                     && !health.бессмертие && !blink.мигает, "Repeated cancellation must remain safe.");
                 UnityEngine.Object.Destroy(root);
                 Debug.Log("RUNITY_REWORK_PASS T09 blink Play Mode");
-                Debug.Log("RUNITY_STAGE6B_PLAY_PASS");
+                Debug.Log(failed ? "RUNITY_STAGE6B_PLAY_FAIL" : "RUNITY_STAGE6B_PLAY_PASS");
                 SessionState.SetInt(Key, 0);
                 EditorApplication.isPlaying = false;
-                EditorApplication.delayCall += () => EditorApplication.Exit(0);
+                EditorApplication.delayCall += () => EditorApplication.Exit(failed ? 1 : 0);
             }
             frame++;
         }
