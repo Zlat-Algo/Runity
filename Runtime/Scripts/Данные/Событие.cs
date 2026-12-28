@@ -903,16 +903,17 @@ internal class СобытияDrawer : PropertyDrawer
         }
         float actualWidth = EditorGUI.IndentedRect(position).width;
         ПодписиЛогикиСобытия.ЗапомнитьШирину(property, actualWidth);
+        float ширинаРаскладки = ПодписиЛогикиСобытия.ДоступнаяШирина(property);
         if (Event.current.type != EventType.Layout && Event.current.type != EventType.Used && actualWidth > 40)
         {
-            using var width = new ПодписиЛогикиСобытия.ШиринаПоля(actualWidth);
+            // Width changes can arrive between Layout and Repaint. Preserve the
+            // parent measurement for this pass and request the next layout.
             float required = GetPropertyHeight(property, label);
             if (Mathf.Abs(required - position.height) > .5f)
             {
                 if (EventGeometryAudit.Deferred != null && Event.current.type == EventType.Repaint)
                     EventGeometryAudit.Deferred.Invoke(property.propertyPath);
                 ПодписиЛогикиСобытия.ОбновитьРаскладку();
-                return;
             }
         }
         int indent = EditorGUI.indentLevel;
@@ -941,7 +942,7 @@ internal class СобытияDrawer : PropertyDrawer
             for (int i = 0; i < items.arraySize; i++)
             {
                 var element = items.GetArrayElementAtIndex(i);
-                float h = ВысотаЭлемента(element, position.width);
+                float h = ВысотаЭлемента(element, ширинаРаскладки);
                 Rect row = new(position.x, y, position.width, h + 2);
                 Rect handle = new(row.x, row.y, 20, EditorGUIUtility.singleLineHeight);
                 Rect field = ОбластьПоля(row, h);
@@ -960,7 +961,7 @@ internal class СобытияDrawer : PropertyDrawer
                 { назначение = i; evt.Use(); }
                 if (row.Contains(evt.mousePosition)) destination = i;
                 if (GUI.Button(remove, new GUIContent("×", "Удалить действие"), EditorStyles.miniButton)) { Удалить(items, i); ПодписиЛогикиСобытия.ОбновитьРаскладку(); GUIUtility.ExitGUI(); }
-                using (new ПодписиЛогикиСобытия.ШиринаПоля(ШиринаЭлемента(position.width)))
+                using (new ПодписиЛогикиСобытия.ШиринаПоля(ШиринаЭлемента(ширинаРаскладки)))
                     действиеDrawer.OnGUI(field, element, GUIContent.none);
                 if (нашЗахват && назначение == i && evt.type == EventType.Repaint)
                     EditorGUI.DrawRect(new Rect(row.x, row.y, row.width, 1), EditorGUIUtility.isProSkin ? Color.cyan : Color.blue);
@@ -1569,7 +1570,8 @@ internal class СобытиеDrawer : PropertyDrawer
             return;
         }
         EditorGUI.BeginChangeCheck();
-        using var ширинаПоля = new ПодписиЛогикиСобытия.ШиринаПоля(position.width);
+        using var ширинаПоля = new ПодписиЛогикиСобытия.ШиринаПоля(
+            ПодписиЛогикиСобытия.ДоступнаяШирина(property));
         EditorGUI.BeginProperty(position, label, property);
         ПодписиЛогикиСобытия.ЗапомнитьШирину(property, EditorGUI.IndentedRect(position).width);
         bool открыто = Раскрыто(property);

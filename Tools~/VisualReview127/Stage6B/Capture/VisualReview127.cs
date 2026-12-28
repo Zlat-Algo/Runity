@@ -441,6 +441,7 @@ public sealed class VisualReview127 : EditorWindow
     [Serializable] sealed class Manifest { public Row[] rows; }
 
     static Row observed, repainted;
+    static int TimingSamples => Environment.GetEnvironmentVariable("RUNITY_VISUAL_TIMING_LONG") == "1" ? 300 : 30;
     void OnGUI()
     {
         if (current != null && observed != current)
@@ -454,7 +455,7 @@ public sealed class VisualReview127 : EditorWindow
         int pixelHeight = Mathf.RoundToInt(current.height * scale);
         bool capture = Event.current.type == EventType.Repaint &&
             EditorApplication.timeSinceStartup >= ready && !done &&
-            (!Timing || layouts.Count >= 30 && repaints.Count >= 30) &&
+            (!Timing || layouts.Count >= TimingSamples && repaints.Count >= TimingSamples) &&
             true;
         var previous = RenderTexture.active;
         try
@@ -481,8 +482,8 @@ public sealed class VisualReview127 : EditorWindow
             {
                 double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                 long allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
-                if (eventType == EventType.Layout && layouts.Count < 30) { layouts.Add(ms); layoutBytes += allocated; }
-                if (eventType == EventType.Repaint && repaints.Count < 30) { repaints.Add(ms); repaintBytes += allocated; }
+                if (eventType == EventType.Layout && layouts.Count < TimingSamples) { layouts.Add(ms); layoutBytes += allocated; }
+                if (eventType == EventType.Repaint && repaints.Count < TimingSamples) { repaints.Add(ms); repaintBytes += allocated; }
             }
             if (beforeDraw != null)
             {

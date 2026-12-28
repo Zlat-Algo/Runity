@@ -195,7 +195,10 @@ internal class ГруппаЭлементовEditor : RunityEditor<Группа�
                 float dy = вид == 0 ? i * 4 : вид == 1 ? 6 : (i / 2) * 8 + 3;
                 EditorGUI.DrawRect(new Rect(x + dx, y + dy, 4, 3), цвет);
             }
-            GUI.Label(new Rect(r.x, r.y + 23, r.width, 18), имя, EditorStyles.centeredGreyMiniLabel);
+            var стиль = new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleCenter };
+            стиль.normal.textColor = EditorGUIUtility.isProSkin
+                ? new Color(.92f, .92f, .92f) : new Color(.16f, .16f, .16f);
+            GUI.Label(new Rect(r.x, r.y + 23, r.width, 18), имя, стиль);
         }
         return нажата && !выбран;
     }

@@ -174,7 +174,9 @@ internal class ТайлерEditor : RunityEditor<Тайлер>
             if (Mathf.Abs(до[i] - после[i]) > 0.0001f)
             {
                 Undo.RevertAllDownToGroup(группа);
-                EditorUtility.DisplayDialog("Привязка карты", "Преобразование родителей не позволяет сохранить мировое положение точно. Изменения отменены.", "Понятно");
+                const string причина = "Преобразование родителей не позволяет сохранить мировое положение точно. Изменения отменены.";
+                if (Application.isBatchMode) Debug.LogWarning(причина);
+                else EditorUtility.DisplayDialog("Привязка карты", причина, "Понятно");
                 return;
             }
         PrefabUtility.RecordPrefabInstancePropertyModifications(карта);

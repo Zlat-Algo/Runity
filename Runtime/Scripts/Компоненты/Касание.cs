@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -246,6 +246,26 @@ internal class КасаниеEditor : RunityEditor<Касание>
 // Коллайдер может обслуживать другие механизмы. Изменяем только явно выбранный.
 internal static class ДиагностикаТриггераИнспектора
 {
+    static string ПодписьКоллайдера(Component c, int index)
+    {
+        var serialized = new SerializedObject(c);
+        var center = serialized.FindProperty("m_Center") ?? serialized.FindProperty("m_Offset");
+        string location = "";
+        if (center != null && center.propertyType == SerializedPropertyType.Vector3)
+            location = " · центр " + center.vector3Value.ToString("F2");
+        else if (center != null && center.propertyType == SerializedPropertyType.Vector2)
+            location = " · центр " + center.vector2Value.ToString("F2");
+        return c.GetType().Name + (c is Collider2D ? " · 2D · " : " · 3D · ") + (index + 1) + location;
+    }
+    internal static void ВключитьТриггер(Component c)
+    {
+        if (c == null) return;
+        Undo.RecordObject(c, "Включить триггер");
+        if (c is Collider c3) c3.isTrigger = true;
+        else if (c is Collider2D c2) c2.isTrigger = true;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(c);
+    }
+
     internal static void Отрисовать<T>(T[] объекты) where T : Component
     {
         foreach (T объект in объекты)
@@ -269,14 +289,8 @@ internal static class ДиагностикаТриггераИнспектора
                 for (int i = 0; i < кандидаты.Count; i++)
                 {
                     Component c = кандидаты[i];
-                    меню.AddItem(new GUIContent(c.GetType().Name + " (" + (i + 1) + ")"), false, () =>
-                    {
-                        if (c == null) return;
-                        Undo.RecordObject(c, "Включить триггер");
-                        if (c is Collider c3) c3.isTrigger = true;
-                        else if (c is Collider2D c2) c2.isTrigger = true;
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(c);
-                    });
+                    меню.AddItem(new GUIContent(ПодписьКоллайдера(c, i)), false,
+                        () => ВключитьТриггер(c));
                 }
                 меню.ShowAsContext();
             }

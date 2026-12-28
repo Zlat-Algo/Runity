@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -449,19 +449,26 @@ public class АниматорИгрока : RunityComponent
 [CustomPropertyDrawer(typeof(АнимацияСостояния))]
 internal class АнимацияСостоянияDrawer : PropertyDrawer
 {
+    // Unity supplies the drawer's actual field width through the event width scope
+    // when available. Use a single conservative plan for both height and drawing.
+    static bool ВСтроку => UnityEditor.EditorGUIUtility.currentViewWidth >= 500;
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
-        => EditorGUIUtility.singleLineHeight * 2 + EditorGUIUtility.standardVerticalSpacing;
+        => ВСтроку ? EditorGUIUtility.singleLineHeight :
+            EditorGUIUtility.singleLineHeight * 2 + EditorGUIUtility.standardVerticalSpacing;
 
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
     {
         EditorGUI.BeginProperty(position, label, property);
         var вид = property.FindPropertyRelative("вид");
         Rect строка = new Rect(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
-        EditorGUI.LabelField(строка, label);
-        float y = строка.yMax + EditorGUIUtility.standardVerticalSpacing;
-        float ширина = Mathf.Min(66, position.width * 0.4f);
-        Rect выбор = new Rect(position.x, y, ширина, EditorGUIUtility.singleLineHeight);
-        Rect значение = new Rect(выбор.xMax + 3, y, Mathf.Max(0, position.width - ширина - 3), EditorGUIUtility.singleLineHeight);
+        bool вСтроку = position.height < EditorGUIUtility.singleLineHeight * 1.5f;
+        Rect область = вСтроку ? EditorGUI.PrefixLabel(строка, label) : строка;
+        if (!вСтроку) EditorGUI.LabelField(строка, label);
+        float y = вСтроку ? position.y : строка.yMax + EditorGUIUtility.standardVerticalSpacing;
+        float ширина = Mathf.Min(66, (вСтроку ? область.width : position.width) * 0.4f);
+        Rect выбор = new Rect(вСтроку ? область.x : position.x, y, ширина, EditorGUIUtility.singleLineHeight);
+        Rect значение = new Rect(выбор.xMax + 3, y,
+            Mathf.Max(0, (вСтроку ? область.xMax : position.xMax) - выбор.xMax - 3), EditorGUIUtility.singleLineHeight);
         EditorGUI.showMixedValue = вид.hasMultipleDifferentValues;
         EditorGUI.PropertyField(выбор, вид, GUIContent.none);
         EditorGUI.showMixedValue = false;

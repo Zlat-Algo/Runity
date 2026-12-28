@@ -35,7 +35,7 @@ internal static class РегуляторНаправления
             GUIUtility.hotControl = 0;
             событие.Use();
         }
-        Rect число = new Rect(круг.xMax + 6, область.y + 15, Mathf.Max(24, область.xMax - круг.xMax - 8), 18);
+        Rect число = new Rect(круг.xMax + 22, область.y + 15, Mathf.Max(24, область.xMax - круг.xMax - 24), 18);
         EditorGUI.BeginChangeCheck();
         float введено = EditorGUI.FloatField(число, угол < 0 ? угол + 360 : угол);
         if (EditorGUI.EndChangeCheck()) { угол = введено; изменено = true; GUI.changed = true; }

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -54,6 +54,8 @@ public class ЗонаЗдоровья : RunityComponent
 
     void Update()
     {
+        // Сброс нужен и во время паузы касания.
+        if (изменение == 0) { таймеры.Clear(); return; }
         // Касание на паузе (например, спрятанная ловушка) не действует
         if (касание.отдыхает) return;
         внутри.Clear();
@@ -69,13 +71,6 @@ public class ЗонаЗдоровья : RunityComponent
         foreach (Здоровье здоровье in таймеры.Keys)
             if (здоровье == null || !внутри.Contains(здоровье)) ушедшие.Add(здоровье);
         foreach (Здоровье здоровье in ушедшие) таймеры.Remove(здоровье);
-
-        // Нулевое изменение не является лечением и не запускает таймер воздействия.
-        if (изменение == 0)
-        {
-            таймеры.Clear();
-            return;
-        }
 
         // Пока игрок разговаривает, его не ранят
         if (изменение < 0 && ОкноДиалога.разговорМешаетУправлению) return;
