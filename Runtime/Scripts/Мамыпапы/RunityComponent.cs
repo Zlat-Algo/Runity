@@ -917,20 +917,20 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         {
             подпись = new GUIContent(подпись);
             подпись.text = имя;
-            минимумЗначения += EditorStyles.miniLabel.CalcSize(new GUIContent(единица)).x + 6;
+            минимумЗначения += ПолитикаИнспектора.ШиринаСтиля(EditorStyles.miniLabel, единица) + 6;
         }
         else единица = null;
         if (поле.propertyType == SerializedPropertyType.Enum && поле.enumValueIndex >= 0 &&
             поле.enumValueIndex < поле.enumDisplayNames.Length)
             минимумЗначения = Mathf.Max(минимумЗначения,
-                EditorStyles.popup.CalcSize(new GUIContent(поле.enumDisplayNames[поле.enumValueIndex])).x + 20);
+                ПолитикаИнспектора.ШиринаСтиля(EditorStyles.popup, поле.enumDisplayNames[поле.enumValueIndex]) + 20);
         var план = ПолитикаИнспектора.ПланСтроки(подпись, ширина, минимумЗначения);
         GUIStyle стиль = EditorStyles.wordWrappedLabel;
         bool узкийФлажок = поле.propertyType == SerializedPropertyType.Boolean && план.сверху;
         bool ниже = план.сверху && !узкийФлажок;
         float колонка = план.колонка;
         float высотаПодписи = узкийФлажок
-            ? Mathf.Max(строка, EditorStyles.wordWrappedLabel.CalcHeight(подпись, Mathf.Max(1, ширина - 24)))
+            ? Mathf.Max(строка, ПолитикаИнспектора.ВысотаСтиля(EditorStyles.wordWrappedLabel, подпись.text, Mathf.Max(1, ширина - 24)))
             : план.высота;
         float высота = узкийФлажок ? высотаПодписи :
             ниже ? высотаПодписи + EditorGUIUtility.standardVerticalSpacing + строка : строка;
@@ -961,13 +961,13 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             {
                 // Галочка остаётся непосредственно рядом с подписью.
                 float ширинаПодписи = поле.propertyType == SerializedPropertyType.Boolean
-                    ? Mathf.Min(EditorStyles.label.CalcSize(подпись).x + 6, колонка) : колонка;
+                    ? Mathf.Min(ПолитикаИнспектора.ШиринаСтиля(EditorStyles.label, подпись.text) + 6, колонка) : колонка;
                 GUI.Label(new Rect(r.x, r.y, ширинаПодписи, строка), подпись, EditorStyles.label);
                 значение = new Rect(r.x + ширинаПодписи, r.y, Mathf.Max(0, r.width - ширинаПодписи), строка);
             }
             if (единица != null)
             {
-                float ширинаЕдиницы = EditorStyles.miniLabel.CalcSize(new GUIContent(единица)).x + 4;
+                float ширинаЕдиницы = ПолитикаИнспектора.ШиринаСтиля(EditorStyles.miniLabel, единица) + 4;
                 Rect суффикс = new Rect(значение.xMax - ширинаЕдиницы, значение.y, ширинаЕдиницы, строка);
                 значение.width = Mathf.Max(0, значение.width - ширинаЕдиницы - 2);
                 GUI.Label(суффикс, единица, EditorStyles.miniLabel);
@@ -1368,7 +1368,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             typeof(TValue) == typeof(Дробное) || typeof(TValue) == typeof(Число);
         if (!число) единица = null;
         if (единица != null) подпись.text = имя;
-        float ширинаЕдиницы = единица == null ? 0 : EditorStyles.miniLabel.CalcSize(new GUIContent(единица)).x + 8;
+        float ширинаЕдиницы = единица == null ? 0 : ПолитикаИнспектора.ШиринаСтиля(EditorStyles.miniLabel, единица) + 8;
         float минимум = текущее is Enum перечисление ? ПолитикаИнспектора.ШиринаЗначения(перечисление) :
             typeof(TValue) == typeof(bool) || typeof(TValue) == typeof(Флажок) ? 22 : 65;
         var план = ПолитикаИнспектора.ПланСтроки(подпись, ширина, минимум + ширинаЕдиницы);
@@ -1382,7 +1382,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         try
         {
             EditorGUIUtility.labelWidth = typeof(TValue) == typeof(bool) || typeof(TValue) == typeof(Флажок)
-                ? Mathf.Min(EditorStyles.label.CalcSize(подпись).x + 6, план.колонка) : план.колонка;
+                ? Mathf.Min(ПолитикаИнспектора.ШиринаСтиля(EditorStyles.label, подпись.text) + 6, план.колонка) : план.колонка;
             if (план.сверху)
             {
                 Rect область = EditorGUILayout.GetControlRect(false, план.высота);

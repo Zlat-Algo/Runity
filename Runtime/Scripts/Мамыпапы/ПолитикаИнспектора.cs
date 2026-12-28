@@ -351,19 +351,67 @@ internal static class ПолитикаИнспектора
         ["кадров/с"] = "кадрах в секунду", ["×"] = "множителях исходного значения"
     };
 
+    // GUI metrics depend on the active skin and display scale. Cache text
+    // measurements only, never mutable GUIContent or serialized properties.
+    static readonly Dictionary<(GUIStyle стиль, string текст), float> шириныСтилей = new();
+    static readonly Dictionary<(GUIStyle стиль, string текст, float ширина), float> высотыСтилей = new();
+    static readonly Dictionary<string, (string текст, string единица)> разборЕдиниц = new();
+    static GUISkin последнийСкин;
+    static float последнийМасштаб;
+    static bool последняяТема;
+    static void ПроверитьМетрики()
+    {
+        var скин = GUI.skin;
+        float масштаб = UnityEditor.EditorGUIUtility.pixelsPerPoint;
+        bool тема = UnityEditor.EditorGUIUtility.isProSkin;
+        if (ReferenceEquals(скин, последнийСкин) && масштаб == последнийМасштаб && тема == последняяТема) return;
+        шириныСтилей.Clear();
+        высотыСтилей.Clear();
+        последнийСкин = скин;
+        последнийМасштаб = масштаб;
+        последняяТема = тема;
+    }
+    internal static float ШиринаСтиля(GUIStyle стиль, string текст)
+    {
+        ПроверитьМетрики();
+        var ключ = (стиль, текст ?? "");
+        if (шириныСтилей.TryGetValue(ключ, out float размер)) return размер;
+        размер = стиль.CalcSize(new GUIContent(ключ.Item2)).x;
+        if (шириныСтилей.Count >= 4096) шириныСтилей.Clear();
+        шириныСтилей[ключ] = размер;
+        return размер;
+    }
+    internal static float ВысотаСтиля(GUIStyle стиль, string текст, float ширина)
+    {
+        ПроверитьМетрики();
+        var ключ = (стиль, текст ?? "", ширина);
+        if (высотыСтилей.TryGetValue(ключ, out float размер)) return размер;
+        размер = стиль.CalcHeight(new GUIContent(ключ.Item2), ширина);
+        if (высотыСтилей.Count >= 4096) высотыСтилей.Clear();
+        высотыСтилей[ключ] = размер;
+        return размер;
+    }
+
     // Убираем только обозначение единицы в конце подписи. Скобки и дроби в остальном тексте сохраняются.
     internal static (string текст, string единица) РазобратьЕдиницу(string текст)
     {
         if (string.IsNullOrEmpty(текст)) return (текст, null);
+        if (разборЕдиниц.TryGetValue(текст, out var найденное)) return найденное;
         foreach (string единица in единицы.Keys)
         {
             string скобки = " (" + единица + ")", запятая = ", " + единица;
             if (текст.EndsWith(скобки, StringComparison.Ordinal))
-                return (текст.Substring(0, текст.Length - скобки.Length), единица);
+                return ЗапомнитьЕдиницу(текст, (текст.Substring(0, текст.Length - скобки.Length), единица));
             if (текст.EndsWith(запятая, StringComparison.Ordinal))
-                return (текст.Substring(0, текст.Length - запятая.Length), единица);
+                return ЗапомнитьЕдиницу(текст, (текст.Substring(0, текст.Length - запятая.Length), единица));
         }
-        return (текст, null);
+        return ЗапомнитьЕдиницу(текст, (текст, null));
+    }
+    static (string текст, string единица) ЗапомнитьЕдиницу(string ключ, (string текст, string единица) значение)
+    {
+        if (разборЕдиниц.Count >= 4096) разборЕдиниц.Clear();
+        разборЕдиниц[ключ] = значение;
+        return значение;
     }
 
     // Один расчёт используется при выборе положения подписи и при рисовании.
@@ -375,16 +423,18 @@ internal static class ПолитикаИнспектора
         float колонка = Mathf.Min(Mathf.Max(64, ширина * .45f), 280);
         bool сверху = текст > колонка || ширина - колонка < минимумЗначения;
         float высота = сверху ? Mathf.Max(UnityEditor.EditorGUIUtility.singleLineHeight,
-            UnityEditor.EditorStyles.wordWrappedLabel.CalcHeight(подпись, Mathf.Max(1, ширина))) :
+            подпись.image != null ? UnityEditor.EditorStyles.wordWrappedLabel.CalcHeight(подпись, Mathf.Max(1, ширина)) :
+            ВысотаСтиля(UnityEditor.EditorStyles.wordWrappedLabel, подпись.text, Mathf.Max(1, ширина))) :
             UnityEditor.EditorGUIUtility.singleLineHeight;
         return (сверху, колонка, высота);
     }
 
     static float EditorLabelWidth(GUIContent подпись) =>
-        UnityEditor.EditorStyles.label.CalcSize(подпись).x + 4;
+        (подпись.image != null ? UnityEditor.EditorStyles.label.CalcSize(подпись).x :
+        ШиринаСтиля(UnityEditor.EditorStyles.label, подпись.text)) + 4;
 
     internal static float ШиринаЗначения(Enum значение) => значение == null ? 90 :
-        Mathf.Max(90, UnityEditor.EditorStyles.popup.CalcSize(new GUIContent(НазваниеЗначения(значение))).x + 20);
+        Mathf.Max(90, ШиринаСтиля(UnityEditor.EditorStyles.popup, НазваниеЗначения(значение)) + 20);
 
     internal static string ПодсказкаСЕдиницей(string подсказка, string единица)
     {
