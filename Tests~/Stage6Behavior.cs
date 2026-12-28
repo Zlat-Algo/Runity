@@ -35,6 +35,7 @@ public static class Stage6Behavior
     }
     public static void VideoSubscriptions()
     {
+        if (!Application.isPlaying) throw new NotSupportedException("Requires Play Mode");
         var go = new GameObject("Video subscription test");
         try
         {
@@ -97,29 +98,31 @@ public static class Stage6Behavior
     }
     public static void ColliderSelection()
     {
-        var go = new GameObject("Collider test");
+        var go = new GameObject("Collider 3D test");
+        var flat = new GameObject("Collider 2D test");
         try
         {
             var a = go.AddComponent<BoxCollider>(); var b = go.AddComponent<SphereCollider>();
-            var c = go.AddComponent<BoxCollider2D>();
+            var c = flat.AddComponent<BoxCollider2D>(); var d = flat.AddComponent<CircleCollider2D>();
             var touch = go.AddComponent<Касание>();
-            var editor = UnityEditor.Editor.CreateEditor(touch);
-            Check(!a.isTrigger && !b.isTrigger && !c.isTrigger, "Inspector modified colliders");
+            var touch2 = flat.AddComponent<Касание>();
+            var editor = UnityEditor.Editor.CreateEditor(new Object[] { touch, touch2 });
+            Check(!a.isTrigger && !b.isTrigger && !c.isTrigger && !d.isTrigger, "Inspector modified colliders");
             Object.DestroyImmediate(editor);
             Undo.IncrementCurrentGroup();
             Trigger(b);
             Undo.FlushUndoRecordObjects();
-            Check(!a.isTrigger && b.isTrigger && !c.isTrigger, "Wrong 3D selection");
+            Check(!a.isTrigger && b.isTrigger && !c.isTrigger && !d.isTrigger, "Wrong 3D selection");
             Undo.PerformUndo(); Check(!b.isTrigger, "3D Undo failed");
             Undo.PerformRedo(); Check(b.isTrigger, "3D Redo failed");
             Undo.IncrementCurrentGroup();
-            Trigger(c);
+            Trigger(d);
             Undo.FlushUndoRecordObjects();
-            Check(!a.isTrigger && b.isTrigger && c.isTrigger, "Wrong 2D selection");
-            Undo.PerformUndo(); Check(!c.isTrigger && b.isTrigger, "2D Undo failed");
-            Undo.PerformRedo(); Check(c.isTrigger, "2D Redo failed");
+            Check(!a.isTrigger && b.isTrigger && !c.isTrigger && d.isTrigger, "Wrong 2D selection");
+            Undo.PerformUndo(); Check(!d.isTrigger && b.isTrigger, "2D Undo failed");
+            Undo.PerformRedo(); Check(d.isTrigger, "2D Redo failed");
         }
-        finally { Object.DestroyImmediate(go); }
+        finally { Object.DestroyImmediate(go); Object.DestroyImmediate(flat); }
     }
     public static void GridTransform()
     {
@@ -187,6 +190,7 @@ public static class Stage6Behavior
     public static void ParticlePrefab()
     {
         string path = "Assets/Stage6Behavior_" + Guid.NewGuid().ToString("N") + ".prefab";
+        UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Single);
         var root = new GameObject("Particle prefab");
         GameObject instance = null;
         string scenePath = path.Replace(".prefab", ".unity");
@@ -205,12 +209,11 @@ public static class Stage6Behavior
             var mods = PrefabUtility.GetPropertyModifications(instance);
             Check(mods != null && Array.Exists(mods, m => m.target is ParticleSystem) &&
                 Array.Exists(mods, m => m.target is ParticleSystemRenderer), "Prefab overrides missing");
-            scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Additive);
-            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(instance, scene);
+            scene = instance.scene;
             Check(UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, scenePath), "Scene save failed");
-            UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
-            scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath, UnityEditor.SceneManagement.OpenSceneMode.Additive);
-            instance = scene.GetRootGameObjects()[0];
+            scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            instance = Array.Find(scene.GetRootGameObjects(), x => PrefabUtility.IsPartOfPrefabInstance(x));
+            Check(instance != null, "Reopened prefab instance missing");
             particles = instance.GetComponent<ParticleSystem>();
             renderer = instance.GetComponent<ParticleSystemRenderer>();
             Check(Mathf.Approximately(particles.main.startLifetime.constant, 1.5f) &&
@@ -218,8 +221,7 @@ public static class Stage6Behavior
         }
         finally
         {
-            if (scene.IsValid() && scene.isLoaded) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
-            else if (instance != null) Object.DestroyImmediate(instance);
+            UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Single);
             AssetDatabase.DeleteAsset(scenePath);
             Object.DestroyImmediate(root);
             AssetDatabase.DeleteAsset(path);

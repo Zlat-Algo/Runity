@@ -13,6 +13,7 @@ public static class Stage6BPlayMode
     static CanvasGroup group;
     static Здоровье health;
     static int frame, lastUnityFrame;
+    static string scenario;
     static Stage6BPlayMode() { EditorApplication.update += Tick; }
 
     public static void Run()
@@ -37,7 +38,13 @@ public static class Stage6BPlayMode
         {
             if (frame == 0)
             {
+                scenario = "T05 subscriptions";
+                Stage6Behavior.VideoSubscriptions();
+                Debug.Log("RUNITY_REWORK_PASS T05 subscriptions Play Mode");
+                scenario = "T05 textures";
                 Stage6Behavior.VideoTextures();
+                Debug.Log("RUNITY_REWORK_PASS T05 textures Play Mode");
+                scenario = "T09 blink";
                 root = new GameObject("Stage6B Play blink");
                 visible = root.AddComponent<SpriteRenderer>();
                 var child = new GameObject("Hidden");
@@ -72,6 +79,7 @@ public static class Stage6BPlayMode
                 Check(visible.enabled && !hidden.enabled && Mathf.Approximately(group.alpha, 0.35f)
                     && !health.бессмертие && !blink.мигает, "Repeated cancellation must remain safe.");
                 UnityEngine.Object.Destroy(root);
+                Debug.Log("RUNITY_REWORK_PASS T09 blink Play Mode");
                 Debug.Log("RUNITY_STAGE6B_PLAY_PASS");
                 SessionState.SetInt(Key, 0);
                 EditorApplication.isPlaying = false;
@@ -82,6 +90,7 @@ public static class Stage6BPlayMode
         catch (Exception e)
         {
             Debug.LogException(e);
+            Debug.LogError("RUNITY_REWORK_FAIL " + scenario);
             Debug.LogError("RUNITY_STAGE6B_PLAY_FAIL");
             SessionState.SetInt(Key, 0);
             EditorApplication.isPlaying = false;
@@ -90,5 +99,3 @@ public static class Stage6BPlayMode
     }
 }
 #endif
-
-

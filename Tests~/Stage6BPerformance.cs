@@ -21,7 +21,7 @@ public static class Stage6BPerformance
 
     public static void Run()
     {
-        if (!Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/Stage6BValidation/"))
+        if (!Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/Stage6BValidation"))
             throw new Exception("Use an isolated validation project.");
         string output = Environment.GetEnvironmentVariable("RUNITY_STAGE6B_BENCH_OUT");
         if (string.IsNullOrEmpty(output)) throw new Exception("Set RUNITY_STAGE6B_BENCH_OUT.");
