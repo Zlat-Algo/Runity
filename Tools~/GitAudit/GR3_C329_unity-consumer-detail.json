@@ -1,0 +1,347 @@
+{
+    "unity": "6000.5.5f1",
+    "entries": [
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Башня.unity",
+            "error": "",
+            "objects": 776,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 59,
+            "details": []
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Данные/Призрак - встреча.asset",
+            "error": "",
+            "objects": 1,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": []
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - в пути.asset",
+            "error": "",
+            "objects": 1,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": []
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - портал открыт.asset",
+            "error": "",
+            "objects": 1,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": []
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Данные/Старейшина - просьба.asset",
+            "error": "",
+            "objects": 1,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": []
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Деревня.unity",
+            "error": "",
+            "objects": 1461,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 617,
+            "details": []
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Вода.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=3000|keywords=_EMISSION,_GLOSSYREFLECTIONS_OFF,_SURFACE_TYPE_TRANSPARENT|DepthOnly=False"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Дерево.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Камень.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Лава.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_EMISSION,_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Мантия.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Металл.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Перья.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Платье.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Плита.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Призрак.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=3000|keywords=_EMISSION,_GLOSSYREFLECTIONS_OFF,_SURFACE_TYPE_TRANSPARENT|DepthOnly=False"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Рубаха.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Слизь.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=3000|keywords=_EMISSION,_GLOSSYREFLECTIONS_OFF,_SURFACE_TYPE_TRANSPARENT|DepthOnly=False"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Стражник.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Трава.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тропинка.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Тёмный камень.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли горят.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_EMISSION,_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Угли тлеют.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Шерсть.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=2000|keywords=_GLOSSYREFLECTIONS_OFF|DepthOnly=True"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Материалы/Яд.asset",
+            "error": "",
+            "objects": 2,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "material|Universal Render Pipeline/Lit|queue=3000|keywords=_EMISSION,_GLOSSYREFLECTIONS_OFF,_SURFACE_TYPE_TRANSPARENT|DepthOnly=False"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Меню.unity",
+            "error": "",
+            "objects": 111,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": []
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Сетевая игра.unity",
+            "error": "",
+            "objects": 252,
+            "missingScripts": 0,
+            "missingReferences": 1,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": [
+                "missing-reference|GlobalObjectId_V1-2-f284aa79ed7ad8b499dc6408aa2b1a72-1735792955-0|NetworkConfig.Prefabs.NetworkPrefabsLists.Array.data[0]"
+            ]
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Сетевой игрок.prefab",
+            "error": "",
+            "objects": 11,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": []
+        },
+        {
+            "path": "Assets/Runity/Примеры/Демо-игра/Экран загрузки.prefab",
+            "error": "",
+            "objects": 39,
+            "missingScripts": 0,
+            "missingReferences": 0,
+            "missingManagedTypes": 0,
+            "overrides": 0,
+            "details": []
+        }
+    ]
+}

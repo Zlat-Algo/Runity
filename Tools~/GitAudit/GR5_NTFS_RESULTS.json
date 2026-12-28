@@ -1,0 +1,17 @@
+{
+  "explicit_acl_added": true,
+  "ads_created": true,
+  "ads_before_apply_present": true,
+  "acl_after_apply_equal": false,
+  "ads_after_apply_present": false,
+  "concurrent_conflicts": [
+    "a.txt"
+  ],
+  "third_preserved": true,
+  "rollback_conflicts": [],
+  "bytes_restored": true,
+  "acl_after_rollback_equal": false,
+  "ads_after_rollback_present": false,
+  "junction_created": true,
+  "junction_rejected": true
+}

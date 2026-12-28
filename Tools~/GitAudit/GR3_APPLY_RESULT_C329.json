@@ -1,0 +1,10 @@
+{
+  "target": "c3294cfd4420d722e8eb09f60eda4828d256cf79",
+  "operation_digest": "a04a48e4877eafcdbb60b7bbd0d38179664a4b2d431ba5c119dbc80778800bc3",
+  "operations": 847,
+  "raw_snapshot_matches": true,
+  "problems": [],
+  "actual_snapshot_digest": "e7ad1f39cd94cc388b8d9e3607972538fb7b22a2e44524394922302229358115",
+  "original_snapshot_digest": "a580ba6fdcceb3e79f18aa35999c8779c0e976ceba5cd14ef4945d51b9aaee41",
+  "scope": "hypothetical isolated target overlay; no imported attestation"
+}

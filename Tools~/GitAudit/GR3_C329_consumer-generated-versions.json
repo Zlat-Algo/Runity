@@ -1,0 +1,97 @@
+[
+  {
+    "path": "Примеры/Демо-игра/Материалы/Тёмный камень.asset",
+    "unity_sha256": "ddd7f62a9987f1d54440acebc3b3b12fbfde3d98f05786e58adebfd907930feb",
+    "original_sha256": "e1fb130334a908eea380c1b9b9c8c4443ffaf9325f0641c03de02d680192cde6"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Яд.asset",
+    "unity_sha256": "77c642573d235feb8f98c0d9ec161768a73cc3fd1e8b433ce3e831dee4e7c4a1",
+    "original_sha256": "56174a99a8b9c53a0d179805b43146d5e20bde78052ca6581c8a3c2f738949b3"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Вода.asset",
+    "unity_sha256": "fc38fa8fc9fb492b599dd86194f9bcc74d8693d697cb198bdcc5b907323d6381",
+    "original_sha256": "e74e424b8008a91bc74301c72219757847fc0ba4d83bd533f1fd68e8f124cdb1"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Плита.asset",
+    "unity_sha256": "0b1f29b3ba63742914df2e04dbb3f8685c5aad30ade810d6d9916bb1d3c416e2",
+    "original_sha256": "ad71a05485a37ac90a6eb53dede58c24dd792eb91e03ab35dd81ad6ca6479ab7"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Мантия.asset",
+    "unity_sha256": "7a6135b44a4ec7e78b2c21371edd5b87322dc0e7dadc767750cb6fce24e98247",
+    "original_sha256": "14bcdd414226030a5a42d2a68939c8084ce3d57acbdccabf19885bc6d4f1568a"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Камень.asset",
+    "unity_sha256": "d703697c3e5d2915c828fb5ade068c30b69ec5b8b1cb9b85771e6518a9aeb3f1",
+    "original_sha256": "ddecee1f09ec892aa03c32e29da8462ffb10128829fec691c9b11498f15dfaec"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Тропинка.asset",
+    "unity_sha256": "82a5023fa0a5f0f05f554f782d4793a91a37e11d6a5589fe64d5a8581963e824",
+    "original_sha256": "7666d1e24d5b1b5efb5862b16f667adb8696978f209054cdf4c786f6301e800b"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Дерево.asset",
+    "unity_sha256": "c5063189ede39f21c5059faae2aa60a6a6c81751183fa084ebc835d239a1027e",
+    "original_sha256": "88b8cf80157c5b0683deadecf7d582a31a0b843373a3209022efec5455bc5869"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Слизь.asset",
+    "unity_sha256": "4601c34521f81bca3ba1f1e165c8d07ad74b9a81924285d5be99117d22b5fd1a",
+    "original_sha256": "2da776db9691fbd8856abad3466e7c1bead80feedad19b0c66b7511ddb9292f6"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Перья.asset",
+    "unity_sha256": "383649eb09e5f43cdc67eecce13cb76379611e48c9eb7abade892865dda35663",
+    "original_sha256": "d93037a346fc5028414ccfcefd4d0836d0f1d3e70883d7661146a5dce15dbce4"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Шерсть.asset",
+    "unity_sha256": "d4a7c0f9fb1c42f1731574ae22e0074a6c3ce5033a560610690cd86a3377bffa",
+    "original_sha256": "b290a6d2a2ba77ac56a54277eb0f80fe47a965ecbc00b3ad1f6719dd95f45fa2"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Металл.asset",
+    "unity_sha256": "37b0f0a18ce6b1bbb1b880c9e30b2fa880d1da3b9eefe06009c9396cf06161ba",
+    "original_sha256": "0ec52ba9a135df50501fa3b6cdb7876582d374ca8ac593de5679544700646c87"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Лава.asset",
+    "unity_sha256": "9fdd49be2595e3eebd77a7110e6b8f430c6f8b22f927862a12bbd9dc6bae0bde",
+    "original_sha256": "541b015b29f8b727fb86c016674d815162c1096ee4eba7f9615c94f9fed662a5"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Платье.asset",
+    "unity_sha256": "749a5811f52b6c231ec3446d1648ab2553f06b4e151141063ed48dfc87a91670",
+    "original_sha256": "d35c4996608630fc3574097ca03466ba0518701dc0a39812418f09f6a877a581"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Угли тлеют.asset",
+    "unity_sha256": "1a47c792bdf44920ab005e9b0901529aa5fefd0dd259bc81d132258c3e24940d",
+    "original_sha256": "48327ce7c03b8f8e7d701e4fbd31327084cfe177de704e076d765c402e340c06"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Трава.asset",
+    "unity_sha256": "793315808101369fda208c337a61fdeb91ca019e56a44aed2a07a8e4bb4211df",
+    "original_sha256": "151f4c874742b1faadde52ed2c428fff79f9826db720934df2a42b3032208c89"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Угли горят.asset",
+    "unity_sha256": "e83c15669e1131b6020381fd9196d37e85b06e1a9974adfbb3cbd87cf8bdc3cb",
+    "original_sha256": "fd8a907d009e586a09a8518e963934ec7e2fdf7089da009cefa524b21c882403"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Стражник.asset",
+    "unity_sha256": "93592ae270eb8876850fe84fc26a78ec8062e4361e4c7569c08802949bd1e615",
+    "original_sha256": "27ce0f8ec19318809f23ca169f20374cb92a1303c628839e1061d5ae0221f70e"
+  },
+  {
+    "path": "Примеры/Демо-игра/Материалы/Рубаха.asset",
+    "unity_sha256": "3bbc8ac8a564824aee9327bbc869bd50087e56f8bd82f7badffbc250216aa906",
+    "original_sha256": "d36815e868372f8b4aadcf90d9f98cc2dac1f4d2f15d1bc145bfad39b575aefc"
+  }
+]
