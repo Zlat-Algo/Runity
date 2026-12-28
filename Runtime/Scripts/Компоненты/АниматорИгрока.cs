@@ -451,9 +451,9 @@ internal class АнимацияСостоянияDrawer : PropertyDrawer
 {
     // Unity supplies the drawer's actual field width through the event width scope
     // when available. Use a single conservative plan for both height and drawing.
-    static bool ВСтроку => UnityEditor.EditorGUIUtility.currentViewWidth >= 500;
+    static bool ВСтроку(SerializedProperty property) => ПодписиЛогикиСобытия.ДоступнаяШирина(property) >= 330;
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
-        => ВСтроку ? EditorGUIUtility.singleLineHeight :
+        => ВСтроку(property) ? EditorGUIUtility.singleLineHeight :
             EditorGUIUtility.singleLineHeight * 2 + EditorGUIUtility.standardVerticalSpacing;
 
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)

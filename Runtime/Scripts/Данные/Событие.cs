@@ -943,6 +943,12 @@ internal class СобытияDrawer : PropertyDrawer
             {
                 var element = items.GetArrayElementAtIndex(i);
                 float h = ВысотаЭлемента(element, ширинаРаскладки);
+                // A stale allocation must not draw over the next property.
+                if (y + ВысотаСтроки(h) > position.yMax + 0.5f)
+                {
+                    ПодписиЛогикиСобытия.ОбновитьРаскладку();
+                    break;
+                }
                 Rect row = new(position.x, y, position.width, h + 2);
                 Rect handle = new(row.x, row.y, 20, EditorGUIUtility.singleLineHeight);
                 Rect field = ОбластьПоля(row, h);

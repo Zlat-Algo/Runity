@@ -189,6 +189,8 @@ public static class Stage6Behavior
         string path = "Assets/Stage6Behavior_" + Guid.NewGuid().ToString("N") + ".prefab";
         var root = new GameObject("Particle prefab");
         GameObject instance = null;
+        string scenePath = path.Replace(".prefab", ".unity");
+        UnityEngine.SceneManagement.Scene scene = default;
         try
         {
             root.AddComponent<Частицы>();
@@ -203,13 +205,22 @@ public static class Stage6Behavior
             var mods = PrefabUtility.GetPropertyModifications(instance);
             Check(mods != null && Array.Exists(mods, m => m.target is ParticleSystem) &&
                 Array.Exists(mods, m => m.target is ParticleSystemRenderer), "Prefab overrides missing");
-            PrefabUtility.SavePrefabAsset(asset);
+            scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Additive);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(instance, scene);
+            Check(UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, scenePath), "Scene save failed");
+            UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+            scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            instance = scene.GetRootGameObjects()[0];
+            particles = instance.GetComponent<ParticleSystem>();
+            renderer = instance.GetComponent<ParticleSystemRenderer>();
             Check(Mathf.Approximately(particles.main.startLifetime.constant, 1.5f) &&
                 renderer.renderMode == ParticleSystemRenderMode.Stretch, "Prefab instance values lost");
         }
         finally
         {
-            if (instance != null) Object.DestroyImmediate(instance);
+            if (scene.IsValid() && scene.isLoaded) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+            else if (instance != null) Object.DestroyImmediate(instance);
+            AssetDatabase.DeleteAsset(scenePath);
             Object.DestroyImmediate(root);
             AssetDatabase.DeleteAsset(path);
         }

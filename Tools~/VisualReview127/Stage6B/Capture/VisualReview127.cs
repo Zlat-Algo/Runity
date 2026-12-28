@@ -21,6 +21,8 @@ public sealed class VisualReview127 : EditorWindow
         public float pixelsPerPoint, viewWidth;
         public double layoutMedianMs, layoutP95Ms, repaintMedianMs, repaintP95Ms, layoutBytes, repaintBytes;
         public int layoutSamples, repaintSamples;
+        public double[] layoutRawMs, repaintRawMs;
+        public bool allocationSupported;
     }
     static readonly List<Row> rows = new List<Row>();
     static readonly Queue<(string type, int width, string state)> jobs = new Queue<(string, int, string)>();
@@ -36,6 +38,17 @@ public sealed class VisualReview127 : EditorWindow
     static Dictionary<Component, string> beforeDraw;
     static readonly List<double> layouts = new List<double>(), repaints = new List<double>();
     static long layoutBytes, repaintBytes;
+    static bool? allocationSupported;
+    static bool AllocationSupported()
+    {
+        if (allocationSupported.HasValue) return allocationSupported.Value;
+        long start = GC.GetAllocatedBytesForCurrentThread();
+        var probe = new byte[4096];
+        bool supported = GC.GetAllocatedBytesForCurrentThread() - start >= 4096;
+        GC.KeepAlive(probe);
+        allocationSupported = supported;
+        return supported;
+    }
     static bool Timing => Environment.GetEnvironmentVariable("RUNITY_VISUAL_TIMING") == "1";
     static double Percentile(List<double> values, double fraction)
     {
@@ -502,10 +515,12 @@ public sealed class VisualReview127 : EditorWindow
             if (Timing)
             {
                 current.layoutSamples = layouts.Count; current.repaintSamples = repaints.Count;
+                current.layoutRawMs = layouts.ToArray(); current.repaintRawMs = repaints.ToArray();
+                current.allocationSupported = AllocationSupported();
                 current.layoutMedianMs = Percentile(layouts, .5); current.layoutP95Ms = Percentile(layouts, .95);
                 current.repaintMedianMs = Percentile(repaints, .5); current.repaintP95Ms = Percentile(repaints, .95);
-                current.layoutBytes = layoutBytes / (double)Math.Max(1, layouts.Count);
-                current.repaintBytes = repaintBytes / (double)Math.Max(1, repaints.Count);
+                current.layoutBytes = current.allocationSupported ? layoutBytes / (double)Math.Max(1, layouts.Count) : -1;
+                current.repaintBytes = current.allocationSupported ? repaintBytes / (double)Math.Max(1, repaints.Count) : -1;
             }
             if (Environment.GetEnvironmentVariable("RUNITY_VISUAL_ALL_CHECK") == "1")
             {
