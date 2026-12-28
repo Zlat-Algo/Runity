@@ -420,8 +420,15 @@ internal static class ПолитикаИнспектора
             ("ОтносительноЧегоДвижение", "ОтносительноСебя") => "Относительно объекта",
             ("РежимФизическогоТела", "ПодчиняетсяТолькоКоду") => "Управляемое (кинематическое)",
             ("ДействиеПриПотереЗдоровья", "УказанноеДействие") => "Выполнить действие",
-            _ => UnityEditor.ObjectNames.NicifyVariableName(значение.ToString())
+            _ => РазделитьНазвание(значение.ToString())
         };
+    }
+
+    static string РазделитьНазвание(string имя)
+    {
+        string текст = UnityEditor.ObjectNames.NicifyVariableName(имя);
+        return System.Text.RegularExpressions.Regex.Replace(текст, @"(?<=[а-яё])([А-ЯЁ])(?=[а-яё])",
+            м => " " + м.Value.ToLowerInvariant());
     }
 
     static readonly Dictionary<Type, (Array значения, GUIContent[] подписи)> вариантыПеречислений = new();

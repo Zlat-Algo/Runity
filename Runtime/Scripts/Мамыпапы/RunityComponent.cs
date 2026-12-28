@@ -868,9 +868,11 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
                                 if (EventGeometryAudit.Deferred != null && Event.current.type == EventType.Repaint)
                                     EventGeometryAudit.Deferred.Invoke(поле.propertyPath);
                                 ПодписиЛогикиСобытия.ОбновитьРаскладку();
-                                return;
                             }
-                            drawer.OnGUI(rect, поле, подпись);
+                            // The allocated rectangle belongs to this GUI pass.
+                            // Keep the field interactive while the next layout catches up.
+                            using (new ПодписиЛогикиСобытия.ШиринаПоля(ширина))
+                                drawer.OnGUI(rect, поле, подпись);
                         }
                         return;
                     }
@@ -924,10 +926,14 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
                 EditorStyles.popup.CalcSize(new GUIContent(поле.enumDisplayNames[поле.enumValueIndex])).x + 20);
         var план = ПолитикаИнспектора.ПланСтроки(подпись, ширина, минимумЗначения);
         GUIStyle стиль = EditorStyles.wordWrappedLabel;
-        bool ниже = план.сверху;
+        bool узкийФлажок = поле.propertyType == SerializedPropertyType.Boolean && план.сверху;
+        bool ниже = план.сверху && !узкийФлажок;
         float колонка = план.колонка;
-        float высотаПодписи = план.высота;
-        float высота = ниже ? высотаПодписи + EditorGUIUtility.standardVerticalSpacing + строка : строка;
+        float высотаПодписи = узкийФлажок
+            ? Mathf.Max(строка, EditorStyles.wordWrappedLabel.CalcHeight(подпись, Mathf.Max(1, ширина - 24)))
+            : план.высота;
+        float высота = узкийФлажок ? высотаПодписи :
+            ниже ? высотаПодписи + EditorGUIUtility.standardVerticalSpacing + строка : строка;
         Rect область = EditorGUILayout.GetControlRect(false, высота);
         Rect r = Event.current.type == EventType.Layout ? new Rect(0, 0, ширина, высота) : EditorGUI.IndentedRect(область);
         if (Event.current.type != EventType.Layout && r.width > 40 && Mathf.Abs(r.width - ширина) > .5f)
@@ -941,7 +947,12 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         try
         {
             Rect значение;
-            if (ниже)
+            if (узкийФлажок)
+            {
+                значение = new Rect(r.x, r.y, 20, строка);
+                GUI.Label(new Rect(r.x + 24, r.y, Mathf.Max(1, r.width - 24), высотаПодписи), подпись, стиль);
+            }
+            else if (ниже)
             {
                 GUI.Label(new Rect(r.x, r.y, r.width, высотаПодписи), подпись, стиль);
                 значение = new Rect(r.x, r.y + высотаПодписи + EditorGUIUtility.standardVerticalSpacing, r.width, строка);

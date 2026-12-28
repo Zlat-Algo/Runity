@@ -297,6 +297,24 @@ internal class ЧастицыEditor : RunityEditor<Частицы>
 {
     ПресетЧастиц пресет;
 
+    internal static void ПрименитьВыбранным(Частицы[] components, ПресетЧастиц пресет)
+    {
+        Undo.IncrementCurrentGroup();
+        int группа = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Пресет частиц");
+        foreach (Частицы частицы in components)
+        {
+            var п = частицы.GetComponent<ParticleSystem>();
+            var р = частицы.GetComponent<ParticleSystemRenderer>();
+            if (п == null || р == null) continue;
+            Undo.RecordObjects(new Object[] { п, р }, "Пресет частиц");
+            частицы.ПрименитьПресет(пресет);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(п);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(р);
+        }
+        Undo.CollapseUndoOperations(группа);
+    }
+
     protected override void Отрисовать()
     {
 
@@ -304,20 +322,7 @@ internal class ЧастицыEditor : RunityEditor<Частицы>
         пресет = (ПресетЧастиц)EditorGUILayout.EnumPopup(Подпись("Пресет", nameof(Частицы.ПрименитьПресет)), пресет);
         if (GUILayout.Button("Применить", GUILayout.Width(90)))
         {
-            Undo.IncrementCurrentGroup();
-            int группа = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName("Пресет частиц");
-            foreach (Частицы частицы in components)
-            {
-                var п = частицы.GetComponent<ParticleSystem>();
-                var р = частицы.GetComponent<ParticleSystemRenderer>();
-                if (п == null || р == null) continue;
-                Undo.RecordObjects(new Object[] { п, р }, "Пресет частиц");
-                частицы.ПрименитьПресет(пресет);
-                PrefabUtility.RecordPrefabInstancePropertyModifications(п);
-                PrefabUtility.RecordPrefabInstancePropertyModifications(р);
-            }
-            Undo.CollapseUndoOperations(группа);
+            ПрименитьВыбранным(components, пресет);
         }
         ЗакончитьГоризонтальнуюГруппу();
         Текст("Применение заменяет настройки эффекта и очищает текущие частицы. Undo возвращает настройки.");

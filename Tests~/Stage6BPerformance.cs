@@ -12,47 +12,62 @@ public static class Stage6BPerformance
     [Serializable] public class Entry
     {
         public string type;
-        public double firstMs, medianMs, p95Ms, bytesPerCreate;
-        public int samples;
+        public int series;
+        public double medianMs, p95Ms, bytesPerCreate;
+        public double[] rawMs;
+        public bool allocationSupported;
     }
-    [Serializable] public class Report { public Entry[] entries; }
+    [Serializable] public class Report { public string scope = "Editor.CreateEditor only; destruction excluded from timing"; public Entry[] entries; }
 
     public static void Run()
     {
-        if (!Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/Stage6BValidation/"))
+        if (!Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/Stage6BValidation"))
             throw new Exception("Use an isolated validation project.");
         string output = Environment.GetEnvironmentVariable("RUNITY_STAGE6B_BENCH_OUT");
         if (string.IsNullOrEmpty(output)) throw new Exception("Set RUNITY_STAGE6B_BENCH_OUT.");
-        Type[] types = { typeof(АниматорИгрока), typeof(Касание), typeof(ВыводЗначения),
-            typeof(ГруппаЭлементов), typeof(Шарнир2D), typeof(Вода) };
-        var report = new Report { entries = new Entry[types.Length] };
-        for (int t = 0; t < types.Length; t++)
+        Type[] types = { typeof(ВыводЗначения), typeof(АниматорИгрока), typeof(Шарнир2D), typeof(Вода) };
+        var entries = new System.Collections.Generic.List<Entry>();
+        // Verify that the counter actually responds before reporting allocations.
+        long probeStart = GC.GetAllocatedBytesForCurrentThread();
+        var probe = new byte[4096];
+        long probeBytes = GC.GetAllocatedBytesForCurrentThread() - probeStart;
+        GC.KeepAlive(probe);
+        bool supported = probeBytes >= 4096;
+        foreach (Type type in types)
         {
-            var root = new GameObject("Benchmark " + types[t].Name);
+            var root = new GameObject("Benchmark " + type.Name);
             try
             {
-                var component = root.AddComponent(types[t]);
-                double Measure()
+                var component = root.AddComponent(type);
+                void Warm()
                 {
-                    long start = Stopwatch.GetTimestamp();
                     var editor = Editor.CreateEditor(component);
-                    double ms = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
                     Object.DestroyImmediate(editor);
-                    return ms;
                 }
-                double first = Measure();
-                var times = new double[30];
-                long bytes = GC.GetAllocatedBytesForCurrentThread();
-                for (int i = 0; i < times.Length; i++) times[i] = Measure();
-                bytes = GC.GetAllocatedBytesForCurrentThread() - bytes;
-                Array.Sort(times);
-                report.entries[t] = new Entry { type = types[t].Name, firstMs = first,
-                    medianMs = (times[14] + times[15]) / 2, p95Ms = times[28],
-                    bytesPerCreate = bytes / 30.0, samples = 30 };
+                for (int i = 0; i < 30; i++) Warm();
+                for (int series = 0; series < 3; series++)
+                {
+                    var raw = new double[300];
+                    long allocated = supported ? GC.GetAllocatedBytesForCurrentThread() : 0;
+                    for (int i = 0; i < raw.Length; i++)
+                    {
+                        long start = Stopwatch.GetTimestamp();
+                        var editor = Editor.CreateEditor(component);
+                        raw[i] = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
+                        Object.DestroyImmediate(editor);
+                    }
+                    if (supported) allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
+                    var sorted = (double[])raw.Clone();
+                    Array.Sort(sorted);
+                    entries.Add(new Entry { type = type.Name, series = series + 1,
+                        medianMs = (sorted[149] + sorted[150]) / 2, p95Ms = sorted[284],
+                        bytesPerCreate = supported ? allocated / 300.0 : -1,
+                        allocationSupported = supported, rawMs = raw });
+                }
             }
             finally { Object.DestroyImmediate(root); }
         }
-        File.WriteAllText(output, JsonUtility.ToJson(report, true));
+        File.WriteAllText(output, JsonUtility.ToJson(new Report { entries = entries.ToArray() }, true));
         UnityEngine.Debug.Log("RUNITY_STAGE6B_BENCH_PASS");
     }
 }
