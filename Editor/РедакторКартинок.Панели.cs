@@ -221,7 +221,7 @@ public partial class РедакторКартинок
             float cellWidth = innerWidth / columns;
             Rect button = new Rect(cell * cellWidth + 3, y + 1, Mathf.Max(1, cellWidth - 6), 26);
             if (инструмент == b.инструмент) Фон(button, ЦветВыбора);
-            if (GUI.Button(button, new GUIContent("", name + " — " + b.подсказка), GUIStyle.none)) ВыбратьИнструмент(b.инструмент);
+            if (GUI.Button(button, new GUIContent("", name + ": " + b.подсказка), GUIStyle.none)) ВыбратьИнструмент(b.инструмент);
             Texture2D icon = b.инструмент == ИнструментКартинки.Палец || b.инструмент == ИнструментКартинки.Размытие ? null : ЗначокИнструмента(ИконкаИнструмента(b.инструмент));
             Rect glyph = new Rect(button.x + (labels ? 5 : Mathf.Max(1, (button.width - 18) / 2)), button.y + 4, 18, 18);
             if (b.инструмент == ИнструментКартинки.Палец || b.инструмент == ИнструментКартинки.Размытие)

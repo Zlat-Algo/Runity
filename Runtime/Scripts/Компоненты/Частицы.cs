@@ -295,7 +295,10 @@ public class Частицы : RunityComponent
 [CustomEditor(typeof(Частицы))]
 internal class ЧастицыEditor : RunityEditor<Частицы>
 {
-    ПресетЧастиц пресет;
+    static readonly GUIContent[] названия = System.Array.ConvertAll(
+        new[] { "Выберите эффект", "Огонь", "Дым", "Искры", "Взрыв", "Снег", "Дождь", "Пыль", "Волшебство" },
+        имя => new GUIContent(имя));
+    int выбранныйПресет = -1;
 
     internal static void ПрименитьВыбранным(Частицы[] components, ПресетЧастиц пресет)
     {
@@ -307,7 +310,7 @@ internal class ЧастицыEditor : RunityEditor<Частицы>
             var п = частицы.GetComponent<ParticleSystem>();
             var р = частицы.GetComponent<ParticleSystemRenderer>();
             if (п == null || р == null) continue;
-            Undo.RecordObjects(new Object[] { п, р }, "Пресет частиц");
+            Undo.RegisterCompleteObjectUndo(new Object[] { частицы, п, р }, "Пресет частиц");
             частицы.ПрименитьПресет(пресет);
             PrefabUtility.RecordPrefabInstancePropertyModifications(п);
             PrefabUtility.RecordPrefabInstancePropertyModifications(р);
@@ -318,50 +321,52 @@ internal class ЧастицыEditor : RunityEditor<Частицы>
     protected override void Отрисовать()
     {
 
-        НачатьГоризонтальнуюГруппу();
-        пресет = (ПресетЧастиц)EditorGUILayout.EnumPopup(Подпись("Пресет", nameof(Частицы.ПрименитьПресет)), пресет);
-        if (GUILayout.Button("Применить", GUILayout.Width(90)))
+        EditorGUI.BeginChangeCheck();
+        int выбор = EditorGUILayout.Popup(Подпись("Пресет", nameof(Частицы.ПрименитьПресет)), выбранныйПресет + 1, названия);
+        if (EditorGUI.EndChangeCheck() && выбор > 0)
         {
-            ПрименитьВыбранным(components, пресет);
+            выбранныйПресет = выбор - 1;
+            ПрименитьВыбранным(components, (ПресетЧастиц)выбранныйПресет);
         }
-        ЗакончитьГоризонтальнуюГруппу();
-        Текст("Применение заменяет настройки эффекта и очищает текущие частицы. Undo возвращает настройки.");
+        if (выбранныйПресет >= 0 && GUILayout.Button("Применить повторно"))
+            ПрименитьВыбранным(components, (ПресетЧастиц)выбранныйПресет);
+        Текст("Выбор эффекта заменяет настройки и очищает текущие частицы. Изменение настроек можно отменить.");
 
         Пробел();
 
         Синхрополе("Цвет", x => x.цвет,
             (title, value) => EditorGUILayout.ColorField(title, value));
 
-        Синхрополе("Размер", x => x.размер,
+        Синхрополе("Размер (ед. мира)", x => x.размер,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         ОсновноеЕсли(true, nameof(Частицы.гравитация), nameof(Частицы.повторять), nameof(Частицы.играетНаСтарте));
-        Синхрополе("Скорость", x => x.скорость,
+        Синхрополе("Скорость (ед. мира/с)", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Время жизни", x => x.времяЖизни,
+        Синхрополе("Время жизни (с)", x => x.времяЖизни,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Количество в секунду", x => x.количествоВСекунду,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Гравитация", x => x.гравитация,
+        Синхрополе("Гравитация (множитель)", x => x.гравитация,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
 
         Синхрополе("Повторять", x => x.повторять,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Играет на старте", x => x.играетНаСтарте,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        Синхрополе("Оставлять шлейф", x => x.оставлятьШлейф,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+        Синхрополе("Частицы остаются в мире", x => x.оставлятьШлейф,
+            ФлажокПоле);
 
         if (ЕстьВыбранный(x => !x.повторять))
             СинхрополеДля(x => !x.повторять, "Удалить объект после окончания", x => x.удалитьПослеОкончания,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+                ФлажокПоле);
         Отметить(nameof(Частицы.удалитьПослеОкончания));
 
         Пробел();

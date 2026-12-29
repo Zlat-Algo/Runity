@@ -104,10 +104,10 @@ internal class СлайдерEditor : RunityEditor<Слайдер>
             (title, value) => разныеГраницы || неверныеГраницы ? EditorGUILayout.FloatField(title, value) :
                 EditorGUILayout.Slider(title, value, компонент.минимум, компонент.максимум));
         Синхрополе("Только целые", x => x.толькоЦелые,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Активен", x => x.активен,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

@@ -51,10 +51,10 @@ internal class КурсорEditor : RunityEditor<Курсор>
         Текст("Объект следует за позицией мыши в мире. Видимость системного курсора настраивается отдельно.", MessageType.Info);
         EditorGUILayout.LabelField("Оси следования", EditorStyles.boldLabel);
         Поле("Следует по оси X", x => x.следуетПоОсиX,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Следует по оси Y", x => x.следуетПоОсиY,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
     }
 }
 #endif

@@ -70,7 +70,7 @@ public static class ДействияRunity
             естьПункты = true;
             Object цель = объект;
             string путь = AssetDatabase.GetAssetPath(цель).Replace("/", " ∕ ");
-            меню.AddItem(new GUIContent("Открыть/" + путь + " — " + цель.name), false, () => открыть(цель));
+            меню.AddItem(new GUIContent("Открыть/" + путь + ": " + цель.name), false, () => открыть(цель));
         }
         if (естьПункты) меню.ShowAsContext();
     }

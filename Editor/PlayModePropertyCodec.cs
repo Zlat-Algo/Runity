@@ -482,7 +482,7 @@ namespace Runity.PlayModeChanges.Editor
             }
             if (string.IsNullOrEmpty(n.path)) return;
             string path = n.path.Replace(".Array.data[", "[").TrimStart('.');
-            string value = string.IsNullOrEmpty(n.raw) ? "—" : n.raw;
+            string value = string.IsNullOrEmpty(n.raw) ? "н/д" : n.raw;
             text.Append('\n').Append(path).Append(" = ").Append(value.Length > 1000 ? value.Substring(0, 1000) + "…" : value);
         }
 

@@ -217,13 +217,13 @@ internal class ТаблицаРекордовEditor : RunityEditor<Таблиц�
 
         Поле("Название таблицы", x => x.названиеТаблицы, (title, value) => EditorGUILayout.TextField(title, value));
         Поле("Мест", x => x.мест, (title, value) => EditorGUILayout.IntField(title, value));
-        Поле("Больше - лучше", x => x.большеЛучше, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Больше - лучше", x => x.большеЛучше, ФлажокПоле);
         Поле("Имя игрока", x => x.имяИгрока, (title, value) => EditorGUILayout.TextField(title, value));
 
         Пробел();
 
         Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
-        Поле("Показывать как время", x => x.показыватьКакВремя, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Показывать как время", x => x.показыватьКакВремя, ФлажокПоле);
 
         Пробел();
 

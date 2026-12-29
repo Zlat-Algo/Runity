@@ -363,18 +363,18 @@ internal class ПрыжокEditor : RunityEditor<Прыжок>
         Пробел();
 
         Поле("На пробел", x => x.наПробел,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("На вперёд", x => x.наВперёд,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("На ЛКМ", x => x.наЛКМ,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
         Поле("Пока держишь", x => x.покаДержишь,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
@@ -383,7 +383,7 @@ internal class ПрыжокEditor : RunityEditor<Прыжок>
         Поле("Запас до приземления (с)", x => x.буферПрыжка,
             (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Прыгать от стен", x => x.прыгатьОтСтен,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Прыжков в воздухе", x => x.прыжковВВоздухе,
             (title, value) => EditorGUILayout.IntField(title, value));

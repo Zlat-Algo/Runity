@@ -183,12 +183,12 @@ internal class КамераВокругИгрокаEditor : RunityEditor<Кам�
         Поле("Расстояние (м)", x => x.расстояние, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Высота взгляда (м)", x => x.высотаВзгляда, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Следовать за направлением движения", x => x.следоватьЗаДвижением,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
         Поле("Чувствительность", x => x.чувствительность, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Ближе всего (м)", x => x.ближе, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Дальше всего (м)", x => x.дальше, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Спрятать курсор", x => x.спрятатьКурсор, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Повторять поворот цели", x => x.держатьсяПозадиЦели, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Спрятать курсор", x => x.спрятатьКурсор, ФлажокПоле);
+        Поле("Повторять поворот цели", x => x.держатьсяПозадиЦели, ФлажокПоле);
         if (ЕстьВыбранный(x => x.цель == null))
             Текст("Для движения камеры назначьте цель. Направление движения персонажа настраивается отдельно.", MessageType.Info);
         if (ЕстьВыбранный(x => x.следоватьЗаДвижением && x.держатьсяПозадиЦели))

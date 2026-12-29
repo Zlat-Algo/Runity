@@ -296,10 +296,10 @@ internal class ТаймерEditor : RunityEditor<Таймер>
 
         Поле("Режим отсчёта", x => x.счёт, (title, value) => (СчётТаймера)EditorGUILayout.EnumPopup(title, value));
         Поле("Длительность (с)", x => x.длительность, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Запускать на старте", x => x.запускатьНаСтарте, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Повторять", x => x.повторять, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Учитывать скорость времени", x => x.учитыватьСкоростьВремени, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Пауза", x => x.пауза, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Запускать на старте", x => x.запускатьНаСтарте, ФлажокПоле);
+        Поле("Повторять", x => x.повторять, ФлажокПоле);
+        Поле("Учитывать скорость времени", x => x.учитыватьСкоростьВремени, ФлажокПоле);
+        Поле("Пауза", x => x.пауза, ФлажокПоле);
 
         Пробел();
 
@@ -314,7 +314,7 @@ internal class ТаймерEditor : RunityEditor<Таймер>
             ДляВыбранных(x => x.текст != null || ЗаписьТекста.НайтиРядом(x) != null, () =>
         {
             Поле("Формат", x => x.формат, (title, value) => (ФорматВремени)EditorGUILayout.EnumPopup(title, value));
-            Поле("Писать единицы", x => x.писатьЕдиницы, (title, value) => EditorGUILayout.Toggle(title, value));
+            Поле("Писать единицы", x => x.писатьЕдиницы, ФлажокПоле);
             Поле("Знаков после запятой", x => x.знаковПослеЗапятой, (title, value) => EditorGUILayout.IntSlider(title, value, 0, 3));
             Поле("Текст до", x => x.текстДо, (title, value) => EditorGUILayout.TextField(title, value));
             Поле("Текст после", x => x.текстПосле, (title, value) => EditorGUILayout.TextField(title, value));

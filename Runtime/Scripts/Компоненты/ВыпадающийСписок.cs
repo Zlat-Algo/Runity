@@ -176,7 +176,7 @@ internal class ВыпадающийСписокEditor : RunityEditor<Выпад�
             EditorGUI.showMixedValue = false;
         }
         Синхрополе("Доступен для взаимодействия", x => x.активен,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
         Пробел();
         НачатьСобытия();
         ОтобразитьСобытие("При изменении", "_приИзменении");

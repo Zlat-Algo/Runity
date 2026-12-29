@@ -142,13 +142,13 @@ internal class НаведениеEditor : RunityEditor<Наведение>
         if (ЕстьВыбранный(x => x.наЧто == ЦельНаведения.Замеченный && !x.TryGetComponent<ПолеЗрения>(out _)))
             Текст("Для наведения на замеченного добавьте на объект Поле зрения.", MessageType.Warning);
         Отметить(nameof(Наведение.цель), nameof(Наведение.взгляд2D), nameof(Наведение.толькоПоГоризонтали));
-        Поле("Скорость поворота (°/с, 0 — сразу)", x => x.скоростьПоворота,
+        Поле("Скорость поворота (°/с, 0: сразу)", x => x.скоростьПоворота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
 
         Поле("Режим 2D", x => x.режим2D,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         if (ЕстьВыбранный(x => x.режим2D))
         {
@@ -158,7 +158,7 @@ internal class НаведениеEditor : RunityEditor<Наведение>
         if (ЕстьВыбранный(x => !x.режим2D))
         {
             ПолеДля(x => !x.режим2D, "Только по горизонтали", x => x.толькоПоГоризонтали,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+                ФлажокПоле);
         }
     }
 }

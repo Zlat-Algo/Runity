@@ -208,7 +208,7 @@ internal class ПроигрывательКадровEditor : RunityEditor<Пр�
             (title, value) => ПолеОбъекта<КадроваяАнимация>(title, value));
 
         Поле("Играет на старте", x => x.играетНаСтарте,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Скорость (×)", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));

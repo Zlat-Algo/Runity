@@ -114,7 +114,7 @@ internal class АптечкаEditor : RunityEditor<Аптечка>
         Пробел();
 
         Поле("Лечение", x => x.лечение, (title, value) => EditorGUILayout.IntField(title, value));
-        Поле("Пауза (с, 0 — одноразовая)", x => x.пауза, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Пауза (с, 0: одноразовая)", x => x.пауза, (title, value) => EditorGUILayout.FloatField(title, value));
         ОтобразитьТеги("Кого лечит", "_теги");
 
         Пробел();

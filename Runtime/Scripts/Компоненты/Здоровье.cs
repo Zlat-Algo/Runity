@@ -270,7 +270,7 @@ internal class ЗдоровьеEditor : RunityEditor<Здоровье>
 
         ОсновноеЕсли(true, nameof(Здоровье.бессмертие));
         Поле("Бессмертие", x => x.бессмертие,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОсновноеЕсли(ЕстьВыбранный(x => (float)x.неуязвимостьПослеУрона > 0),
             nameof(Здоровье.неуязвимостьПослеУрона));

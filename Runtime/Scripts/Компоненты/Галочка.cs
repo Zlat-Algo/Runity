@@ -125,10 +125,10 @@ internal class ГалочкаEditor : RunityEditor<Галочка>
         }
 
         Синхрополе("Включена", x => x.включена,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Доступна для взаимодействия", x => x.активна,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

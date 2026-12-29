@@ -267,7 +267,7 @@ internal class ПолеЗренияEditor : RunityEditor<ПолеЗрения>
         Отметить(nameof(ПолеЗрения.взгляд2D), nameof(ПолеЗрения.учитыватьОтзеркаливание), nameof(ПолеЗрения.слоиПрепятствий));
 
         Поле("Режим 2D", x => x.режим2D,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОсновноеЕсли(true, nameof(ПолеЗрения.взгляд2D), nameof(ПолеЗрения.учитыватьОтзеркаливание), nameof(ПолеЗрения.слоиЦелей), nameof(ПолеЗрения.препятствияМешают), nameof(ПолеЗрения.слоиПрепятствий));
         Поле("Дальность (м)", x => x.дальность,
@@ -282,7 +282,7 @@ internal class ПолеЗренияEditor : RunityEditor<ПолеЗрения>
                 (title, value) => (НаправлениеВзгляда2D)EditorGUILayout.EnumPopup(title, value));
 
             ПолеДля(x => x.режим2D, "Учитывать отзеркаливание", x => x.учитыватьОтзеркаливание,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+                ФлажокПоле);
         }
 
         Пробел();
@@ -294,7 +294,7 @@ internal class ПолеЗренияEditor : RunityEditor<ПолеЗрения>
         Поле("Слои целей", x => x.слоиЦелей, ПолеСлоёв);
 
         Поле("Препятствия мешают", x => x.препятствияМешают,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         if (ЕстьВыбранный(x => x.препятствияМешают))
         {

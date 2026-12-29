@@ -47,7 +47,7 @@ internal class ЗонаСилыEditor : Эффектор2DEditor<ЗонаСил�
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Мировое направление", x => x.уголВМире,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОбщиеНастройки();
     }

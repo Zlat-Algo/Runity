@@ -30,7 +30,7 @@ internal static class СозданиеАссетовRunity
         var материал = ScriptableObject.CreateInstance<global::Материал>();
         материал.текстура = текстура;
         string имя = выбранное is Sprite спрайтВыбора ? спрайтВыбора.name : текстура != null ? текстура.name : null;
-        ProjectWindowUtil.CreateAsset(материал, имя != null ? имя + " — материал.asset" : "Новый материал.asset");
+        ProjectWindowUtil.CreateAsset(материал, имя != null ? имя + ": материал.asset" : "Новый материал.asset");
     }
 
     [MenuItem("Assets/Runity/Материалы/Вода", false, -1469)]

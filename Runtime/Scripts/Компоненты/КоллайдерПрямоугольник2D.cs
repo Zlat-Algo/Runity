@@ -55,7 +55,7 @@ internal class КоллайдерПрямоугольник2DEditor : Инспе
         ОсновноеЕсли(true, nameof(КоллайдерПрямоугольник2D.смещение));
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Размер", x => x.размер, (title, value) => EditorGUILayout.Vector2Field(title, value));
         Поле("Смещение", x => x.смещение, (title, value) => EditorGUILayout.Vector2Field(title, value));

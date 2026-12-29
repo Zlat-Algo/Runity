@@ -486,13 +486,15 @@ internal class АнимацияСостоянияDrawer : PropertyDrawer
 internal class АниматорИгрокаEditor : RunityEditor<АниматорИгрока>
 {
     bool дополнительные;
+    string результатПодбора;
 
     bool Назначено(string имя)
     {
         SerializedProperty поле = serializedObject.FindProperty(имя);
         if (поле == null) return false;
         SerializedProperty вид = поле.FindPropertyRelative("вид");
-        if (вид == null || вид.hasMultipleDifferentValues) return false;
+        if (вид == null) return false;
+        if (вид.hasMultipleDifferentValues) return true;
         SerializedProperty источник = поле.FindPropertyRelative(
             вид.enumValueIndex == (int)ВидАнимации.Гиф ? "кадры" : "клип");
         return источник != null && (источник.hasMultipleDifferentValues || источник.objectReferenceValue != null);
@@ -503,28 +505,35 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
 
         bool вСтроку = ШиринаИнспектора >= 340;
         if (вСтроку) EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button(new GUIContent("Найти анимации в папке...", "Разложит анимации из папки по состояниям по их названиям: Idle, Walk, Run, Jump, Fall, Land, Hit, Attack, Death (и русские). Человеку (Humanoid) подходят человеческие анимации от любых моделей")))
+        if (GUILayout.Button(new GUIContent("Подобрать анимации из папки...", "Подбирает клипы по названиям для пустых состояний. Проверьте результат перед использованием.")))
         {
             string папка = EditorUtility.OpenFolderPanel("Папка с анимациями", Application.dataPath, "");
             if (!string.IsNullOrEmpty(папка))
             {
                 string относительная = папка.Replace('\\', '/');
                 string корень = Application.dataPath.Replace('\\', '/');
-                if (!относительная.StartsWith(корень)) EditorUtility.DisplayDialog("Аниматор игрока", "Выберите папку внутри проекта (Assets)", "Понятно");
+                if (относительная != корень && !относительная.StartsWith(корень + "/", System.StringComparison.OrdinalIgnoreCase)) EditorUtility.DisplayDialog("Аниматор игрока", "Выберите папку внутри проекта (Assets)", "Понятно");
                 else
                 {
                     int сколько = 0;
                     foreach (UnityEngine.Object цель in targets)
                         сколько += МанекенRunity.НайтиАнимации((АниматорИгрока)цель, "Assets" + относительная.Substring(корень.Length), false);
-                    if (сколько == 0) EditorUtility.DisplayDialog("Аниматор игрока", "Подходящих анимаций не нашлось. Для человека (Humanoid) нужны анимации, импортированные как Humanoid", "Понятно");
+                    результатПодбора = сколько == 0
+                        ? "Пустые состояния не заполнены. Проверьте названия клипов и тип их импорта."
+                        : $"Заполнено состояний: {сколько}. Проверьте выбранные клипы.";
                 }
             }
         }
         Animator основа = компонент.GetComponentInChildren<Animator>();
         using (new EditorGUI.DisabledScope(основа == null || основа.avatar == null || !основа.avatar.isHuman))
-            if (GUILayout.Button(new GUIContent("Анимации манекена", "Поставит анимации манекена Runity в пустые состояния. Подходит любому человеку (Humanoid)")))
-                foreach (UnityEngine.Object цель in targets) МанекенRunity.АнимацииМанекена((АниматорИгрока)цель);
+            if (GUILayout.Button(new GUIContent("Анимации манекена", "Заполняет пустые состояния клипами манекена Runity.")))
+            {
+                int сколько = 0;
+                foreach (UnityEngine.Object цель in targets) сколько += МанекенRunity.АнимацииМанекена((АниматорИгрока)цель);
+                результатПодбора = $"Заполнено состояний: {сколько}.";
+            }
         if (вСтроку) EditorGUILayout.EndHorizontal();
+        if (!string.IsNullOrEmpty(результатПодбора)) Текст(результатПодбора, MessageType.Info);
 
         Пробел();
 
@@ -534,7 +543,7 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
         ОтобразитьСвойство("Прыгает", "_прыгает");
         ОтобразитьСвойство("Падает", "_падает");
         if (!Назначено("_стоит"))
-            Текст("Назначьте выбранный источник анимации стояния для состояний без анимации.", MessageType.Warning);
+            Текст("Назначьте анимацию стояния. Она используется, когда для ходьбы или прыжка нет клипа.", MessageType.Warning);
 
         (string поле, string название)[] варианты = {
             ("_идётВлево", "Идёт влево"), ("_идётВверх", "Идёт вверх"), ("_идётВниз", "Идёт вниз"),
@@ -549,10 +558,10 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
             foreach (var в in варианты)
                 if (Назначено(в.поле)) ОтобразитьСвойство(в.название, в.поле);
         }
-        дополнительные = EditorGUILayout.Foldout(дополнительные, "Добавить состояния", true);
+        дополнительные = EditorGUILayout.Foldout(дополнительные, "Настроить другие состояния", true);
         if (дополнительные)
         {
-            Текст("Направления вверх и вниз используются при виде сверху с Rigidbody2D без гравитации.", MessageType.Info);
+            Текст("Назначьте клипы для отдельных действий. Направления вверх и вниз используются при виде сверху, когда у тела 2D выключена гравитация.", MessageType.Info);
             foreach (var в in варианты)
                 if (!Назначено(в.поле)) ОтобразитьСвойство(в.название, в.поле);
         }
@@ -562,7 +571,7 @@ internal class АниматорИгрокаEditor : RunityEditor<Анимато�
 
         if (ЕстьВыбранный(x => x.GetComponent<SpriteRenderer>() != null))
             ПолеДля(x => x.GetComponent<SpriteRenderer>() != null, "Отзеркаливать спрайт", x => x.отзеркаливать,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+                ФлажокПоле);
         Отметить(nameof(АниматорИгрока.отзеркаливать));
 
         Поле("Плавность перехода", x => x.плавностьПерехода,

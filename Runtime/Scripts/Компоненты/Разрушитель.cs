@@ -46,7 +46,7 @@ internal class РазрушительEditor : RunityEditor<Разрушител�
     protected override void Отрисовать()
     {
 
-        Поле("Цель (пусто — этот объект)", x => x.цель,
+        Поле("Цель (пусто: этот объект)", x => x.цель,
             (title, value) => ПолеОбъекта<GameObject>(title, value, true));
 
         Поле("Удалить через (с)", x => x.таймер,

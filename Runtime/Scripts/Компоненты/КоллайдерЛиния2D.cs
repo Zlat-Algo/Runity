@@ -48,7 +48,7 @@ internal class КоллайдерЛиния2DEditor : ИнспекторКолл
     {
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Отскок и трение можно задать прямо здесь, без физического материала
         EditorGUI.BeginChangeCheck();

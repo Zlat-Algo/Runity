@@ -104,7 +104,7 @@ internal class СледEditor : RunityEditor<След>
 
         ОсновноеЕсли(true, nameof(След.сужается));
         Синхрополе("Сужается", x => x.сужается,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Цвет начала", x => x.цветНачала,
             (title, value) => EditorGUILayout.ColorField(title, value));
@@ -113,7 +113,7 @@ internal class СледEditor : RunityEditor<След>
             (title, value) => EditorGUILayout.ColorField(title, value));
 
         Синхрополе("Рисует", x => x.рисует,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
         if (Application.isPlaying)
             Кнопка("Стереть след", x => x.Стереть());
     }

@@ -54,7 +54,7 @@ internal static class СвязиИнспектора
             if (длина < 0 || i + длина > код.Length) break;
             try
             {
-                if (команда.OperandType == OperandType.InlineField && (команда == OpCodes.Ldfld || команда == OpCodes.Stfld))
+                if (команда.OperandType == OperandType.InlineField && (команда == OpCodes.Ldfld || команда == OpCodes.Ldflda || команда == OpCodes.Stfld))
                     результат.Add(метод.Module.ResolveField(BitConverter.ToInt32(код, i)));
                 if (команда.OperandType == OperandType.InlineMethod && (команда == OpCodes.Call || команда == OpCodes.Callvirt))
                     результат.Add(метод.Module.ResolveMethod(BitConverter.ToInt32(код, i)));

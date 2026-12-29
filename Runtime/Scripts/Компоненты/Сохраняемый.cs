@@ -661,7 +661,7 @@ internal class СохраняемыйEditor : RunityEditor<Сохраняемы�
         Отметить("образец");
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_образец"), new GUIContent("Образец для объекта из кода"));
 
-        Поле("Сохранять место", x => x.сохранятьМесто, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Сохранять место", x => x.сохранятьМесто, ФлажокПоле);
     }
 }
 #endif

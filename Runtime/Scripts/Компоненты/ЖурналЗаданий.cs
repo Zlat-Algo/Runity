@@ -396,9 +396,9 @@ internal class ЖурналЗаданийEditor : RunityEditor<ЖурналЗа�
         ЗакончитьСобытия();
 
         Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
-        Поле("Показывать выполненные", x => x.показыватьВыполненные, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Показывать выполненные", x => x.показыватьВыполненные, ФлажокПоле);
         ОсновноеЕсли(true, nameof(ЖурналЗаданий.сохранять));
-        Поле("Сохранять прогресс", x => x.сохранять, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Сохранять прогресс", x => x.сохранять, ФлажокПоле);
         Отметить("доступныеЗадания");
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_доступныеЗадания"),
             new GUIContent("Дополнительные задания из кода", "Добавьте задания, которые выдаются только из кода и нигде не указаны на сцене."), true);

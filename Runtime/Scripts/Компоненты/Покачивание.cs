@@ -98,7 +98,7 @@ internal class ПокачиваниеEditor : RunityEditor<Покачивани�
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Случайное начало", x => x.случайноеНачало,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
     }
 }
 #endif

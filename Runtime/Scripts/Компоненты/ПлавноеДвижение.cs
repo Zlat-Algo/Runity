@@ -187,7 +187,7 @@ internal class ПлавноеДвижениеEditor : RunityEditor<Плавно�
 
         Отметить(nameof(ПлавноеДвижение.своя));
         Поле("В локальных координатах", x => x.вЛокальныхКоординатах,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

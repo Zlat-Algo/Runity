@@ -196,7 +196,7 @@ internal class СпавнерEditor : RunityEditor<Спавнер>
 
         //component.пауза = GUILayout.Toolbar(component.пауза ? 1 : 0, new GUIContent[] { new GUIContent("кря"), new GUIContent("zhr") }) == 1;
         Поле("Остановлен", x => x.пауза,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
@@ -209,7 +209,7 @@ internal class СпавнерEditor : RunityEditor<Спавнер>
             Текст("Образец находится в сцене. При запуске он будет выключен, а копии появятся на месте спавнера.", MessageType.Info);
         if (ЕстьВыбранный(x => x.когоКопирует != null && x.transform.IsChildOf(x.когоКопирует.transform)))
             Текст("Спавнер находится внутри образца. Такой образец будет пропущен во избежание выключения спавнера.", MessageType.Warning);
-        Поле("Количество (−1 — без ограничения)", x => x.количество,
+        Поле("Количество (−1: без ограничения)", x => x.количество,
             (title, value) => EditorGUILayout.IntField(title, value));
 
         Пробел();
@@ -222,7 +222,7 @@ internal class СпавнерEditor : RunityEditor<Спавнер>
         //    (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
 
         Поле("Поворачивать как спавнер", x => x.поворачиватьКакСпавнер,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

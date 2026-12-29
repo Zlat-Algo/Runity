@@ -16,6 +16,73 @@ public enum РежимГруппы { Горизонтально, Вертика�
 [AddComponentMenu("  Runity/Интерфейс/Группа элементов", 1102)]
 public class ГруппаЭлементов : RunityComponent
 {
+    [System.Serializable]
+    struct НастройкиЛинии
+    {
+        public bool сохранены, управлениеX, управлениеY, растяжениеX, растяжениеY, масштабX, масштабY, обратныйПорядок;
+        public float расстояние;
+
+        public НастройкиЛинии(HorizontalOrVerticalLayoutGroup линия)
+        {
+            сохранены = true;
+            управлениеX = линия.childControlWidth;
+            управлениеY = линия.childControlHeight;
+            растяжениеX = линия.childForceExpandWidth;
+            растяжениеY = линия.childForceExpandHeight;
+            масштабX = линия.childScaleWidth;
+            масштабY = линия.childScaleHeight;
+            обратныйПорядок = линия.reverseArrangement;
+            расстояние = линия.spacing;
+        }
+
+        public void Применить(HorizontalOrVerticalLayoutGroup линия)
+        {
+            линия.childControlWidth = управлениеX;
+            линия.childControlHeight = управлениеY;
+            линия.childForceExpandWidth = растяжениеX;
+            линия.childForceExpandHeight = растяжениеY;
+            линия.childScaleWidth = масштабX;
+            линия.childScaleHeight = масштабY;
+            линия.reverseArrangement = обратныйПорядок;
+            линия.spacing = расстояние;
+        }
+    }
+
+    [System.Serializable]
+    struct НастройкиСетки
+    {
+        public bool сохранены;
+        public Vector2 размер, расстояние;
+        public GridLayoutGroup.Corner угол;
+        public GridLayoutGroup.Axis ось;
+        public GridLayoutGroup.Constraint ограничение;
+        public int количество;
+
+        public НастройкиСетки(GridLayoutGroup сетка)
+        {
+            сохранены = true;
+            размер = сетка.cellSize;
+            расстояние = сетка.spacing;
+            угол = сетка.startCorner;
+            ось = сетка.startAxis;
+            ограничение = сетка.constraint;
+            количество = сетка.constraintCount;
+        }
+
+        public void Применить(GridLayoutGroup сетка)
+        {
+            сетка.cellSize = размер;
+            сетка.spacing = расстояние;
+            сетка.startCorner = угол;
+            сетка.startAxis = ось;
+            сетка.constraint = ограничение;
+            сетка.constraintCount = количество;
+        }
+    }
+
+    [SerializeField, HideInInspector] НастройкиЛинии горизонтальные, вертикальные;
+    [SerializeField, HideInInspector] НастройкиСетки настройкиСетки;
+
     void Awake()
     {
         оригинальныйКомпонент = GetComponent<LayoutGroup>();
@@ -57,6 +124,15 @@ public class ГруппаЭлементов : RunityComponent
             LayoutGroup старая = GetComponent<LayoutGroup>();
             if (старая != null && режим == value && оригинальныйКомпонент == старая) return;
 
+            bool былаРаскладка = старая != null;
+            RectOffset отступы = старая == null ? null : new RectOffset(старая.padding.left, старая.padding.right, старая.padding.top, старая.padding.bottom);
+            TextAnchor выравнивание = старая == null ? TextAnchor.UpperLeft : старая.childAlignment;
+            Vector2 расстояние = старая is GridLayoutGroup сеткаДо ? сеткаДо.spacing :
+                старая is HorizontalOrVerticalLayoutGroup линияДо ? Vector2.one * линияДо.spacing : Vector2.zero;
+            if (старая is HorizontalLayoutGroup горизонтальная) горизонтальные = new НастройкиЛинии(горизонтальная);
+            if (старая is VerticalLayoutGroup вертикальная) вертикальные = new НастройкиЛинии(вертикальная);
+            if (старая is GridLayoutGroup стараяСетка) настройкиСетки = new НастройкиСетки(стараяСетка);
+
             // Unity не даёт держать на объекте две раскладки, поэтому старую нужно убрать сразу
             if (старая != null)
             {
@@ -87,6 +163,21 @@ public class ГруппаЭлементов : RunityComponent
                 линия.childControlHeight = false;
                 линия.childForceExpandWidth = false;
                 линия.childForceExpandHeight = false;
+                НастройкиЛинии настройки = value == РежимГруппы.Горизонтально ? горизонтальные : вертикальные;
+                if (настройки.сохранены) настройки.Применить(линия);
+                else if (старая is HorizontalOrVerticalLayoutGroup)
+                {
+                    НастройкиЛинии прежние = старая is HorizontalLayoutGroup ? горизонтальные : вертикальные;
+                    прежние.Применить(линия);
+                }
+                else if (былаРаскладка) линия.spacing = value == РежимГруппы.Горизонтально ? расстояние.x : расстояние.y;
+            }
+            if (сетка != null && настройкиСетки.сохранены) настройкиСетки.Применить(сетка);
+            else if (сетка != null && былаРаскладка) сетка.spacing = расстояние;
+            if (отступы != null)
+            {
+                оригинал.padding = отступы;
+                оригинал.childAlignment = выравнивание;
             }
         }
     }
@@ -160,6 +251,13 @@ public class ГруппаЭлементов : RunityComponent
         set { if (сетка != null) сетка.cellSize = value; }
     }
 
+    /// <summary>В каком направлении сетка заполняет ячейки перед переходом к следующему ряду.</summary>
+    public GridLayoutGroup.Axis начальнаяОсь
+    {
+        get => сетка != null ? сетка.startAxis : GridLayoutGroup.Axis.Horizontal;
+        set { if (сетка != null) сетка.startAxis = value; }
+    }
+
     /// <summary>
     /// В сетке: сколько элементов в одной строке. 0 означает, сколько поместится
     /// </summary>
@@ -180,6 +278,11 @@ public class ГруппаЭлементов : RunityComponent
 [CustomEditor(typeof(ГруппаЭлементов))]
 internal class ГруппаЭлементовEditor : RunityEditor<ГруппаЭлементов>
 {
+    static readonly GUIContent[] выравнивания = System.Array.ConvertAll(new[] {
+        "Слева сверху", "По центру сверху", "Справа сверху", "Слева по центру", "По центру", "Справа по центру",
+        "Слева снизу", "По центру снизу", "Справа снизу" }, имя => new GUIContent(имя));
+    static readonly GUIContent[] оси = { new GUIContent("По горизонтали"), new GUIContent("По вертикали") };
+
     bool КнопкаРежима(РежимГруппы режим, string имя, int вид)
     {
         Rect r = GUILayoutUtility.GetRect(54, 43, GUILayout.ExpandWidth(true));
@@ -188,10 +291,10 @@ internal class ГруппаЭлементовEditor : RunityEditor<Группа�
         if (Event.current.type == EventType.Repaint)
         {
             Color цвет = EditorGUIUtility.isProSkin ? new Color(.75f, .75f, .75f) : new Color(.3f, .3f, .3f);
-            float x = r.center.x - 12, y = r.y + 5;
+            float x = r.center.x, y = r.y + 5;
             for (int i = 0; i < 4; i++)
             {
-                float dx = вид == 0 ? 0 : вид == 1 ? i * 6 : (i % 2) * 9 + 3;
+                float dx = вид == 0 ? -3 : вид == 1 ? -12 + i * 6 : -8 + (i % 2) * 10;
                 float dy = вид == 0 ? i * 4 : вид == 1 ? 6 : (i / 2) * 8 + 3;
                 EditorGUI.DrawRect(new Rect(x + dx, y + dy, 4, 3), цвет);
             }
@@ -223,33 +326,12 @@ internal class ГруппаЭлементовEditor : RunityEditor<Группа�
         {
             var старая = группа.оригинал;
             if (толькоБезРаскладки && старая != null || старая != null && группа.режим == режим) continue;
-            RectOffset поля = старая == null ? null :
-                new RectOffset(старая.padding.left, старая.padding.right, старая.padding.top, старая.padding.bottom);
-            TextAnchor выравнивание = старая == null ? TextAnchor.UpperLeft : старая.childAlignment;
-            Vector2 расстояние = старая is GridLayoutGroup сетка ? сетка.spacing :
-                старая is HorizontalOrVerticalLayoutGroup линия ? Vector2.one * линия.spacing : Vector2.zero;
-            var прежняяЛиния = старая as HorizontalOrVerticalLayoutGroup;
-            bool управлятьX = прежняяЛиния != null && прежняяЛиния.childControlWidth;
-            bool управлятьY = прежняяЛиния != null && прежняяЛиния.childControlHeight;
-            bool растягиватьX = прежняяЛиния != null && прежняяЛиния.childForceExpandWidth;
-            bool растягиватьY = прежняяЛиния != null && прежняяЛиния.childForceExpandHeight;
             Undo.RecordObject(группа, "Изменить раскладку");
             группа.режим = режим;
             var новая = группа.оригинал;
-            if (новая != null && поля != null)
+            if (новая != null)
             {
                 Undo.RecordObject(новая, "Настроить раскладку");
-                новая.padding = поля;
-                новая.childAlignment = выравнивание;
-                if (новая is GridLayoutGroup сеткаНовая) сеткаНовая.spacing = расстояние;
-                if (новая is HorizontalOrVerticalLayoutGroup линияНовая)
-                {
-                    линияНовая.spacing = режим == РежимГруппы.Горизонтально ? расстояние.x : расстояние.y;
-                    линияНовая.childControlWidth = управлятьX;
-                    линияНовая.childControlHeight = управлятьY;
-                    линияНовая.childForceExpandWidth = растягиватьX;
-                    линияНовая.childForceExpandHeight = растягиватьY;
-                }
                 PrefabUtility.RecordPrefabInstancePropertyModifications(новая);
             }
             PrefabUtility.RecordPrefabInstancePropertyModifications(группа);
@@ -261,7 +343,8 @@ internal class ГруппаЭлементовEditor : RunityEditor<Группа�
     protected override void Отрисовать()
     {
         Отметить(nameof(ГруппаЭлементов.размерКлетки), nameof(ГруппаЭлементов.столбцов),
-            nameof(ГруппаЭлементов.подгонятьРазмерЭлементов), nameof(ГруппаЭлементов.растягиватьЭлементы));
+            nameof(ГруппаЭлементов.начальнаяОсь), nameof(ГруппаЭлементов.подгонятьРазмерЭлементов),
+            nameof(ГруппаЭлементов.растягиватьЭлементы));
         if (ЕстьВыбранный(x => x.оригинал == null))
         {
             Текст("Для настройки нужна раскладка Unity. Выберите режим на объекте без раскладки.", MessageType.Info);
@@ -281,25 +364,28 @@ internal class ГруппаЭлементовEditor : RunityEditor<Группа�
         if (сеткой) СменитьРежим(РежимГруппы.Сеткой, false);
         СинхрополеДля(x => x.оригинал != null, "Отступ между", x => x.отступМежду,
             (title, value) => EditorGUILayout.FloatField(title, value));
-        СинхрополеДля(x => x.оригинал != null, "Поля", x => x.поля,
+        СинхрополеДля(x => x.оригинал != null, "Отступ от краёв", x => x.поля,
             (title, value) => EditorGUILayout.IntField(title, value));
-        ДляВыбранных(x => x.оригинал != null, () =>
-            EnumField("Выравнивание", x => x.выравнивание, (component, value) => component.выравнивание = value));
+        СинхрополеДля(x => x.оригинал != null, "Выравнивание", x => x.выравнивание,
+            (title, value) => (Выравнивание)EditorGUILayout.Popup(title, (int)value, выравнивания));
         if (ЕстьВыбранный(x => x.оригинал != null && x.режим == РежимГруппы.Сеткой))
         {
             ОсновноеЕсли(true, nameof(ГруппаЭлементов.размерКлетки), nameof(ГруппаЭлементов.столбцов));
             СинхрополеДля(x => x.оригинал != null && x.режим == РежимГруппы.Сеткой, "Размер клетки", x => x.размерКлетки,
                 (title, value) => EditorGUILayout.Vector2Field(title, value));
-            СинхрополеДля(x => x.оригинал != null && x.режим == РежимГруппы.Сеткой, "Столбцов (0 — автоматически)", x => x.столбцов,
+            СинхрополеДля(x => x.оригинал != null && x.режим == РежимГруппы.Сеткой, "Столбцов", x => x.столбцов,
                 (title, value) => Mathf.Max(0, EditorGUILayout.IntField(title, value)));
+            СинхрополеДля(x => x.оригинал != null && x.режим == РежимГруппы.Сеткой, "Начальная ось", x => x.начальнаяОсь,
+                (title, value) => (GridLayoutGroup.Axis)EditorGUILayout.Popup(title, (int)value, оси));
+            Текст("При горизонтальной оси сетка сначала заполняет строку, при вертикальной сначала заполняет столбец. 0 столбцов означает автоматический выбор.", MessageType.Info);
         }
         if (ЕстьВыбранный(x => x.оригинал != null && x.режим != РежимГруппы.Сеткой))
         {
             ОсновноеЕсли(true, nameof(ГруппаЭлементов.подгонятьРазмерЭлементов), nameof(ГруппаЭлементов.растягиватьЭлементы));
             СинхрополеДля(x => x.оригинал != null && x.режим != РежимГруппы.Сеткой, "Подгонять размер элементов", x => x.подгонятьРазмерЭлементов,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+                ФлажокПоле);
             СинхрополеДля(x => x.оригинал != null && x.режим != РежимГруппы.Сеткой, "Растягивать элементы", x => x.растягиватьЭлементы,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+                ФлажокПоле);
         }
     }
 }

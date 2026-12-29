@@ -129,7 +129,7 @@ internal class ТекстEditor : RunityEditor<Текст>
         Пробел();
 
         Синхрополе("Автоматический размер", x => x.автоРазмер,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
         if (ЕстьВыбранный(x => !x.автоРазмер))
             СинхрополеДля(x => !x.автоРазмер, "Размер букв", x => x.размер,
                 (title, value) => EditorGUILayout.IntField(title, value));
@@ -164,7 +164,7 @@ internal class ТекстEditor : RunityEditor<Текст>
             (title, value) => ПолеОбъекта<Font>(title, value));
 
         Синхрополе("Жирный", x => x.жирный,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         if (ЕстьВыбранный(x => x.шрифт == null))
             Текст("Для отображения текста назначьте шрифт.", MessageType.Warning);

@@ -208,13 +208,13 @@ internal class РеакцияНаКлавишуEditor : RunityEditor<Реакц�
 
         Пробел();
 
-        Поле("С Ctrl", x => x.сКонтролом, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("С Shift", x => x.сШифтом, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("С Alt", x => x.сАльтом, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("С Ctrl", x => x.сКонтролом, ФлажокПоле);
+        Поле("С Shift", x => x.сШифтом, ФлажокПоле);
+        Поле("С Alt", x => x.сАльтом, ФлажокПоле);
         serializedObject.Update();
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_вместеС"), Подпись("Вместе с клавишами", "вместеС"), true);
         serializedObject.ApplyModifiedProperties();
-        Поле("Точное сочетание", x => x.точноеСочетание, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Точное сочетание", x => x.точноеСочетание, ФлажокПоле);
 
         Пробел();
 

@@ -144,7 +144,7 @@ internal class АниматорEditor : RunityEditor<Аниматор>
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Движение из анимации", x => x.движениеИзАнимации,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
         if (ЕстьВыбранный(x => x.движениеИзАнимации &&
             (x.GetComponentInParent<Персонаж>() != null || x.GetComponentInParent<Передвижение3D>() != null)))
             Текст("Движение из анимации может пересекаться с управлением тела. Проверьте, кто меняет позицию.", MessageType.Warning);

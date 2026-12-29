@@ -161,7 +161,7 @@ internal class Передвижение2DСверхуEditor : Передвиже
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Не цепляться за стены", x => x.неЦеплятьсяЗаСтены,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
@@ -178,21 +178,21 @@ internal class Передвижение2DСверхуEditor : Передвиже
         GUILayout.Label("Объект сможет перемещаться");
 
         Поле("Вверх", x => x.вверх,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Вниз", x => x.вниз,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Влево", x => x.влево,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Вправо", x => x.вправо,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
         Поле("Отзеркаливать спрайт", x => x.отзеркаливатьСпрайт,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Вверх и вниз - это вид сверху: там гравитация тянула бы игрока вниз экрана, а задетые углы крутили бы его
         bool НужнаНастройка(Передвижение2D x) => (x.вверх || x.вниз) &&

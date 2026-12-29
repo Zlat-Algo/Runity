@@ -126,17 +126,17 @@ internal class ПрокруткаEditor : RunityEditor<Прокрутка>
         EditorGUILayout.LabelField("Оси прокрутки", EditorStyles.boldLabel);
         ОсновноеЕсли(true, nameof(Прокрутка.инерция), nameof(Прокрутка.пружинитНаКраях));
         Синхрополе("Вертикальная", x => x.вертикальная,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Горизонтальная", x => x.горизонтальная,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         EditorGUILayout.LabelField("Поведение", EditorStyles.boldLabel);
         Синхрополе("Инерция", x => x.инерция,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Пружинит на краях", x => x.пружинитНаКраях,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

@@ -96,7 +96,7 @@ internal class КнопкаИнтерфейсаEditor : RunityEditor<Кнопк�
         }
 
         Синхрополе("Доступна для взаимодействия", x => x.активна,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

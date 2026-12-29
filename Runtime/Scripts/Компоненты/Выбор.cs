@@ -222,7 +222,7 @@ internal class ВыборEditor : RunityEditor<Выбор>
             Текст("Добавьте варианты, чтобы выбрать номер.", MessageType.Info);
 
         Поле("Случайный на старте", x => x.случайныйНаСтарте,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОсновноеЕсли(true, nameof(Выбор.зацикливать), nameof(Выбор.выбиратьКолесом), nameof(Выбор.выбиратьЦифрами), nameof(Выбор.цветВыделения));
         Поле("Режим", x => x.режим,
@@ -237,13 +237,13 @@ internal class ВыборEditor : RunityEditor<Выбор>
         Пробел();
 
         Поле("Зацикливать", x => x.зацикливать,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Выбирать колесом", x => x.выбиратьКолесом,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Выбирать цифрами", x => x.выбиратьЦифрами,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

@@ -285,16 +285,19 @@ public static class Справка
         Раздел раздел = Получить(тип);
         bool Скрыт(Запись запись) => !видимые.Contains(запись.имя);
 
-        if (!раздел.поля.Concat(раздел.методы).Concat(раздел.события).Any(Скрыт)) return;
+        if (string.IsNullOrEmpty(раздел.описание) &&
+            !раздел.поля.Concat(раздел.методы).Concat(раздел.события).Any(Скрыт)) return;
 
         string ключ = $"Runity.Справка.{тип.Name}";
         bool открыта = SessionState.GetBool(ключ, false);
-        bool новое = EditorGUILayout.Foldout(открыта, new GUIContent("Скрытое", "Поля, методы и события этого компонента, которые доступны только из кода"), true);
+        bool новое = EditorGUILayout.Foldout(открыта, new GUIContent("Справка", "Назначение компонента и возможности, доступные через события или из кода"), true);
 
         if (новое != открыта) SessionState.SetBool(ключ, новое);
         if (!новое) return;
 
         ПодготовитьСтили();
+        if (!string.IsNullOrWhiteSpace(раздел.описание))
+            EditorGUILayout.LabelField(раздел.описание, EditorStyles.wordWrappedLabel);
         ОтобразитьПоРолям(тип, раздел.поля.Concat(раздел.методы).Concat(раздел.события).Where(Скрыт), "Инспектор");
         EditorGUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();

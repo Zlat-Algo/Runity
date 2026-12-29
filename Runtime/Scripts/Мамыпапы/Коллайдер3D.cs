@@ -93,7 +93,7 @@ internal class Коллайдер3DBaseEditor : ИнспекторКоллайд
 {
     protected override void Отрисовать()
     {
-        Синхрополе("Твёрдый", x => x.твёрдый, (title, value) => EditorGUILayout.Toggle(title, value));
+        Синхрополе("Твёрдый", x => x.твёрдый, ФлажокПоле);
         Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Трение", x => x.трение, (title, value) => EditorGUILayout.FloatField(title, value));
     }

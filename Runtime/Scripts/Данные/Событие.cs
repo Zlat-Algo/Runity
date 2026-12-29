@@ -1658,7 +1658,7 @@ internal class СобытиеDrawer : PropertyDrawer
         int новыйРежим = режимЛогики;
         if (режимЛогики != 0)
             новыйРежим = EditorGUI.Popup(Строка(), new GUIContent("Условие"),
-                режимЛогики, new[] { new GUIContent("Всегда"), new GUIContent("Если"), new GUIContent("Если — иначе") });
+                режимЛогики, new[] { new GUIContent("Всегда"), new GUIContent("Если"), new GUIContent("Если с веткой «иначе»") });
         if (новыйРежим != режимЛогики)
         {
             if (новыйРежим == 0) логика.managedReferenceValue = null;

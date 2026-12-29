@@ -100,7 +100,7 @@ internal class ОбзорМышкойEditor : RunityEditor<ОбзорМышко�
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Спрятать курсор", x => x.спрятатьКурсор,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
     }
 }
 #endif

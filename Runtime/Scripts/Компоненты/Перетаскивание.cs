@@ -213,7 +213,7 @@ internal class ПеретаскиваниеEditor : RunityEditor<Перетас�
         Поле("Размер клетки", x => x.размерКлетки, (title, value) => EditorGUILayout.FloatField(title, value));
         if (ЕстьВыбранный(x => x.размерКлетки > 0))
         {
-            ПолеДля(x => x.размерКлетки > 0, "По клеткам на ходу", x => x.поКлеткамНаХоду, (title, value) => EditorGUILayout.Toggle(title, value));
+            ПолеДля(x => x.размерКлетки > 0, "По клеткам на ходу", x => x.поКлеткамНаХоду, ФлажокПоле);
             ПолеДля(x => x.размерКлетки > 0, "Доска", x => x.доска, (title, value) => ПолеОбъекта<Transform>(title, value, true));
         }
 

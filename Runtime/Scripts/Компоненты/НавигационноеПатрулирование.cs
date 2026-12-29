@@ -222,7 +222,7 @@ internal class НавигационноеПатрулированиеEditor : Ru
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Уступать цели", x => x.уступатьЦели,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

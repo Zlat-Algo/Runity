@@ -166,13 +166,13 @@ internal class ЛинияEditor : RunityEditor<Линия>
             (title, value) => EditorGUILayout.ColorField(title, value));
 
         Синхрополе("Замкнутая", x => x.замкнутая,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Круглые концы", x => x.круглыеКонцы,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("В координатах мира", x => x.вКоординатахМира,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

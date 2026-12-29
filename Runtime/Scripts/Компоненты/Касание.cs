@@ -5,17 +5,59 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Срабатывает, когда кто-то заходит в объект или выходит из него. Подходит для порталов, ловушек, нажимных плит и зон, где что-то происходит
+/// Сообщает о первом касании и прекращении последнего контакта с объектом. Подходит для нажимных плит, порталов и датчиков входа в зону.
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("  Runity/Игровые механики/Касание", 1301)]
-public class Касание : RunityComponent
+public class Касание : RunityComponent, ISerializationCallbackReceiver
 {
-    protected override void OnEnable() { }
+    // Ноль сохраняет прежний режим для данных без нового поля.
+    public enum РежимКонтакта
+    {
+        [InspectorName("Пересечение зоны")] ПересечениеЗоны = 0,
+        [InspectorName("Любой контакт")] ЛюбойКонтакт = 1,
+        [InspectorName("Физическое столкновение")] ФизическоеСтолкновение = 2
+    }
+
+    [SerializeField] РежимКонтакта _режимКонтакта = РежимКонтакта.ЛюбойКонтакт;
+    [SerializeField, HideInInspector] int _версияРежима;
+    public void OnBeforeSerialize() { }
+    public void OnAfterDeserialize()
+    {
+        if (_версияРежима != 0) return;
+        _режимКонтакта = РежимКонтакта.ПересечениеЗоны;
+        _версияРежима = 1;
+    }
+    /// <summary>Какие контакты запускают события: столкновения, пересечения зоны или оба вида.</summary>
+    public РежимКонтакта режимКонтакта
+    {
+        get => _режимКонтакта;
+        set
+        {
+            if (_режимКонтакта == value) return;
+            _режимКонтакта = value;
+            ОбновитьРежим();
+        }
+    }
+
+    void Reset()
+    {
+        _режимКонтакта = РежимКонтакта.ЛюбойКонтакт;
+        _версияРежима = 1;
+    }
+
+    РежимКонтакта текущийРежим;
+    bool обновляетсяРежим;
+    int глубинаСобытий;
+    protected override void OnEnable()
+    {
+        _версияРежима = 1;
+        текущийРежим = _режимКонтакта;
+    }
     protected override void OnDisable()
     {
-        // Выключенное касание больше никого не держит внутри
-        foreach (GameObject объект in new List<GameObject>(внутриОбъекты)) Выход(объект);
+        ОчиститьКонтакты();
+        if (спрятанные.Count > 0) Видно(true);
     }
 
     [SerializeField] Теги _теги = new Теги();
@@ -116,28 +158,35 @@ public class Касание : RunityComponent
     readonly List<GameObject> внутриОбъекты = new List<GameObject>();
     // У одного объекта может быть несколько коллайдеров: он вышел, только когда вышли все
     readonly Dictionary<GameObject, int> коллайдеровВнутри = new Dictionary<GameObject, int>();
+    readonly Dictionary<(Component форма, bool зона, Component местная), (GameObject объект, int число, int учтено)> контакты =
+        new Dictionary<(Component форма, bool зона, Component местная), (GameObject объект, int число, int учтено)>();
+    readonly List<(Component форма, bool зона, Component местная)> проверить =
+        new List<(Component форма, bool зона, Component местная)>();
+    readonly List<Collider> местные3D = new List<Collider>();
+    readonly List<Collider2D> местные2D = new List<Collider2D>();
 
     /// <summary>
     /// Все, кто сейчас внутри
     /// </summary>
     public IReadOnlyList<GameObject> объектыВнутри => внутриОбъекты;
 
-    void Вход(GameObject объект)
+    bool Вход(GameObject объект)
     {
-        if (!enabled || !теги.Подходит(объект)) return;
+        if (!enabled || !теги.Подходит(объект)) return false;
         if (внутриОбъекты.Contains(объект))
         {
             коллайдеровВнутри[объект] = (коллайдеровВнутри.TryGetValue(объект, out int было) ? было : 1) + 1;
-            return;
+            return true;
         }
-        if (толькоОдинРаз && входов > 0) return;
+        if (толькоОдинРаз && входов > 0) return false;
         коллайдеровВнутри[объект] = 1;
 
         внутриОбъекты.Add(объект);
         последний = объект;
         // Во время паузы касание замечает вошедшего, но не срабатывает: сработает, когда отдохнёт, если он ещё внутри
-        if (ждётГотовности) return;
+        if (ждётГотовности) return true;
         Сработать(объект);
+        return true;
     }
 
     // Для кого сработал «При входе»: «При выходе» срабатывает только для них, чтобы события шли парами
@@ -148,7 +197,9 @@ public class Касание : RunityComponent
         последний = объект;
         входов = (int)входов + 1;
         сработали.Add(объект);
-        _приВходе.ВызватьИз(this, "приВходе", объект);
+        глубинаСобытий++;
+        try { _приВходе.ВызватьИз(this, "приВходе", объект); }
+        finally { глубинаСобытий--; }
         НачатьПаузу();
     }
 
@@ -165,8 +216,20 @@ public class Касание : RunityComponent
         if (сработали.Remove(объект)) _приВыходе.ВызватьИз(this, "приВыходе", объект);
     }
 
+    void ОчиститьКонтакты()
+    {
+        контакты.Clear();
+        коллайдеровВнутри.Clear();
+        foreach (GameObject объект in new List<GameObject>(внутриОбъекты))
+        {
+            внутриОбъекты.Remove(объект);
+            if (сработали.Remove(объект)) _приВыходе.ВызватьИз(this, "приВыходе", объект);
+        }
+    }
+
     void Update()
     {
+        if (текущийРежим != _режимКонтакта) ОбновитьРежим();
         if (ждётГотовности && Time.time >= готовоВ)
         {
             ждётГотовности = false;
@@ -177,26 +240,158 @@ public class Касание : RunityComponent
             if (ждущий != null && !(толькоОдинРаз && входов > 0)) Сработать(ждущий);
         }
 
-        // Удалённые и выключенные объекты не сообщают о выходе, поэтому проверяем их сами
-        for (int i = внутриОбъекты.Count - 1; i >= 0; i--)
+        // Unity не гарантирует Exit при отключении или уничтожении коллайдера.
+        if (контакты.Count == 0) return;
+        GetComponentsInChildren(true, местные3D);
+        GetComponentsInChildren(true, местные2D);
+        проверить.Clear();
+        foreach (var пара in контакты)
         {
-            GameObject объект = внутриОбъекты[i];
-            if (объект == null || !объект.activeInHierarchy)
-            {
-                внутриОбъекты.RemoveAt(i);
-                коллайдеровВнутри.Remove(объект);
-                if (сработали.Remove(объект)) _приВыходе.ВызватьИз(this, "приВыходе", объект);
-            }
+            Component форма = пара.Key.форма;
+            bool активна = форма is Collider c3 ? c3 != null && c3.enabled && c3.gameObject.activeInHierarchy
+                : форма is Collider2D c2 && c2 != null && c2.enabled && c2.gameObject.activeInHierarchy;
+            if (!активна || !ЕстьМестнаяФорма(форма, пара.Key.зона, пара.Key.местная)) проверить.Add(пара.Key);
+        }
+        foreach (var ключ in проверить)
+        {
+            if (!контакты.TryGetValue(ключ, out var контакт)) continue;
+            контакты.Remove(ключ);
+            for (int i = 0; i < контакт.учтено; i++) Выход(контакт.объект);
         }
     }
 
-    void OnTriggerEnter(Collider другой) => Вход(Владелец(другой.transform, другой.attachedRigidbody));
-    void OnTriggerExit(Collider другой) => Выход(Владелец(другой.transform, другой.attachedRigidbody));
-    void OnTriggerEnter2D(Collider2D другой) => Вход(другой.attachedRigidbody != null ? другой.attachedRigidbody.gameObject : другой.gameObject);
-    void OnTriggerExit2D(Collider2D другой) => Выход(другой.attachedRigidbody != null ? другой.attachedRigidbody.gameObject : другой.gameObject);
+    // Trigger callbacks do not identify the local shape. Remove a contact when
+    // no eligible local shape remains. With several local shapes Unity cannot
+    // identify which particular trigger pair disappeared without an Exit.
+    bool ЕстьМестнаяФорма(Component другая, bool зона, Component известная)
+    {
+        // Для столкновения Unity передаёт обе формы. Для триггера местная форма неизвестна.
+        if (!ReferenceEquals(известная, null))
+        {
+            if (известная == null) return false;
+            if (известная is Collider местная3D && другая is Collider другая3D)
+                return местная3D.enabled && местная3D.gameObject.activeInHierarchy &&
+                    (местная3D.isTrigger || другая3D.isTrigger) == зона;
+            if (известная is Collider2D местная2D && другая is Collider2D другая2D)
+                return местная2D.enabled && местная2D.gameObject.activeInHierarchy &&
+                    (местная2D.isTrigger || другая2D.isTrigger) == зона;
+            return false;
+        }
+        if (другая is Collider c3 && c3 != null)
+        {
+            foreach (Collider форма in местные3D)
+            {
+                if (форма == null || !форма.enabled || !форма.gameObject.activeInHierarchy) continue;
+                if (форма.gameObject != gameObject &&
+                    (форма.attachedRigidbody == null || форма.attachedRigidbody.gameObject != gameObject)) continue;
+                if ((форма.isTrigger || c3.isTrigger) == зона && форма.bounds.Intersects(c3.bounds)) return true;
+            }
+        }
+        else if (другая is Collider2D c2 && c2 != null)
+        {
+            foreach (Collider2D форма in местные2D)
+            {
+                if (форма == null || !форма.enabled || !форма.gameObject.activeInHierarchy) continue;
+                if (форма.gameObject != gameObject &&
+                    (форма.attachedRigidbody == null || форма.attachedRigidbody.gameObject != gameObject)) continue;
+                Bounds местныеГраницы = форма.bounds;
+                Bounds дальниеГраницы = c2.bounds;
+                if ((форма.isTrigger || c2.isTrigger) == зона &&
+                    местныеГраницы.min.x <= дальниеГраницы.max.x && местныеГраницы.max.x >= дальниеГраницы.min.x &&
+                    местныеГраницы.min.y <= дальниеГраницы.max.y && местныеГраницы.max.y >= дальниеГраницы.min.y) return true;
+            }
+        }
+        return false;
+    }
 
-    // Если у объекта несколько коллайдеров на детях, считаем его одним целым
-    static GameObject Владелец(Transform коллайдер, Rigidbody тело) => тело != null ? тело.gameObject : коллайдер.gameObject;
+    bool ПодходитРежим(bool зона) =>
+        текущийРежим == РежимКонтакта.ЛюбойКонтакт ||
+        текущийРежим == РежимКонтакта.ПересечениеЗоны && зона ||
+        текущийРежим == РежимКонтакта.ФизическоеСтолкновение && !зона;
+
+    void ОбновитьРежим()
+    {
+        if (обновляетсяРежим || глубинаСобытий != 0) return;
+        обновляетсяРежим = true;
+        try { ПрименитьРежим(); }
+        finally { обновляетсяРежим = false; }
+    }
+
+    void ПрименитьРежим()
+    {
+        текущийРежим = _режимКонтакта;
+        var количество = new Dictionary<GameObject, int>();
+        var ключи = new List<(Component форма, bool зона, Component местная)>(контакты.Keys);
+        foreach (var ключ in ключи)
+        {
+            var контакт = контакты[ключ];
+            контакты[ключ] = (контакт.объект, контакт.число, 0);
+            if (ключ.форма == null || контакт.объект == null || !ПодходитРежим(ключ.зона)) continue;
+            количество.TryGetValue(контакт.объект, out int было);
+            количество[контакт.объект] = было + контакт.число;
+        }
+
+        foreach (GameObject объект in new List<GameObject>(внутриОбъекты))
+        {
+            if (количество.TryGetValue(объект, out int осталось))
+                коллайдеровВнутри[объект] = осталось;
+            else
+            {
+                коллайдеровВнутри[объект] = 1;
+                Выход(объект);
+            }
+        }
+
+        foreach (var пара in количество)
+        {
+            if (внутриОбъекты.Contains(пара.Key)) continue;
+            if (Вход(пара.Key) && внутриОбъекты.Contains(пара.Key))
+                коллайдеровВнутри[пара.Key] = пара.Value;
+        }
+        foreach (var ключ in ключи)
+        {
+            if (!контакты.TryGetValue(ключ, out var контакт)) continue;
+            if (ПодходитРежим(ключ.зона) && внутриОбъекты.Contains(контакт.объект))
+                контакты[ключ] = (контакт.объект, контакт.число, контакт.число);
+        }
+    }
+
+    void НачалоКонтакта(Component форма, bool зона, Component местная = null)
+    {
+        if (!isActiveAndEnabled || форма == null) return;
+        GameObject объект = Владелец(форма);
+        var ключ = (форма, зона, местная);
+        контакты.TryGetValue(ключ, out var было);
+        контакты[ключ] = (объект, было.число + 1, было.учтено);
+        if (ПодходитРежим(зона) && Вход(объект) && контакты.TryGetValue(ключ, out var сейчас))
+            контакты[ключ] = (объект, сейчас.число, сейчас.учтено + 1);
+    }
+
+    void КонецКонтакта(Component форма, bool зона, Component местная = null)
+    {
+        var ключ = (форма, зона, местная);
+        if (форма == null || !контакты.TryGetValue(ключ, out var контакт)) return;
+        if (контакт.число > 1) контакты[ключ] = (контакт.объект, контакт.число - 1, Mathf.Max(0, контакт.учтено - 1));
+        else контакты.Remove(ключ);
+        if (контакт.учтено > 0) Выход(контакт.объект);
+    }
+
+    void OnTriggerEnter(Collider другой) => НачалоКонтакта(другой, true);
+    void OnTriggerExit(Collider другой) => КонецКонтакта(другой, true);
+    void OnTriggerEnter2D(Collider2D другой) => НачалоКонтакта(другой, true);
+    void OnTriggerExit2D(Collider2D другой) => КонецКонтакта(другой, true);
+    void OnCollisionEnter(Collision столкновение) => НачалоКонтакта(столкновение.collider, false, столкновение.thisCollider);
+    void OnCollisionExit(Collision столкновение) => КонецКонтакта(столкновение.collider, false, столкновение.thisCollider);
+    void OnCollisionEnter2D(Collision2D столкновение) => НачалоКонтакта(столкновение.collider, false, столкновение.otherCollider);
+    void OnCollisionExit2D(Collision2D столкновение) => КонецКонтакта(столкновение.collider, false, столкновение.otherCollider);
+
+    // Коллайдеры одного физического тела считаются одним объектом.
+    static GameObject Владелец(Component форма)
+    {
+        if (форма is Collider c3 && c3.attachedRigidbody != null) return c3.attachedRigidbody.gameObject;
+        if (форма is Collider2D c2 && c2.attachedRigidbody != null) return c2.attachedRigidbody.gameObject;
+        return форма != null ? форма.gameObject : null;
+    }
 }
 
 #if UNITY_EDITOR
@@ -207,21 +402,20 @@ internal class КасаниеEditor : RunityEditor<Касание>
     protected override void Отрисовать()
     {
 
-        ДиагностикаТриггераИнспектора.Отрисовать(components);
+        ОтобразитьСвойство("Что считать касанием", "_режимКонтакта");
 
-        // Триггеры Unity замечают только тех, у кого есть физическое тело (или Персонаж) - у входящего или у самой зоны
         if (ЕстьВыбранный(x => x.GetComponentInParent<Rigidbody>() == null && x.GetComponentInParent<Rigidbody2D>() == null))
-            Текст("Для касания физическое тело нужно у зоны или у входящего объекта. Если тело уже есть у входящего, добавлять его зоне не нужно", MessageType.Info);
+            Текст("Для физических событий Unity требуется тело у одного из взаимодействующих объектов. Тип контакта определяется настройками их коллайдеров.", MessageType.Info);
 
         Пробел();
 
         ОтобразитьТеги("Теги", "_теги");
-        Поле("Только один раз", x => x.толькоОдинРаз, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Только один раз", x => x.толькоОдинРаз, ФлажокПоле);
         if (ЕстьВыбранный(x => !x.толькоОдинРаз))
         {
             ПолеДля(x => !x.толькоОдинРаз, "Пауза после срабатывания (с)", x => x.пауза, (title, value) => EditorGUILayout.FloatField(title, value));
             if (ЕстьВыбранный(x => !x.толькоОдинРаз && (float)x.пауза > 0))
-                ПолеДля(x => !x.толькоОдинРаз && (float)x.пауза > 0, "Прятать на время паузы", x => x.прятатьНаПаузе, (title, value) => EditorGUILayout.Toggle(title, value));
+                ПолеДля(x => !x.толькоОдинРаз && (float)x.пауза > 0, "Прятать на время паузы", x => x.прятатьНаПаузе, ФлажокПоле);
         }
 
         Пробел();

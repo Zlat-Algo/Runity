@@ -33,7 +33,7 @@ internal class КоллайдерСфераEditor : ИнспекторКолла
         ОсновноеЕсли(true, nameof(КоллайдерСфера.центр));
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Отскок и трение можно задать прямо здесь, без физического материала
         Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));

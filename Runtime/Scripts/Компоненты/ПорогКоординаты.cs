@@ -176,7 +176,7 @@ internal class ПорогКоординатыEditor : RunityEditor<ПорогК�
 
         Поле("Цель", x => x.цель, (title, value) => ПолеОбъекта<Transform>(title, value, true));
         ОтобразитьТеги("Теги", "_теги");
-        Поле("Только один раз", x => x.толькоОдинРаз, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Только один раз", x => x.толькоОдинРаз, ФлажокПоле);
         Поле("Размер плоскости в сцене (м)", x => x.размерВСцене, (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();

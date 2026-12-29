@@ -507,7 +507,7 @@ internal class СетьEditor : RunityEditor<Сеть>
         Поле("Адрес", x => x.адрес, (title, value) => EditorGUILayout.TextField(title, value));
         Поле("Порт игры", x => x.порт, (title, value) => Mathf.Clamp(EditorGUILayout.IntField(title, value), 1, 65535));
         Поле("Поле адреса", x => x.полеАдреса, (title, value) => ПолеОбъекта<ВводТекста>(title, value, true));
-        Поле("Видно в поиске", x => x.видноВПоиске, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Видно в поиске", x => x.видноВПоиске, ФлажокПоле);
         ОсновноеЕсли(ЕстьВыбранный(x => x.видноВПоиске), nameof(Сеть.названиеИгры));
         if (ЕстьВыбранный(x => x.видноВПоиске))
             ПолеДля(x => x.видноВПоиске, "Название в поиске", x => x.названиеИгры, (title, value) => EditorGUILayout.TextField(title, value));

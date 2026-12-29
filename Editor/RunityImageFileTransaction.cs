@@ -523,7 +523,7 @@ internal static class RunityImageFileTransaction
                 var t = Load(directory);
                 CheckDirty(t);
                 string result = Recover(t);
-                if (result.Length != 0) errors.Add(result + " Копии — " + directory);
+                if (result.Length != 0) errors.Add(result + " Копии: " + directory);
             }
             catch (Exception ex) { errors.Add("Не удалось восстановить " + directory + ". " + ex.Message); }
         }

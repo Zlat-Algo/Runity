@@ -50,7 +50,7 @@ internal class КоллайдерКапсула2DEditor : ИнспекторКо
     {
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Отскок и трение можно задать прямо здесь, без физического материала
         Синхрополе("Размер (м)", x => x.размер, (title, value) => EditorGUILayout.Vector2Field(title, value));

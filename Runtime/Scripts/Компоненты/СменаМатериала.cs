@@ -266,7 +266,7 @@ internal class СменаМатериалаEditor : RunityEditor<СменаМа�
 
         ОсновноеЕсли(true, nameof(СменаМатериала.вместеСДетьми));
         ОсновноеЕсли(ЕстьВыбранный(x => (int)x.слот >= 0), nameof(СменаМатериала.слот));
-        Поле("Вместе с детьми", x => x.вместеСДетьми, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Вместе с детьми", x => x.вместеСДетьми, ФлажокПоле);
         Поле("Слот", x => x.слот, (title, value) => EditorGUILayout.IntField(title, value));
         Поле("Сохранять под именем", x => x.сохранятьПодИменем, (title, value) => EditorGUILayout.TextField(title, value));
 

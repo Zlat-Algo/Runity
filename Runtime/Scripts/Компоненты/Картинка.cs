@@ -712,10 +712,10 @@ internal class КартинкаEditor : RunityEditor<Картинка>
         Пробел();
 
         Синхрополе("Сохранять пропорции", x => x.сохранятьПропорции,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Ловит мышь", x => x.ловитМышь,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

@@ -121,7 +121,7 @@ internal class ПодбираемоеEditor : RunityEditor<Подбираемо�
             (title, value) => EditorGUILayout.IntField(title, value));
 
         Поле("Удалить после подбора", x => x.удалитьПослеПодбора,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОтобразитьТеги("Кто подбирает", "_теги");
         if (ЕстьВыбранный(x => x.вещь == null && string.IsNullOrWhiteSpace((string)x.название)))

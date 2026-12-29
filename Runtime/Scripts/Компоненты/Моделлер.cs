@@ -92,7 +92,7 @@ internal class МоделлерEditor : RunityEditor<Моделлер>
             (title, value) => ПолеМатериала(title, value));
 
         Синхрополе("Отбрасывает тени", x => x.отбрасываетТени,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

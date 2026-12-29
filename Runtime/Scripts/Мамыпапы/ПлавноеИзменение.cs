@@ -236,7 +236,7 @@ internal abstract class ПлавноеИзменениеEditor<T> : RunityEditor
 
         if (ЕстьВыбранный(x => x.повтор != ВидПовтора.НеПовторять))
         {
-            ПолеДля(x => x.повтор != ВидПовтора.НеПовторять, "Число проходов (0 — бесконечно)", x => x.сколькоРаз,
+            ПолеДля(x => x.повтор != ВидПовтора.НеПовторять, "Число проходов (0: бесконечно)", x => x.сколькоРаз,
                 (title, value) => Mathf.Max(0, EditorGUILayout.IntField(title, value)));
         }
 
@@ -252,7 +252,7 @@ internal abstract class ПлавноеИзменениеEditor<T> : RunityEditor
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Запускать на старте", x => x.запускатьНаСтарте,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
     }
 
     protected void ОбщиеСобытия()

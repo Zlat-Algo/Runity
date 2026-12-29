@@ -278,11 +278,11 @@ internal class СчётчикEditor : RunityEditor<Счётчик>
         // До запуска значение всегда равно начальному, поэтому отдельное поле только путало бы
         if (Application.isPlaying) Поле("Значение", x => x.значение, (title, value) => EditorGUILayout.IntField(title, value));
         Поле("Начальное", x => x.начальное, (title, value) => EditorGUILayout.IntField(title, value));
-        Поле("Есть цель", x => x.естьЦель, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Есть цель", x => x.естьЦель, ФлажокПоле);
         if (ЕстьВыбранный(x => x.естьЦель)) ПолеДля(x => x.естьЦель, "Цель", x => x.цель, (title, value) => EditorGUILayout.IntField(title, value));
         ОсновноеЕсли(true, nameof(Счётчик.ограничить));
         ОсновноеЕсли(ЕстьВыбранный(x => x.ограничить), nameof(Счётчик.минимум), nameof(Счётчик.максимум));
-        Поле("Ограничить", x => x.ограничить, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Ограничить", x => x.ограничить, ФлажокПоле);
         if (ЕстьВыбранный(x => x.ограничить))
         {
             ПолеДля(x => x.ограничить, "Минимум", x => x.минимум, (title, value) => EditorGUILayout.IntField(title, value));

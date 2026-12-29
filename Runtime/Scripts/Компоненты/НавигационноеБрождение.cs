@@ -203,7 +203,7 @@ internal class НавигационноеБрождениеEditor : RunityEditor
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Уступать цели", x => x.уступатьЦели,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

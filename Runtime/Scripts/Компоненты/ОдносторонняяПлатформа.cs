@@ -57,7 +57,7 @@ internal class ОдносторонняяПлатформаEditor : Эффект
         ПроверитьКоллайдер();
 
         Синхрополе("Односторонняя", x => x.односторонняя,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         if (ЕстьВыбранный(x => x.односторонняя))
         {
@@ -65,7 +65,7 @@ internal class ОдносторонняяПлатформаEditor : Эффект
                 (title, value) => EditorGUILayout.Slider(title, value, 1, 360));
 
             СинхрополеДля(x => x.односторонняя, "Скользкие бока", x => x.скользкиеБока,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+                ФлажокПоле);
         }
         Отметить(nameof(ОдносторонняяПлатформа.ширинаОпоры), nameof(ОдносторонняяПлатформа.скользкиеБока));
 

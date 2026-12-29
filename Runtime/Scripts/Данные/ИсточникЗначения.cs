@@ -333,11 +333,14 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         bool другой = property.FindPropertyRelative("_сДругим")?.boolValue == true;
         bool разрешён = property.FindPropertyRelative("_разрешёнДругой")?.boolValue == true && (ЕстьУчастник(property) || другой);
         int строк = разрешён ? (другой ? 2 : 3) : 2;
-        if (Узко(property) && !string.IsNullOrEmpty(label.text)) строк++;
+        if (ОтдельныйЗаголовок(property, label)) строк++;
         return строк * (EditorGUIUtility.singleLineHeight + Отступ) - Отступ;
     }
 
     static bool Узко(SerializedProperty property) => ПодписиЛогикиСобытия.ДоступнаяШирина(property) < 260;
+
+    static bool ОтдельныйЗаголовок(SerializedProperty property, GUIContent label) =>
+        !string.IsNullOrEmpty(label.text) && Узко(property);
 
     // Метаданные строятся по тем же правилам, что ВариантыЧтения, когда экземпляра ещё нет.
     static System.Collections.Generic.List<Событие.Вариант> каталогДругого;
@@ -410,7 +413,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         SerializedProperty сигнатура = property.FindPropertyRelative("_сигнатура");
         if (объект == null || компонент == null || сигнатура == null) return;
         EditorGUI.BeginProperty(position, label, property);
-        if (Узко(property) && !string.IsNullOrEmpty(label.text))
+        if (ОтдельныйЗаголовок(property, label))
         {
             Rect заголовок = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
             EditorGUI.LabelField(заголовок, label);
@@ -468,7 +471,8 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         Rect строкаОбъекта = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
         EditorGUI.BeginChangeCheck();
         var выбранный = (GameObject)EditorGUI.ObjectField(строкаОбъекта,
-            new GUIContent(показанРежим ? "Объект" : label.text, "Объект, на котором находится нужный компонент."), объект.objectReferenceValue, typeof(GameObject), true);
+            new GUIContent(показанРежим || string.IsNullOrEmpty(label.text) ? "Объект" : label.text,
+                "Объект, на котором находится нужный компонент."), объект.objectReferenceValue, typeof(GameObject), true);
         if (EditorGUI.EndChangeCheck())
         {
             объект.objectReferenceValue = выбранный;

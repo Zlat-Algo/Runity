@@ -145,11 +145,11 @@ internal class ГруппаИнтерфейсаEditor : RunityEditor<Групп�
             (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
 
         Синхрополе("Активна", x => x.активна,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОсновноеЕсли(true, nameof(ГруппаИнтерфейса.ловитМышь), nameof(ГруппаИнтерфейса.времяПерехода));
         Синхрополе("Перехватывает указатель", x => x.ловитМышь,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Время перехода", x => x.времяПерехода,
             (title, value) => EditorGUILayout.FloatField(title, value));

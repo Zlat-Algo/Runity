@@ -219,11 +219,11 @@ internal class СкрытиеЗаПрепятствиямиEditor : RunityEditor
 
         Пробел();
 
-        Поле("Вместе с детьми", x => x.вместеСДетьми, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Вместе с детьми", x => x.вместеСДетьми, ФлажокПоле);
         Поле("Запас", x => x.запас, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Оставлять тени", x => x.оставлятьТени, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Оставлять тени", x => x.оставлятьТени, ФлажокПоле);
         Поле("Загораживающие слои", x => x.загораживающиеСлои, (title, value) => ПолеСлоёв(title, value));
-        Поле("Камера (пусто — основная)", x => x.камера, (title, value) => ПолеОбъекта<Camera>(title, value, true));
+        Поле("Камера (пусто: основная)", x => x.камера, (title, value) => ПолеОбъекта<Camera>(title, value, true));
 
         if (Application.isPlaying) Текст(компонент.скрыт ? "Сейчас спрятан" : "Сейчас виден");
 

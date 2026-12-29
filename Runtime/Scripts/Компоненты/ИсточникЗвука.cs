@@ -192,22 +192,22 @@ internal class ИсточникЗвукаEditor : RunityEditor<Источник�
             (title, value) => EditorGUILayout.Slider(title, value, 0.1f, 3));
 
         Поле("Случайная высота", x => x.случайнаяВысота,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
         Синхрополе("Повторять", x => x.повторять,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Играет на старте", x => x.играетНаСтарте,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Spatial Blend допускает промежуточные значения между 2D и 3D.
         float смешивание = компонент.оригинал.spatialBlend;
         bool прежнийMixed = EditorGUI.showMixedValue;
         EditorGUI.showMixedValue = ЕстьВыбранный(x => !Mathf.Approximately(x.оригинал.spatialBlend, смешивание));
         EditorGUI.BeginChangeCheck();
-        float новое = EditorGUILayout.Slider(new GUIContent("Пространственность", "0 — 2D, 1 — 3D"), смешивание, 0, 1);
+        float новое = EditorGUILayout.Slider(new GUIContent("Пространственность", "0: 2D, 1: 3D"), смешивание, 0, 1);
         bool изменено = EditorGUI.EndChangeCheck();
         EditorGUI.showMixedValue = прежнийMixed;
         if (изменено)
@@ -222,7 +222,7 @@ internal class ИсточникЗвукаEditor : RunityEditor<Источник�
                 EditorUtility.SetDirty(источник);
             }
         }
-        EditorGUILayout.LabelField("2D — везде · 3D — от позиции источника", EditorStyles.miniLabel);
+        EditorGUILayout.LabelField("2D: везде · 3D: от позиции источника", EditorStyles.miniLabel);
         Отметить(nameof(ИсточникЗвука.объёмныйЗвук));
         if (ЕстьВыбранный(x => x.звук == null && x.играетНаСтарте))
             Текст("Автозапуск включён, но основной звук не назначен.", MessageType.Info);

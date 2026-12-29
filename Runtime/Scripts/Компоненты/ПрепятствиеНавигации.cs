@@ -88,7 +88,7 @@ internal class ПрепятствиеНавигацииEditor : RunityEditor<П�
             (title, value) => EditorGUILayout.Vector3Field(title, value));
 
         Синхрополе("Вырезать в карте", x => x.вырезатьВКарте,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
         Текст("Вырезание меняет карту путей. Без него агенты обходят препятствие локально.");
     }
 }

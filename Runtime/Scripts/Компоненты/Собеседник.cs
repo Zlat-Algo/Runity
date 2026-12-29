@@ -167,9 +167,9 @@ internal class СобеседникEditor : RunityEditor<Собеседник>
 
         Поле("Диалог", x => x.диалог, (title, value) => ПолеОбъекта<Диалог>(title, value));
         Поле("Окно", x => x.окно, (title, value) => ПолеОбъекта<ОкноДиалога>(title, value, true));
-        Поле("Только один раз", x => x.толькоОдинРаз, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Начать сразу", x => x.начатьСразу, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Начинать при касании", x => x.начинатьПриКасании, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Только один раз", x => x.толькоОдинРаз, ФлажокПоле);
+        Поле("Начать сразу", x => x.начатьСразу, ФлажокПоле);
+        Поле("Начинать при касании", x => x.начинатьПриКасании, ФлажокПоле);
         Отметить("теги");
         ОтобразитьСвойствоДля(x => x.начинатьПриКасании, "Теги", "_теги");
         if (ЕстьВыбранный(x => x.начинатьПриКасании && x.GetComponent<Collider>() == null && x.GetComponent<Collider2D>() == null))

@@ -221,10 +221,10 @@ internal class ВзаимодействиеEditor : RunityEditor<Взаимод�
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Доступно взаимодействие", x => x.включен,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Многоразовый", x => x.многоразовый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

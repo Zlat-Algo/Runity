@@ -36,7 +36,7 @@ internal sealed class ПакетыRunity : EditorWindow
         if (установленные.Any(п => п.name == "com.unity.probuilder") &&
             EditorApplication.ExecuteMenuItem("Tools/ProBuilder/ProBuilder Window")) return;
         var окно = GetWindow<ПакетыRunity>("Пакеты Runity");
-        окно.сообщение = "ProBuilder — необязательный редактор геометрии. Установите его здесь или откройте через меню Tools → ProBuilder.";
+        окно.сообщение = "ProBuilder: необязательный редактор геометрии. Установите его здесь или откройте через меню Tools → ProBuilder.";
     }
 
     string КлючКорней => "Runity.PackageRoots." + Application.dataPath;

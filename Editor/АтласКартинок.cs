@@ -64,7 +64,7 @@ public sealed class АтласКартинок : EditorWindow
     {
         EditorGUILayout.HelpBox("Добавьте картинки из Project. Порядок задаёт порядок кадров. Имена станут именами спрайтов.", MessageType.Info);
         назначение = (Назначение)EditorGUILayout.EnumPopup("Назначение", назначение);
-        столбцов = Mathf.Clamp(EditorGUILayout.IntField("Столбцы (0 — автоматически)", столбцов), 0, 256);
+        столбцов = Mathf.Clamp(EditorGUILayout.IntField("Столбцы (0: автоматически)", столбцов), 0, 256);
         отступ = Mathf.Clamp(EditorGUILayout.IntField(new GUIContent("Запас по краям", "Число пикселей вокруг каждого спрайта."), отступ), 0, 16);
         if (GUILayout.Button("Добавить выделенное в Project")) ДобавитьВыделенное();
         прокрутка = EditorGUILayout.BeginScrollView(прокрутка);

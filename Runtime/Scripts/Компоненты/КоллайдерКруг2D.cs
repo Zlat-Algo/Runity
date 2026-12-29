@@ -47,7 +47,7 @@ internal class КоллайдерКруг2DEditor : ИнспекторКолла
     {
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Отскок и трение можно задать прямо здесь, без физического материала
         Синхрополе("Радиус (м)", x => x.радиус, (title, value) => EditorGUILayout.FloatField(title, value));

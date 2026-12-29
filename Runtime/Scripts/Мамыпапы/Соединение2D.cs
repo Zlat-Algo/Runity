@@ -30,6 +30,20 @@ public abstract class Соединение2D : RunityComponent
     /// </summary>
     public Направление2D точкаКрепления { get => оригинал is AnchoredJoint2D якорь ? якорь.anchor : Vector2.zero; set { if (оригинал is AnchoredJoint2D якорь) якорь.anchor = value; } }
 
+    /// <summary>Автоматически совмещать вторую точку с точкой крепления на этом объекте.</summary>
+    public Флажок вычислятьВторуюТочку
+    {
+        get => оригинал is AnchoredJoint2D якорь && якорь.autoConfigureConnectedAnchor;
+        set { if (оригинал is AnchoredJoint2D якорь) якорь.autoConfigureConnectedAnchor = value; }
+    }
+
+    /// <summary>Вторая точка в координатах связанного тела или мира, если тело не указано.</summary>
+    public Направление2D втораяТочкаКрепления
+    {
+        get => оригинал is AnchoredJoint2D якорь ? якорь.connectedAnchor : Vector2.zero;
+        set { if (оригинал is AnchoredJoint2D якорь) якорь.connectedAnchor = value; }
+    }
+
     /// <summary>
     /// Если "да", то соединённые объекты могут сталкиваться друг с другом
     /// </summary>
@@ -96,14 +110,26 @@ internal abstract class Соединение2DEditor<T> : RunityEditor<T> where 
         Синхрополе("Точка крепления", x => x.точкаКрепления,
             (title, value) => EditorGUILayout.Vector2Field(title, value));
 
+        if (ЕстьВыбранный(x => x.оригинал is AnchoredJoint2D))
+        {
+            СинхрополеДля(x => x.оригинал is AnchoredJoint2D, "Вычислять вторую точку автоматически",
+                x => x.вычислятьВторуюТочку, ФлажокПоле);
+            if (ЕстьВыбранный(x => x.оригинал is AnchoredJoint2D && !x.вычислятьВторуюТочку))
+                СинхрополеДля(x => x.оригинал is AnchoredJoint2D && !x.вычислятьВторуюТочку,
+                    "Вторая точка крепления", x => x.втораяТочкаКрепления,
+                    (title, value) => EditorGUILayout.Vector2Field(title, value));
+            Текст("Вторая точка задаётся относительно связанного тела, а без него в координатах мира.", MessageType.Info);
+            Отметить(nameof(Соединение2D.вычислятьВторуюТочку), nameof(Соединение2D.втораяТочкаКрепления));
+        }
+
         ОсновноеЕсли(ЕстьВыбранный(x => x.связанС != null), nameof(Соединение2D.сталкиватьсяДругСДругом));
         if (ЕстьВыбранный(x => x.связанС != null))
             СинхрополеДля(x => x.связанС != null, "Сталкиваться друг с другом", x => x.сталкиватьсяДругСДругом,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+                ФлажокПоле);
         Отметить(nameof(Соединение2D.сталкиватьсяДругСДругом));
 
         ОсновноеЕсли(ЕстьВыбранный(x => (float)x.прочность > 0), nameof(Соединение2D.прочность));
-        Синхрополе("Прочность (0 — не рвётся)", x => x.прочность,
+        Синхрополе("Прочность (0: не рвётся)", x => x.прочность,
             (title, value) => EditorGUILayout.FloatField(title, value));
     }
 

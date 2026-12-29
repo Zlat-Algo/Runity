@@ -384,6 +384,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
     public sealed override void OnInspectorGUI()
     {
+        serializedObject.UpdateIfRequiredOrScript();
         видимые.Clear();
         отрисованныеПоля.Clear();
         дополнительныеПоля.Clear();
@@ -407,6 +408,9 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         try
         {
             Отрисовать();
+            // Прочее перечитывает SerializedObject. Сохраняем поля, которые
+            // специализированный инспектор нарисовал после блока событий.
+            serializedObject.ApplyModifiedProperties();
             Пробел();
             ОтрисоватьПрочее();
             Справка.ОтобразитьВИнспекторе(target.GetType(), видимые);
@@ -426,7 +430,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
 
     void ОтрисоватьПрочее()
     {
-        serializedObject.Update();
+        СохранитьИПеречитать();
         System.Collections.Generic.List<SerializedProperty> свои = new System.Collections.Generic.List<SerializedProperty>();
         SerializedProperty свойство = serializedObject.GetIterator();
         for (bool есть = свойство.NextVisible(true); есть; есть = свойство.NextVisible(false))
@@ -461,13 +465,14 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
             занятые = ЗанятыеНастройки();
             оригиналы = СобратьОригиналы(занятые);
         }
-        serializedObject.Update();
+        СохранитьИПеречитать();
         foreach (SerializedProperty поле in свои)
         {
             if (!ПоказыватьСвоёПоле(target.GetType(), поле.name, видимые) ||
                 !отрисованныеПоля.Add(поле.propertyPath)) continue;
             string имя = поле.name.TrimStart('_');
-            EditorGUILayout.PropertyField(поле, Подпись(ПереводНастроек.ИзИмени(поле.name), имя), true);
+            GUIContent подпись = Подпись(ПереводНастроек.ИзИмени(поле.name), имя);
+            EditorGUILayout.PropertyField(поле, подпись, true);
         }
         serializedObject.ApplyModifiedProperties();
         foreach (var оригинал in оригиналы)
@@ -558,7 +563,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         настройка.propertyType == SerializedPropertyType.Generic && !настройка.isArray && настройка.hasVisibleChildren
         && настройка.FindPropertyRelative("m_PersistentCalls") == null;
 
-    static void НастройкаUnity(SerializedProperty настройка, string компонент, System.Collections.Generic.HashSet<string> занятые)
+    void НастройкаUnity(SerializedProperty настройка, string компонент, System.Collections.Generic.HashSet<string> занятые)
     {
         // То, что уже показано среди главных полей компонента Runity, второй раз не показываем
         string ключ = компонент + "|" + настройка.propertyPath;
@@ -571,7 +576,8 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         {
             // Вектор или цвет: его части (x, y, z) могли быть изменены главным полем
             if (занятые.Any(з => з.StartsWith(ключ + "."))) return;
-            EditorGUILayout.PropertyField(настройка, подпись, true);
+            if (!НарисоватьАдаптивноеПоле(настройка, подпись, ключ))
+                EditorGUILayout.PropertyField(настройка, подпись, true);
             return;
         }
 
@@ -789,10 +795,13 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         return (TObj)EditorGUILayout.ObjectField(title, obj, typeof(TObj), fromScene);
     }
 
-    protected void НачатьСобытия()
+    void СохранитьИПеречитать()
     {
+        serializedObject.ApplyModifiedProperties();
         serializedObject.Update();
     }
+
+    protected void НачатьСобытия() => СохранитьИПеречитать();
 
     protected void ОтобразитьСобытие(string отображаемоеНазвание, string названиеСобытия)
     {
@@ -806,7 +815,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     {
         if (ПеренестиВПрочее(названиеПоля, () =>
         {
-            serializedObject.Update();
+            СохранитьИПеречитать();
             ОтобразитьСвойство(отображаемоеНазвание, названиеПоля, событие);
             serializedObject.ApplyModifiedProperties();
         })) return;
@@ -889,7 +898,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     readonly System.Collections.Generic.Dictionary<string, float> шириныПолей =
         new System.Collections.Generic.Dictionary<string, float>();
 
-    bool НарисоватьАдаптивноеПоле(SerializedProperty поле, GUIContent подпись)
+    bool НарисоватьАдаптивноеПоле(SerializedProperty поле, GUIContent подпись, string ключ = null)
     {
         if (поле.hasVisibleChildren || поле.isArray && поле.propertyType != SerializedPropertyType.String)
             return false;
@@ -906,10 +915,26 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         }
         float строка = EditorGUIUtility.singleLineHeight;
         if (EditorGUI.GetPropertyHeight(поле, GUIContent.none, true) > строка + .5f) return false;
-        string ключ = поле.propertyPath;
+        ключ ??= поле.propertyPath;
         if (!шириныПолей.TryGetValue(ключ, out float ширина))
             ширина = Mathf.Max(40, EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15);
-        float минимумЗначения = поле.propertyType == SerializedPropertyType.Boolean ? 22 :
+        if (поле.propertyType == SerializedPropertyType.Boolean)
+        {
+            float высотаФлажка = ВысотаФлажка(подпись, Mathf.Max(1, ширина - 22));
+            Rect областьФлажка = EditorGUILayout.GetControlRect(false, высотаФлажка);
+            ЗапомнитьШиринуПоля(ключ, областьФлажка, ширина);
+            EditorGUI.BeginProperty(областьФлажка, подпись, поле);
+            try
+            {
+                EditorGUI.BeginChangeCheck();
+                bool значениеФлажка = EditorGUI.ToggleLeft(областьФлажка, подпись, поле.boolValue, EditorStyles.wordWrappedLabel);
+                if (EditorGUI.EndChangeCheck()) поле.boolValue = значениеФлажка;
+            }
+            finally { EditorGUI.EndProperty(); }
+            return true;
+        }
+
+        float минимумЗначения =
             поле.propertyType == SerializedPropertyType.Integer || поле.propertyType == SerializedPropertyType.Float ? 65 : 110;
         var (имя, единица) = ПолитикаИнспектора.РазобратьЕдиницу(подпись.text);
         bool числовое = поле.propertyType == SerializedPropertyType.Float || поле.propertyType == SerializedPropertyType.Integer;
@@ -926,44 +951,25 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
                 ПолитикаИнспектора.ШиринаСтиля(EditorStyles.popup, поле.enumDisplayNames[поле.enumValueIndex]) + 20);
         var план = ПолитикаИнспектора.ПланСтроки(подпись, ширина, минимумЗначения);
         GUIStyle стиль = EditorStyles.wordWrappedLabel;
-        bool узкийФлажок = поле.propertyType == SerializedPropertyType.Boolean && план.сверху;
-        bool ниже = план.сверху && !узкийФлажок;
-        float колонка = план.колонка;
-        float высотаПодписи = узкийФлажок
-            ? Mathf.Max(строка, ПолитикаИнспектора.ВысотаСтиля(EditorStyles.wordWrappedLabel, подпись.text, Mathf.Max(1, ширина - 24)))
-            : план.высота;
-        float высота = узкийФлажок ? высотаПодписи :
-            ниже ? высотаПодписи + EditorGUIUtility.standardVerticalSpacing + строка : строка;
+        float высота = план.сверху ? план.высота + EditorGUIUtility.standardVerticalSpacing + строка : строка;
         Rect область = EditorGUILayout.GetControlRect(false, высота);
         Rect r = Event.current.type == EventType.Layout ? new Rect(0, 0, ширина, высота) : EditorGUI.IndentedRect(область);
-        if (Event.current.type != EventType.Layout && r.width > 40 && Mathf.Abs(r.width - ширина) > .5f)
-        {
-            шириныПолей[ключ] = r.width;
-            Repaint();
-        }
+        ЗапомнитьШиринуПоля(ключ, область, ширина);
         int отступ = EditorGUI.indentLevel;
         EditorGUI.indentLevel = 0;
         EditorGUI.BeginProperty(r, подпись, поле);
         try
         {
             Rect значение;
-            if (узкийФлажок)
+            if (план.сверху)
             {
-                значение = new Rect(r.x, r.y, 20, строка);
-                GUI.Label(new Rect(r.x + 24, r.y, Mathf.Max(1, r.width - 24), высотаПодписи), подпись, стиль);
-            }
-            else if (ниже)
-            {
-                GUI.Label(new Rect(r.x, r.y, r.width, высотаПодписи), подпись, стиль);
-                значение = new Rect(r.x, r.y + высотаПодписи + EditorGUIUtility.standardVerticalSpacing, r.width, строка);
+                GUI.Label(new Rect(r.x, r.y, r.width, план.высота), подпись, стиль);
+                значение = new Rect(r.x, r.y + план.высота + EditorGUIUtility.standardVerticalSpacing, r.width, строка);
             }
             else
             {
-                // Галочка остаётся непосредственно рядом с подписью.
-                float ширинаПодписи = поле.propertyType == SerializedPropertyType.Boolean
-                    ? Mathf.Min(ПолитикаИнспектора.ШиринаСтиля(EditorStyles.label, подпись.text) + 6, колонка) : колонка;
-                GUI.Label(new Rect(r.x, r.y, ширинаПодписи, строка), подпись, EditorStyles.label);
-                значение = new Rect(r.x + ширинаПодписи, r.y, Mathf.Max(0, r.width - ширинаПодписи), строка);
+                GUI.Label(new Rect(r.x, r.y, план.колонка, строка), подпись, EditorStyles.label);
+                значение = new Rect(r.x + план.колонка, r.y, Mathf.Max(0, r.width - план.колонка), строка);
             }
             if (единица != null)
             {
@@ -981,12 +987,23 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         }
         return true;
     }
+    void ЗапомнитьШиринуПоля(string ключ, Rect область, float ширина)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        float текущая = EditorGUI.IndentedRect(область).width;
+        if (текущая > 40 && Mathf.Abs(текущая - ширина) > .5f)
+        {
+            шириныПолей[ключ] = текущая;
+            Repaint();
+        }
+    }
+
     /// <summary>
     /// Рисует выбор нескольких тегов для поля типа Теги
     /// </summary>
     protected void ОтобразитьТеги(string отображаемоеНазвание, string названиеПоля)
     {
-        serializedObject.Update();
+        СохранитьИПеречитать();
         ОтобразитьСвойство(отображаемоеНазвание, названиеПоля);
         serializedObject.ApplyModifiedProperties();
     }
@@ -1357,6 +1374,20 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
     }
 
     // Обязательное поле, которое ещё не заполнили, подсвечивается красным, например «Кого копирует» у Спавнера
+    protected bool ФлажокПоле(GUIContent подпись, bool значение)
+    {
+        float ширина = Mathf.Max(1, ШиринаИнспектора - EditorGUI.indentLevel * 15 - 22);
+        float высота = ВысотаФлажка(подпись, ширина);
+        Rect область = EditorGUILayout.GetControlRect(false, высота);
+        return EditorGUI.ToggleLeft(область, подпись, значение, EditorStyles.wordWrappedLabel);
+    }
+
+    protected Флажок ФлажокПоле(GUIContent подпись, Флажок значение) => ФлажокПоле(подпись, (bool)значение);
+
+    static float ВысотаФлажка(GUIContent подпись, float ширина) =>
+        Mathf.Max(EditorGUIUtility.singleLineHeight,
+            ПолитикаИнспектора.ВысотаСтиля(EditorStyles.wordWrappedLabel, подпись.text, ширина));
+
     TValue НарисоватьСОбязательностью<TValue>(PropertyInfo propertyInfo, string title, TValue текущее, Func<GUIContent, TValue, TValue> drawer)
     {
         GUIContent подпись = Подпись(title, propertyInfo.Name);
@@ -1371,16 +1402,21 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         float ширинаЕдиницы = единица == null ? 0 : ПолитикаИнспектора.ШиринаСтиля(EditorStyles.miniLabel, единица) + 8;
         float минимум = текущее is Enum перечисление ? ПолитикаИнспектора.ШиринаЗначения(перечисление) :
             typeof(TValue) == typeof(bool) || typeof(TValue) == typeof(Флажок) ? 22 : 65;
-        var план = ПолитикаИнспектора.ПланСтроки(подпись, ширина, минимум + ширинаЕдиницы);
+        bool флажок = drawer.Equals((Func<GUIContent, bool, bool>)ФлажокПоле) ||
+            drawer.Equals((Func<GUIContent, Флажок, Флажок>)ФлажокПоле);
+        var план = флажок ? default : ПолитикаИнспектора.ПланСтроки(подпись, ширина, минимум + ширинаЕдиницы);
         float прежняяКолонка = EditorGUIUtility.labelWidth;
         Color былЦвет = GUI.color;
         if (пустоеОбязательное)
         {
             подпись.tooltip = ОтрисовкаАтрибутов.ПодсказкаОбязательного(подпись.tooltip);
+            подпись.text = "Заполните: " + подпись.text;
+            if (!флажок) план = ПолитикаИнспектора.ПланСтроки(подпись, ширина, минимум + ширинаЕдиницы);
             GUI.color = ОтрисовкаАтрибутов.цветОбязательного;
         }
         try
         {
+            if (флажок) return drawer(подпись, текущее);
             EditorGUIUtility.labelWidth = typeof(TValue) == typeof(bool) || typeof(TValue) == typeof(Флажок)
                 ? Mathf.Min(ПолитикаИнспектора.ШиринаСтиля(EditorStyles.label, подпись.text) + 6, план.колонка) : план.колонка;
             if (план.сверху)

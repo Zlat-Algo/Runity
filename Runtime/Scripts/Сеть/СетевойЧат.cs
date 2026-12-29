@@ -387,9 +387,9 @@ internal class СетевойЧатEditor : RunityEditor<СетевойЧат>
         Синхрополе("Максимум символов сообщения", x => x.длинаСообщения,
             (title, value) => EditorGUILayout.IntField(title, value));
         Синхрополе("Показывать время", x => x.показыватьВремя,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
         Синхрополе("Сообщать о входе", x => x.сообщатьОВходе,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         if (Application.isPlaying)
         {

@@ -197,7 +197,7 @@ internal class БлокИнвентаряEditor : RunityEditor<БлокИнве�
             (title, value) => ПолеОбъекта<ЯчейкаИнвентаря>(title, value, true));
 
         Поле("Обеспечить место в инвентаре", x => x.ограничитьИнвентарь,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

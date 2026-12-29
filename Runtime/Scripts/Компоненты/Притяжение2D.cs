@@ -52,13 +52,13 @@ internal class Притяжение2DEditor : Эффектор2DEditor<Прит�
         ПроверитьКоллайдер();
 
         Синхрополе("Притягивает", x => x.притягивает,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Сила", x => x.сила,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Сильнее в центре", x => x.сильнееВЦентре,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОбщиеНастройки();
     }

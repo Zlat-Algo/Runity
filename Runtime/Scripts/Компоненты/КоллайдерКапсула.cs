@@ -22,7 +22,7 @@ public class КоллайдерКапсула : Коллайдер3D
     /// </summary>
     public Дробное высота { get => капсула.height; set => капсула.height = value; }
 
-    /// <summary>Ось, вдоль которой вытянута капсула. 0 — X, 1 — Y, 2 — Z.</summary>
+    /// <summary>Ось, вдоль которой вытянута капсула. 0: X, 1: Y, 2: Z.</summary>
     public int ось { get => капсула.direction; set => капсула.direction = Mathf.Clamp(value, 0, 2); }
 
     /// <summary>
@@ -41,7 +41,7 @@ internal class КоллайдерКапсулаEditor : ИнспекторКол
         ОсновноеЕсли(true, nameof(КоллайдерКапсула.центр));
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Отскок и трение можно задать прямо здесь, без физического материала
         Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
@@ -56,7 +56,7 @@ internal class КоллайдерКапсулаEditor : ИнспекторКол
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Ось капсулы", x => x.ось, (title, value) =>
-            EditorGUILayout.Popup(title, value, new[] { "X — вбок", "Y — вверх", "Z — вперёд" }));
+            EditorGUILayout.Popup(title, value, new[] { "X: вбок", "Y: вверх", "Z: вперёд" }));
 
         Синхрополе("Центр (м)", x => x.центр,
             (title, value) => EditorGUILayout.Vector3Field(title, value));

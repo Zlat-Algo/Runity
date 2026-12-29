@@ -138,7 +138,7 @@ internal class СлотEditor : RunityEditor<Слот>
         Поле("Радиус захвата", x => x.радиусЗахвата, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Правильный объект", x => x.правильный, (title, value) => ПолеОбъекта<GameObject>(title, value, true));
         if (ЕстьВыбранный(x => x.правильный != null))
-            ПолеДля(x => x.правильный != null, "Только правильный", x => x.толькоПравильный, (title, value) => EditorGUILayout.Toggle(title, value));
+            ПолеДля(x => x.правильный != null, "Только правильный", x => x.толькоПравильный, ФлажокПоле);
 
         Пробел();
 

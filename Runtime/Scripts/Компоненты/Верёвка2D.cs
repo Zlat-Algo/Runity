@@ -52,7 +52,7 @@ internal class Верёвка2DEditor : Соединение2DEditor<Верёв�
         Пробел();
 
         Синхрополе("Автоматическая длина", x => x.автоматическаяДлина,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОсновноеЕсли(true, nameof(Верёвка2D.автоматическаяДлина));
         if (ЕстьВыбранный(x => !x.автоматическаяДлина))
@@ -62,7 +62,7 @@ internal class Верёвка2DEditor : Соединение2DEditor<Верёв�
         }
 
         Синхрополе("Гибкая", x => x.гибкая,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

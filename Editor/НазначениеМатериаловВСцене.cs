@@ -31,7 +31,7 @@ internal static class НазначениеМатериаловВСцене
                 {
                     int slot = i;
                     string name = slots[i] != null ? slots[i].name : "Пусто";
-                    menu.AddItem(new GUIContent($"Слот {i + 1} — {name.Replace("/", "∕")}"), false,
+                    menu.AddItem(new GUIContent($"Слот {i + 1}: {name.Replace("/", "∕")}"), false,
                         () => Назначить(renderer, asset != null ? asset.оригинал : null, slot));
                 }
                 menu.ShowAsContext();

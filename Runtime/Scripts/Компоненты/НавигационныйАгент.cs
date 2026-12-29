@@ -319,7 +319,7 @@ internal class НавигационныйАгентEditor : Передвижен
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Обходить других", x => x.обходитьДругих,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОсновноеЕсли(ЕстьВыбранный(x => x.обходитьДругих), nameof(НавигационныйАгент.важность));
         if (ЕстьВыбранный(x => x.обходитьДругих))
@@ -339,7 +339,7 @@ internal class НавигационныйАгентEditor : Передвижен
             (title, value) => ПолеОбъекта<Transform>(title, value, true));
 
         Поле("Продолжать преследование", x => x.продолжатьПреследование,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Радиус достижения (м)", x => x.зонаДостиженияЦели,
             (title, value) => EditorGUILayout.FloatField(title, value));

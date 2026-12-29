@@ -141,7 +141,7 @@ internal class СледованиеEditor : RunityEditor<Следование>
             (title, value) => ПолеОбъекта<Transform>(title, value, true));
 
         Поле("Запомнить смещение", x => x.запомнитьСмещение,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         if (ЕстьВыбранный(x => !x.запомнитьСмещение))
         {
@@ -150,7 +150,7 @@ internal class СледованиеEditor : RunityEditor<Следование>
         }
 
         Отметить(nameof(Следование.смещение));
-        Поле("Скорость догоняния (0 — сразу)", x => x.плавность,
+        Поле("Скорость догоняния (0: сразу)", x => x.плавность,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
@@ -167,7 +167,7 @@ internal class СледованиеEditor : RunityEditor<Следование>
         ОсновноеЕсли(true, nameof(Следование.ограничитьОбласть));
         ОсновноеЕсли(ЕстьВыбранный(x => x.ограничитьОбласть), nameof(Следование.минимум), nameof(Следование.максимум));
         Поле("Ограничить область", x => x.ограничитьОбласть,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         if (ЕстьВыбранный(x => x.ограничитьОбласть))
         {

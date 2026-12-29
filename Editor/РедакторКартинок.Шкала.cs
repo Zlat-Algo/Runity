@@ -425,7 +425,7 @@ public partial class РедакторКартинок
                 if (cell.xMax < прокруткаСлоёв.x || cell.x > прокруткаСлоёв.x + view.width) continue;
                 bool selected = видВыбораШкалы == ВыборШкалы.Ячейки && выбранныеЯчейки.Contains(new Vector2Int(s, k));
                 Фон(cell, selected || s == слой && k == кадр ? ЦветВыбора : ЦветРазделителя);
-                GUI.Label(cell, new GUIContent(ЕстьПиксели(s, k) ? "●" : "○", "Щелчок — выбрать, Shift — диапазон, Ctrl — добавить, ПКМ — действия"), EditorStyles.centeredGreyMiniLabel);
+                GUI.Label(cell, new GUIContent(ЕстьПиксели(s, k) ? "●" : "○", "Щелчок: выбрать, Shift: диапазон, Ctrl: добавить, ПКМ: действия"), EditorStyles.centeredGreyMiniLabel);
                 Handle(cell, s, k, ВыборШкалы.Ячейки);
                 if (e.type == EventType.ContextClick && cell.Contains(e.mousePosition))
                 { ВыбратьНаШкале(s, k, ВыборШкалы.Ячейки, false, false); МенюЯчейки(s, k); e.Use(); }

@@ -34,7 +34,7 @@ internal class КоллайдерМоделиEditor : ИнспекторКолл
     {
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Отскок и трение можно задать прямо здесь, без физического материала
         Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
@@ -46,7 +46,7 @@ internal class КоллайдерМоделиEditor : ИнспекторКолл
             (title, value) => ПолеОбъекта<Mesh>(title, value));
 
         Синхрополе("Выпуклый", x => x.выпуклый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         if (ЕстьВыбранный(x => x.модель == null))
             Текст("Без модели коллайдер не создаёт физический объём. Назначьте Mesh в поле «Модель».", MessageType.Warning);

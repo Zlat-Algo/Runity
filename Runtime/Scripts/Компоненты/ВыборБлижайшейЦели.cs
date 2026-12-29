@@ -165,7 +165,7 @@ internal class ВыборБлижайшейЦелиEditor : RunityEditor<Выб�
         serializedObject.ApplyModifiedProperties();
 
         Поле("Искать по тегам", x => x.искатьПоТегам,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         НачатьСобытия();
         ОтобразитьСвойствоДля(x => x.искатьПоТегам, "Теги поиска", "_теги");
@@ -177,7 +177,7 @@ internal class ВыборБлижайшейЦелиEditor : RunityEditor<Выб�
         Поле("Интервал проверки (с)", x => x.интервал,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Поле("Максимальная длина пути (м, 0 — без ограничения)", x => x.максимальноеРасстояние,
+        Поле("Максимальная длина пути (м, 0: без ограничения)", x => x.максимальноеРасстояние,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         if (Application.isPlaying)

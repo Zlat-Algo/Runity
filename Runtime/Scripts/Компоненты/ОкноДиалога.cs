@@ -471,7 +471,7 @@ internal class ОкноДиалогаEditor : RunityEditor<ОкноДиалог�
         EditorGUILayout.LabelField("Управление разговором", EditorStyles.boldLabel);
         Поле("Букв в секунду", x => x.буквВСекунду, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Клавиша «дальше»", x => x.клавишаДальше, (title, value) => ВыборКлавиши.Поле(title, value, "ОкноДиалога" + компонент.GetHashCode()));
-        Поле("Останавливать игру", x => x.останавливатьИгру, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Останавливать игру", x => x.останавливатьИгру, ФлажокПоле);
 
         Пробел();
 

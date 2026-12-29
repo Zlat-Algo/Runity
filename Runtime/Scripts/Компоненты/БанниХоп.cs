@@ -298,16 +298,16 @@ internal class БанниХопEditor : RunityEditor<БанниХоп>
         Пробел();
 
         Поле("Стамина", x => x.стамина,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Ограничение скорости", x => x.ограничениеСкорости,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Автопрыжок", x => x.автоПрыжок,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Прыжок колесом", x => x.прыжокКолесом,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         if (Application.isPlaying)
         {
