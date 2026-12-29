@@ -246,11 +246,14 @@ public static class Stage6Behavior
         }
         finally { Object.DestroyImmediate(zoneRoot); Object.DestroyImmediate(victim); }
     }
-    public static void LegacyScenes()
+    public static void LegacyScenes() => LegacyScenes("Assets/Stage6BLegacy");
+
+    public static void LegacyPackagedScenes() => LegacyScenes("Packages/com.zlatalgo.runity/Примеры");
+
+    static void LegacyScenes(string folder)
     {
         if (!Application.isBatchMode || !Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/"))
             throw new NotSupportedException("Requires isolated batch project");
-        const string folder = "Assets/Stage6BLegacy";
         if (!AssetDatabase.IsValidFolder(folder)) throw new NotSupportedException("Legacy assets absent");
         var scenes = AssetDatabase.FindAssets("t:Scene", new[] { folder });
         var prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { folder });

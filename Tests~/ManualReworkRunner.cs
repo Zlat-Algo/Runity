@@ -32,7 +32,7 @@ public static class ManualReworkRunner
             Stage6BSpecialized.Run, Stage6BWaterTransport.Run, Stage127ContextCopy.Run,
             Stage6Behavior.ParticleRoundTrip, Stage6Behavior.ParticlePrefab, Stage6Behavior.ColliderSelection,
             Stage6Behavior.GridTransform, Stage6Behavior.GridRefusal, Stage6Behavior.ZoneZero,
-            Stage6BPerformance.Run })
+            Stage6Behavior.LegacyPackagedScenes, Stage6BPerformance.Run })
         {
             try { run(); Debug.Log("RUNITY_MANUAL_EDIT_PASS " + run.Method.DeclaringType.Name + "." + run.Method.Name); }
             catch (Exception ex) { failed++; Debug.LogException(ex); }
