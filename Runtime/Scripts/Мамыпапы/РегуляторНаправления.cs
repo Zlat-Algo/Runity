@@ -5,11 +5,22 @@ using UnityEngine;
 /// <summary>Редактирование горизонтального направления в мировых координатах.</summary>
 internal static class РегуляторНаправления
 {
-    public static Vector3 Поле(GUIContent подпись, Vector3 значение, out bool изменено, System.Action<Rect> скорость = null)
+    public static Vector3 Поле(GUIContent подпись, Vector3 значение, float ширина, out bool изменено, System.Action<Rect> скорость = null)
     {
         изменено = false;
-        Rect область = EditorGUILayout.GetControlRect(false, 84);
-        область = EditorGUI.PrefixLabel(область, подпись);
+        var план = ПолитикаИнспектора.ПланСтроки(подпись, ширина, 150);
+        float отступ = план.сверху ? план.высота + EditorGUIUtility.standardVerticalSpacing : 0;
+        Rect область = EditorGUI.IndentedRect(EditorGUILayout.GetControlRect(false, 84 + отступ));
+        if (план.сверху)
+        {
+            GUI.Label(new Rect(область.x, область.y, область.width, план.высота), подпись, EditorStyles.wordWrappedLabel);
+            область.yMin += отступ;
+        }
+        else
+        {
+            GUI.Label(new Rect(область.x, область.y, план.колонка, EditorGUIUtility.singleLineHeight), подпись);
+            область.xMin += план.колонка;
+        }
         float размер = Mathf.Min(76, Mathf.Max(30, область.width * .48f));
         Rect круг = new Rect(область.x + 3, область.y + 3, размер, размер);
         Vector2 центр = круг.center;

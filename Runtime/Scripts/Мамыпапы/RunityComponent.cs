@@ -1159,7 +1159,7 @@ internal abstract class RunityEditor<T> : Editor where T : RunityComponent
         Func<T, Дробное> прочитатьСкорость = скорость?.Compile();
         if (свойствоСкорости != null) Отметить(свойствоСкорости.Name);
         EditorGUI.showMixedValue = IsChanged(прочитать);
-        Vector3 новое = РегуляторНаправления.Поле(подпись, прочитать(компонент), out bool изменено, область =>
+        Vector3 новое = РегуляторНаправления.Поле(подпись, прочитать(компонент), ШиринаИнспектора, out bool изменено, область =>
         {
             if (свойствоСкорости == null) return;
             EditorGUI.showMixedValue = IsChanged(прочитатьСкорость);
