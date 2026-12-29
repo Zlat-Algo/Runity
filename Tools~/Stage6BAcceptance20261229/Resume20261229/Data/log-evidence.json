@@ -1,0 +1,187 @@
+[
+  {
+    "log": "batch.log",
+    "bytes": 43175,
+    "sha256": "c53e0482729af86307677cc75278813089cc41e1a71c9a4476386f6380013fa5",
+    "markers": [],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "batch2.log",
+    "bytes": 82158,
+    "sha256": "403c84bfa6f0fd296f7955ba14c91db4b1bafb743d756233502073829c032dc1",
+    "markers": [
+      "RUNITY_STAGE6B_SAFETY_PASS",
+      "RUNITY_STAGE6B_PASS Stage6BSafety",
+      "RUNITY_STAGE6B_DEPENDENCIES_PASS",
+      "RUNITY_STAGE6B_PASS Stage6BDependencies",
+      "RUNITY_STAGE6B_PASS Stage6RegressionRunner",
+      "RUNITY_STAGE6B_PASS Stage6UiUndo",
+      "RUNITY_STAGE6B_BENCH_PASS",
+      "RUNITY_STAGE6B_PASS Stage6BPerformance"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "behavior.log",
+    "bytes": 47350,
+    "sha256": "ad1e654339d8fd9b4ec2b69619f9cdaf0cb34ea573886835d764687726d1a05a",
+    "markers": [
+      "RUNITY_BEHAVIOR_PASS T06 particle roundtrip",
+      "RUNITY_BEHAVIOR_PASS T06 prefab reopen",
+      "RUNITY_BEHAVIOR_PASS T07 collider",
+      "RUNITY_BEHAVIOR_PASS T08 grid",
+      "RUNITY_BEHAVIOR_PASS T08 grid refusal",
+      "RUNITY_BEHAVIOR_PASS T10 zero",
+      "LEGACY_SUMMARY scenes=4 prefabs=2 components=2047 missing=0",
+      "RUNITY_BEHAVIOR_PASS Legacy scenes",
+      "RUNITY_BEHAVIOR_SUMMARY failed=0 skipped=0"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "play.log",
+    "bytes": 38876,
+    "sha256": "6ce0e2a6302b812dafcfcbd8023276224bd983acbbdd7386ff3b3e076cdb7d7e",
+    "markers": [
+      "RUNITY_REWORK_PASS T05 subscriptions Play Mode",
+      "RUNITY_REWORK_PASS T05 textures Play Mode",
+      "RUNITY_REWORK_PASS T10 zone events Play Mode",
+      "RUNITY_REWORK_PASS T09 blink Play Mode"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "network-server.log",
+    "bytes": 35555,
+    "sha256": "8340e7b7d2b29580bbba00d0859dbdfe6b7d5cb45973391f5167e5a20dd09ec6",
+    "markers": [
+      "RUNITY_NETWORK_FAIL server phase 0"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "network-server-retry.log",
+    "bytes": 41793,
+    "sha256": "b60ab62f2819c080978082c4548d47c290ef246c466174d38ca2bf99fa9bc1a7",
+    "markers": [
+      "RUNITY_NETWORK_PASS server ordered 0,1 appended 2 removed 2"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "network-client-retry.log",
+    "bytes": 43307,
+    "sha256": "687e5bfaabfc18f006bc354c4b14da1259f1ad4bf0ef0767b88c8cf2921d777d",
+    "markers": [
+      "RUNITY_NETWORK_PASS client ordered 0,1 appended 2 removed 2"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 1
+  },
+  {
+    "log": "video.log",
+    "bytes": 57990,
+    "sha256": "272e8280fcb77549cce139ec785c16a9b992a112007434a37780ce4fcec498a6",
+    "markers": [
+      "RUNITY_VIDEO_CLIP_PASS frame playback and switch",
+      "RUNITY_VIDEO_LOCAL_URL_PASS frame playback and restoration"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "all-check.log",
+    "bytes": 455001,
+    "sha256": "a46cbae5f059794ba1f9cc78f5415f3613b6754eea6bb60d20b6c34dcdcd390c",
+    "markers": [
+      "RUNITY_VISUAL127_DONE 155"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "matrix-dark.log",
+    "bytes": 1090606,
+    "sha256": "75279c01b4eabbf396ef6db342f11882e97cec69feed2092a2f227104d628f3a",
+    "markers": [
+      "RUNITY_VISUAL127_DONE 66"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "matrix-light.log",
+    "bytes": 418842,
+    "sha256": "60852d7b664cbdf455cdbd1f0a6cf91c683047e58c1778676bb58f1e5739ebc7",
+    "markers": [
+      "RUNITY_VISUAL127_DONE 66"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "all-visual-dark.log",
+    "bytes": 485562,
+    "sha256": "8578dce0294fa0fc30244387b606b39fede47b5417630fe00362b852af09cb6e",
+    "markers": [
+      "RUNITY_VISUAL127_DONE 155"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "all-visual-light.log",
+    "bytes": 473600,
+    "sha256": "4033001a710500c6cbbe7ea9f90a7f5eedabaae8152bc06d43029d48a0af3d43",
+    "markers": [
+      "RUNITY_VISUAL127_DONE 155"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "scale125.log",
+    "bytes": 67381,
+    "sha256": "80e2cb2ea03f6300bf9b398928a11e10cdd9951d7d7fe2029a1ddc68fe2d4783",
+    "markers": [
+      "RUNITY_VISUAL127_DONE 4"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "frame-gc-base.log",
+    "bytes": 278909,
+    "sha256": "57720be82df71320fca236643ba83af75306121a68728209bbe40a2b4a689ebc",
+    "markers": [
+      "RUNITY_VISUAL127_DONE 8"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "frame-gc-candidate.log",
+    "bytes": 79767,
+    "sha256": "2e60695b59210338da4a2b5f36f4182870cc0f4b260ade2ecc42514f72dd2d66",
+    "markers": [
+      "RUNITY_VISUAL127_DONE 8"
+    ],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  },
+  {
+    "log": "gc-probe.log",
+    "bytes": 53397,
+    "sha256": "3347994da7a7137b9847401827c3698849a8e62c8637116753c380f0cfe69a1d",
+    "markers": [],
+    "licenseTokenWarnings": 1,
+    "sqliteLocked": 0
+  }
+]

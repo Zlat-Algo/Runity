@@ -1,0 +1,11 @@
+--- a/VisualReview127.cs
++++ b/VisualReview127.cs
+@@ -623,7 +623,7 @@
+                 current.layoutBytes = current.allocationSupported ? layoutBytes / (double)Math.Max(1, layouts.Count) : -1;
+                 current.repaintBytes = current.allocationSupported ? repaintBytes / (double)Math.Max(1, repaints.Count) : -1;
+             }
+-            if (Environment.GetEnvironmentVariable("RUNITY_VISUAL_ALL_CHECK") == "1")
++            if (Environment.GetEnvironmentVariable("RUNITY_VISUAL_ALL_CHECK") == "1" && Environment.GetEnvironmentVariable("RUNITY_VISUAL_SAVE_ALL") != "1")
+             {
+                 current.viewWidth = EditorGUIUtility.currentViewWidth;
+                 current.windowWidth = host != null ? host.position.width : 0;

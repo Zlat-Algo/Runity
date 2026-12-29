@@ -1,0 +1,94 @@
+--- a/VisualReview127.cs
++++ b/VisualReview127.cs
+@@ -5,6 +5,7 @@
+ using System.Linq;
+ using System.Reflection;
+ using UnityEditor;
++using Unity.Profiling;
+ using UnityEngine;
+ using UnityEngine.UI;
+ using Object = UnityEngine.Object;
+@@ -23,6 +24,7 @@
+         public float pixelsPerPoint, viewWidth;
+         public double layoutMedianMs, layoutP95Ms, repaintMedianMs, repaintP95Ms, layoutBytes, repaintBytes;
+         public int layoutSamples, repaintSamples;
++        public long[] previousFrameGcLayout, previousFrameGcRepaint;
+         public double[] layoutRawMs, repaintRawMs;
+         public bool allocationSupported;
+     }
+@@ -43,6 +45,9 @@
+     static Dictionary<Component, string> beforeDraw;
+     static readonly List<double> layouts = new List<double>(), repaints = new List<double>();
+     static long layoutBytes, repaintBytes;
++    static ProfilerRecorder frameGc;
++    static readonly List<long> frameGcLayout = new List<long>(), frameGcRepaint = new List<long>();
++    static bool GcProfile => Environment.GetEnvironmentVariable("RUNITY_VISUAL_FRAME_GC") == "1";
+     static int layoutWarmup, repaintWarmup;
+     const int TimingWarmup = 30;
+     static bool? allocationSupported;
+@@ -128,6 +133,11 @@
+     public static void Run()
+     {
+         Debug.Log("RUNITY_STAGE6B_VISUAL_START");
++        if (GcProfile) {
++            frameGc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 1);
++            if (!frameGc.Valid) throw new Exception("GC frame counter unavailable");
++            EditorApplication.quitting += () => frameGc.Dispose();
++        }
+         if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RUNITY_STAGE6B_BENCH_OUT")))
+         {
+             Type bench = Type.GetType("Stage6BPerformance, Assembly-CSharp-Editor", true);
+@@ -192,7 +202,12 @@
+         bool all = Environment.GetEnvironmentVariable("RUNITY_VISUAL_ALL_CHECK") == "1";
+         bool events = Environment.GetEnvironmentVariable("RUNITY_VISUAL_EVENTS") == "1";
+         bool matrix = Environment.GetEnvironmentVariable("RUNITY_VISUAL_MATRIX") == "1";
+-        if (matrix)
++        if (GcProfile)
++            foreach (string name in File.ReadAllLines(types).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct()) {
++                jobs.Enqueue((name.Trim(), 400, "Основной"));
++                jobs.Enqueue((name.Trim(), 400, "Плотная настройка"));
++            }
++        else if (matrix)
+             foreach (string name in File.ReadAllLines(types).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct())
+                 foreach (int width in new[] { 260, 400, 800 })
+                 {
+@@ -217,7 +232,7 @@
+         else if (Environment.GetEnvironmentVariable("RUNITY_VISUAL_DETAILS_ONLY") != "1")
+             foreach (string name in File.ReadAllLines(types).Where(s => !string.IsNullOrWhiteSpace(s)))
+                 foreach (int width in new[] { 800, 260 }) jobs.Enqueue((name.Trim(), width, "Основной"));
+-        if (!supplement && !scaleSample && !quick && !all && !events && !matrix)
++        if (!GcProfile && !supplement && !scaleSample && !quick && !all && !events && !matrix)
+             foreach (string name in complex)
+                 foreach (int width in new[] { 260, 400, 800 })
+                     jobs.Enqueue((name, width, "Плотная настройка"));
+@@ -292,7 +307,7 @@
+     {
+         Cleanup();
+         done = false; error = null;
+-        layouts.Clear(); repaints.Clear(); layoutBytes = repaintBytes = 0;
++        layouts.Clear(); repaints.Clear(); layoutBytes = repaintBytes = 0; frameGcLayout.Clear(); frameGcRepaint.Clear();
+         layoutWarmup = repaintWarmup = 0;
+         measuredViewWidth = 0; resizeAttempts = 0;
+         current = new Row {
+@@ -599,6 +614,10 @@
+                 if (eventType == EventType.Layout && layoutWarmup++ >= TimingWarmup && layouts.Count < TimingSamples) { layouts.Add(ms); layoutBytes += allocated; }
+                 if (eventType == EventType.Repaint && repaintWarmup++ >= TimingWarmup && repaints.Count < TimingSamples) { repaints.Add(ms); repaintBytes += allocated; }
+             }
++            if (GcProfile && measure) {
++                if (layouts.Count > frameGcLayout.Count) frameGcLayout.Add(frameGc.LastValue);
++                if (repaints.Count > frameGcRepaint.Count) frameGcRepaint.Add(frameGc.LastValue);
++            }
+             if (beforeDraw != null)
+             {
+                 var after = Snapshot();
+@@ -616,6 +635,10 @@
+             if (Timing)
+             {
+                 current.layoutSamples = layouts.Count; current.repaintSamples = repaints.Count;
++                if (GcProfile) {
++                    current.previousFrameGcLayout = frameGcLayout.ToArray();
++                    current.previousFrameGcRepaint = frameGcRepaint.ToArray();
++                }
+                 current.layoutRawMs = layouts.ToArray(); current.repaintRawMs = repaints.ToArray();
+                 current.allocationSupported = AllocationSupported();
+                 current.layoutMedianMs = Percentile(layouts, .5); current.layoutP95Ms = Percentile(layouts, .95);

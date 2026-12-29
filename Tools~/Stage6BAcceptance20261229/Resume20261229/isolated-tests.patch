@@ -1,0 +1,49 @@
+--- a/Stage6Behavior.cs
++++ b/Stage6Behavior.cs
+@@ -250,7 +250,7 @@
+     {
+         if (!Application.isBatchMode || !Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/"))
+             throw new NotSupportedException("Requires isolated batch project");
+-        const string folder = "Assets/Stage6BLegacy";
++        const string folder = "Packages/com.zlatalgo.runity";
+         if (!AssetDatabase.IsValidFolder(folder)) throw new NotSupportedException("Legacy assets absent");
+         var scenes = AssetDatabase.FindAssets("t:Scene", new[] { folder });
+         var prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { folder });
+--- a/Stage6BVideoPlay.cs
++++ b/Stage6BVideoPlay.cs
+@@ -11,7 +11,7 @@
+ public static class Stage6BVideoPlay
+ {
+     const string Key = "Runity.Stage6B.VideoPlay";
+-    const string Clip = "Assets/Stage6BLegacy/Примеры/Демо-игра/Видео/Кристаллы.mp4";
++    const string Clip = "Packages/com.zlatalgo.runity/Примеры/Демо-игра/Видео/Кристаллы.mp4";
+     static Видео video;
+     static RawImage first, second;
+     static Texture2D originalA, originalB;
+@@ -57,7 +57,7 @@
+                 Check(first.texture == originalA && second.texture is RenderTexture, "Image switch failed");
+                 root.SetActive(false); root.SetActive(true);
+                 video.Остановить();
+-                video.ссылка = Path.GetFullPath(Clip);
++                video.ссылка = Path.Combine(UnityEditor.PackageManager.PackageInfo.FindForAssetPath(Clip).resolvedPath, Clip.Substring("Packages/com.zlatalgo.runity/".Length));
+                 video.Играть(); phase = 2;
+                 Debug.Log("RUNITY_VIDEO_CLIP_PASS frame playback and switch");
+             }
+--- a/Stage6BNetworkPlay.cs
++++ b/Stage6BNetworkPlay.cs
+@@ -83,6 +83,7 @@
+             var transport = root.AddComponent<UnityTransport>();
+             transport.SetConnectionData("127.0.0.1", 18763, "127.0.0.1");
+             var manager = root.AddComponent<NetworkManager>();
++                manager.NetworkConfig = new NetworkConfig();
+             manager.NetworkConfig.NetworkTransport = transport;
+             manager.NetworkConfig.EnableSceneManagement = false;
+             manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = prefab });
+@@ -173,6 +174,7 @@
+                 var transport = root.AddComponent<UnityTransport>();
+                 transport.SetConnectionData("127.0.0.1", 18763, "127.0.0.1");
+                 manager = root.AddComponent<NetworkManager>();
++                manager.NetworkConfig = new NetworkConfig();
+                 manager.NetworkConfig.NetworkTransport = transport;
+                 manager.NetworkConfig.EnableSceneManagement = false;
+                 manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = prefab });

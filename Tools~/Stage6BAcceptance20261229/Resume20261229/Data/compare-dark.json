@@ -1,0 +1,2360 @@
+{
+  "baseSha": "2912a63bee533ce054053987a24d9c1cdce4e598",
+  "candidateSha": "70584c3c63b1b4e08cb2aa9dca6e74f33dfebe4c",
+  "seriesPerSide": 3,
+  "minimumSamples": 300,
+  "rows": [
+    {
+      "component": "АниматорИгрока",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 260,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.2372,
+            1.21825,
+            1.2306499999999998
+          ],
+          "p95MsBySeries": [
+            1.381,
+            1.4628,
+            1.512
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.129,
+            1.1525,
+            1.1651
+          ],
+          "p95MsBySeries": [
+            1.4973,
+            1.5374,
+            1.5137
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.07814999999999972,
+            "percent": -6.35030268557264
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.050899999999999945,
+            "percent": 3.4796281104730653
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.28615,
+            2.4147,
+            2.44785
+          ],
+          "p95MsBySeries": [
+            2.5918,
+            2.8346,
+            3.029
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.35295,
+            2.3381499999999997,
+            2.39545
+          ],
+          "p95MsBySeries": [
+            2.9045,
+            2.9777,
+            2.9545
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.06174999999999997,
+            "percent": -2.557253489046263
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.1198999999999999,
+            "percent": 4.22987370352077
+          }
+        }
+      }
+    },
+    {
+      "component": "АниматорИгрока",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 400,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.23915,
+            1.19535,
+            1.2434500000000002
+          ],
+          "p95MsBySeries": [
+            1.6494,
+            1.6077,
+            1.47
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.1552,
+            1.147,
+            1.1616499999999998
+          ],
+          "p95MsBySeries": [
+            1.6893,
+            1.8602,
+            1.5648
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.08394999999999997,
+            "percent": -6.774805310091592
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.08160000000000012,
+            "percent": 5.0755738010823
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.29315,
+            2.3773,
+            2.43375
+          ],
+          "p95MsBySeries": [
+            5.4182,
+            2.925,
+            2.8256
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.3369,
+            2.3599,
+            2.4154999999999998
+          ],
+          "p95MsBySeries": [
+            3.0286,
+            3.1365,
+            2.9925
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.01739999999999986,
+            "percent": -0.731922769528448
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.10360000000000014,
+            "percent": 3.5418803418803435
+          }
+        }
+      }
+    },
+    {
+      "component": "АниматорИгрока",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 800,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.2541,
+            1.2235,
+            1.26525
+          ],
+          "p95MsBySeries": [
+            1.4462,
+            1.4737,
+            1.4606
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.10345,
+            1.1546500000000002,
+            1.35505
+          ],
+          "p95MsBySeries": [
+            1.344,
+            1.6707,
+            1.7852
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.09944999999999982,
+            "percent": -7.929989634000467
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.21010000000000018,
+            "percent": 14.38449952074492
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.34905,
+            2.3388999999999998,
+            2.38825
+          ],
+          "p95MsBySeries": [
+            2.7876,
+            2.6843,
+            2.8312
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.1907,
+            2.27295,
+            2.59535
+          ],
+          "p95MsBySeries": [
+            2.602,
+            2.8973,
+            3.3164
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.07610000000000028,
+            "percent": -3.239607500904629
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.10970000000000013,
+            "percent": 3.9352848328311207
+          }
+        }
+      }
+    },
+    {
+      "component": "АниматорИгрока",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 260,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.24125,
+            1.1894,
+            1.1692
+          ],
+          "p95MsBySeries": [
+            1.4664,
+            1.427,
+            1.4792
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.12085,
+            1.1067,
+            1.13715
+          ],
+          "p95MsBySeries": [
+            1.3312,
+            1.3498,
+            1.4155
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.06855000000000011,
+            "percent": -5.763410122750978
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.11659999999999981,
+            "percent": -7.95144571740315
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.32295,
+            2.3266,
+            2.2517
+          ],
+          "p95MsBySeries": [
+            2.7416,
+            2.6676,
+            2.6623
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.30465,
+            2.1940999999999997,
+            2.3754
+          ],
+          "p95MsBySeries": [
+            2.6862,
+            2.622,
+            2.8807
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.018299999999999983,
+            "percent": -0.7877913859532071
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.018599999999999728,
+            "percent": 0.697255960413834
+          }
+        }
+      }
+    },
+    {
+      "component": "АниматорИгрока",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 400,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.28165,
+            1.22945,
+            1.28355
+          ],
+          "p95MsBySeries": [
+            2.0313,
+            1.9535,
+            1.9194
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.10045,
+            1.131,
+            1.1777
+          ],
+          "p95MsBySeries": [
+            1.3192,
+            1.3405,
+            1.4804
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.15064999999999995,
+            "percent": -11.75437912066476
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.613,
+            "percent": -31.379575121576654
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.4531,
+            2.402,
+            2.47415
+          ],
+          "p95MsBySeries": [
+            4.3216,
+            3.3682,
+            3.4242
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.17605,
+            2.30425,
+            2.4358000000000004
+          ],
+          "p95MsBySeries": [
+            2.6159,
+            2.6125,
+            2.9473
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.14884999999999993,
+            "percent": -6.06783253842077
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.8083,
+            "percent": -23.605513696629878
+          }
+        }
+      }
+    },
+    {
+      "component": "АниматорИгрока",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 800,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.2387000000000001,
+            1.2534999999999998,
+            1.2572
+          ],
+          "p95MsBySeries": [
+            1.4576,
+            1.806,
+            1.4556
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.1249500000000001,
+            1.1240999999999999,
+            1.3093
+          ],
+          "p95MsBySeries": [
+            1.7478,
+            1.3955,
+            1.6721
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.12854999999999972,
+            "percent": -10.25528520143596
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.2144999999999999,
+            "percent": 14.71597145993413
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.3438,
+            2.39425,
+            2.3943
+          ],
+          "p95MsBySeries": [
+            2.7487,
+            3.1752,
+            2.6898
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.2683,
+            2.25525,
+            2.5239000000000003
+          ],
+          "p95MsBySeries": [
+            3.1011,
+            2.6443,
+            3.1727
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.12595,
+            "percent": -5.260519995823332
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.35240000000000027,
+            "percent": 12.820606104704058
+          }
+        }
+      }
+    },
+    {
+      "component": "Вода",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 260,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.6094999999999997,
+            2.55085,
+            2.59535
+          ],
+          "p95MsBySeries": [
+            3.0211,
+            3.0709,
+            3.0895
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.132,
+            2.10385,
+            2.4129500000000004
+          ],
+          "p95MsBySeries": [
+            2.5683,
+            2.6382,
+            3.0477
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.4633499999999997,
+            "percent": -17.853083399156176
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.4327000000000001,
+            "percent": -14.090331824546553
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            4.1607,
+            4.0701,
+            4.13445
+          ],
+          "p95MsBySeries": [
+            5.1389,
+            4.8479,
+            4.8377
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            3.7519,
+            3.65585,
+            4.12025
+          ],
+          "p95MsBySeries": [
+            4.4732,
+            4.4056,
+            5.1097
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.38255000000000017,
+            "percent": -9.252742202711373
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.3746999999999998,
+            "percent": -7.7291198250789
+          }
+        }
+      }
+    },
+    {
+      "component": "Вода",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 400,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.70925,
+            2.60765,
+            2.73415
+          ],
+          "p95MsBySeries": [
+            3.3696,
+            3.3029,
+            3.1373
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.2451,
+            2.2381,
+            2.59335
+          ],
+          "p95MsBySeries": [
+            2.7163,
+            2.6043,
+            3.2631
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.46415000000000006,
+            "percent": -17.1320476146535
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.5866000000000002,
+            "percent": -17.760150171061795
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            4.28695,
+            4.1094,
+            4.2819
+          ],
+          "p95MsBySeries": [
+            5.9986,
+            5.0897,
+            5.3339
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            3.933,
+            3.87775,
+            4.3323
+          ],
+          "p95MsBySeries": [
+            4.7301,
+            4.6422,
+            5.3296
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.34890000000000043,
+            "percent": -8.148251944230378
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.6037999999999997,
+            "percent": -11.320047244980213
+          }
+        }
+      }
+    },
+    {
+      "component": "Вода",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 800,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.81335,
+            2.8621499999999997,
+            2.7793
+          ],
+          "p95MsBySeries": [
+            3.3621,
+            3.3154,
+            3.3761
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.3705,
+            2.41395,
+            2.88065
+          ],
+          "p95MsBySeries": [
+            2.7367,
+            2.9364,
+            3.5951
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.3994,
+            "percent": -14.196598361384115
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.42569999999999997,
+            "percent": -12.661729276345145
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            4.43905,
+            4.48875,
+            4.4477
+          ],
+          "p95MsBySeries": [
+            5.6008,
+            5.2632,
+            5.2189
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            4.08915,
+            4.099,
+            4.62845
+          ],
+          "p95MsBySeries": [
+            4.622,
+            5.1643,
+            6.0049
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.3487,
+            "percent": -7.840007194729859
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.09890000000000043,
+            "percent": -1.8790849673202659
+          }
+        }
+      }
+    },
+    {
+      "component": "Вода",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 260,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.7154,
+            2.64155,
+            2.5997000000000003
+          ],
+          "p95MsBySeries": [
+            3.1057,
+            2.976,
+            3.233
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.1891,
+            2.1630000000000003,
+            2.5136000000000003
+          ],
+          "p95MsBySeries": [
+            2.6603,
+            2.6566,
+            3.2751
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.45245000000000024,
+            "percent": -17.128201245480877
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.44540000000000024,
+            "percent": -14.341372315420042
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            4.241300000000001,
+            4.1897,
+            4.1493
+          ],
+          "p95MsBySeries": [
+            5.2568,
+            4.7404,
+            4.7627
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            3.8438999999999997,
+            3.8103499999999997,
+            4.276949999999999
+          ],
+          "p95MsBySeries": [
+            5.1174,
+            4.6131,
+            5.4936
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.34580000000000055,
+            "percent": -8.253574241592487
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.35470000000000024,
+            "percent": 7.447456274802122
+          }
+        }
+      }
+    },
+    {
+      "component": "Вода",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 400,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.71145,
+            2.73615,
+            2.7336
+          ],
+          "p95MsBySeries": [
+            3.2893,
+            3.2563,
+            3.2966
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.2604499999999996,
+            2.3489000000000004,
+            2.7432
+          ],
+          "p95MsBySeries": [
+            2.5959,
+            2.7077,
+            3.5085
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.3846999999999996,
+            "percent": -14.073017266608122
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.5815999999999999,
+            "percent": -17.681573587085396
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            4.2854,
+            4.31015,
+            4.37655
+          ],
+          "p95MsBySeries": [
+            5.1336,
+            5.1764,
+            5.3596
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            3.9397,
+            3.97295,
+            4.547700000000001
+          ],
+          "p95MsBySeries": [
+            4.4934,
+            4.5799,
+            5.7925
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.33720000000000017,
+            "percent": -7.823393617391505
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.5964999999999998,
+            "percent": -11.523452592535344
+          }
+        }
+      }
+    },
+    {
+      "component": "Вода",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 800,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.9017,
+            2.8734,
+            2.833
+          ],
+          "p95MsBySeries": [
+            3.423,
+            3.2332,
+            3.331
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.4594,
+            2.4508,
+            2.9409
+          ],
+          "p95MsBySeries": [
+            3.0171,
+            3.0157,
+            3.8656
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.41400000000000015,
+            "percent": -14.408018375443731
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.31389999999999985,
+            "percent": -9.423596517562293
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            4.4808,
+            4.440799999999999,
+            4.4267
+          ],
+          "p95MsBySeries": [
+            5.1377,
+            5.1771,
+            5.3358
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            4.087899999999999,
+            4.09695,
+            4.665850000000001
+          ],
+          "p95MsBySeries": [
+            4.8651,
+            5.2991,
+            5.9867
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.34384999999999977,
+            "percent": -7.7429742388758775
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.12199999999999989,
+            "percent": 2.356531648992677
+          }
+        }
+      }
+    },
+    {
+      "component": "ВыводЗначения",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 260,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.05595,
+            1.99635,
+            2.06365
+          ],
+          "p95MsBySeries": [
+            2.5807,
+            2.6394,
+            2.618
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.689,
+            1.7254,
+            2.05755
+          ],
+          "p95MsBySeries": [
+            2.1566,
+            2.2879,
+            3.0426
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.3305500000000001,
+            "percent": -16.077725625623195
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.33009999999999984,
+            "percent": -12.60886172650878
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            3.3255999999999997,
+            3.07145,
+            3.2574500000000004
+          ],
+          "p95MsBySeries": [
+            3.9877,
+            4.486,
+            4.3748
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.9612,
+            3.0481,
+            3.36245
+          ],
+          "p95MsBySeries": [
+            3.8404,
+            4.2297,
+            4.7708
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.2093500000000006,
+            "percent": -6.426806244148042
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.14509999999999934,
+            "percent": -3.3167230501965683
+          }
+        }
+      }
+    },
+    {
+      "component": "ВыводЗначения",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 400,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.99695,
+            1.9873500000000002,
+            1.9663499999999998
+          ],
+          "p95MsBySeries": [
+            2.37,
+            2.3995,
+            2.3472
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.75505,
+            1.71065,
+            2.0134999999999996
+          ],
+          "p95MsBySeries": [
+            3.4425,
+            3.2764,
+            2.6232
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.23230000000000017,
+            "percent": -11.688932498050175
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.9064000000000001,
+            "percent": 38.24472573839663
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            3.29065,
+            3.20005,
+            3.1162
+          ],
+          "p95MsBySeries": [
+            3.9042,
+            3.8431,
+            3.863
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            3.1228,
+            3.0665,
+            3.4137000000000004
+          ],
+          "p95MsBySeries": [
+            4.9257,
+            4.8561,
+            4.4618
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.07725000000000026,
+            "percent": -2.4140247808628112
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.9930999999999996,
+            "percent": 25.707998964535328
+          }
+        }
+      }
+    },
+    {
+      "component": "ВыводЗначения",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 800,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.02025,
+            2.0204500000000003,
+            2.0032
+          ],
+          "p95MsBySeries": [
+            2.4374,
+            2.4837,
+            2.3885
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.74185,
+            1.69025,
+            2.2252
+          ],
+          "p95MsBySeries": [
+            2.2673,
+            2.1247,
+            4.1174
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.2784,
+            "percent": -13.780472713773051
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.1700999999999997,
+            "percent": -6.9787478460654695
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            3.2767,
+            3.1763,
+            3.2606
+          ],
+          "p95MsBySeries": [
+            3.889,
+            3.8018,
+            3.8721
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            3.0656499999999998,
+            2.98545,
+            3.7277500000000003
+          ],
+          "p95MsBySeries": [
+            4.4367,
+            3.4734,
+            5.6647
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.1949500000000004,
+            "percent": -5.978960927436683
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.5646,
+            "percent": 14.581234988765779
+          }
+        }
+      }
+    },
+    {
+      "component": "ВыводЗначения",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 260,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.0925000000000002,
+            2.10555,
+            2.0484999999999998
+          ],
+          "p95MsBySeries": [
+            3.4986,
+            3.8815,
+            3.0412
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.756,
+            1.7506499999999998,
+            2.098
+          ],
+          "p95MsBySeries": [
+            2.2646,
+            2.2365,
+            2.6734
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.33650000000000024,
+            "percent": -16.081242532855445
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -1.234,
+            "percent": -35.27125135768593
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            3.2953,
+            3.2397,
+            3.1521
+          ],
+          "p95MsBySeries": [
+            5.0025,
+            5.2336,
+            4.4886
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            3.0825,
+            3.1328,
+            3.53365
+          ],
+          "p95MsBySeries": [
+            3.9536,
+            4.2294,
+            4.9532
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.1069,
+            "percent": -3.29968824273853
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.7731000000000003,
+            "percent": -15.45427286356822
+          }
+        }
+      }
+    },
+    {
+      "component": "ВыводЗначения",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 400,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.0825500000000003,
+            2.0297,
+            2.08615
+          ],
+          "p95MsBySeries": [
+            2.5273,
+            2.4376,
+            2.5093
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.7678,
+            1.77345,
+            2.08745
+          ],
+          "p95MsBySeries": [
+            2.0776,
+            2.1201,
+            2.7533
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.3091000000000004,
+            "percent": -14.842380735156436
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.3892000000000002,
+            "percent": -15.510301677758742
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            3.3546,
+            3.25955,
+            3.3278
+          ],
+          "p95MsBySeries": [
+            4.2701,
+            3.7982,
+            4.0779
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            3.11885,
+            3.16355,
+            3.49895
+          ],
+          "p95MsBySeries": [
+            3.6398,
+            3.9667,
+            4.5103
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.16425,
+            "percent": -4.935693250796325
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.11119999999999974,
+            "percent": -2.726893744329184
+          }
+        }
+      }
+    },
+    {
+      "component": "ВыводЗначения",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 800,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            2.0932,
+            2.0695,
+            2.1254999999999997
+          ],
+          "p95MsBySeries": [
+            2.4434,
+            2.5169,
+            2.4997
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.71935,
+            1.7606,
+            2.0984499999999997
+          ],
+          "p95MsBySeries": [
+            2.3056,
+            2.103,
+            2.6483
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.3326,
+            "percent": -15.88954710491114
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.19409999999999972,
+            "percent": -7.764931791815011
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            3.31625,
+            3.3327999999999998,
+            3.38875
+          ],
+          "p95MsBySeries": [
+            3.8375,
+            3.8788,
+            4.3893
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            2.774,
+            3.0715,
+            3.4716
+          ],
+          "p95MsBySeries": [
+            3.4793,
+            4.0237,
+            4.472
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.26129999999999987,
+            "percent": -7.840254440710515
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.1448999999999998,
+            "percent": 3.735691450964218
+          }
+        }
+      }
+    },
+    {
+      "component": "Шарнир2D",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 260,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.5128,
+            1.4673,
+            1.4769
+          ],
+          "p95MsBySeries": [
+            2.0149,
+            1.8518,
+            2.0218
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.2024,
+            1.14955,
+            1.4729
+          ],
+          "p95MsBySeries": [
+            1.6282,
+            1.419,
+            1.8187
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.2745000000000002,
+            "percent": -18.586227909811104
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.3866999999999998,
+            "percent": -19.192019455059793
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.2062999999999997,
+            2.1136,
+            2.07765
+          ],
+          "p95MsBySeries": [
+            2.9636,
+            3.0801,
+            2.84
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.8645999999999998,
+            1.8011,
+            2.18985
+          ],
+          "p95MsBySeries": [
+            2.5144,
+            2.2318,
+            2.8086
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.2490000000000001,
+            "percent": -11.78084784254353
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.4491999999999998,
+            "percent": -15.157241193143467
+          }
+        }
+      }
+    },
+    {
+      "component": "Шарнир2D",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 400,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.4962,
+            1.4367,
+            1.48225
+          ],
+          "p95MsBySeries": [
+            1.7705,
+            1.8189,
+            1.7111
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.21055,
+            1.2257,
+            1.3827
+          ],
+          "p95MsBySeries": [
+            1.8086,
+            1.4859,
+            1.7111
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.25655000000000006,
+            "percent": -17.30814639905549
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.0593999999999999,
+            "percent": -3.3549844676645013
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.1699,
+            2.024,
+            2.1959
+          ],
+          "p95MsBySeries": [
+            2.4823,
+            2.491,
+            2.5172
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.921,
+            1.9518499999999999,
+            2.07995
+          ],
+          "p95MsBySeries": [
+            2.7301,
+            2.5448,
+            2.6428
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.2180500000000003,
+            "percent": -10.048850177427548
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.1517999999999997,
+            "percent": 6.0939381774387735
+          }
+        }
+      }
+    },
+    {
+      "component": "Шарнир2D",
+      "state": "Основной",
+      "theme": "Тёмная",
+      "width": 800,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.4497,
+            1.483,
+            1.474
+          ],
+          "p95MsBySeries": [
+            1.8913,
+            2.0042,
+            1.9894
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.2066,
+            1.2307000000000001,
+            1.45845
+          ],
+          "p95MsBySeries": [
+            1.4986,
+            1.4701,
+            1.8402
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.24329999999999985,
+            "percent": -16.506105834464037
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.4908000000000001,
+            "percent": -24.67075500150799
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.07415,
+            2.15345,
+            2.06495
+          ],
+          "p95MsBySeries": [
+            2.6153,
+            2.6847,
+            2.6586
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.9521000000000002,
+            1.8927,
+            2.1761
+          ],
+          "p95MsBySeries": [
+            2.4664,
+            2.2934,
+            2.7569
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.12204999999999977,
+            "percent": -5.884338162620817
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.1921999999999997,
+            "percent": -7.229368840743233
+          }
+        }
+      }
+    },
+    {
+      "component": "Шарнир2D",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 260,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.5340500000000001,
+            1.4426999999999999,
+            1.4804
+          ],
+          "p95MsBySeries": [
+            2.1636,
+            1.685,
+            2.1874
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.19225,
+            1.1992500000000001,
+            1.3924
+          ],
+          "p95MsBySeries": [
+            1.4023,
+            1.5507,
+            2.0244
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.2811499999999998,
+            "percent": -18.991488786814358
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.6129000000000002,
+            "percent": -28.327787021630623
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.2239,
+            2.08035,
+            2.1324
+          ],
+          "p95MsBySeries": [
+            3.2884,
+            2.5872,
+            3.0156
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.8327499999999999,
+            1.84415,
+            2.114
+          ],
+          "p95MsBySeries": [
+            2.266,
+            2.3206,
+            3.0708
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.2882500000000001,
+            "percent": -13.517632714312523
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.6949999999999998,
+            "percent": -23.04682318609894
+          }
+        }
+      }
+    },
+    {
+      "component": "Шарнир2D",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 400,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.4687000000000001,
+            1.4553500000000001,
+            1.47565
+          ],
+          "p95MsBySeries": [
+            1.6762,
+            2.1968,
+            1.743
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.1826,
+            1.23835,
+            1.46395
+          ],
+          "p95MsBySeries": [
+            1.3775,
+            1.8663,
+            2.0752
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.23035000000000005,
+            "percent": -15.683938176618783
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.12329999999999997,
+            "percent": 7.074010327022373
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.1670499999999997,
+            2.0308,
+            2.1871
+          ],
+          "p95MsBySeries": [
+            2.5365,
+            2.8596,
+            2.5836
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.8131,
+            1.9570500000000002,
+            2.1623
+          ],
+          "p95MsBySeries": [
+            2.1677,
+            2.8104,
+            3.0804
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.20999999999999952,
+            "percent": -9.690593202741038
+          },
+          "p95MsBySeries": {
+            "absoluteMs": 0.2267999999999999,
+            "percent": 8.778448676265672
+          }
+        }
+      }
+    },
+    {
+      "component": "Шарнир2D",
+      "state": "Плотная настройка",
+      "theme": "Тёмная",
+      "width": 800,
+      "layout": {
+        "base": {
+          "medianMsBySeries": [
+            1.4819,
+            1.4832,
+            1.47
+          ],
+          "p95MsBySeries": [
+            2.4033,
+            1.6387,
+            1.9521
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.2075,
+            1.2354,
+            1.4411
+          ],
+          "p95MsBySeries": [
+            1.4116,
+            1.8519,
+            1.801
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.24649999999999994,
+            "percent": -16.634050880626216
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.1511,
+            "percent": -7.74038215255366
+          }
+        }
+      },
+      "repaint": {
+        "base": {
+          "medianMsBySeries": [
+            2.1533499999999997,
+            2.1551,
+            2.1859
+          ],
+          "p95MsBySeries": [
+            3.286,
+            2.527,
+            2.8939
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "candidate": {
+          "medianMsBySeries": [
+            1.94605,
+            1.9484,
+            2.157
+          ],
+          "p95MsBySeries": [
+            2.328,
+            2.5093,
+            2.6192
+          ],
+          "bytesPerEventBySeries": [
+            null,
+            null,
+            null
+          ]
+        },
+        "delta": {
+          "medianMsBySeries": {
+            "absoluteMs": -0.2067000000000001,
+            "percent": -9.591202264396092
+          },
+          "p95MsBySeries": {
+            "absoluteMs": -0.38459999999999983,
+            "percent": -13.290023843256504
+          }
+        }
+      }
+    }
+  ]
+}
