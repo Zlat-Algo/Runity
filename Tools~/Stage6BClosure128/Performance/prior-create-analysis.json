@@ -1,0 +1,320 @@
+{
+  "9709a61": {
+    "ВыводЗначения": [
+      {
+        "n": 300,
+        "median": 0.30295,
+        "p95": 0.8031,
+        "max": 1.5049,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.3261,
+        "p95": 0.8916,
+        "max": 3.3395,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.3236,
+        "p95": 0.8429,
+        "max": 1.9396,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ],
+    "АниматорИгрока": [
+      {
+        "n": 300,
+        "median": 0.31525000000000003,
+        "p95": 0.9377,
+        "max": 6.6247,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.34495,
+        "p95": 0.8953,
+        "max": 1.8626,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.5323,
+        "p95": 1.4873,
+        "max": 6.3326,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ],
+    "Шарнир2D": [
+      {
+        "n": 300,
+        "median": 0.4356,
+        "p95": 0.97,
+        "max": 5.3535,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.3607,
+        "p95": 0.792,
+        "max": 8.8008,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.33775,
+        "p95": 0.6752,
+        "max": 2.2337,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ],
+    "Вода": [
+      {
+        "n": 300,
+        "median": 0.27735,
+        "p95": 0.5854,
+        "max": 4.6504,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.2801,
+        "p95": 0.6618,
+        "max": 2.2372,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.27055,
+        "p95": 0.6526,
+        "max": 1.4685,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ]
+  },
+  "d56b4b5": {
+    "ВыводЗначения": [
+      {
+        "n": 300,
+        "median": 0.26680000000000004,
+        "p95": 0.7193,
+        "max": 7.7928,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.29710000000000003,
+        "p95": 0.7616,
+        "max": 1.2586,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.2661,
+        "p95": 0.5764,
+        "max": 4.2607,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ],
+    "АниматорИгрока": [
+      {
+        "n": 300,
+        "median": 0.2738,
+        "p95": 0.6426,
+        "max": 1.3736,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.2757,
+        "p95": 0.8315,
+        "max": 4.2894,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.27665,
+        "p95": 0.8132,
+        "max": 1.4933,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ],
+    "Шарнир2D": [
+      {
+        "n": 300,
+        "median": 0.26585000000000003,
+        "p95": 0.6199,
+        "max": 3.0643,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.35605,
+        "p95": 1.0813,
+        "max": 30.49,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.34725,
+        "p95": 0.8573,
+        "max": 14.8817,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ],
+    "Вода": [
+      {
+        "n": 300,
+        "median": 0.27125,
+        "p95": 0.6185,
+        "max": 2.2357,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.27625,
+        "p95": 0.6624,
+        "max": 7.3953,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.27254999999999996,
+        "p95": 0.645,
+        "max": 1.2088,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ]
+  },
+  "5227d3e": {
+    "ВыводЗначения": [
+      {
+        "n": 300,
+        "median": 0.3387,
+        "p95": 0.815,
+        "max": 6.6344,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.3157,
+        "p95": 0.8489,
+        "max": 3.0259,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.3322,
+        "p95": 0.8826,
+        "max": 3.449,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ],
+    "АниматорИгрока": [
+      {
+        "n": 300,
+        "median": 0.30674999999999997,
+        "p95": 0.7058,
+        "max": 1.689,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.34709999999999996,
+        "p95": 0.8061,
+        "max": 4.9777,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.30974999999999997,
+        "p95": 0.7553,
+        "max": 1.4843,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ],
+    "Шарнир2D": [
+      {
+        "n": 300,
+        "median": 0.3581,
+        "p95": 0.8119,
+        "max": 2.5212,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.38754999999999995,
+        "p95": 0.8504,
+        "max": 1.6466,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.3628,
+        "p95": 0.8617,
+        "max": 4.2328,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ],
+    "Вода": [
+      {
+        "n": 300,
+        "median": 0.3079,
+        "p95": 0.7502,
+        "max": 1.152,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.38655,
+        "p95": 1.3449,
+        "max": 44.7212,
+        "alloc_supported": false,
+        "bytes": -1.0
+      },
+      {
+        "n": 300,
+        "median": 0.4334,
+        "p95": 0.9888,
+        "max": 12.5198,
+        "alloc_supported": false,
+        "bytes": -1.0
+      }
+    ]
+  }
+}
