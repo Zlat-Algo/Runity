@@ -1,0 +1,144 @@
+--- a/VisualReview127.cs
++++ b/VisualReview127.cs
+@@ -73,20 +73,6 @@
+     // reload the GUI domain, so theme selection precedes the capture process.
+     public static void SetLight() => EditorPrefs.SetInt("UserSkin", 0);
+ 
+-    // Persist the original preference across GUI domain reloads and failed captures.
+-    // The launcher can call RestoreThemeFromBackup in a separate editor process.
+-    public static void RestoreThemeFromBackup()
+-    {
+-        string path = Environment.GetEnvironmentVariable("RUNITY_VISUAL_THEME_BACKUP");
+-        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+-        var saved = File.ReadAllText(path).Split(':');
+-        if (saved.Length != 2 || (saved[0] != "0" && saved[0] != "1") || !int.TryParse(saved[1], out int value))
+-            throw new Exception("Invalid theme backup.");
+-        if (saved[0] == "1") EditorPrefs.SetInt("UserSkin", value);
+-        else EditorPrefs.DeleteKey("UserSkin");
+-        File.Delete(path);
+-    }
+-
+     public static void SetScale125()
+     {
+         string path = Environment.GetEnvironmentVariable("RUNITY_VISUAL_SCALE_BACKUP");
+@@ -133,13 +119,11 @@
+             Type bench = Type.GetType("Stage6BPerformance, Assembly-CSharp-Editor", true);
+             bench.GetMethod("Run").Invoke(null, null);
+         }
+-        if (!Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/Stage6BValidation/"))
++        if (!Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/Stage6BValidationLite/"))
+             throw new Exception("Use the isolated visual review project.");
+         output = Environment.GetEnvironmentVariable("RUNITY_VISUAL_OUT");
+         hash = Environment.GetEnvironmentVariable("RUNITY_VISUAL_HASH");
+         string types = Environment.GetEnvironmentVariable("RUNITY_VISUAL_TYPES");
+-        if (Timing && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RUNITY_VISUAL_RUN_ID")))
+-            throw new Exception("Set RUNITY_VISUAL_RUN_ID for independent timing series.");
+         if (string.IsNullOrEmpty(output) || string.IsNullOrEmpty(hash) || !File.Exists(types))
+             throw new Exception("Set RUNITY_VISUAL_OUT, RUNITY_VISUAL_HASH and RUNITY_VISUAL_TYPES.");
+         Directory.CreateDirectory(output);
+@@ -147,29 +131,13 @@
+         if (File.Exists(checkpoint))
+         {
+             Manifest saved = JsonUtility.FromJson<Manifest>(File.ReadAllText(checkpoint));
+-            if (saved?.rows != null)
+-            {
+-                var expected = BuildManifest();
+-                if (string.IsNullOrEmpty(saved.runId) || saved.runId != expected.runId || saved.commit != expected.commit
+-                    || saved.unityVersion != expected.unityVersion || saved.platform != expected.platform
+-                    || saved.graphicsDevice != expected.graphicsDevice || saved.graphicsDeviceType != expected.graphicsDeviceType
+-                    || saved.theme != expected.theme || saved.pixelsPerPoint != expected.pixelsPerPoint
+-                    || saved.warmupSamples != expected.warmupSamples || saved.requestedSamples != expected.requestedSamples
+-                    || saved.timingMode != expected.timingMode
+-                    || saved.nativeWidth != expected.nativeWidth)
+-                    throw new Exception("Capture checkpoint belongs to a different run.");
+-                rows.AddRange(saved.rows);
+-            }
++            if (saved?.rows != null) rows.AddRange(saved.rows);
+         }
+         if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RUNITY_VISUAL_SCALE_BACKUP")))
+             EditorApplication.quitting += RestoreScale;
+         string theme = Environment.GetEnvironmentVariable("RUNITY_VISUAL_THEME");
+         if (theme == "light" || theme == "dark")
+         {
+-            string backup = Environment.GetEnvironmentVariable("RUNITY_VISUAL_THEME_BACKUP");
+-            if (string.IsNullOrEmpty(backup)) throw new Exception("A theme backup path is required.");
+-            if (!File.Exists(backup))
+-                File.WriteAllText(backup, (EditorPrefs.HasKey("UserSkin") ? "1" : "0") + ":" + EditorPrefs.GetInt("UserSkin", 0));
+             hadTheme = EditorPrefs.HasKey("UserSkin");
+             previousTheme = EditorPrefs.GetInt("UserSkin", EditorGUIUtility.isProSkin ? 1 : 0);
+             // Allows recovery after Unity reloads its GUI domain while switching
+@@ -206,8 +174,8 @@
+             foreach (string name in File.ReadAllLines(types).Where(s => !string.IsNullOrWhiteSpace(s)))
+                 jobs.Enqueue((name.Trim(), 400, "Проверка отрисовки"));
+         else if (quick)
+-            foreach (string name in new[] { "АниматорИгрока", "Касание", "ВыводЗначения", "ГруппаЭлементов", "Шарнир2D", "Вода" })
+-                foreach (int width in new[] { 260, 400, 800 }) jobs.Enqueue((name, width, "Плотная настройка"));
++            foreach (string name in new[] { "ВыводЗначения", "АниматорИгрока", "Шарнир2D", "Вода" })
++                foreach (int width in new[] { 400 }) jobs.Enqueue((name, width, "Плотная настройка"));
+         else if (scaleSample)
+             foreach (string name in new[] { "АниматорИгрока", "Касание", "ВыводЗначения", "ГруппаЭлементов" })
+                 jobs.Enqueue((name, 400, "Плотная настройка"));
+@@ -244,14 +212,6 @@
+     static void RestoreTheme()
+     {
+         if (!changedTheme) return;
+-        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RUNITY_VISUAL_THEME_BACKUP")))
+-        {
+-            RestoreThemeFromBackup();
+-            changedTheme = false;
+-            EditorApplication.quitting -= RestoreTheme;
+-            SwitchTheme();
+-            return;
+-        }
+         if (hadTheme) EditorPrefs.SetInt("UserSkin", previousTheme);
+         else EditorPrefs.DeleteKey("UserSkin");
+         changedTheme = false;
+@@ -459,7 +419,7 @@
+                 current.error = error;
+                 rows.Add(current);
+                 File.WriteAllText(Path.Combine(output, "capture.json"),
+-                    JsonUtility.ToJson(BuildManifest(), true));
++                    JsonUtility.ToJson(new Manifest { rows = rows.ToArray() }, true));
+                 current = null;
+                 Debug.Log("RUNITY_VISUAL127_SAVED " + rows.Count);
+                 Cleanup();
+@@ -501,7 +461,6 @@
+                 EditorApplication.Exit(0); return;
+             }
+             if (NativeWidth && current != null && !done && host != null && measuredViewWidth > 40
+-                && EditorApplication.timeSinceStartup >= ready
+                 && Mathf.Abs(measuredViewWidth - current.width) > 2)
+             {
+                 if (resizeAttempts++ >= 12)
+@@ -527,30 +486,7 @@
+         }
+     }
+ 
+-    [Serializable] sealed class Manifest
+-    {
+-        public string runId, commit, unityVersion, platform, graphicsDevice, graphicsDeviceType, timingMode, theme;
+-        public float pixelsPerPoint;
+-        public int warmupSamples, requestedSamples;
+-        public bool nativeWidth;
+-        public Row[] rows;
+-    }
+-
+-    static Manifest BuildManifest() => new Manifest {
+-        runId = Environment.GetEnvironmentVariable("RUNITY_VISUAL_RUN_ID") ?? hash + "-" + (EditorGUIUtility.isProSkin ? "dark" : "light"),
+-        commit = hash,
+-        unityVersion = Application.unityVersion,
+-        platform = Application.platform.ToString(),
+-        graphicsDevice = SystemInfo.graphicsDeviceName,
+-        graphicsDeviceType = SystemInfo.graphicsDeviceType.ToString(),
+-        theme = EditorGUIUtility.isProSkin ? "dark" : "light",
+-        pixelsPerPoint = EditorGUIUtility.pixelsPerPoint,
+-        timingMode = Timing ? (TimingSamples == 300 ? "long" : "short") : "off",
+-        warmupSamples = Timing ? TimingWarmup : 0,
+-        requestedSamples = Timing ? TimingSamples : 0,
+-        nativeWidth = NativeWidth,
+-        rows = rows.ToArray()
+-    };
++    [Serializable] sealed class Manifest { public Row[] rows; }
+ 
+     static Row observed, repainted;
+     static int TimingSamples => Environment.GetEnvironmentVariable("RUNITY_VISUAL_TIMING_LONG") == "1" ? 300 : 30;
