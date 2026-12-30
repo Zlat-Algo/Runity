@@ -260,49 +260,60 @@ public class Касание : RunityComponent, ISerializationCallbackReceiver
         }
     }
 
-    // Trigger callbacks do not identify the local shape. Remove a contact when
-    // no eligible local shape remains. With several local shapes Unity cannot
-    // identify which particular trigger pair disappeared without an Exit.
+    // Unity не передаёт местную форму в trigger callback. Сохраняем число
+    // callbacks до выхода последней формы, чтобы запоздавший Exit не списал
+    // ещё активный контакт повторно.
     bool ЕстьМестнаяФорма(Component другая, bool зона, Component известная)
     {
-        // Для столкновения Unity передаёт обе формы. Для триггера местная форма неизвестна.
         if (!ReferenceEquals(известная, null))
         {
             if (известная == null) return false;
-            if (известная is Collider местная3D && другая is Collider другая3D)
-                return местная3D.enabled && местная3D.gameObject.activeInHierarchy &&
-                    (местная3D.isTrigger || другая3D.isTrigger) == зона;
-            if (известная is Collider2D местная2D && другая is Collider2D другая2D)
-                return местная2D.enabled && местная2D.gameObject.activeInHierarchy &&
-                    (местная2D.isTrigger || другая2D.isTrigger) == зона;
+            if (известная is Collider a3 && другая is Collider b3 && b3 != null)
+                return a3.enabled && a3.gameObject.activeInHierarchy && (a3.isTrigger || b3.isTrigger) == зона;
+            if (известная is Collider2D a2 && другая is Collider2D b2 && b2 != null)
+                return a2.enabled && a2.gameObject.activeInHierarchy && (a2.isTrigger || b2.isTrigger) == зона;
             return false;
         }
         if (другая is Collider c3 && c3 != null)
         {
+            if (c3.attachedRigidbody != null && !c3.attachedRigidbody.detectCollisions) return false;
             foreach (Collider форма in местные3D)
             {
-                if (форма == null || !форма.enabled || !форма.gameObject.activeInHierarchy) continue;
+                if (форма == null || !форма.enabled || !форма.gameObject.activeInHierarchy || форма == c3) continue;
                 if (форма.gameObject != gameObject &&
                     (форма.attachedRigidbody == null || форма.attachedRigidbody.gameObject != gameObject)) continue;
-                if ((форма.isTrigger || c3.isTrigger) == зона && форма.bounds.Intersects(c3.bounds)) return true;
+                if (форма.attachedRigidbody != null && !форма.attachedRigidbody.detectCollisions) continue;
+                if (форма.attachedRigidbody != null && форма.attachedRigidbody == c3.attachedRigidbody) continue;
+                if ((форма.isTrigger || c3.isTrigger) != зона || !форма.bounds.Intersects(c3.bounds)) continue;
+                if (ПоддерживаетПроникновение(форма) || ПоддерживаетПроникновение(c3))
+                {
+                    if (Physics.ComputePenetration(форма, форма.transform.position, форма.transform.rotation,
+                        c3, c3.transform.position, c3.transform.rotation, out _, out _)) return true;
+                }
+                else return true; // Для неподдерживаемых форм остаётся проверка границ.
             }
         }
         else if (другая is Collider2D c2 && c2 != null)
         {
+            if (c2.attachedRigidbody != null && !c2.attachedRigidbody.simulated) return false;
             foreach (Collider2D форма in местные2D)
             {
-                if (форма == null || !форма.enabled || !форма.gameObject.activeInHierarchy) continue;
+                if (форма == null || !форма.enabled || !форма.gameObject.activeInHierarchy || форма == c2) continue;
                 if (форма.gameObject != gameObject &&
                     (форма.attachedRigidbody == null || форма.attachedRigidbody.gameObject != gameObject)) continue;
-                Bounds местныеГраницы = форма.bounds;
-                Bounds дальниеГраницы = c2.bounds;
-                if ((форма.isTrigger || c2.isTrigger) == зона &&
-                    местныеГраницы.min.x <= дальниеГраницы.max.x && местныеГраницы.max.x >= дальниеГраницы.min.x &&
-                    местныеГраницы.min.y <= дальниеГраницы.max.y && местныеГраницы.max.y >= дальниеГраницы.min.y) return true;
+                if (форма.attachedRigidbody != null && !форма.attachedRigidbody.simulated) continue;
+                if (форма.attachedRigidbody != null && форма.attachedRigidbody == c2.attachedRigidbody) continue;
+                if ((форма.isTrigger || c2.isTrigger) != зона) continue;
+                ColliderDistance2D расстояние = форма.Distance(c2);
+                if (расстояние.isValid && расстояние.isOverlapped) return true;
             }
         }
         return false;
     }
+
+    static bool ПоддерживаетПроникновение(Collider форма) =>
+        форма is BoxCollider || форма is SphereCollider || форма is CapsuleCollider ||
+        форма is MeshCollider сетка && сетка.convex;
 
     bool ПодходитРежим(bool зона) =>
         текущийРежим == РежимКонтакта.ЛюбойКонтакт ||
