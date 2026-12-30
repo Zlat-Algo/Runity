@@ -1,0 +1,49 @@
+Runity 5227d3e77f14d797cfb4bc84077b44947ff85ff8
+Unity 6000.5.5f1; Stage6BValidationLite
+
+[final-edit]
+RUNITY_STAGE6B_VALUE_SOURCES_PASS
+RUNITY_MANUAL_EDIT_PASS Stage6BValueSources.Run
+RUNITY_STAGE127_CONTACT_LEGACY_PASS
+RUNITY_MANUAL_EDIT_PASS Stage127Contact.LegacyPrefab
+RUNITY_STAGE6B_SPECIALIZED_PASS
+RUNITY_MANUAL_EDIT_PASS Stage6BSpecialized.Run
+RUNITY_STAGE6B_WATER_TRANSPORT_PASS
+RUNITY_MANUAL_EDIT_PASS Stage6BWaterTransport.Run
+RUNITY_127_CONTEXT_COPY_PASS
+RUNITY_MANUAL_EDIT_PASS Stage127ContextCopy.Run
+RUNITY_MANUAL_EDIT_PASS Stage6Behavior.ParticleRoundTrip
+RUNITY_MANUAL_EDIT_PASS Stage6Behavior.ParticlePrefab
+RUNITY_MANUAL_EDIT_PASS Stage6Behavior.ColliderSelection
+RUNITY_MANUAL_EDIT_PASS Stage6Behavior.GridTransform
+RUNITY_MANUAL_EDIT_PASS Stage6Behavior.GridRefusal
+RUNITY_MANUAL_EDIT_PASS Stage6Behavior.ZoneZero
+LEGACY_SUMMARY scenes=4 prefabs=2 components=2047 missing=0
+RUNITY_MANUAL_EDIT_PASS Stage6Behavior.LegacyPackagedScenes
+RUNITY_STAGE6B_BENCH_PASS
+RUNITY_MANUAL_EDIT_PASS Stage6BPerformance.Run
+RUNITY_MANUAL_EDIT_FAILURES 0
+
+[final-play]
+RUNITY_STAGE127_CONTACT_PASS
+
+[final-catalog]
+RUNITY_082_SEARCH_METADATA_PASS
+RUNITY_084_COVERAGE_PASS types=155 legacy=1194 primary=1319 advanced=26 unsupported=18
+RUNITY_081 Лечение: actions 9->9, irrelevant 7->7; compatible sources 4->4; estimated choices 4->4; steps: Выбрать Здоровье / Вылечить / Ввести значение / Количество
+RUNITY_081 Движение: actions 19->20, irrelevant 17->18; compatible sources 2->2; estimated choices 4->4; steps: Выбрать Персонаж / ИдтиВ / Ввести значение / Направление
+RUNITY_081 Текст: actions 10->11, irrelevant 8->9; compatible sources 1->1; estimated choices 4->4; steps: Выбрать Текст / Содержимое / Ввести значение / Строка
+RUNITY_081 Здоровье на экране: actions 12->13, irrelevant 11->11; compatible sources 4->4; estimated choices 5->5; steps: Выбрать ВыводЗначения / Выбрать источник Здоровье / Доля / Текст вывода / Формат
+RUNITY_081 Анимация: actions 14->11, irrelevant 12->9; compatible sources 1->1; estimated choices 4->4; steps: Выбрать Аниматор / Запустить / Ввести значение / Имя клипа
+RUNITY_081 Состояния: actions 10->9, irrelevant 8->7; compatible sources 1->1; estimated choices 4->4; steps: Выбрать МашинаСостояний / СменитьСостояние / Ввести значение / Имя состояния
+RUNITY_081_CATALOG_PASS elapsedMs=18
+RUNITY_075_EVENT_TYPES_PASS
+RUNITY_074_CACHE PASS
+RUNITY_082_BINDINGS_PASS
+
+
+[final-integration-play]
+RUNITY_REWORK_PASS T05 subscriptions Play Mode
+RUNITY_REWORK_PASS T05 textures Play Mode
+RUNITY_REWORK_PASS T09 blink Play Mode
+RUNITY_STAGE6B_PLAY_PASS

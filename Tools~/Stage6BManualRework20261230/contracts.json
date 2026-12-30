@@ -1,0 +1,32 @@
+{
+  "baseApi": 4682,
+  "candidateApi": 4697,
+  "removedApi": [],
+  "addedApi": [
+    "com.zlatalgo.runity:ГруппаЭлементов.get_начальнаяОсь`0():UnityEngine.UI.GridLayoutGroup+Axis",
+    "com.zlatalgo.runity:ГруппаЭлементов.set_начальнаяОсь`0(UnityEngine.UI.GridLayoutGroup+Axis):System.Void",
+    "com.zlatalgo.runity:Касание.get_режимКонтакта`0():Касание+РежимКонтакта",
+    "com.zlatalgo.runity:Касание.OnAfterDeserialize`0():System.Void",
+    "com.zlatalgo.runity:Касание.OnBeforeSerialize`0():System.Void",
+    "com.zlatalgo.runity:Касание.set_режимКонтакта`0(Касание+РежимКонтакта):System.Void",
+    "com.zlatalgo.runity:Касание+РежимКонтакта",
+    "com.zlatalgo.runity:Касание+РежимКонтакта.ЛюбойКонтакт:Касание+РежимКонтакта=1",
+    "com.zlatalgo.runity:Касание+РежимКонтакта.ПересечениеЗоны:Касание+РежимКонтакта=0",
+    "com.zlatalgo.runity:Касание+РежимКонтакта.ФизическоеСтолкновение:Касание+РежимКонтакта=2",
+    "com.zlatalgo.runity:Касание+РежимКонтакта.value__:System.Int32",
+    "com.zlatalgo.runity:Соединение2D.get_втораяТочкаКрепления`0():Направление2D",
+    "com.zlatalgo.runity:Соединение2D.get_вычислятьВторуюТочку`0():Флажок",
+    "com.zlatalgo.runity:Соединение2D.set_втораяТочкаКрепления`0(Направление2D):System.Void",
+    "com.zlatalgo.runity:Соединение2D.set_вычислятьВторуюТочку`0(Флажок):System.Void"
+  ],
+  "baseExplicitSerializedFields": 876,
+  "candidateExplicitSerializedFields": 881,
+  "removedSerializedFields": [],
+  "addedSerializedFields": [
+    "com.zlatalgo.runity:ГруппаЭлементов.вертикальные:ГруппаЭлементов+НастройкиЛинии",
+    "com.zlatalgo.runity:ГруппаЭлементов.горизонтальные:ГруппаЭлементов+НастройкиЛинии",
+    "com.zlatalgo.runity:ГруппаЭлементов.настройкиСетки:ГруппаЭлементов+НастройкиСетки",
+    "com.zlatalgo.runity:Касание._версияРежима:System.Int32",
+    "com.zlatalgo.runity:Касание._режимКонтакта:Касание+РежимКонтакта"
+  ]
+}
