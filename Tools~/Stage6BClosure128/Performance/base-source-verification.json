@@ -1,0 +1,12 @@
+{
+  "sha": "9709a615bca16c2b5802de7c81da803a98fdfea9",
+  "comparison": "CRLF normalized, selected sources only",
+  "matches": {
+    "Runtime/Scripts/Компоненты/Вода.cs": true,
+    "Runtime/Scripts/Компоненты/ВыводЗначения.cs": true,
+    "Runtime/Scripts/Компоненты/АниматорИгрока.cs": true,
+    "Runtime/Scripts/Компоненты/Шарнир2D.cs": true,
+    "Runtime/Scripts/Мамыпапы/RunityComponent.cs": true,
+    "Runtime/Scripts/Мамыпапы/ПолитикаИнспектора.cs": true
+  }
+}

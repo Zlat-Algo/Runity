@@ -1,28 +1,28 @@
 # Stage 6B performance evidence
 
-Reviewed 4ab7aca965fefcb4fcd3c5a51981f0f543d4506c. Performance acceptance remains open.
+Candidate 4ab7aca965fefcb4fcd3c5a51981f0f543d4506c, baseline 9709a615bca16c2b5802de7c81da803a98fdfea9. The candidate package was exported from Git and 2,038 Runtime/Editor/package files matched Git blob hashes after CRLF normalization where needed. The candidate launch checked PackageInfo.resolvedPath before measurement. The baseline Unity log resolved Stage6BValidationBasePackage; selected source files match the baseline after CRLF normalization. See source-verification JSON files.
 
-## Historical Layout/Repaint comparison
+## Native-width GUI comparison
 
-Source Tools~/Stage6BPerformance/{BeforeLayout,AfterLayout}.json. These rows compare 9709a61 and eeee76c, not 4ab7aca. 30 samples per event, synthetic 400-point region in an 800-point view. Values are p95 milliseconds. GC zero in these files cannot establish zero allocations.
+gui-base.json and gui-exact.json contain raw event timings. Each inspector has three successive series of 300 Layout and 300 Repaint events after 30 warmup events per phase. Unity 6000.5.5f1, DX11, dark, 400 points verified native width, 100% scale. Timing covers GUILayout area, InspectorTitlebar and OnInspectorGUI in a utility EditorWindow, not a docked Inspector. Times are milliseconds. The three series share one process per package. Both runs use the same common fixture and benchmark script, documented in fixture.patch.
 
-| Inspector | Layout before → after | Repaint before → after |
-|---|---:|---:|
-| ВыводЗначения | 2.3928 → 4.2596 | 3.5010 → 6.9791 |
-| АниматорИгрока | 1.3135 → 2.4821 | 2.6618 → 4.4288 |
-| Шарнир2D | 1.7840 → 3.2414 | 2.6860 → 3.8844 |
-| Вода | 2.7054 → 3.0047 | 4.3903 → 5.0426 |
+| Inspector | Layout p95 baseline | Layout p95 candidate | Repaint p95 baseline | Repaint p95 candidate |
+|---|---:|---:|---:|---:|
+| ВыводЗначения | 2.446/2.751/2.709 | 2.931/2.289/2.419 | 4.258/5.397/5.796 | 9.585/4.066/3.782 |
+| АниматорИгрока | 1.760/1.543/1.587 | 1.597/1.877/1.841 | 4.793/4.721/6.529 | 3.486/3.476/3.692 |
+| Шарнир2D | 2.303/2.059/2.808 | 2.146/2.223/2.083 | 3.255/3.091/5.006 | 3.656/3.751/3.576 |
+| Вода | 2.728/2.873/3.868 | 1.704/1.710/1.709 | 5.383/5.063/5.543 | 3.074/2.978/2.862 |
 
-## CreateEditor historical raw reanalysis
+All 24 rows passed native-width and sample-count checks. GC.GetAllocatedBytesForCurrentThread failed the 4096-byte probe in both runs. GC is unavailable, not zero. No Inspector-specific allocation profile was obtained. Candidate CreateEditor measurements ran before its GUI session, while baseline GUI did not have that prelude. GUI timings are variable and the comparison is not a controlled independent-process study.
 
-Source Tools~/Stage6BManualRework20261230/Performance/CreateEditor-{9709a61,d56b4b5,5227d3e}.json. Three series each, 300 samples per series. Water median of series medians 0.2773 → 0.3866 ms. Water p95 by series 0.5854/0.6618/0.6526 → 0.7502/1.3449/0.9888 ms. Allocation counters recorded −1. Creation timing excludes destruction; it does not measure GUI. The observed increase is a signal with unisolated editor and background effects. Water edit-mode OnEnable and OnDisable paths are unchanged. Static GUIContent changes initialize once, and drawing changes are not measured by CreateEditor. No causal attribution established.
+## CreateEditor
 
-## New run
+exact-create.json records candidate creation and destruction separately, 50 warmup pairs and 300×3 samples per inspector. Creation is not GUI drawing. Water creation medians were 0.2911/0.3185/0.2703 ms and p95 0.4936/0.6241/0.4916 ms. Destruction medians were approximately 0.0042 ms. Allocation probe failed. A same-harness baseline run is pending.
 
-A separate isolated candidate package was extracted from 4ab7aca. Perf128.cs measures creation and destruction separately, with 50 warmup iterations and three series of 300 per inspector, checking the thread allocation counter against a 4096-byte allocation. Unity 6000.5.5f1 batch launch was attempted. Baseline startup timed out before executeMethod, after initial imports, and was stopped. Candidate startup was in progress at the time of this report. No new GUI timings or GC results are claimed.
+Historical raw results in Tools~/Stage6BManualRework20261230/Performance/CreateEditor-{9709a61,d56b4b5,5227d3e}.json showed Water median of medians 0.2773 → 0.3866 ms and p95 0.5854/0.6618/0.6526 → 0.7502/1.3449/0.9888 ms. The earlier tail was not reproduced in the exact candidate run. Water edit-mode OnEnable and OnDisable paths are unchanged. Static GUIContent changes initialize once, and drawing changes are outside CreateEditor. No causal attribution established.
 
-## Свежий запуск с предыдущим пакетом
+## Historical Layout/Repaint
 
-Unity batch завершился с кодом 0. [Сырые данные](CreateEditor-PriorPackage.json) содержат отдельные CreateEditor и DestroyImmediate. У Воды медианы CreateEditor по трём сериям 0,2703/0,2724/0,2944 мс, p95 0,4826/0,5117/0,6433 мс. Прежний пик 1,345 мс в этой серии не воспроизведён. Проба счётчика аллокаций не прошла, поэтому GC помечен как недоступный. Для вывода о сопоставимой производительности нужна база из того же прогона и отдельное парное измерение GUI.
+Tools~/Stage6BPerformance/{BeforeLayout,AfterLayout}.json compared 9709a61 and eeee76c with 30 samples per event and a synthetic 400-point region in an 800-point view. Those files report zero GC but do not establish supported allocation measurement. The native-width measurements above address those four cases at 400 points in one detailed state. [The previous package report](PREVIOUS_PACKAGE.md) records the initial provenance correction.
 
-Update on provenance: the attempted manifest substitution did not match the entry. The Unity package-resolution log shows `Stage6BManualRework/CandidatePackage`, whose output-source inspector still renders the previous «Объект» caption. This run previously had the wrong 4ab7aca label. It cannot establish the latest candidate performance, including the GUI run captured with the same package path. Treat the results as an additional measurement on the previous local package pending a verified pin.
+Performance acceptance remains open pending judgment of residual variability and unsupported GC attribution.
