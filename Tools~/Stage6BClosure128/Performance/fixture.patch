@@ -1,5 +1,5 @@
 --- Tools~/VisualReview127/Capture/VisualReview127.cs
-+++ VisualReview127-benchmark.cs
++++ Tools~/VisualReview127/Capture/VisualReview127.cs
 @@ -18,7 +18,13 @@
      {
          public string component, inspector, state, theme, commit, file, error;
@@ -438,7 +438,7 @@
                  current.file = filename;
                  done = true;
 --- Tools~/VisualReview127/ManualRework20261230/Stage6BManualVisualCases.cs
-+++ Stage6BManualVisualCases-common.cs
++++ Tools~/VisualReview127/ManualRework20261230/Stage6BManualVisualCases.cs
 @@ -43,18 +43,8 @@
                  {
                      hinge.минимальныйУгол = -45f;

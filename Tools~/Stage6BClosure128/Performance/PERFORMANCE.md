@@ -17,7 +17,7 @@ All 24 rows passed native-width and sample-count checks. GC.GetAllocatedBytesFor
 
 ## CreateEditor
 
-exact-create.json records candidate creation and destruction separately, 50 warmup pairs and 300×3 samples per inspector. Creation is not GUI drawing. Water creation medians were 0.2911/0.3185/0.2703 ms and p95 0.4936/0.6241/0.4916 ms. Destruction medians were approximately 0.0042 ms. Allocation probe failed. A same-harness baseline run is pending.
+exact-create.json records candidate creation and destruction separately, 50 warmup pairs and 300×3 samples per inspector. Creation is not GUI drawing. Water creation medians were 0.2911/0.3185/0.2703 ms and p95 0.4936/0.6241/0.4916 ms. Destruction medians were approximately 0.0042 ms. Allocation probe failed. A same-harness baseline run also completed, as shown below.
 
 Historical raw results in Tools~/Stage6BManualRework20261230/Performance/CreateEditor-{9709a61,d56b4b5,5227d3e}.json showed Water median of medians 0.2773 → 0.3866 ms and p95 0.5854/0.6618/0.6526 → 0.7502/1.3449/0.9888 ms. The earlier tail was not reproduced in the exact candidate run. Water edit-mode OnEnable and OnDisable paths are unchanged. Static GUIContent changes initialize once, and drawing changes are outside CreateEditor. No causal attribution established.
 
@@ -26,3 +26,16 @@ Historical raw results in Tools~/Stage6BManualRework20261230/Performance/CreateE
 Tools~/Stage6BPerformance/{BeforeLayout,AfterLayout}.json compared 9709a61 and eeee76c with 30 samples per event and a synthetic 400-point region in an 800-point view. Those files report zero GC but do not establish supported allocation measurement. The native-width measurements above address those four cases at 400 points in one detailed state. [The previous package report](PREVIOUS_PACKAGE.md) records the initial provenance correction.
 
 Performance acceptance remains open pending judgment of residual variability and unsupported GC attribution.
+
+### Same-method baseline CreateEditor
+
+base-create.json and exact-create.json use the same phase timer in a Unity GUI process, 50 warmup pairs and 300×3 samples. The runtime package path was checked before measurement. Times below are creation p95 in milliseconds. Both GC probes returned unsupported.
+
+| Inspector | Baseline p95 | Candidate p95 |
+|---|---:|---:|
+| ВыводЗначения | 0.8546/0.6288/0.6426 | 1.3909/0.5135/0.5283 |
+| АниматорИгрока | 0.8055/0.6676/0.7545 | 0.7954/0.8630/0.4610 |
+| Шарнир2D | 0.9229/0.9649/0.6629 | 0.5164/0.5253/0.5443 |
+| Вода | 0.6154/0.6986/0.7056 | 0.4936/0.6241/0.4916 |
+
+The [phase timer source](Perf128.cs) reproduces the separate CreateEditor and destruction measurements. Set `RUNITY_PERF128_OUT` and check `PackageInfo.resolvedPath` before invoking the timer in the isolated Editor. To verify the GUI fixture changes against this tree, run `git apply -p0 --check Tools~/Stage6BClosure128/Performance/fixture.patch`. The two resolved-path markers and phase completion markers are in `base-create-final.log` and `gui-exact-fresh.log` in the working evidence directory. The repeated Water p95 signal was lower than the baseline in all three series. This does not isolate a cause for the historical tail; no production optimization was made on that basis.
