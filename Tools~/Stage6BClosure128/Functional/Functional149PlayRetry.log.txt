@@ -1,0 +1,15 @@
+# Functional149PlayRetry.log
+SHA-256 7c53de8eb5f2301690600e5d061e72d93b8949c7801af984359efcc61f4ffdcd
+Original D:/UnityProject/RunityTemp/Functional149PlayRetry.log
+
+RUNITY_127_CONTEXT_COPY_PASS
+FUNCTIONAL149_MIXED_COPY_PASS
+FUNCTIONAL149_SCENE_STARTED Packages/com.zlatalgo.runity/Примеры/Демо-игра/Башня.unity
+FUNCTIONAL149_SCENE_PLAY_PASS Packages/com.zlatalgo.runity/Примеры/Демо-игра/Башня.unity components=647 editorTicks=40
+FUNCTIONAL149_SCENE_STARTED Packages/com.zlatalgo.runity/Примеры/Демо-игра/Деревня.unity
+FUNCTIONAL149_SCENE_PLAY_PASS Packages/com.zlatalgo.runity/Примеры/Демо-игра/Деревня.unity components=1061 editorTicks=40
+FUNCTIONAL149_SCENE_STARTED Packages/com.zlatalgo.runity/Примеры/Демо-игра/Меню.unity
+FUNCTIONAL149_SCENE_PLAY_PASS Packages/com.zlatalgo.runity/Примеры/Демо-игра/Меню.unity components=96 editorTicks=40
+FUNCTIONAL149_SCENE_STARTED Packages/com.zlatalgo.runity/Примеры/Демо-игра/Сетевая игра.unity
+FUNCTIONAL149_SCENE_PLAY_PASS Packages/com.zlatalgo.runity/Примеры/Демо-игра/Сетевая игра.unity components=207 editorTicks=40
+FUNCTIONAL149_SCENES_COMPLETED
