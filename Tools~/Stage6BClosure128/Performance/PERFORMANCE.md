@@ -20,3 +20,7 @@ Source Tools~/Stage6BManualRework20261230/Performance/CreateEditor-{9709a61,d56b
 ## New run
 
 A separate isolated candidate package was extracted from 4ab7aca. Perf128.cs measures creation and destruction separately, with 50 warmup iterations and three series of 300 per inspector, checking the thread allocation counter against a 4096-byte allocation. Unity 6000.5.5f1 batch launch was attempted. Baseline startup timed out before executeMethod, after initial imports, and was stopped. Candidate startup was in progress at the time of this report. No new GUI timings or GC results are claimed.
+
+## Свежий замер кандидата 4ab7aca
+
+Unity batch завершился с кодом 0. [Сырые данные](CreateEditor-4ab7aca.json) содержат отдельные CreateEditor и DestroyImmediate. У Воды медианы CreateEditor по трём сериям 0,2703/0,2724/0,2944 мс, p95 0,4826/0,5117/0,6433 мс. Прежний пик 1,345 мс в этой серии не воспроизведён. Проба счётчика аллокаций не прошла, поэтому GC помечен как недоступный. Для вывода о сопоставимой производительности нужна база из того же прогона и отдельное парное измерение GUI.
