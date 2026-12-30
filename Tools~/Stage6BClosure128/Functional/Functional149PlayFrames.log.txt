@@ -1,0 +1,15 @@
+# Functional149PlayFrames.log
+SHA-256 dd6ef3f1b4bb5cdc3b0bf238f2e99ecb236d615fff65423bbfd7e4e4b327356b
+Original D:/UnityProject/RunityTemp/Functional149PlayFrames.log
+
+RUNITY_127_CONTEXT_COPY_PASS
+FUNCTIONAL149_MIXED_COPY_PASS
+FUNCTIONAL149_SCENE_STARTED Packages/com.zlatalgo.runity/Примеры/Демо-игра/Башня.unity
+FUNCTIONAL149_SCENE_PLAY_PASS Packages/com.zlatalgo.runity/Примеры/Демо-игра/Башня.unity components=647 runtimeFrames=120
+FUNCTIONAL149_SCENE_STARTED Packages/com.zlatalgo.runity/Примеры/Демо-игра/Деревня.unity
+FUNCTIONAL149_SCENE_PLAY_PASS Packages/com.zlatalgo.runity/Примеры/Демо-игра/Деревня.unity components=1061 runtimeFrames=120
+FUNCTIONAL149_SCENE_STARTED Packages/com.zlatalgo.runity/Примеры/Демо-игра/Меню.unity
+FUNCTIONAL149_SCENE_PLAY_PASS Packages/com.zlatalgo.runity/Примеры/Демо-игра/Меню.unity components=96 runtimeFrames=120
+FUNCTIONAL149_SCENE_STARTED Packages/com.zlatalgo.runity/Примеры/Демо-игра/Сетевая игра.unity
+FUNCTIONAL149_SCENE_PLAY_PASS Packages/com.zlatalgo.runity/Примеры/Демо-игра/Сетевая игра.unity components=207 runtimeFrames=120
+FUNCTIONAL149_SCENES_COMPLETED
