@@ -3,7 +3,7 @@
 @@ -73,20 +73,6 @@
      // reload the GUI domain, so theme selection precedes the capture process.
      public static void SetLight() => EditorPrefs.SetInt("UserSkin", 0);
- 
+
 -    // Persist the original preference across GUI domain reloads and failed captures.
 -    // The launcher can call RestoreThemeFromBackup in a separate editor process.
 -    public static void RestoreThemeFromBackup()
@@ -113,7 +113,7 @@
 @@ -527,30 +486,7 @@
          }
      }
- 
+
 -    [Serializable] sealed class Manifest
 -    {
 -        public string runId, commit, unityVersion, platform, graphicsDevice, graphicsDeviceType, timingMode, theme;
@@ -139,6 +139,6 @@
 -        rows = rows.ToArray()
 -    };
 +    [Serializable] sealed class Manifest { public Row[] rows; }
- 
+
      static Row observed, repainted;
      static int TimingSamples => Environment.GetEnvironmentVariable("RUNITY_VISUAL_TIMING_LONG") == "1" ? 300 : 30;
