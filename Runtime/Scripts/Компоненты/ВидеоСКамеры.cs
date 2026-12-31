@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -10,7 +10,7 @@ using System.Collections.Generic;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RawImage))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Видео С Камеры", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Видео с камеры", 1112)]
 public class ВидеоСКамеры : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<RawImage>();
@@ -162,13 +162,19 @@ internal class ВидеоСКамерыEditor : RunityEditor<ВидеоСКам�
         Поле("Камера", x => x.камера,
             (title, value) => ПолеОбъекта<Camera>(title, value, true));
 
-        if (компонент.камера != null && компонент.камера.CompareTag("MainCamera"))
+        if (ЕстьВыбранный(x => x.камера == null))
+            Текст("Назначьте отдельную камеру, с которой нужно показывать изображение.", MessageType.Warning);
+        if (ЕстьВыбранный(x => x.камера != null && x.камера.CompareTag("MainCamera")))
         {
             Текст("Это главная камера игрока: если направить её сюда, игрок перестанет видеть игру. Создайте отдельную камеру", MessageType.Warning);
         }
 
-        Поле("Разрешение", x => x.разрешение,
-            (title, value) => EditorGUILayout.Vector2Field(title, value));
+        Поле("Разрешение (пикс.)", x => x.разрешение,
+            (title, value) =>
+            {
+                Vector2 размер = EditorGUILayout.Vector2Field(title, value);
+                return new Vector2(Mathf.Max(1, Mathf.RoundToInt(размер.x)), Mathf.Max(1, Mathf.RoundToInt(размер.y)));
+            });
     }
 }
 #endif

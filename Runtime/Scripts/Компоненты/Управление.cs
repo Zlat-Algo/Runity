@@ -13,7 +13,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerInput))]
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(-1000)]
-[AddComponentMenu("  Runity/Ввод/Управление", 0)]
+[AddComponentMenu("  Runity/Управление/Управление", 1200)]
 public class Управление : RunityComponent
 {
     public static Управление main;
@@ -454,13 +454,29 @@ internal class УправлениеEditor : RunityEditor<Управление>
         Синхрополе("Набор настроек", x => x.наборНастроек,
             (title, value) => ПолеОбъекта<InputActionAsset>(title, value));
 
-        Кнопка("Стандартные настройки", x => x.УстановитьСтандартныеНастройки());
-
-        /*Пробел();
-
-        НачатьСобытия();
-        //Событие("При движении", "_приДвижении");
-        ЗакончитьСобытия();*/
+        var набор = компонент.наборНастроек;
+        if (набор != null && !serializedObject.isEditingMultipleObjects)
+        {
+            foreach (var карта in набор.actionMaps)
+            {
+                var имена = new System.Collections.Generic.List<string>();
+                foreach (var действие in карта.actions) имена.Add(действие.name);
+                EditorGUILayout.LabelField(карта.name, string.Join(", ", имена), EditorStyles.wordWrappedLabel);
+            }
+        }
+        if (GUILayout.Button("Вернуть стандартные настройки…") && EditorUtility.DisplayDialog(
+            "Вернуть стандартные настройки?",
+            "Будет заменён набор действий и карта действий PlayerInput у выбранных объектов. Сам ресурс настроек останется без изменений.",
+            "Заменить", "Отмена"))
+        {
+            foreach (Управление x in components)
+            {
+                if (x.оригинал == null) continue;
+                Undo.RecordObject(x.оригинал, "Стандартные настройки управления");
+                x.УстановитьСтандартныеНастройки();
+                PrefabUtility.RecordPrefabInstancePropertyModifications(x.оригинал);
+            }
+        }
     }
 }
 #endif

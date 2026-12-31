@@ -523,7 +523,7 @@ internal static class RunityImageFileTransaction
                 var t = Load(directory);
                 CheckDirty(t);
                 string result = Recover(t);
-                if (result.Length != 0) errors.Add(result + " Копии — " + directory);
+                if (result.Length != 0) errors.Add(result + " Копии: " + directory);
             }
             catch (Exception ex) { errors.Add("Не удалось восстановить " + directory + ". " + ex.Message); }
         }
@@ -543,7 +543,7 @@ internal static class RunityImageFileTransaction
             ShowRecoveryResult();
     }
 
-    [MenuItem("Tools/Runity/Восстановить сохранение изображений")]
+    [MenuItem("Runity/Обслуживание/Восстановить сохранение изображений", false, 603)]
     static void RecoveryMenu()
     {
         if (!Directories().Any()) { EditorUtility.DisplayDialog("Редактор картинок", "Незавершённых сохранений нет.", "Закрыть"); return; }

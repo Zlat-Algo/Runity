@@ -14,7 +14,7 @@ public enum Выравнивание { СлеваСверху, Сверху, С�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Text))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Текст", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Текст", 1105)]
 public class Текст : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Text>();
@@ -128,17 +128,46 @@ internal class ТекстEditor : RunityEditor<Текст>
 
         Пробел();
 
-        Синхрополе("Размер", x => x.размер,
-            (title, value) => EditorGUILayout.IntField(title, value));
+        Синхрополе("Автоматический размер", x => x.автоРазмер,
+            ФлажокПоле);
+        if (ЕстьВыбранный(x => !x.автоРазмер))
+            СинхрополеДля(x => !x.автоРазмер, "Размер букв", x => x.размер,
+                (title, value) => EditorGUILayout.IntField(title, value));
+        if (ЕстьВыбранный(x => x.автоРазмер))
+        {
+            ДляВыбранных(x => x.автоРазмер, () =>
+            {
+                EditorGUI.showMixedValue = IsChanged(x => x.оригинал.resizeTextMinSize);
+                EditorGUI.BeginChangeCheck();
+                int минимум = EditorGUILayout.IntField("Минимальный размер", компонент.оригинал.resizeTextMinSize);
+                if (EditorGUI.EndChangeCheck())
+                    ChangeOriginals("Минимальный размер", x => x.оригинал, x =>
+                    {
+                        x.оригинал.resizeTextMinSize = Mathf.Clamp(минимум, 1, x.оригинал.resizeTextMaxSize);
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(x.оригинал);
+                    });
+                EditorGUI.showMixedValue = IsChanged(x => x.оригинал.resizeTextMaxSize);
+                EditorGUI.BeginChangeCheck();
+                int максимум = EditorGUILayout.IntField("Максимальный размер", компонент.оригинал.resizeTextMaxSize);
+                if (EditorGUI.EndChangeCheck())
+                    ChangeOriginals("Максимальный размер", x => x.оригинал, x =>
+                    {
+                        x.оригинал.resizeTextMaxSize = Mathf.Max(x.оригинал.resizeTextMinSize, максимум);
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(x.оригинал);
+                    });
+                EditorGUI.showMixedValue = false;
+            });
+        }
+        Отметить(nameof(global::Текст.размер));
 
         Синхрополе("Шрифт", x => x.шрифт,
             (title, value) => ПолеОбъекта<Font>(title, value));
 
         Синхрополе("Жирный", x => x.жирный,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        Синхрополе("Автоматический размер", x => x.автоРазмер,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+        if (ЕстьВыбранный(x => x.шрифт == null))
+            Текст("Для отображения текста назначьте шрифт.", MessageType.Warning);
 
         Пробел();
 

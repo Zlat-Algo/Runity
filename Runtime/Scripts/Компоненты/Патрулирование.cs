@@ -12,7 +12,7 @@ public enum РежимПатрулирования { ПоКругу, ТудаИ�
 /// <summary>
 /// Объект ходит по указанным точкам и ждёт на каждой из них
 /// </summary>
-[AddComponentMenu("  Runity/Движение/Патрулирование", 0)]
+[AddComponentMenu("  Runity/Навигация/Патрулирование", 201)]
 public class Патрулирование : ДвижениеКТочке
 {
     [SerializeField] List<Transform> _точки = new List<Transform>();
@@ -47,6 +47,7 @@ public class Патрулирование : ДвижениеКТочке
     int шаг = 1;
     float ожидание;
     bool маршрутЗавершён;
+    int версияМаршрута;
 
     void Start()
     {
@@ -60,6 +61,8 @@ public class Патрулирование : ДвижениеКТочке
     {
         if (точки.Count == 0) return;
 
+        версияМаршрута++;
+        Продолжить();
         маршрутЗавершён = false;
         ожидание = 0;
         шаг = 1;
@@ -71,7 +74,7 @@ public class Патрулирование : ДвижениеКТочке
     {
         base.FixedUpdate();
 
-        if (пауза || идёт || маршрутЗавершён || точки.Count == 0) return;
+        if (пауза || остановлен || идёт || маршрутЗавершён || точки.Count == 0) return;
 
         ожидание -= Время.времяМеждуFixedUpdate;
         if (ожидание <= 0)
@@ -86,7 +89,9 @@ public class Патрулирование : ДвижениеКТочке
 
         if (следующая >= точки.Count || следующая < 0)
         {
+            int версия = версияМаршрута;
             _приЗавершенииМаршрута.ВызватьИз(this, "приЗавершенииМаршрута");
+            if (версия != версияМаршрута || остановлен) return;
 
             switch (режим)
             {
@@ -135,17 +140,55 @@ public class Патрулирование : ДвижениеКТочке
 [CustomEditor(typeof(Патрулирование))]
 internal class ПатрулированиеEditor : ДвижениеКТочкеEditor<Патрулирование>
 {
+    void OnSceneGUI()
+    {
+        if (targets.Length == 1) ПатрулированиеEditor.РисоватьТочки(компонент.точки);
+    }
+
+    internal static void РисоватьТочки(System.Collections.Generic.List<Transform> точки)
+    {
+        if (Tools.current != Tool.Move || точки == null) return;
+        var показанные = new System.Collections.Generic.HashSet<Transform>();
+        for (int i = 0; i < точки.Count; i++)
+        {
+            Transform точка = точки[i];
+            if (точка == null || !показанные.Add(точка)) continue;
+            Handles.Label(точка.position, "Точка " + (i + 1));
+            EditorGUI.BeginChangeCheck();
+            Vector3 позиция = Handles.PositionHandle(точка.position, Quaternion.identity);
+            if (!EditorGUI.EndChangeCheck()) continue;
+            Undo.RecordObject(точка, "Переместить точку маршрута");
+            точка.position = позиция;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(точка);
+            EditorUtility.SetDirty(точка);
+        }
+    }
+
+    internal static void ОтобразитьМаршрут(SerializedObject объект, System.Collections.Generic.IList<Transform> точки)
+    {
+        объект.Update();
+        EditorGUILayout.LabelField("Маршрут", точки == null ? "Нет точек" : "Точек: " + точки.Count);
+        if (точки == null || !System.Linq.Enumerable.Any(точки, т => т == null))
+        {
+            EditorGUILayout.PropertyField(объект.FindProperty("_точки"), new GUIContent("Точки"), true);
+        }
+        else
+        {
+            EditorGUILayout.HelpBox("В маршруте есть пустые ссылки. Назначьте точки или удалите пустые записи.", MessageType.Warning);
+            EditorGUILayout.PropertyField(объект.FindProperty("_точки"), new GUIContent("Точки"), true);
+        }
+        объект.ApplyModifiedProperties();
+    }
+
     protected override void Отрисовать()
     {
 
-        serializedObject.Update();
-        ОтобразитьСвойство("Точки", "_точки");
-        serializedObject.ApplyModifiedProperties();
+        ОтобразитьМаршрут(serializedObject, targets.Length == 1 ? компонент.точки : null);
 
         Поле("Режим", x => x.режим,
             (title, value) => (РежимПатрулирования)EditorGUILayout.EnumPopup(title, value));
 
-        Поле("Ожидание на точке", x => x.ожиданиеНаТочке,
+        Поле("Ожидание на точке (с)", x => x.ожиданиеНаТочке,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();

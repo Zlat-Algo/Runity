@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -8,7 +8,7 @@ using UnityEngine;
 /// Плавно двигает, поворачивает и меняет размер объекта за указанное время: двери, лифты, всплывающие окна
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Плавное Движение", 0)]
+[AddComponentMenu("  Runity/Движение/Плавное движение", 1)]
 public class ПлавноеДвижение : RunityComponent
 {
     protected override void OnEnable() { }
@@ -48,6 +48,15 @@ public class ПлавноеДвижение : RunityComponent
     /// Даёт "да", пока объект плавно движется
     /// </summary>
     public Флажок идёт => движение != null || поворот != null || изменениеРазмера != null;
+
+    /// <summary>Приостанавливает все текущие каналы движения.</summary>
+    public Флажок пауза { get; set; }
+
+    /// <summary>Ставит движение на паузу, сохраняя прогресс.</summary>
+    public void Приостановить() => пауза = да;
+
+    /// <summary>Продолжает движение после паузы.</summary>
+    public void Продолжить() => пауза = нет;
 
     Coroutine движение;
     Coroutine поворот;
@@ -120,22 +129,37 @@ public class ПлавноеДвижение : RunityComponent
     {
         StopAllCoroutines();
         движение = поворот = изменениеРазмера = null;
+        пауза = нет;
     }
 
     void Запустить(ref Coroutine канал, System.Action<float> шаг, System.Action конец)
     {
         if (канал != null) StopCoroutine(канал);
+        if ((float)длительность <= 0)
+        {
+            канал = null;
+            шаг(1);
+            конец();
+            _приЗавершении.ВызватьИз(this, "приЗавершении");
+            return;
+        }
         канал = StartCoroutine(Процесс(шаг, конец));
     }
 
     IEnumerator Процесс(System.Action<float> шаг, System.Action конец)
     {
-        for (float прошло = 0; прошло < длительность; прошло += Время.времяСПрошлогоКадра)
+        float прошло = 0;
+        while (прошло < (float)длительность)
         {
-            шаг(Сгладить(прошло / длительность));
+            if (!пауза)
+            {
+                шаг(Сгладить(прошло / (float)длительность));
+                прошло += Время.времяСПрошлогоКадра;
+            }
             yield return null;
         }
 
+        while (пауза) yield return null;
         шаг(1);
         конец();
         _приЗавершении.ВызватьИз(this, "приЗавершении");
@@ -156,13 +180,14 @@ internal class ПлавноеДвижениеEditor : RunityEditor<Плавно�
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Плавность", x => x.плавность,
-            (title, value) => (ВидПлавности)EditorGUILayout.EnumPopup(title, value));
+            (title, value) => (ВидПлавности)ПолитикаИнспектора.ВыборЗначения(title, value));
 
-        if (компонент.плавность == ВидПлавности.СвояКривая)
-            Поле("Своя кривая", x => x.своя, (title, value) => EditorGUILayout.CurveField(title, value));
+        if (ЕстьВыбранный(x => x.плавность == ВидПлавности.СвояКривая))
+            ПолеДля(x => x.плавность == ВидПлавности.СвояКривая, "Своя кривая", x => x.своя, (title, value) => EditorGUILayout.CurveField(title, value));
 
+        Отметить(nameof(ПлавноеДвижение.своя));
         Поле("В локальных координатах", x => x.вЛокальныхКоординатах,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

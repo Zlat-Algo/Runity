@@ -56,7 +56,7 @@ public class ВыводЗначения : RunityComponent
     /// <summary>Максимум для процентов и второе число, когда второй источник не выбран.</summary>
     public float максимумПоУмолчанию { get => _максимумПоУмолчанию; set => _максимумПоУмолчанию = value; }
 
-    [SerializeField] Строка _еслиНедоступно = "—";
+    [SerializeField] Строка _еслиНедоступно = "н/д";
     /// <summary>Что показать, когда выбранный источник удалён, пуст или не удалось прочитать значение.</summary>
     public Строка еслиНедоступно { get => _еслиНедоступно; set => _еслиНедоступно = value; }
 
@@ -248,6 +248,32 @@ public class ВыводЗначения : RunityComponent
 [CustomEditor(typeof(ВыводЗначения), true)]
 internal class ВыводЗначенияEditor : RunityEditor<ВыводЗначения>
 {
+    bool предпросмотр;
+
+    // Используем только учебные числа и настройки оформления. Источник не читается.
+    static string Пример(ВыводЗначения x)
+    {
+        int знаков = Mathf.Clamp((int)x.знаковПослеЗапятой, 0, 5);
+        string формат = "F" + знаков;
+        Type тип = x.источник?.ТипЗначения;
+        string значение = тип == typeof(bool) || тип == typeof(Флажок) ? (string)x.текстДа :
+            тип == typeof(float) || тип == typeof(double) || тип == typeof(decimal) || тип == typeof(Дробное)
+                ? 37d.ToString(формат) :
+            тип == typeof(Vector2) ? $"({37d.ToString(формат)}; {0d.ToString(формат)})" :
+            тип == typeof(Vector3) ? $"({37d.ToString(формат)}; {0d.ToString(формат)}; {0d.ToString(формат)})" :
+            тип == typeof(string) || тип == typeof(Строка) ? "Пример" : "37";
+        if (x.формат == ФорматВыводаЗначения.Проценты)
+            значение = (37d / 100 * 100).ToString(формат) + "%";
+        else if (x.формат == ФорматВыводаЗначения.ДваЗначения)
+        {
+            Type второйТип = x.второйИсточник.ТипЗначения;
+            bool целое = второйТип != null && второйТип != typeof(float) && второйТип != typeof(double)
+                && второйТип != typeof(decimal) && второйТип != typeof(Дробное);
+            значение += (string)x.разделитель + (целое ? "100" : 100f.ToString(формат));
+        }
+        return (string)x.текстДо + значение + (string)x.текстПосле;
+    }
+
     public override bool RequiresConstantRepaint() => Application.isPlaying;
 
     protected override void Отрисовать()
@@ -276,27 +302,60 @@ internal class ВыводЗначенияEditor : RunityEditor<ВыводЗна�
         }
 
         Пробел();
-        MemberInfo член = компонент.источник?.НайтиЧлен();
-        Type тип = член is PropertyInfo п ? п.PropertyType : (член as FieldInfo)?.FieldType;
-        if (ИсточникЗначения.ЧисловойТип(член))
+        Type ТипИсточника(ВыводЗначения x)
         {
-            Поле("Формат числа", x => x.формат, (title, value) => (ФорматВыводаЗначения)EditorGUILayout.EnumPopup(title, value));
-            if (компонент.формат == ФорматВыводаЗначения.ДваЗначения)
+            MemberInfo член = x.источник?.НайтиЧлен();
+            return член is PropertyInfo п ? п.PropertyType : (член as FieldInfo)?.FieldType;
+        }
+        bool Число(ВыводЗначения x) => ИсточникЗначения.ЧисловойТип(x.источник?.НайтиЧлен());
+        bool Флаг(ВыводЗначения x) => ТипИсточника(x) == typeof(bool) || ТипИсточника(x) == typeof(Флажок);
+        bool Дробь(ВыводЗначения x) => ТипИсточника(x) == typeof(float) || ТипИсточника(x) == typeof(double) ||
+            ТипИсточника(x) == typeof(Дробное) || ТипИсточника(x) == typeof(Vector2) || ТипИсточника(x) == typeof(Vector3);
+        if (ЕстьВыбранный(Число))
+        {
+            ПолеДля(Число, "Формат числа", x => x.формат, (title, value) => (ФорматВыводаЗначения)EditorGUILayout.EnumPopup(title, value));
+            bool Проценты(ВыводЗначения x) => Число(x) && x.формат == ФорматВыводаЗначения.Проценты;
+            bool Пара(ВыводЗначения x) => Число(x) && x.формат == ФорматВыводаЗначения.ДваЗначения;
+            bool ДваИсточника(ВыводЗначения x) => Проценты(x) || Пара(x);
+            string названиеИсточника = ЕстьВыбранный(Проценты) && !ЕстьВыбранный(Пара) ? "Источник максимума" :
+                ЕстьВыбранный(Пара) && !ЕстьВыбранный(Проценты) ? "Источник второго числа" : "Второй источник";
+            EditorGUILayout.LabelField(названиеИсточника, EditorStyles.wordWrappedLabel);
+            ОтобразитьСвойствоДля(ДваИсточника, string.Empty, "_второйИсточник");
+            // Прочие настройки обновляют SerializedObject. Применяем изменения до этого обновления.
+            ЗакончитьСобытия();
+            if (ЕстьВыбранный(x => Число(x) && x.формат == ФорматВыводаЗначения.ДваЗначения))
+                ПолеДля(x => Число(x) && x.формат == ФорматВыводаЗначения.ДваЗначения, "Разделитель", x => x.разделитель,
+                    (title, value) => EditorGUILayout.TextField(title, value));
+            if (ЕстьВыбранный(ДваИсточника))
             {
-                ОтобразитьСвойство("Второе число", "_второйИсточник");
-                Поле("Разделитель", x => x.разделитель, (title, value) => EditorGUILayout.TextField(title, value));
-            }
-            else
-            {
-                if (компонент.формат == ФорматВыводаЗначения.Проценты)
-                    ОтобразитьСвойство("Источник максимума (необязательно)", "_второйИсточник");
-                else Отметить(nameof(ВыводЗначения.второйИсточник));
-                Отметить(nameof(ВыводЗначения.разделитель));
+                Текст("Выберите объект и его числовое поле или используйте постоянное число.", MessageType.Info);
+                if (ЕстьВыбранный(x => ДваИсточника(x) && !x.второйИсточник.ПустойИсточник))
+                    ДляВыбранных(ДваИсточника, () =>
+                    {
+                        if (!GUILayout.Button("Использовать постоянное число")) return;
+                        using var данные = new SerializedObject(components.Cast<UnityEngine.Object>().ToArray());
+                        данные.Update();
+                        var источник = данные.FindProperty("_второйИсточник");
+                        источник.FindPropertyRelative("_объект").objectReferenceValue = null;
+                        источник.FindPropertyRelative("_компонент").objectReferenceValue = null;
+                        источник.FindPropertyRelative("_сигнатура").stringValue = "";
+                        источник.FindPropertyRelative("_сДругим").boolValue = false;
+                        источник.FindPropertyRelative("_типДругого").stringValue = "";
+                        данные.ApplyModifiedProperties();
+                    });
+                if (ЕстьВыбранный(x => ДваИсточника(x) && x.второйИсточник.ПустойИсточник))
+                {
+                    ОсновноеЕсли(true, nameof(ВыводЗначения.максимумПоУмолчанию));
+                    string подпись = ЕстьВыбранный(Проценты) && !ЕстьВыбранный(Пара) ? "Или максимум" :
+                        ЕстьВыбранный(Пара) && !ЕстьВыбранный(Проценты) ? "Или второе число" : "Или постоянное число";
+                    ПолеДля(x => ДваИсточника(x) && x.второйИсточник.ПустойИсточник, подпись,
+                        x => x.максимумПоУмолчанию, (title, value) => EditorGUILayout.FloatField(title, value));
+                }
             }
         }
-        else Отметить(nameof(ВыводЗначения.формат), nameof(ВыводЗначения.второйИсточник), nameof(ВыводЗначения.разделитель));
-        Поле("Максимум по умолчанию", x => x.максимумПоУмолчанию,
-            (title, value) => EditorGUILayout.FloatField(title, value));
+        Отметить(nameof(ВыводЗначения.формат), nameof(ВыводЗначения.второйИсточник),
+            nameof(ВыводЗначения.разделитель), nameof(ВыводЗначения.максимумПоУмолчанию));
+        Пробел();
         Поле("Текст", x => x.текст, (title, value) =>
         {
             Graphic новый = ПолеОбъекта<Graphic>(title, value, true);
@@ -305,28 +364,37 @@ internal class ВыводЗначенияEditor : RunityEditor<ВыводЗна�
         Поле("Перед значением", x => x.текстДо, (title, value) => EditorGUILayout.TextField(title, value));
         Поле("После значения", x => x.текстПосле, (title, value) => EditorGUILayout.TextField(title, value));
         Поле("Если значение недоступно", x => x.еслиНедоступно, (title, value) => EditorGUILayout.TextField(title, value));
+        if (targets.Length == 1)
+        {
+            предпросмотр = EditorGUILayout.Foldout(предпросмотр, "Пример оформления", true);
+            if (предпросмотр)
+            {
+                EditorGUILayout.LabelField("Пример с условными значениями", EditorStyles.miniLabel);
+                EditorGUILayout.SelectableLabel(Пример(компонент), GUILayout.Height(EditorGUIUtility.singleLineHeight));
+            }
+        }
 
         if (компонент.формат != ФорматВыводаЗначения.Значение && !компонент.второйИсточник.ПустойИсточник &&
             (!компонент.второйИсточник.выбран || компонент.второйИсточник.НайтиЧлен() == null))
             Текст("Второй источник повреждён. Выберите его заново или очистите привязку.", MessageType.Warning);
 
-        if (компонент.источник.выбран && компонент.источник.НайтиЧлен() == null)
+        if (ЕстьВыбранный(x => x.источник.выбран && x.источник.НайтиЧлен() == null))
             Текст("Источник удалён или изменился. Выберите поле или свойство заново.", MessageType.Warning);
         else if (Application.isPlaying && компонент.источник.выбран &&
             компонент.источник.Прочитать(out _) != СостояниеИсточника.Доступен)
             Текст("Значение сейчас недоступно. В тексте показана запасная надпись.", MessageType.Info);
 
-        if (тип == typeof(bool) || тип == typeof(Флажок))
+        if (ЕстьВыбранный(Флаг))
         {
-            Поле("Когда да", x => x.текстДа, (title, value) => EditorGUILayout.TextField(title, value));
-            Поле("Когда нет", x => x.текстНет, (title, value) => EditorGUILayout.TextField(title, value));
+            ПолеДля(Флаг, "Когда да", x => x.текстДа, (title, value) => EditorGUILayout.TextField(title, value));
+            ПолеДля(Флаг, "Когда нет", x => x.текстНет, (title, value) => EditorGUILayout.TextField(title, value));
         }
-        else Отметить(nameof(ВыводЗначения.текстДа), nameof(ВыводЗначения.текстНет));
-        if (тип == typeof(float) || тип == typeof(double) || тип == typeof(Дробное) || тип == typeof(Vector2) || тип == typeof(Vector3)
-            || компонент.формат == ФорматВыводаЗначения.Проценты)
-            Поле("Знаков после запятой", x => x.знаковПослеЗапятой, (title, value) => EditorGUILayout.IntSlider(title, value, 0, 5));
-        else Отметить(nameof(ВыводЗначения.знаковПослеЗапятой));
-        if (компонент.текст != null && !ЗаписьТекста.Подходит(компонент.текст))
+        Отметить(nameof(ВыводЗначения.текстДа), nameof(ВыводЗначения.текстНет));
+        if (ЕстьВыбранный(x => Дробь(x) || Число(x) && x.формат == ФорматВыводаЗначения.Проценты))
+            ПолеДля(x => Дробь(x) || Число(x) && x.формат == ФорматВыводаЗначения.Проценты,
+                "Знаков после запятой", x => x.знаковПослеЗапятой, (title, value) => Mathf.Clamp(EditorGUILayout.IntField(title, value), 0, 5));
+        Отметить(nameof(ВыводЗначения.знаковПослеЗапятой));
+        if (ЕстьВыбранный(x => x.текст != null && !ЗаписьТекста.Подходит(x.текст)))
             Текст("Выберите текст Unity или TextMeshPro.", MessageType.Warning);
 
         if (Application.isPlaying)

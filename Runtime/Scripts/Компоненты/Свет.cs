@@ -25,7 +25,7 @@ public enum ТипСвета
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Light))]
-[AddComponentMenu("  Runity/Графика/Свет", 0)]
+[AddComponentMenu("  Runity/Графика/Свет", 603)]
 public class Свет : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Light>();
@@ -172,43 +172,23 @@ internal class СветEditor : RunityEditor<Свет>
 {
     protected override void Отрисовать()
     {
-
         EnumField("Тип", x => x.тип, (component, value) => component.тип = value);
-
-        Синхрополе("Цвет", x => x.цвет,
-            (title, value) => EditorGUILayout.ColorField(title, value));
-
-        Синхрополе("Яркость", x => x.яркость,
-            (title, value) => EditorGUILayout.FloatField(title, value));
-
-        if (компонент.тип != ТипСвета.Направленный)
-        {
-            Синхрополе("Дальность", x => x.дальность,
-                (title, value) => EditorGUILayout.FloatField(title, value));
-        }
-
-        if (компонент.тип == ТипСвета.Конус)
-        {
-            Синхрополе("Ширина конуса", x => x.уголКонуса,
-                (title, value) => EditorGUILayout.Slider(title, value, 1, 179));
-        }
-
-        Синхрополе("Тени", x => x.тени,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-
+        Синхрополе("Цвет", x => x.цвет, (t, v) => EditorGUILayout.ColorField(t, v));
+        Синхрополе("Яркость", x => x.яркость, (t, v) => EditorGUILayout.FloatField(t, v));
+        ОсновноеЕсли(true, nameof(Свет.дальность), nameof(Свет.уголКонуса), nameof(Свет.тени));
+        if (ЕстьВыбранный(x => x.тип != ТипСвета.Направленный))
+            СинхрополеДля(x => x.тип != ТипСвета.Направленный, "Дальность (м)", x => x.дальность, (t, v) => EditorGUILayout.FloatField(t, v));
+        if (ЕстьВыбранный(x => x.тип == ТипСвета.Конус))
+            СинхрополеДля(x => x.тип == ТипСвета.Конус, "Ширина конуса (°)", x => x.уголКонуса, (t, v) => EditorGUILayout.Slider(t, v, 1, 179));
+        Синхрополе("Тени", x => x.тени, ФлажокПоле);
         Пробел();
-
-        Поле("Мерцание", x => x.мерцание,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-
-        if (компонент.мерцание)
+        Поле("Мерцание", x => x.мерцание, ФлажокПоле);
+        if (ЕстьВыбранный(x => x.мерцание))
         {
-            Поле("Сила мерцания", x => x.силаМерцания,
-                (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
-
-            Поле("Скорость мерцания", x => x.скоростьМерцания,
-                (title, value) => EditorGUILayout.FloatField(title, value));
+            ПолеДля(x => x.мерцание, "Сила мерцания", x => x.силаМерцания, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
+            ПолеДля(x => x.мерцание, "Скорость мерцания", x => x.скоростьМерцания, (t, v) => EditorGUILayout.FloatField(t, v));
         }
+        Отметить(nameof(Свет.уголКонуса), nameof(Свет.дальность), nameof(Свет.силаМерцания), nameof(Свет.скоростьМерцания));
     }
 }
 #endif

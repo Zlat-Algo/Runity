@@ -9,7 +9,7 @@ using UnityEngine;
 /// Панели - это Группы интерфейса: меню показывает и прячет их само
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Интерфейс/Игровое Меню", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Игровое меню", 1114)]
 public class ИгровоеМеню : RunityComponent
 {
     protected override void OnEnable() { }
@@ -255,7 +255,7 @@ internal class ИгровоеМенюEditor : RunityEditor<ИгровоеМен�
         Пробел();
 
         Поле("Слот для новой игры", x => x.слотНовойИгры, (title, value) => EditorGUILayout.TextField(title, value));
-        Отметить("ключиПрогрессаНовойИгры");
+        ОтобразитьСвойство("Ключи старых сохранений новой игры", "_ключиПрогрессаНовойИгры");
         НачатьСобытия();
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_ключиПрогрессаНовойИгры"), new GUIContent(
             "Старые ключи для сброса (необязательно)", "Для старого кода с обычными ключами. Указывайте только данные, которые действительно нужно удалить. Новый прогресс сбрасывается автоматически."), true);

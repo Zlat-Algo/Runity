@@ -13,7 +13,7 @@ public enum ФормаМодели { Куб, Сфера, Капсула, Цил�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-[AddComponentMenu("  Runity/Графика/Моделлер", 0)]
+[AddComponentMenu("  Runity/Графика/Моделлер", 601)]
 public class Моделлер : RunityComponent
 {
     [SerializeField, HideInInspector] MeshFilter _meshFilter;
@@ -85,14 +85,14 @@ internal class МоделлерEditor : RunityEditor<Моделлер>
     protected override void Отрисовать()
     {
 
-        Синхрополе("Модель", x => x.модель,
+        Синхрополе("3D-модель", x => x.модель,
             (title, value) => ПолеОбъекта<Mesh>(title, value));
 
         Синхрополе("Материал", x => x.материал,
             (title, value) => ПолеМатериала(title, value));
 
         Синхрополе("Отбрасывает тени", x => x.отбрасываетТени,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
@@ -104,6 +104,10 @@ internal class МоделлерEditor : RunityEditor<Моделлер>
             {
                 Undo.RecordObjects(new Object[] { моделлер.оригиналФильтр, моделлер.оригиналОтрисовщик }, "Готовая форма");
                 моделлер.СделатьФорму(форма);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(моделлер.оригиналФильтр);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(моделлер.оригиналОтрисовщик);
+                EditorUtility.SetDirty(моделлер.оригиналФильтр);
+                EditorUtility.SetDirty(моделлер.оригиналОтрисовщик);
             }
         }
         ЗакончитьГоризонтальнуюГруппу();

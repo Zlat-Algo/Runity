@@ -7,9 +7,16 @@ using UnityEngine;
 /// Физический объём в форме круга
 /// </summary>
 [RequireComponent(typeof(CircleCollider2D))]
-[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер круг 2D", 0)]
+[AddComponentMenu("  Runity/Физика/Коллайдеры 2D/Круг", 503)]
 public class КоллайдерКруг2D : Коллайдер2D
 {
+    /// <summary>Радиус круга в локальных единицах.</summary>
+    public Дробное радиус { get => ((CircleCollider2D)оригинал).radius; set => ((CircleCollider2D)оригинал).radius = value; }
+
+    /// <summary>Сдвиг центра круга относительно объекта.</summary>
+    public Направление2D смещение { get => оригинал.offset; set => оригинал.offset = value; }
+
+
     /*void Awake()
     {
         оригинальныйКомпонент = GetComponent<CircleCollider2D>();
@@ -40,9 +47,12 @@ internal class КоллайдерКруг2DEditor : ИнспекторКолла
     {
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Отскок и трение можно задать прямо здесь, без физического материала
+        Синхрополе("Радиус (м)", x => x.радиус, (title, value) => EditorGUILayout.FloatField(title, value));
+        Синхрополе("Смещение (м)", x => x.смещение, (title, value) => EditorGUILayout.Vector2Field(title, value));
+        Пробел();
         Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Трение", x => x.трение, (title, value) => EditorGUILayout.FloatField(title, value));
     }

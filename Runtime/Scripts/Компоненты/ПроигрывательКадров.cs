@@ -9,15 +9,32 @@ using UnityEngine.UI;
 /// Проигрывает Кадровую анимацию на Спрайтере или картинке интерфейса на этом объекте
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Анимация/Проигрыватель Кадров", 0)]
+[AddComponentMenu("  Runity/Анимация/Проигрыватель кадров", 702)]
 public class ПроигрывательКадров : RunityComponent
 {
+    SpriteRenderer отрисовщик;
+    Image картинка;
+    Sprite исходныйСпрайт, исходнаяКартинка;
+    bool запомненыСпрайты;
+
     protected override void OnEnable()
     {
+        отрисовщик = GetComponent<SpriteRenderer>();
+        картинка = GetComponent<Image>();
+        исходныйСпрайт = отрисовщик != null ? отрисовщик.sprite : null;
+        исходнаяКартинка = картинка != null ? картинка.sprite : null;
+        запомненыСпрайты = true;
         if (играетНаСтарте) Запустить();
         else ПоказатьКадр(0);
     }
-    protected override void OnDisable() { }
+
+    protected override void OnDisable()
+    {
+        if (!запомненыСпрайты) return;
+        if (отрисовщик != null) отрисовщик.sprite = исходныйСпрайт;
+        if (картинка != null) картинка.sprite = исходнаяКартинка;
+        запомненыСпрайты = false;
+    }
 
     [SerializeField, FormerlySerializedAs("clip")] КадроваяАнимация _анимация;
     /// <summary>
@@ -191,10 +208,34 @@ internal class ПроигрывательКадровEditor : RunityEditor<Пр�
             (title, value) => ПолеОбъекта<КадроваяАнимация>(title, value));
 
         Поле("Играет на старте", x => x.играетНаСтарте,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        Поле("Скорость", x => x.скорость,
+        Поле("Скорость (×)", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
+        if (ЕстьВыбранный(x => x.GetComponent<SpriteRenderer>() == null && x.GetComponent<Image>() == null))
+            Текст("Добавьте SpriteRenderer или Image на этот объект, чтобы показывать кадры.", MessageType.Warning);
+        if (ЕстьВыбранный(x => x.анимация != null && x.анимация.количествоКадров == 0))
+            Текст("В выбранной анимации нет кадров.", MessageType.Warning);
+        if (ЕстьВыбранный(x => x.анимация == null))
+            Текст("Назначьте кадровую анимацию для воспроизведения.", MessageType.Info);
+        if (компонент.анимация != null && !IsChanged(x => x.анимация))
+        {
+            EditorGUILayout.LabelField("Кадров", компонент.анимация.количествоКадров.ToString());
+            EditorGUILayout.LabelField("Частота кадров", компонент.анимация.кадровВСекунду.ToString("0.##") + " кадр/с");
+            EditorGUILayout.LabelField("Повтор из анимации", компонент.анимация.повторять ? "Да" : "Нет");
+            EditorGUILayout.LabelField("Длительность", компонент.анимация.общаяДлительность.ToString("0.##") + " с");
+        }
+        if (Application.isPlaying && targets.Length == 1)
+        {
+            EditorGUILayout.LabelField("Текущий кадр", ((int)компонент.текущийКадр + 1).ToString());
+            bool узко = EditorGUIUtility.currentViewWidth < 400;
+            if (узко) EditorGUILayout.BeginVertical(); else EditorGUILayout.BeginHorizontal();
+            Кнопка("Играть сначала", x => x.Запустить());
+            Кнопка("Пауза", x => x.Приостановить());
+            Кнопка("Продолжить", x => x.Продолжить());
+            Кнопка("Стоп", x => x.Остановить());
+            if (узко) EditorGUILayout.EndVertical(); else EditorGUILayout.EndHorizontal();
+        }
 
         Пробел();
 

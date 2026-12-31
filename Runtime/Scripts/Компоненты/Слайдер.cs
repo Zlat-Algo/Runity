@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Slider))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Слайдер", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Слайдер", 1110)]
 public class Слайдер : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Slider>();
@@ -89,20 +89,25 @@ internal class СлайдерEditor : RunityEditor<Слайдер>
     protected override void Отрисовать()
     {
 
-        Синхрополе("Значение", x => x.значение,
-            (title, value) => EditorGUILayout.Slider(title, value, компонент.минимум, компонент.максимум));
-
+        ОсновноеЕсли(true, nameof(Слайдер.толькоЦелые));
         Синхрополе("Минимум", x => x.минимум,
             (title, value) => EditorGUILayout.FloatField(title, value));
-
         Синхрополе("Максимум", x => x.максимум,
             (title, value) => EditorGUILayout.FloatField(title, value));
-
+        bool разныеГраницы = IsChanged(x => (float)x.минимум) || IsChanged(x => (float)x.максимум);
+        bool неверныеГраницы = ЕстьВыбранный(x => (float)x.максимум < (float)x.минимум);
+        if (неверныеГраницы)
+            Текст("Максимум должен быть не меньше минимума.", MessageType.Warning);
+        if (разныеГраницы)
+            Текст("У выбранных ползунков разные границы. Значение можно задать числом.", MessageType.Info);
+        Синхрополе("Значение", x => x.значение,
+            (title, value) => разныеГраницы || неверныеГраницы ? EditorGUILayout.FloatField(title, value) :
+                EditorGUILayout.Slider(title, value, компонент.минимум, компонент.максимум));
         Синхрополе("Только целые", x => x.толькоЦелые,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Активен", x => x.активен,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

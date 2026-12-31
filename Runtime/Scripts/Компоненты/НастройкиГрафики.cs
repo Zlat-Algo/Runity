@@ -236,7 +236,7 @@ public class НастройкиГрафики : ScriptableObject
     /// <summary>
     /// Находит настройки графики проекта или создаёт их и показывает в инспекторе
     /// </summary>
-    [MenuItem("Runity/Настройки/Графика", false, 30)]
+    [MenuItem("Runity/Настройки/Графика", false, 400)]
     public static void ОткрытьВРедакторе()
     {
         НастройкиГрафики настройки = AssetDatabase.LoadAssetAtPath<НастройкиГрафики>(путь);

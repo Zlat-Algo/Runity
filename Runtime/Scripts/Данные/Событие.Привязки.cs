@@ -13,7 +13,8 @@ public partial struct Событие
     internal static ТипПоля ПолеДляТипа(Type тип)
     {
         if (тип == typeof(string) || тип == typeof(Строка)) return ТипПоля._string;
-        if (тип == typeof(int) || тип == typeof(Число)) return ТипПоля._int;
+        if (тип == typeof(int) || тип == typeof(Число) || тип == typeof(LayerMask) || тип != null && тип.IsEnum && Enum.GetUnderlyingType(тип) == typeof(int))
+            return ТипПоля._int;
         if (тип == typeof(bool) || тип == typeof(Флажок)) return ТипПоля._bool;
         if (тип == typeof(float) || тип == typeof(Дробное)) return ТипПоля._float;
         if (тип == typeof(Color) || тип == typeof(Цвет)) return ТипПоля._Color;
@@ -36,6 +37,8 @@ public partial struct Событие
         object значение = данные.GetValue(this);
         if (поле == ТипПоля._Object && значение != null && !тип.IsInstanceOfType(значение))
             throw new ArgumentException($"Для аргумента {номер + 1} нужен объект типа {тип.Name}");
+        if (тип.IsEnum) return Enum.ToObject(тип, (int)значение);
+        if (тип == typeof(LayerMask)) return (LayerMask)(int)значение;
         return ПреобразоватьВТипRunity(значение, тип);
     }
 
@@ -92,6 +95,9 @@ public partial struct Событие
             if (вариант.типЦели == typeof(ДействияОбъекта)) return true;
             return компонентЦели != null && вариант.владелец == компонентЦели;
         }
+        // Старые записи без сигнатуры создавались до поддержки полей.
+        // Новое поле не должно перехватить привязку одноимённого свойства.
+        if (вариант.член is FieldInfo) return false;
         return !string.IsNullOrEmpty(компонент) && БезИменПараметров(компонент) == БезИменПараметров(вариант.название);
     }
 

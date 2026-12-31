@@ -12,7 +12,7 @@ using UnityEngine.UI;
 /// Хранит взятые задания и их прогресс, засчитывает цели и может показывать список заданий в тексте
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Задания/Журнал Заданий", 0)]
+[AddComponentMenu("  Runity/Задания/Журнал заданий", 1800)]
 public class ЖурналЗаданий : RunityComponent
 {
     protected override void OnEnable() { }
@@ -384,21 +384,24 @@ public class ЖурналЗаданий : RunityComponent
 [CustomEditor(typeof(ЖурналЗаданий))]
 internal class ЖурналЗаданийEditor : RunityEditor<ЖурналЗаданий>
 {
+    double следующийОбновление;
+    string текущийСписок = "";
     public override bool RequiresConstantRepaint() => Application.isPlaying;
 
     protected override void Отрисовать()
     {
 
         НачатьСобытия();
-        ОтобразитьСвойство("Сразу взятые", "_сразуВзятые");
+        ОтобразитьСвойство("Задания при запуске", "_сразуВзятые");
         ЗакончитьСобытия();
 
         Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
-        Поле("Показывать выполненные", x => x.показыватьВыполненные, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Сохранять", x => x.сохранять, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Показывать выполненные", x => x.показыватьВыполненные, ФлажокПоле);
+        ОсновноеЕсли(true, nameof(ЖурналЗаданий.сохранять));
+        Поле("Сохранять прогресс", x => x.сохранять, ФлажокПоле);
         Отметить("доступныеЗадания");
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_доступныеЗадания"),
-            new GUIContent("Задания из кода", "Добавьте задания, которые выдаются только из кода и нигде не указаны на сцене."), true);
+            new GUIContent("Дополнительные задания из кода", "Добавьте задания, которые выдаются только из кода и нигде не указаны на сцене."), true);
 
         Пробел();
 
@@ -411,8 +414,15 @@ internal class ЖурналЗаданийEditor : RunityEditor<ЖурналЗа�
         if (Application.isPlaying)
         {
             Пробел();
-            string список = компонент.ТекстЗаданий();
-            Текст(string.IsNullOrEmpty(список) ? "Заданий нет" : System.Text.RegularExpressions.Regex.Replace(список, "<[^>]+>", ""));
+            if (targets.Length != 1) { Текст("Выберите один журнал.", MessageType.Info); return; }
+            if (EditorApplication.timeSinceStartup >= следующийОбновление)
+            {
+                string список = компонент.ТекстЗаданий();
+                текущийСписок = string.IsNullOrEmpty(список) ? "" :
+                    System.Text.RegularExpressions.Regex.Replace(список, "<[^>]+>", "");
+                следующийОбновление = EditorApplication.timeSinceStartup + 0.25;
+            }
+            Текст(string.IsNullOrEmpty(текущийСписок) ? "Заданий нет" : текущийСписок);
         }
     }
 }

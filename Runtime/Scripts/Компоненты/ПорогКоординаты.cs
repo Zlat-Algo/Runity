@@ -18,7 +18,7 @@ public enum ПереходПорога { СталВыше, СталНиже, В�
 /// Срабатывает, когда объект переходит заданную координату по одной оси: упал ниже -10 по Y, пересёк финиш по X, поднялся на вершину.
 /// Когда объект выбран, плоскость порога видна в сцене
 /// </summary>
-[AddComponentMenu("  Runity/Механики/Порог Координаты", 0)]
+[AddComponentMenu("  Runity/Игровые механики/Порог координаты", 1303)]
 public class ПорогКоординаты : RunityComponent
 {
     protected override void OnEnable() { }
@@ -162,15 +162,22 @@ internal class ПорогКоординатыEditor : RunityEditor<ПорогК�
     {
 
         Поле("Ось", x => x.ось, (title, value) => (ОсьКоординаты)EditorGUILayout.EnumPopup(title, value));
-        Поле("Значение", x => x.значение, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Когда", x => x.когда, (title, value) => (ПереходПорога)EditorGUILayout.EnumPopup(title, value));
+        Поле("Мировая координата (м)", x => x.значение, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Направление пересечения", x => x.когда, (title, value) => (ПереходПорога)ПолитикаИнспектора.ВыборЗначения(title, value));
+        if (!IsChanged(x => x.когда) && !IsChanged(x => x.ось))
+        {
+            string ось = компонент.ось.ToString();
+            string сравнение = компонент.когда == ПереходПорога.СталВыше ? "из меньшей координаты в большую" :
+                компонент.когда == ПереходПорога.СталНиже ? "из большей координаты в меньшую" : "в любом направлении";
+            Текст("Срабатывает при переходе по оси " + ось + " " + сравнение + ".");
+        }
 
         Пробел();
 
         Поле("Цель", x => x.цель, (title, value) => ПолеОбъекта<Transform>(title, value, true));
         ОтобразитьТеги("Теги", "_теги");
-        Поле("Только один раз", x => x.толькоОдинРаз, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Размер в сцене", x => x.размерВСцене, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Только один раз", x => x.толькоОдинРаз, ФлажокПоле);
+        Поле("Размер плоскости в сцене (м)", x => x.размерВСцене, (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
 

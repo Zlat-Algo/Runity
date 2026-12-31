@@ -6,6 +6,10 @@ using UnityEditor;
 #endif
 using UnityEngine;
 
+/// <summary>Изменяемое значение отражает текущее состояние. В каталоге действий доступно в расширенном разделе.</summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, Inherited = true)]
+public sealed class ТекущееСостояниеAttribute : Attribute { }
+
 // Русские атрибуты для своих скриптов. Пишутся в квадратных скобках над полем, например [Подсказка("Сколько жизней у героя")]
 // Атрибут [SerializeField] перевести нельзя: Unity узнаёт его только под этим именем
 
@@ -182,7 +186,11 @@ internal class АтрибутRunityDrawer : PropertyDrawer
         подпись.tooltip = ПолитикаИнспектора.ПодсказкаСЕдиницей(подпись.tooltip, единица);
 
         bool пустоеОбязательное = Атрибут<ОбязательноеAttribute>() != null && ОтрисовкаАтрибутов.Пустое(property);
-        if (пустоеОбязательное) подпись.tooltip = ОтрисовкаАтрибутов.ПодсказкаОбязательного(подпись.tooltip);
+        if (пустоеОбязательное)
+        {
+            подпись.tooltip = ОтрисовкаАтрибутов.ПодсказкаОбязательного(подпись.tooltip);
+            подпись.text = string.IsNullOrEmpty(подпись.text) ? "Обязательное поле" : "Заполните: " + подпись.text;
+        }
 
         Color былЦвет = GUI.color;
         if (пустоеОбязательное) GUI.color = ОтрисовкаАтрибутов.цветОбязательного;
@@ -194,6 +202,7 @@ internal class АтрибутRunityDrawer : PropertyDrawer
         МинимумAttribute минимум = Атрибут<МинимумAttribute>();
 
         EditorGUI.BeginProperty(position, подпись, property);
+        EditorGUI.BeginChangeCheck();
         if (диапазон != null && внутри.propertyType == SerializedPropertyType.Float)
         {
             EditorGUI.Slider(position, внутри, диапазон.минимум, диапазон.максимум, подпись);
@@ -215,12 +224,17 @@ internal class АтрибутRunityDrawer : PropertyDrawer
         {
             EditorGUI.PropertyField(position, внутри, подпись, true);
         }
+        bool изменено = EditorGUI.EndChangeCheck();
         EditorGUI.EndProperty();
 
-        if (минимум != null)
+        // Ограничение применяется только к явному изменению пользователя.
+        // Отрисовка не должна исправлять ранее сохранённые значения.
+        if (изменено && минимум != null)
         {
-            if (внутри.propertyType == SerializedPropertyType.Float && внутри.floatValue < минимум.минимум) внутри.floatValue = минимум.минимум;
-            if (внутри.propertyType == SerializedPropertyType.Integer && внутри.intValue < минимум.минимум) внутри.intValue = (int)минимум.минимум;
+            if (внутри.propertyType == SerializedPropertyType.Float && внутри.floatValue < минимум.минимум)
+                внутри.floatValue = минимум.минимум;
+            if (внутри.propertyType == SerializedPropertyType.Integer && внутри.intValue < минимум.минимум)
+                внутри.intValue = (int)минимум.минимум;
         }
 
         EditorGUI.EndDisabledGroup();

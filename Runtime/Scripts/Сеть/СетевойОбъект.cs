@@ -11,7 +11,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NetworkObject), typeof(СетевойМост))]
-[AddComponentMenu("  Runity/Сеть/Сетевой Объект", 0)]
+[AddComponentMenu("  Runity/Сеть/Сетевой объект", 2001)]
 public class СетевойОбъект : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<NetworkObject>();
@@ -167,26 +167,73 @@ public class СетевойОбъект : RunityComponent
 [CustomEditor(typeof(СетевойОбъект))]
 internal class СетевойОбъектEditor : RunityEditor<СетевойОбъект>
 {
+    bool сетьРаскрыта;
+
     protected override void Отрисовать()
     {
         Текст("Этот объект есть у всех игроков сетевой игры. Создаётся он Сетью (как игрок) или методом Сеть.Заспавнить, а не обычным Спавнером");
 
         Пробел();
 
-        Поле("Синхронизировать положение", x => x.синхронизироватьПоложение, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Синхронизировать положение", x => x.синхронизироватьПоложение, ФлажокПоле);
 
         НачатьСобытия();
         ОтобразитьСвойство("Только у владельца", "_толькоУВладельца");
         ЗакончитьСобытия();
-        Кнопка("Найти управление", x => x.НайтиУправление());
+        Кнопка("Найти управление", () =>
+        {
+            foreach (var x in components)
+            {
+                Undo.RecordObject(x, "Найти управление владельца");
+                x.НайтиУправление();
+                PrefabUtility.RecordPrefabInstancePropertyModifications(x);
+                EditorUtility.SetDirty(x);
+            }
+        });
 
         Пробел();
 
-        НачатьСобытия();
-        ОтобразитьСвойство("События для всех", "_событияДляВсех");
-        ОтобразитьСобытие("При появлении", "_приПоявлении");
-        ОтобразитьСобытие("При появлении своего", "_приПоявленииСвоего");
-        ЗакончитьСобытия();
+        Отметить("событияДляВсех");
+        сетьРаскрыта = EditorGUILayout.Foldout(сетьРаскрыта, "Сетевые события", true);
+        if (сетьРаскрыта)
+        {
+            EditorGUILayout.HelpBox("Номер события передаётся по сети с нуля. Перестановка или удаление меняет смысл номеров в вызывающем коде. Добавляйте события в конец.", MessageType.Info);
+            if (targets.Length != 1)
+                EditorGUILayout.HelpBox("Сетевые события редактируются по одному объекту, чтобы сохранить номера.", MessageType.Info);
+            else
+            {
+                serializedObject.Update();
+                var список = serializedObject.FindProperty("_событияДляВсех");
+                for (int i = 0; i < список.arraySize; i++)
+                    EditorGUILayout.PropertyField(список.GetArrayElementAtIndex(i), new GUIContent("Событие " + i), true);
+                serializedObject.ApplyModifiedProperties();
+                if (GUILayout.Button("Добавить событие в конец"))
+                {
+                    Undo.RecordObject(компонент, "Добавить сетевое событие");
+                    компонент.событияДляВсех.Add(default);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(компонент);
+                    EditorUtility.SetDirty(компонент);
+                    GUIUtility.ExitGUI();
+                }
+                using (new EditorGUI.DisabledScope(компонент.событияДляВсех.Count == 0))
+                {
+                    if (GUILayout.Button("Удалить последнее…") && EditorUtility.DisplayDialog("Удалить событие?",
+                        "Вызовы последнего номера перестанут работать. Проверьте вызывающий код и сетевые сборки.", "Удалить", "Отмена"))
+                    {
+                        Undo.RecordObject(компонент, "Удалить сетевое событие");
+                        компонент.событияДляВсех.RemoveAt(компонент.событияДляВсех.Count - 1);
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(компонент);
+                        EditorUtility.SetDirty(компонент);
+                        GUIUtility.ExitGUI();
+                    }
+                }
+            }
+            НачатьСобытия();
+            ОтобразитьСобытие("При появлении у всех", "_приПоявлении");
+            ОтобразитьСобытие("При появлении у владельца", "_приПоявленииСвоего");
+            ЗакончитьСобытия();
+        }
+        else Отметить("приПоявлении", "приПоявленииСвоего");
     }
 }
 #endif

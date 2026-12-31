@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
@@ -48,13 +47,40 @@ namespace Runity.ComponentSearch
             "а", "я", "ы", "и", "у", "ю", "е", "о", "ь"
         };
 
+        // Search fields are immutable strings. Bound caches also cover repeated
+        // queries without retaining arbitrary input indefinitely.
+        static readonly Dictionary<string, string> normalizedCache = new(StringComparer.Ordinal);
+        static readonly Dictionary<string, string[]> termsCache = new(StringComparer.Ordinal);
+        static readonly Dictionary<string, string> stemsCache = new(StringComparer.Ordinal);
+        const int CacheLimit = 8192;
+
         public static string Normalize(string text)
         {
-            string spaced = Camel.Replace(text ?? "", " ").ToLowerInvariant().Replace('ё', 'е');
-            return string.Join(" ", Words.Matches(spaced).Cast<Match>().Select(m => m.Value));
+            text ??= "";
+            if (normalizedCache.TryGetValue(text, out string result)) return result;
+            string spaced = Camel.Replace(text, " ").ToLowerInvariant().Replace('ё', 'е');
+            result = string.Join(" ", Words.Matches(spaced).Cast<Match>().Select(m => m.Value));
+            if (text.Length <= 256)
+            {
+                if (normalizedCache.Count >= CacheLimit) normalizedCache.Clear();
+                normalizedCache[text] = result;
+            }
+            return result;
         }
 
         static string Stem(string word)
+        {
+            if (stemsCache.TryGetValue(word, out string result)) return result;
+            result = StemUncached(word);
+            if (word.Length <= 64)
+            {
+                if (stemsCache.Count >= CacheLimit) stemsCache.Clear();
+                stemsCache[word] = result;
+            }
+            return result;
+        }
+
+        static string StemUncached(string word)
         {
             // Частые формы глаголов в пользовательских запросах.
             if (Regex.IsMatch(word, @"^(показать|покажи|показыва(ть|ет|ют|й)|покажет|отобразить|отображать|отображает)$")) return "показ";
@@ -67,8 +93,19 @@ namespace Runity.ComponentSearch
             return word;
         }
 
-        static string[] Terms(string text) => Normalize(text).Split(' ')
-            .Where(w => w.Length > 0 && !EmptyWords.Contains(w)).ToArray();
+        static string[] Terms(string text)
+        {
+            text ??= "";
+            if (termsCache.TryGetValue(text, out string[] result)) return result;
+            result = Normalize(text).Split(' ')
+                .Where(w => w.Length > 0 && !EmptyWords.Contains(w)).ToArray();
+            if (text.Length <= 256)
+            {
+                if (termsCache.Count >= CacheLimit) termsCache.Clear();
+                termsCache[text] = result;
+            }
+            return result;
+        }
 
         static bool Matches(string query, string candidate, bool allowShortPrefix)
         {
@@ -179,9 +216,9 @@ namespace Runity.ComponentSearch
                 if (parts.Length < 2) continue;
                 scripts.TryGetValue(type, out MonoScript script);
                 string description = script != null ? Справка.КраткоеОписание(type, script) : "";
-                description = WebUtility.HtmlDecode(description).Trim();
+                description = description.Trim();
                 if (description.Length == 0 && type.BaseType != null && scripts.TryGetValue(type.BaseType, out MonoScript parent))
-                    description = WebUtility.HtmlDecode(Справка.КраткоеОписание(type.BaseType, parent)).Trim();
+                    description = Справка.КраткоеОписание(type.BaseType, parent).Trim();
                 if (description.Length == 0) description = "Компонент Runity из раздела «" + string.Join(" / ", parts.Skip(1).Take(parts.Length - 2)) + "».";
                 SearchTerms.TryGetValue(type.Name, out string aliases);
                 Hints.TryGetValue(type.Name, out string hint);
@@ -299,7 +336,8 @@ namespace Runity.ComponentSearch
             ["Видео"] = "проиграть видео",
             ["ВидеоСКамеры"] = "показать изображение с камеры",
             ["Интерфейс"] = "создать интерфейс|холст интерфейса",
-            ["Картинка"] = "показать картинку|полоска здоровья|показать полоску здоровья|иконка интерфейса",
+            ["Картинка"] = "показать картинку|полоска здоровья|показать полоску здоровья|иконка интерфейса|здоровье на экране",
+            ["ОтображениеЗначения"] = "показать значение|показать здоровье текстом|здоровье на экране",
             ["Текст"] = "показать текст|надпись интерфейса",
             ["КнопкаИнтерфейса"] = "нажать кнопку интерфейса|кнопка меню",
             ["Слайдер"] = "ползунок интерфейса|полоса прокрутки значения",

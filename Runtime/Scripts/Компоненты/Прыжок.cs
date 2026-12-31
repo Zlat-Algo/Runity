@@ -9,7 +9,7 @@ using UnityEngine;
 /// Объект подпрыгивает по кнопке. Нужно физическое тело
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Прыжок", 0)]
+[AddComponentMenu("  Runity/Персонажи/Прыжок", 104)]
 public class Прыжок : RunityComponent
 {
     protected override void OnEnable() { }
@@ -52,8 +52,30 @@ public class Прыжок : RunityComponent
         else ОтметитьЗемлю(поверхность, снизуСвои != null && снизуСвои.Count > 0);
     }
 
-    void Awake() => оригинальныйКомпонент = GetComponent<ФизическоеТелоЛюбое>();
-    void OnValidate() => Awake();
+    [SerializeField] ФизическоеТелоЛюбое _тело;
+    readonly List<ФизическоеТелоЛюбое> тела = new();
+
+    void НайтиТело()
+    {
+        bool Подходит(ФизическоеТелоЛюбое тело) =>
+            тело != null && тело.gameObject == gameObject && (тело is ФизическоеТело || тело is ФизическоеТело2D);
+        if (_тело != null)
+        {
+            оригинальныйКомпонент = Подходит(_тело) ? _тело : null;
+            return;
+        }
+        ФизическоеТелоЛюбое единственное = null;
+        GetComponents(тела);
+        foreach (var тело in тела)
+        {
+            if (!Подходит(тело)) continue;
+            if (единственное != null) { оригинальныйКомпонент = null; return; }
+            единственное = тело;
+        }
+        оригинальныйКомпонент = единственное;
+    }
+    void Awake() => НайтиТело();
+    void OnValidate() => НайтиТело();
     /// <summary>
     /// Физическое тело, которое подпрыгивает
     /// </summary>
@@ -161,6 +183,9 @@ public class Прыжок : RunityComponent
 
     void Update()
     {
+        // Не расходуем буфер и воздушные прыжки без подходящего тела.
+        НайтиТело();
+        if (оригинальныйКомпонент == null) return;
         if (contacts.RemoveAll(контакт => контакт == null) > 0)
         {
             foreach (Component удалённый in касания.Keys.Where(к => к == null).ToList()) { касания.Remove(удалённый); опоры.Remove(удалённый); }
@@ -217,6 +242,7 @@ public class Прыжок : RunityComponent
     /// </summary>
     public void Прыгнуть(Дробное множительПрыжка)
     {
+        НайтиТело();
         if (оригинал is ФизическоеТело)
         {
             ((ФизическоеТело)оригинал).движениеY = силаПрыжка * множительПрыжка;
@@ -225,6 +251,7 @@ public class Прыжок : RunityComponent
         {
             ((ФизическоеТело2D)оригинал).движениеY = силаПрыжка * множительПрыжка;
         }
+        else return;
         _приПрыжке.ВызватьИз(this, "приПрыжке");
     }
 
@@ -279,46 +306,84 @@ internal class ПрыжокEditor : RunityEditor<Прыжок>
 
         ПредупреждениеПроУправление();
 
-        // Прыжок толкает физическое тело - без него прыгать нечем
-        if (!компонент.TryGetComponent(out ФизическоеТелоЛюбое _))
+        if (!serializedObject.isEditingMultipleObjects)
         {
-            Текст("Прыжку нужно физическое тело. Добавьте его кнопкой ниже (или используйте Персонажа - у него свой прыжок)", MessageType.Warning);
-            НачатьГоризонтальнуюГруппу();
-            Кнопка("Физическое тело 2D", () => { foreach (Object цель in targets) Undo.AddComponent<ФизическоеТело2D>(((Прыжок)цель).gameObject); });
-            Кнопка("Физическое тело 3D", () => { foreach (Object цель in targets) Undo.AddComponent<ФизическоеТело>(((Прыжок)цель).gameObject); });
-            ЗакончитьГоризонтальнуюГруппу();
+            var тела = new List<ФизическоеТелоЛюбое> { null };
+            var названия = new List<string> { "Автоматически" };
+            foreach (var тело in компонент.GetComponents<ФизическоеТелоЛюбое>())
+            {
+                if (!(тело is ФизическоеТело) && !(тело is ФизическоеТело2D)) continue;
+                тела.Add(тело);
+                названия.Add(тело.GetType().Name + " (" + (тела.Count - 1) + ")");
+            }
+            var полеТела = serializedObject.FindProperty("_тело");
+            int индекс = тела.IndexOf(полеТела.objectReferenceValue as ФизическоеТелоЛюбое);
+            EditorGUI.BeginChangeCheck();
+            int выбор = EditorGUILayout.Popup("Физическое тело", Mathf.Max(0, индекс), названия.ToArray());
+            if (EditorGUI.EndChangeCheck())
+            {
+                полеТела.objectReferenceValue = тела[выбор];
+                serializedObject.ApplyModifiedProperties();
+            }
+            if (тела.Count > 2 && индекс <= 0)
+                Текст("Выберите физическое тело для прыжка.", MessageType.Warning);
         }
 
-        Поле("Сила прыжка (м/с)", x => x.силаПрыжка,
+        // Прыжок толкает физическое тело - без него прыгать нечем
+        if (ЕстьВыбранный(x => !x.TryGetComponent(out ФизическоеТелоЛюбое _)))
+        {
+            Текст("Прыжку нужно физическое тело. Добавьте его кнопкой ниже (или используйте Персонажа - у него свой прыжок)", MessageType.Warning);
+            bool узко = EditorGUIUtility.currentViewWidth < 360;
+            if (узко) EditorGUILayout.BeginVertical(); else EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Физическое тело 2D"))
+                foreach (Прыжок x in components) if (!x.TryGetComponent(out ФизическоеТелоЛюбое _)) Undo.AddComponent<ФизическоеТело2D>(x.gameObject);
+            if (GUILayout.Button("Физическое тело 3D"))
+                foreach (Прыжок x in components) if (!x.TryGetComponent(out ФизическоеТелоЛюбое _)) Undo.AddComponent<ФизическоеТело>(x.gameObject);
+            if (узко) EditorGUILayout.EndVertical(); else EditorGUILayout.EndHorizontal();
+        }
+
+        Поле("Скорость прыжка (м/с)", x => x.силаПрыжка,
             (title, value) => EditorGUILayout.FloatField(title, value));
         // Сила прыжка - это скорость вверх, а высота зависит ещё и от гравитации. Подсказываем, как высоко получится
-        float тяжесть = компонент.TryGetComponent(out Rigidbody2D тело2D) ? Physics2D.gravity.magnitude * Mathf.Abs(тело2D.gravityScale) : Physics.gravity.magnitude;
-        if (тяжесть > 0.01f) Текст($"Высота прыжка примерно {(float)компонент.силаПрыжка * компонент.силаПрыжка / (2 * тяжесть):0.0#} м");
+        if (targets.Length == 1)
+        {
+            var выбранное = serializedObject.FindProperty("_тело").objectReferenceValue as ФизическоеТелоЛюбое;
+            var тело = выбранное != null ? выбранное : компонент.оригинал;
+            float тяжесть = 0;
+            if (тело is ФизическоеТело2D && компонент.TryGetComponent(out Rigidbody2D т2))
+                тяжесть = -Physics2D.gravity.y * т2.gravityScale;
+            else if (тело is ФизическоеТело && компонент.TryGetComponent(out Rigidbody т3) && т3.useGravity)
+                тяжесть = -Physics.gravity.y;
+            float скорость = компонент.силаПрыжка;
+            if (тяжесть > 0.01f)
+                Текст($"Высота без сопротивления при обычном прыжке: примерно {скорость * скорость / (2 * тяжесть):0.0#} м");
+            else Текст("Высота зависит от выбранного тела и направленной вниз гравитации.", MessageType.Info);
+        }
 
         Пробел();
 
         Поле("На пробел", x => x.наПробел,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("На вперёд", x => x.наВперёд,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("На ЛКМ", x => x.наЛКМ,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
         Поле("Пока держишь", x => x.покаДержишь,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
-        Поле("Время койота", x => x.времяКойота,
+        Поле("Время после схода с края (с)", x => x.времяКойота,
             (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Буфер прыжка", x => x.буферПрыжка,
+        Поле("Запас до приземления (с)", x => x.буферПрыжка,
             (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Прыгать от стен", x => x.прыгатьОтСтен,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Прыжков в воздухе", x => x.прыжковВВоздухе,
             (title, value) => EditorGUILayout.IntField(title, value));

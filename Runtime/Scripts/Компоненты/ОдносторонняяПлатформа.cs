@@ -8,7 +8,7 @@ using UnityEngine;
 /// Платформа, на которую можно запрыгнуть снизу и спрыгнуть вниз сквозь неё
 /// </summary>
 [RequireComponent(typeof(PlatformEffector2D))]
-[AddComponentMenu("  Runity/Физика/Зоны/Односторонняя платформа", 0)]
+[AddComponentMenu("  Runity/Физика/Зоны/Односторонняя платформа", 519)]
 public class ОдносторонняяПлатформа : Эффектор2D
 {
     protected override bool нуженНетвёрдыйКоллайдер => false;
@@ -57,13 +57,17 @@ internal class ОдносторонняяПлатформаEditor : Эффект
         ПроверитьКоллайдер();
 
         Синхрополе("Односторонняя", x => x.односторонняя,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        Синхрополе("Ширина опоры", x => x.ширинаОпоры,
-            (title, value) => EditorGUILayout.Slider(title, value, 1, 360));
+        if (ЕстьВыбранный(x => x.односторонняя))
+        {
+            СинхрополеДля(x => x.односторонняя, "Угол опоры (°)", x => x.ширинаОпоры,
+                (title, value) => EditorGUILayout.Slider(title, value, 1, 360));
 
-        Синхрополе("Скользкие бока", x => x.скользкиеБока,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            СинхрополеДля(x => x.односторонняя, "Скользкие бока", x => x.скользкиеБока,
+                ФлажокПоле);
+        }
+        Отметить(nameof(ОдносторонняяПлатформа.ширинаОпоры), nameof(ОдносторонняяПлатформа.скользкиеБока));
 
         ОбщиеНастройки();
     }

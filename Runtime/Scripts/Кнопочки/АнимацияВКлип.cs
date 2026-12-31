@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// </summary>
 public static class АнимацияВКлип
 {
-    [MenuItem("Assets/Runity/Анимация/Экспорт в клип Unity…", false, -893)]
+    [MenuItem("Assets/Runity/Анимация/Экспорт в клип Unity…", false, -1436)]
     static void Экспорт()
     {
         int назначение = EditorUtility.DisplayDialogComplex("Экспорт в клип Unity",

@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(SpringJoint))]
-[AddComponentMenu("  Runity/Физика/Соединения/Пружина 3D", 0)]
+[AddComponentMenu("  Runity/Физика/Соединения/Пружина 3D", 512)]
 public class Пружина : Соединение3D
 {
     SpringJoint пружина => (SpringJoint)оригинальныйКомпонент;
@@ -42,21 +42,26 @@ internal class ПружинаEditor : Соединение3DEditor<Пружин�
     protected override void Отрисовать()
     {
 
+        ОсновноеЕсли(ЕстьВыбранный(x => (float)x.прочность > 0), nameof(Пружина.прочность));
         ОбщиеНастройки();
 
         Пробел();
 
-        Синхрополе("Жёсткость", x => x.жёсткость,
+        Синхрополе("Жёсткость (Н/м)", x => x.жёсткость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Затухание", x => x.затухание,
+        Синхрополе("Демпфирование", x => x.затухание,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Минимальная длина", x => x.минимальнаяДлина,
+        Текст("В пределах диапазона длин пружина не тянет тела друг к другу.");
+        Синхрополе("Минимальная длина (м)", x => x.минимальнаяДлина,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Максимальная длина", x => x.максимальнаяДлина,
+        Синхрополе("Максимальная длина (м)", x => x.максимальнаяДлина,
             (title, value) => EditorGUILayout.FloatField(title, value));
+
+        if (ЕстьВыбранный(x => (float)x.максимальнаяДлина < (float)x.минимальнаяДлина))
+            Текст("Максимальная длина меньше минимальной. Проверьте границы пружины.", MessageType.Warning);
 
         Пробел();
 

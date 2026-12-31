@@ -8,14 +8,18 @@ using UnityEngine;
 /// Заставляет объект мигать: после урона, перед исчезновением или чтобы привлечь внимание
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Эффекты/Мигание", 0)]
+[AddComponentMenu("  Runity/Эффекты/Мигание", 903)]
 public class Мигание : RunityComponent
 {
     protected override void OnEnable() { }
     // Выключенный объект не доигрывает мигание: заканчиваем его сразу, иначе он остался бы бессмертным
     protected override void OnDisable()
     {
-        if (мигает) Закончить();
+        if (мигает)
+        {
+            if (процесс != null) StopCoroutine(процесс);
+            Закончить(false);
+        }
     }
 
     [SerializeField] Дробное _частота = 10;
@@ -64,6 +68,8 @@ public class Мигание : RunityComponent
     readonly System.Collections.Generic.List<Renderer> мигающие = new System.Collections.Generic.List<Renderer>();
     readonly System.Collections.Generic.Dictionary<CanvasGroup, float> мигающиеГруппы = new System.Collections.Generic.Dictionary<CanvasGroup, float>();
     bool былоБессмертие;
+    Здоровье защищаемое;
+    bool менялиБессмертие;
 
     void Update()
     {
@@ -104,11 +110,17 @@ public class Мигание : RunityComponent
             foreach (Renderer отрисовщик in GetComponentsInChildren<Renderer>()) if (отрисовщик.enabled) мигающие.Add(отрисовщик);
             мигающиеГруппы.Clear();
             foreach (CanvasGroup группа in GetComponentsInChildren<CanvasGroup>()) мигающиеГруппы[группа] = группа.alpha;
-            if (TryGetComponent(out Здоровье своё)) былоБессмертие = своё.бессмертие;
+
         }
         мигает = да;
         осталось = время;
-        if (бессмертиеВоВремяМигания && TryGetComponent(out Здоровье здоровье)) здоровье.бессмертие = да;
+        if (бессмертиеВоВремяМигания && !менялиБессмертие && TryGetComponent(out Здоровье здоровье))
+        {
+            защищаемое = здоровье;
+            былоБессмертие = здоровье.бессмертие;
+            менялиБессмертие = true;
+            здоровье.бессмертие = да;
+        }
 
         bool видно = нет;
         float таймер = 0;
@@ -132,14 +144,16 @@ public class Мигание : RunityComponent
         Закончить();
     }
 
-    void Закончить()
+    void Закончить(bool сообщить = true)
     {
         bool былоМигание = мигает;
         мигает = нет;
         процесс = null;
-        ПоказатьВсё(да);
-        if (бессмертиеВоВремяМигания && TryGetComponent(out Здоровье здоровье)) здоровье.бессмертие = былоБессмертие;
-        if (былоМигание) _приОкончании.ВызватьИз(this, "приОкончании");
+        if (былоМигание) ПоказатьВсё(да);
+        if (менялиБессмертие && защищаемое != null) защищаемое.бессмертие = былоБессмертие;
+        менялиБессмертие = false;
+        защищаемое = null;
+        if (былоМигание && сообщить) _приОкончании.ВызватьИз(this, "приОкончании");
     }
 
     // Мигают только те части, что были видны до начала: специально спрятанные остаются спрятанными
@@ -164,17 +178,22 @@ internal class МиганиеEditor : RunityEditor<Мигание>
     protected override void Отрисовать()
     {
 
-        Поле("Частота", x => x.частота,
+        Поле("Частота (Гц)", x => x.частота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Поле("Длительность", x => x.длительность,
+        Поле("Длительность серии (с)", x => x.длительность,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
+        ОсновноеЕсли(true, nameof(Мигание.бессмертиеВоВремяМигания));
         Поле("Бессмертие во время мигания", x => x.бессмертиеВоВремяМигания,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
+        if (ЕстьВыбранный(x => x.бессмертиеВоВремяМигания && x.GetComponent<Здоровье>() == null))
+            Текст("Для защиты во время мигания добавьте Здоровье на этот объект.", MessageType.Warning);
         Поле("Мигать постоянно", x => x.мигатьПостоянно,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
+        if (ЕстьВыбранный(x => x.мигатьПостоянно))
+            Текст("В постоянном режиме мигание продолжается до отключения режима или компонента.", MessageType.Info);
 
         Пробел();
 

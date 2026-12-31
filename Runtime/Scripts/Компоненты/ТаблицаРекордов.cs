@@ -33,7 +33,7 @@ public class Рекорд
 /// Таблица рекордов (лидеров): лучшие результаты с именами игроков. Хранится на этом компьютере между запусками игры и выводится в текст
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Таблица Рекордов", 0)]
+[AddComponentMenu("  Runity/Игровые механики/Таблица рекордов", 1306)]
 public class ТаблицаРекордов : RunityComponent
 {
     protected override void OnEnable() { }
@@ -217,18 +217,20 @@ internal class ТаблицаРекордовEditor : RunityEditor<Таблиц�
 
         Поле("Название таблицы", x => x.названиеТаблицы, (title, value) => EditorGUILayout.TextField(title, value));
         Поле("Мест", x => x.мест, (title, value) => EditorGUILayout.IntField(title, value));
-        Поле("Больше - лучше", x => x.большеЛучше, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Больше - лучше", x => x.большеЛучше, ФлажокПоле);
         Поле("Имя игрока", x => x.имяИгрока, (title, value) => EditorGUILayout.TextField(title, value));
 
         Пробел();
 
         Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
-        Поле("Показывать как время", x => x.показыватьКакВремя, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Показывать как время", x => x.показыватьКакВремя, ФлажокПоле);
 
         Пробел();
 
         Текст((string)компонент.ТекстТаблицы());
-        Кнопка("Очистить таблицу", x => x.Очистить());
+        if (GUILayout.Button("Очистить таблицу") &&
+            EditorUtility.DisplayDialog("Очистить таблицу?", "Записи выбранных таблиц будут удалены из сохранений.", "Очистить", "Отмена"))
+            foreach (ТаблицаРекордов таблица in components) таблица.Очистить();
 
         Пробел();
 

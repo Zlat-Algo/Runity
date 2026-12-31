@@ -279,6 +279,14 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         return готовая;
     }
 
+    static GUIContent ПунктКаталога(Событие.Вариант вариант)
+    {
+        GUIContent подпись = Подпись(вариант);
+        string раздел = Событие.ВидноКакИсточник(вариант.член)
+            ? Событие.НазваниеРоли(Событие.РольЧленаКаталога(вариант.член)) : "Расширенные";
+        return new GUIContent(раздел + "/" + подпись.text, подпись.tooltip);
+    }
+
     static System.Collections.Generic.List<Событие.Вариант> Варианты(GameObject объект)
     {
         if (кэш.TryGetValue(объект, out var запись)) return запись;
@@ -325,14 +333,26 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         bool другой = property.FindPropertyRelative("_сДругим")?.boolValue == true;
         bool разрешён = property.FindPropertyRelative("_разрешёнДругой")?.boolValue == true && (ЕстьУчастник(property) || другой);
         int строк = разрешён ? (другой ? 2 : 3) : 2;
-        if (Узко(property) && !string.IsNullOrEmpty(label.text)) строк++;
+        if (ОтдельныйЗаголовок(property, label)) строк++;
         return строк * (EditorGUIUtility.singleLineHeight + Отступ) - Отступ;
     }
 
     static bool Узко(SerializedProperty property) => ПодписиЛогикиСобытия.ДоступнаяШирина(property) < 260;
 
+    static bool ОтдельныйЗаголовок(SerializedProperty property, GUIContent label) =>
+        !string.IsNullOrEmpty(label.text) && Узко(property);
+
     // Метаданные строятся по тем же правилам, что ВариантыЧтения, когда экземпляра ещё нет.
     static System.Collections.Generic.List<Событие.Вариант> каталогДругого;
+    static System.Collections.Generic.Dictionary<(string, string), Событие.Вариант> индексДругого;
+    static System.Collections.Generic.Dictionary<(string, string), Событие.Вариант> ИндексДругого()
+    {
+        if (индексДругого != null) return индексДругого;
+        индексДругого = new System.Collections.Generic.Dictionary<(string, string), Событие.Вариант>();
+        foreach (var вариант in КаталогДругого())
+            индексДругого[(Событие.ИмяТипа(вариант.типЦели), Событие.Подпись(вариант))] = вариант;
+        return индексДругого;
+    }
     static System.Collections.Generic.List<Событие.Вариант> КаталогДругого()
     {
         if (каталогДругого != null) return каталогДругого;
@@ -393,7 +413,7 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         SerializedProperty сигнатура = property.FindPropertyRelative("_сигнатура");
         if (объект == null || компонент == null || сигнатура == null) return;
         EditorGUI.BeginProperty(position, label, property);
-        if (Узко(property) && !string.IsNullOrEmpty(label.text))
+        if (ОтдельныйЗаголовок(property, label))
         {
             Rect заголовок = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
             EditorGUI.LabelField(заголовок, label);
@@ -422,23 +442,24 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
             if (другой.boolValue)
             {
                 Rect строкаВыбора = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
-                var вариантыДругого = КаталогДругого().Where(в =>
-                    !property.FindPropertyRelative("_толькоЧисло").boolValue || ИсточникЗначения.ЧисловойТип(в.член)).ToList();
-                int индексДругого = вариантыДругого.FindIndex(в => Событие.ИмяТипа(в.типЦели) == тип.stringValue
-                    && Событие.Подпись(в) == сигнатура.stringValue);
-                string текст = индексДругого >= 0 ? вариантыДругого[индексДругого].название :
+                // На repaint достаточно найти текущую привязку. Полный список совместимых
+                // значений строим только при открытии меню.
+                bool выбранДругой = ИндексДругого().TryGetValue((тип.stringValue, сигнатура.stringValue), out var текущий);
+                string текст = выбранДругой ? текущий.название :
                     string.IsNullOrEmpty(сигнатура.stringValue) ? "Выберите поле или свойство" : "Источник недоступен";
                 if (EditorGUI.DropdownButton(строкаВыбора, new GUIContent("Читать · " + текст, текст), FocusType.Keyboard))
                 {
                     var меню = new GenericMenu();
                     UnityEngine.Object[] цели = property.serializedObject.targetObjects;
                     string путь = property.propertyPath;
-                    меню.AddItem(new GUIContent("Не выбрано"), индексДругого < 0, () => ЗаписатьДругого(цели, путь, null));
-                    foreach (var в in вариантыДругого)
+                    меню.AddItem(new GUIContent("Не выбрано"), !выбранДругой, () => ЗаписатьДругого(цели, путь, null));
+                    bool числовыеДругого = property.FindPropertyRelative("_толькоЧисло").boolValue;
+                    foreach (var в in КаталогДругого())
                     {
                         var выбор = в;
-                        if (!Подходит(выбор)) continue;
-                        меню.AddItem(Подпись(выбор), индексДругого >= 0 && Событие.ИмяТипа(выбор.типЦели) == тип.stringValue
+                        if ((числовыеДругого && !ИсточникЗначения.ЧисловойТип(выбор.член)) || !Подходит(выбор)) continue;
+                        GUIContent подписьВыбора = ПунктКаталога(выбор);
+                        меню.AddItem(подписьВыбора, выбранДругой && Событие.ИмяТипа(выбор.типЦели) == тип.stringValue
                             && Событие.Подпись(выбор) == сигнатура.stringValue, () => ЗаписатьДругого(цели, путь, выбор));
                     }
                     меню.DropDown(строкаВыбора);
@@ -450,7 +471,8 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
         Rect строкаОбъекта = new(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
         EditorGUI.BeginChangeCheck();
         var выбранный = (GameObject)EditorGUI.ObjectField(строкаОбъекта,
-            new GUIContent(показанРежим ? "Объект" : label.text, "Объект, на котором находится нужный компонент."), объект.objectReferenceValue, typeof(GameObject), true);
+            new GUIContent(показанРежим || string.IsNullOrEmpty(label.text) ? "Объект" : label.text,
+                "Объект, на котором находится нужный компонент."), объект.objectReferenceValue, typeof(GameObject), true);
         if (EditorGUI.EndChangeCheck())
         {
             объект.objectReferenceValue = выбранный;
@@ -485,7 +507,8 @@ internal sealed class ИсточникЗначенияDrawer : PropertyDrawer
                 {
                     var выбор = вариант;
                     if (!Подходит(выбор)) continue;
-                    меню.AddItem(Подпись(выбор), индекс >= 0 &&
+                    GUIContent подписьВыбора = ПунктКаталога(выбор);
+                    меню.AddItem(подписьВыбора, индекс >= 0 &&
                         варианты[индекс].владелец == выбор.владелец && Событие.Подпись(варианты[индекс]) == Событие.Подпись(выбор),
                         () => Записать(цели, путь, выбор));
                 }

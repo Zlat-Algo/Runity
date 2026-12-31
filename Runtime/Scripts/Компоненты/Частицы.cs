@@ -13,22 +13,12 @@ public enum ПресетЧастиц { Огонь, Дым, Искры, Взры�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ParticleSystem))]
-[AddComponentMenu("  Runity/Эффекты/Частицы", 0)]
+[AddComponentMenu("  Runity/Эффекты/Частицы", 900)]
 public class Частицы : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<ParticleSystem>();
 
-    void OnValidate()
-    {
-        Awake();
-#if UNITY_EDITOR
-        ParticleSystemRenderer отрисовщик = GetComponent<ParticleSystemRenderer>();
-        if (отрисовщик != null && отрисовщик.sharedMaterial == null)
-        {
-            отрисовщик.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/ParticlesUnlit.mat");
-        }
-#endif
-    }
+    void OnValidate() => Awake();
 
     /// <summary>
     /// Оригинальный компонент Unity
@@ -305,56 +295,79 @@ public class Частицы : RunityComponent
 [CustomEditor(typeof(Частицы))]
 internal class ЧастицыEditor : RunityEditor<Частицы>
 {
-    ПресетЧастиц пресет;
+    static readonly GUIContent[] названия = System.Array.ConvertAll(
+        new[] { "Выберите эффект", "Огонь", "Дым", "Искры", "Взрыв", "Снег", "Дождь", "Пыль", "Волшебство" },
+        имя => new GUIContent(имя));
+    int выбранныйПресет = -1;
+
+    internal static void ПрименитьВыбранным(Частицы[] components, ПресетЧастиц пресет)
+    {
+        Undo.IncrementCurrentGroup();
+        int группа = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Пресет частиц");
+        foreach (Частицы частицы in components)
+        {
+            var п = частицы.GetComponent<ParticleSystem>();
+            var р = частицы.GetComponent<ParticleSystemRenderer>();
+            if (п == null || р == null) continue;
+            Undo.RegisterCompleteObjectUndo(new Object[] { частицы, п, р }, "Пресет частиц");
+            частицы.ПрименитьПресет(пресет);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(п);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(р);
+        }
+        Undo.CollapseUndoOperations(группа);
+    }
 
     protected override void Отрисовать()
     {
 
-        НачатьГоризонтальнуюГруппу();
-        пресет = (ПресетЧастиц)EditorGUILayout.EnumPopup(Подпись("Пресет", nameof(Частицы.ПрименитьПресет)), пресет);
-        if (GUILayout.Button("Применить", GUILayout.Width(90)))
+        EditorGUI.BeginChangeCheck();
+        int выбор = EditorGUILayout.Popup(Подпись("Пресет", nameof(Частицы.ПрименитьПресет)), выбранныйПресет + 1, названия);
+        if (EditorGUI.EndChangeCheck() && выбор > 0)
         {
-            foreach (Частицы частицы in components)
-            {
-                Undo.RecordObjects(new Object[] { частицы.оригинал, частицы.GetComponent<ParticleSystemRenderer>() }, "Пресет частиц");
-                частицы.ПрименитьПресет(пресет);
-            }
+            выбранныйПресет = выбор - 1;
+            ПрименитьВыбранным(components, (ПресетЧастиц)выбранныйПресет);
         }
-        ЗакончитьГоризонтальнуюГруппу();
+        if (выбранныйПресет >= 0 && GUILayout.Button("Применить повторно"))
+            ПрименитьВыбранным(components, (ПресетЧастиц)выбранныйПресет);
+        Текст("Выбор эффекта заменяет настройки и очищает текущие частицы. Изменение настроек можно отменить.");
 
         Пробел();
 
         Синхрополе("Цвет", x => x.цвет,
             (title, value) => EditorGUILayout.ColorField(title, value));
 
-        Синхрополе("Размер", x => x.размер,
+        Синхрополе("Размер (ед. мира)", x => x.размер,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Скорость", x => x.скорость,
+        ОсновноеЕсли(true, nameof(Частицы.гравитация), nameof(Частицы.повторять), nameof(Частицы.играетНаСтарте));
+        Синхрополе("Скорость (ед. мира/с)", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Время жизни", x => x.времяЖизни,
+        Синхрополе("Время жизни (с)", x => x.времяЖизни,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Количество в секунду", x => x.количествоВСекунду,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Гравитация", x => x.гравитация,
+        Синхрополе("Гравитация (множитель)", x => x.гравитация,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
 
         Синхрополе("Повторять", x => x.повторять,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Играет на старте", x => x.играетНаСтарте,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        Синхрополе("Оставлять шлейф", x => x.оставлятьШлейф,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+        Синхрополе("Частицы остаются в мире", x => x.оставлятьШлейф,
+            ФлажокПоле);
 
-        Поле("Удалить после окончания", x => x.удалитьПослеОкончания,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+        if (ЕстьВыбранный(x => !x.повторять))
+            СинхрополеДля(x => !x.повторять, "Удалить объект после окончания", x => x.удалитьПослеОкончания,
+                ФлажокПоле);
+        Отметить(nameof(Частицы.удалитьПослеОкончания));
 
         Пробел();
 

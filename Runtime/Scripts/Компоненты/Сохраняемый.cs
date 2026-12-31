@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>Сохраняет место, включённость, здоровье, счётчики и инвентарь объекта.</summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Сохраняемый", 0)]
+[AddComponentMenu("  Runity/Сохранения и сцены/Сохраняемый", 1900)]
 public class Сохраняемый : RunityComponent
 {
     protected override void OnEnable() { }
@@ -43,6 +43,22 @@ public class Сохраняемый : RunityComponent
         _номер = "";
         _ключПрефаба = guid;
         EditorUtility.SetDirty(this);
+        return true;
+    }
+
+    [NonSerialized] internal bool конфликтНомера;
+
+    internal bool УстранитьКонфликтНомера()
+    {
+        if (string.IsNullOrEmpty(_номер) || !gameObject.scene.IsValid()) return false;
+        bool занят = FindObjectsByType<Сохраняемый>(FindObjectsInactive.Include)
+            .Any(с => с != this && с._номер == _номер && с.gameObject.scene == gameObject.scene);
+        if (!занят) { конфликтНомера = false; return false; }
+        Undo.RecordObject(this, "Назначить новый ID сохранения");
+        _номер = Guid.NewGuid().ToString("N");
+        конфликтНомера = false;
+        EditorUtility.SetDirty(this);
+        if (PrefabUtility.IsPartOfPrefabInstance(this)) PrefabUtility.RecordPrefabInstancePropertyModifications(this);
         return true;
     }
 
@@ -82,7 +98,8 @@ public class Сохраняемый : RunityComponent
         _ключПрефаба = ключ;
         bool занят = !string.IsNullOrEmpty(_номер) && FindObjectsByType<Сохраняемый>(FindObjectsInactive.Include)
             .Any(с => с != this && с._номер == _номер && с.gameObject.scene == gameObject.scene);
-        if (string.IsNullOrEmpty(_номер) || занят)
+        конфликтНомера = занят;
+        if (string.IsNullOrEmpty(_номер))
         {
             _номер = Guid.NewGuid().ToString("N");
             изменено = true;
@@ -626,11 +643,25 @@ internal class СохраняемыйEditor : RunityEditor<Сохраняемы�
 
         Пробел();
 
+        if (ЕстьВыбранный(x => x.конфликтНомера))
+        {
+            Текст("У выбранных объектов обнаружен повтор ID в сцене. Новый ID изменит связь с существующими сохранениями.", MessageType.Warning);
+            if (!Application.isPlaying && GUILayout.Button("Назначить новые ID объектам с конфликтом…") &&
+                EditorUtility.DisplayDialog("Изменить ID сохранения?", "ID выбранных объектов с подтверждённым конфликтом будут заменены. Старые сохранения могут потерять связь с ними.", "Изменить", "Отмена"))
+            {
+                Undo.IncrementCurrentGroup();
+                int группа = Undo.GetCurrentGroup();
+                foreach (Сохраняемый объект in components)
+                    if (объект.конфликтНомера) объект.УстранитьКонфликтНомера();
+                Undo.CollapseUndoOperations(группа);
+            }
+        }
+
         Текст("Для созданных в игре объектов добавьте их префабы в компонент «Префабы сохранений» на сцене. На префабе Сохраняемый должен быть на корне.");
         Отметить("образец");
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_образец"), new GUIContent("Образец для объекта из кода"));
 
-        Поле("Сохранять место", x => x.сохранятьМесто, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Сохранять место", x => x.сохранятьМесто, ФлажокПоле);
     }
 }
 #endif

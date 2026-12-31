@@ -8,7 +8,7 @@ using UnityEngine;
 /// Перестаёт рисовать объект, когда он далеко от камеры, и снова показывает, когда камера рядом. Ускоряет большие уровни
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Графика/Оптимизация/Скрытие Вдали", 0)]
+[AddComponentMenu("  Runity/Оптимизация/Скрытие вдали", 2100)]
 public class СкрытиеВдали : RunityComponent
 {
     protected override void OnEnable()
@@ -140,11 +140,15 @@ internal class СкрытиеВдалиEditor : RunityEditor<СкрытиеВд�
 {
     protected override void Отрисовать()
     {
+        EditorGUILayout.HelpBox("Скрываются отрисовщики объекта и, при включённой настройке, поведения кроме камер, слушателей и компонентов Runity.", MessageType.Info);
 
         Поле("Дальность", x => x.дальность, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Вместе с детьми", x => x.вместеСДетьми, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Выключать поведение", x => x.выключатьПоведение, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Камера", x => x.камера, (title, value) => ПолеОбъекта<Transform>(title, value, true));
+        ОсновноеЕсли(true, nameof(СкрытиеВдали.выключатьПоведение));
+        Поле("Вместе с детьми", x => x.вместеСДетьми, ФлажокПоле);
+        Поле("Выключать поведение вдали", x => x.выключатьПоведение, ФлажокПоле);
+        if (ЕстьВыбранный(x => x.выключатьПоведение))
+            Текст("Выбранные компоненты поведения перестанут работать вдали от камеры.", MessageType.Warning);
+        Поле("Камера (пусто: основная)", x => x.камера, (title, value) => ПолеОбъекта<Transform>(title, value, true));
 
         Пробел();
 

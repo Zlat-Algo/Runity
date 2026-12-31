@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// Считает, сколько прошло времени: время прохождения уровня, забега, круга. Запоминает лучшее время и круги
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Механики/Секундомер", 0)]
+[AddComponentMenu("  Runity/Логика/Секундомер", 1502)]
 public class Секундомер : RunityComponent
 {
     protected override void OnEnable() { }
@@ -170,9 +170,13 @@ public class Секундомер : RunityComponent
     public void Приостановить() => идёт = нет;
 
     /// <summary>
-    /// Продолжает отсчёт после паузы
+    /// Продолжает отсчёт с сохранённого времени после паузы или остановки.
     /// </summary>
-    public void Продолжить() => идёт = да;
+    public void Продолжить()
+    {
+        запущен = true;
+        идёт = да;
+    }
 
     /// <summary>
     /// Сбрасывает время на ноль и останавливает отсчёт
@@ -182,6 +186,7 @@ public class Секундомер : RunityComponent
         идёт = нет;
         запущен = false;
         прошло = 0;
+        начатКруг = 0;
         круги.Clear();
         ОбновитьТекст();
     }
@@ -210,12 +215,14 @@ internal class СекундомерEditor : RunityEditor<Секундомер>
 
         Пробел();
 
-        Поле("Запускать на старте", x => x.запускатьНаСтарте, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Учитывать скорость времени", x => x.учитыватьСкоростьВремени, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Запускать на старте", x => x.запускатьНаСтарте, ФлажокПоле);
+        Поле("Учитывать скорость времени", x => x.учитыватьСкоростьВремени, ФлажокПоле);
 
         Пробел();
 
         Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
+        ОсновноеЕсли(true, nameof(Секундомер.формат), nameof(Секундомер.знаковПослеЗапятой),
+            nameof(Секундомер.текстДо), nameof(Секундомер.сохранятьЛучшееПодИменем));
         Поле("Формат", x => x.формат, (title, value) => (ФорматВремени)EditorGUILayout.EnumPopup(title, value));
         Поле("Знаков после запятой", x => x.знаковПослеЗапятой, (title, value) => EditorGUILayout.IntSlider(title, value, 0, 3));
         Поле("Текст до", x => x.текстДо, (title, value) => EditorGUILayout.TextField(title, value));
@@ -229,6 +236,16 @@ internal class СекундомерEditor : RunityEditor<Секундомер>
         ОтобразитьСобытие("При новом рекорде", "_приНовомРекорде");
         ОтобразитьСобытие("При круге", "_приКруге");
         ЗакончитьСобытия();
+        if (Application.isPlaying && targets.Length == 1)
+        {
+            Пробел();
+            Текст(компонент.идёт ? "Идёт" : "Отсчёт остановлен");
+            if (!компонент.идёт && GUILayout.Button("Продолжить")) компонент.Продолжить();
+            if (компонент.идёт && GUILayout.Button("Пауза")) компонент.Приостановить();
+            if (GUILayout.Button("Запустить заново")) компонент.Запустить();
+            if (GUILayout.Button("Остановить и проверить рекорд")) компонент.Остановить();
+            if (GUILayout.Button("Сбросить")) компонент.Сбросить();
+        }
     }
 }
 #endif

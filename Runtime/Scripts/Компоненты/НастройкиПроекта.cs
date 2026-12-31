@@ -270,7 +270,7 @@ public class НастройкиПроекта : ScriptableObject
     /// <summary>
     /// Находит настройки проекта или создаёт их и показывает в инспекторе
     /// </summary>
-    [MenuItem("Runity/Настройки/Проект", false, 31)]
+    [MenuItem("Runity/Настройки/Проект", false, 401)]
     public static void ОткрытьВРедакторе()
     {
         НастройкиПроекта настройки = AssetDatabase.FindAssets("t:НастройкиПроекта")

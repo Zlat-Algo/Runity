@@ -9,7 +9,7 @@ using UnityEngine.AI;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NavMeshAgent))]
-[AddComponentMenu("  Runity/Движение/Навигация/Навигационный Агент", 0)]
+[AddComponentMenu("  Runity/Навигация/Навигационный агент", 205)]
 public class НавигационныйАгент : Передвижение
 {
     void Awake() => оригинальныйКомпонент = GetComponent<NavMeshAgent>();
@@ -266,7 +266,7 @@ internal class НавигационныйАгентEditor : Передвижен
     protected override void Отрисовать()
     {
 
-        int oldIndex = 0;
+        int oldIndex = -1;
         string[] agentNames = new string[NavMesh.GetSettingsCount()];
         for (int i = 0; i < NavMesh.GetSettingsCount(); i++)
         {
@@ -278,39 +278,60 @@ internal class НавигационныйАгентEditor : Передвижен
             agentNames[i] = (NavMesh.GetSettingsNameFromID(agentData.agentTypeID));
         }
 
-        int newIndex = EditorGUILayout.Popup(new GUIContent("Тип агента", "Размер и способности агента. Типы настраиваются в окне Navigation"), oldIndex, System.Array.ConvertAll(agentNames, имя => new GUIContent(имя)));
-        компонент.оригинал.agentTypeID = NavMesh.GetSettingsByIndex(newIndex).agentTypeID;
+        if (agentNames.Length == 0)
+            Текст("В проекте нет типов агентов. Добавьте тип в окне Navigation.", MessageType.Warning);
+        else
+        {
+            EditorGUI.showMixedValue = IsChanged(x => x.оригинал.agentTypeID);
+            EditorGUI.BeginChangeCheck();
+            int newIndex = EditorGUILayout.Popup(new GUIContent("Тип агента", "Размер и способности агента. Типы настраиваются в окне Navigation"), oldIndex, System.Array.ConvertAll(agentNames, имя => new GUIContent(имя)));
+            if (EditorGUI.EndChangeCheck() && newIndex >= 0)
+                foreach (var агент in components)
+                {
+                    Undo.RecordObject(агент.оригинал, "Тип агента");
+                    агент.оригинал.agentTypeID = NavMesh.GetSettingsByIndex(newIndex).agentTypeID;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(агент.оригинал);
+                    EditorUtility.SetDirty(агент.оригинал);
+                }
+            EditorGUI.showMixedValue = false;
+        }
 
         Пробел();
 
-        Синхрополе("Скорость", x => x.скорость,
+        Синхрополе("Скорость (м/с)", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Ускорение", x => x.ускорение,
+        Синхрополе("Ускорение (м/с²)", x => x.ускорение,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Скорость поворота", x => x.скоростьПоворота,
+        Синхрополе("Скорость поворота (°/с)", x => x.скоростьПоворота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
 
-        Синхрополе("Базовое смещение", x => x.базовоеСмещение,
+        Синхрополе("Базовое смещение (м)", x => x.базовоеСмещение,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Высота", x => x.высота,
+        Синхрополе("Высота (м)", x => x.высота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Радиус", x => x.радиус,
+        Синхрополе("Радиус (м)", x => x.радиус,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Обходить других", x => x.обходитьДругих,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        if (компонент.обходитьДругих)
+        ОсновноеЕсли(ЕстьВыбранный(x => x.обходитьДругих), nameof(НавигационныйАгент.важность));
+        if (ЕстьВыбранный(x => x.обходитьДругих))
         {
-            Синхрополе("Важность", x => x.важность,
+            СинхрополеДля(x => x.обходитьДругих, "Важность", x => x.важность,
                 (title, value) => EditorGUILayout.IntSlider(title, value, 0, 99));
         }
+
+        if (ЕстьВыбранный(x => x.оригинал == null || !x.оригинал.enabled))
+            Текст("Для движения включите NavMeshAgent. При отключённом агенте движение по карте недоступно.", MessageType.Info);
+        if (Application.isPlaying && ЕстьВыбранный(x => x.оригинал.isActiveAndEnabled && !x.оригинал.isOnNavMesh))
+            Текст("Агент находится вне навигационной карты. Просчитайте карту и проверьте положение объекта.", MessageType.Warning);
 
         Пробел();
 
@@ -318,9 +339,9 @@ internal class НавигационныйАгентEditor : Передвижен
             (title, value) => ПолеОбъекта<Transform>(title, value, true));
 
         Поле("Продолжать преследование", x => x.продолжатьПреследование,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        Синхрополе("Зона достижения цели", x => x.зонаДостиженияЦели,
+        Синхрополе("Радиус достижения (м)", x => x.зонаДостиженияЦели,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         if (компонент.GetComponent<РасширениеАгента>() != null)

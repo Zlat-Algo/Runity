@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(DistanceJoint2D))]
-[AddComponentMenu("  Runity/Физика/Соединения/Верёвка 2D", 0)]
+[AddComponentMenu("  Runity/Физика/Соединения/Верёвка 2D", 515)]
 public class Верёвка2D : Соединение2D
 {
     DistanceJoint2D верёвка => (DistanceJoint2D)оригинальныйКомпонент;
@@ -46,21 +46,23 @@ internal class Верёвка2DEditor : Соединение2DEditor<Верёв�
     protected override void Отрисовать()
     {
 
+        ОсновноеЕсли(ЕстьВыбранный(x => (float)x.прочность > 0), nameof(Верёвка2D.прочность));
         ОбщиеНастройки();
 
         Пробел();
 
         Синхрополе("Автоматическая длина", x => x.автоматическаяДлина,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        if (!компонент.автоматическаяДлина)
+        ОсновноеЕсли(true, nameof(Верёвка2D.автоматическаяДлина));
+        if (ЕстьВыбранный(x => !x.автоматическаяДлина))
         {
-            Синхрополе("Длина", x => x.длина,
+            СинхрополеДля(x => !x.автоматическаяДлина, "Длина (м)", x => x.длина,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
 
         Синхрополе("Гибкая", x => x.гибкая,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 

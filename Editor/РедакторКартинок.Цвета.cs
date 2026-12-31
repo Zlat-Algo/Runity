@@ -258,7 +258,7 @@ public partial class РедакторКартинок
                 if (!Mathf.Approximately(value, v))
                 { Color next = Color.HSVToRGB(h, s, value); next.a = c.a; АктивныйЦвет = next; c = АктивныйЦвет; СохранитьРабочееМесто(); }
             }
-            else GUI.Label(new Rect(x, y + 3, w, 38), new GUIContent("Направление", "Центр — прямо, край — наклон"), EditorStyles.wordWrappedMiniLabel);
+            else GUI.Label(new Rect(x, y + 3, w, 38), new GUIContent("Направление", "Центр: прямо, край: наклон"), EditorStyles.wordWrappedMiniLabel);
             float alpha = ПолзунокЦвета(new Rect(x, y + 25, w, 20), "Альфа", c.a);
             if (!Mathf.Approximately(alpha, c.a)) { c.a = alpha; АктивныйЦвет = c; СохранитьРабочееМесто(); }
             y = wheel.yMax + 4;

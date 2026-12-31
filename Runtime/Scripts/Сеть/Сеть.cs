@@ -13,7 +13,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
-[AddComponentMenu("  Runity/Сеть/Сеть", 0)]
+[AddComponentMenu("  Runity/Сеть/Сеть", 2000)]
 public class Сеть : RunityComponent
 {
     void Awake()
@@ -457,24 +457,44 @@ internal class СетьEditor : RunityEditor<Сеть>
 {
     public override bool RequiresConstantRepaint() => Application.isPlaying;
 
+    static void ДобавитьСетевойОбъект(string путь)
+    {
+        if (!EditorUtility.DisplayDialog("Изменить префаб игрока?",
+            "Будет изменён общий префаб " + путь + ". Изменение затронет его экземпляры. Отмена через Undo для файла не гарантируется.",
+            "Изменить префаб", "Отмена")) return;
+        GameObject содержимое = null;
+        try
+        {
+            GameObject префаб = AssetDatabase.LoadAssetAtPath<GameObject>(путь);
+            if (префаб == null || !PrefabUtility.IsPartOfPrefabAsset(префаб) ||
+                !AssetDatabase.IsOpenForEdit(путь) || префаб.GetComponent<СетевойОбъект>() != null) return;
+            содержимое = PrefabUtility.LoadPrefabContents(путь);
+            if (содержимое.GetComponent<СетевойОбъект>() != null) return;
+            содержимое.AddComponent<СетевойОбъект>().НайтиУправление();
+            PrefabUtility.SaveAsPrefabAsset(содержимое, путь, out bool сохранено);
+            if (!сохранено) Debug.LogError("Не удалось сохранить префаб: " + путь);
+        }
+        catch (System.Exception ошибка) { Debug.LogException(ошибка); }
+        finally { if (содержимое != null) PrefabUtility.UnloadPrefabContents(содержимое); }
+    }
+
     protected override void Отрисовать()
     {
-        Текст("Этот объект делает игру сетевой. Один игрок нажимает «Создать игру», остальные - «Подключиться» с его адресом или находят игру поиском. Для игры через интернет установите Radmin VPN или Hamachi и подключайтесь по адресу из них");
-
-        Пробел();
-
         Поле("Игрок", x => x.игрок, (title, value) => ПолеОбъекта<GameObject>(title, value));
-        if (компонент.игрок != null && компонент.игрок.GetComponent<СетевойОбъект>() == null)
+        if (ЕстьВыбранный(x => x.игрок != null && x.игрок.GetComponent<СетевойОбъект>() == null))
         {
-            Текст("На образце игрока нет Сетевого объекта", MessageType.Error);
-            Кнопка("Добавить Сетевой объект на образец", () =>
+            Текст("На образце игрока нужен Сетевой объект.", MessageType.Error);
+            GameObject образец = компонент.игрок;
+            string путь = образец != null ? AssetDatabase.GetAssetPath(образец) : "";
+            bool можноИзменить = targets.Length == 1 && !string.IsNullOrEmpty(путь) &&
+                PrefabUtility.IsPartOfPrefabAsset(образец) && AssetDatabase.LoadAssetAtPath<GameObject>(путь) == образец
+                && AssetDatabase.IsOpenForEdit(путь);
+            using (new EditorGUI.DisabledScope(!можноИзменить))
             {
-                string путь = AssetDatabase.GetAssetPath(компонент.игрок);
-                GameObject содержимое = PrefabUtility.LoadPrefabContents(путь);
-                содержимое.AddComponent<СетевойОбъект>().НайтиУправление();
-                PrefabUtility.SaveAsPrefabAsset(содержимое, путь);
-                PrefabUtility.UnloadPrefabContents(содержимое);
-            });
+                if (GUILayout.Button("Добавить Сетевой объект в префаб"))
+                    ДобавитьСетевойОбъект(путь);
+            }
+            if (!можноИзменить) Текст("Выберите один объект Сеть и назначьте корень префаба игрока.", MessageType.Info);
         }
 
         НачатьСобытия();
@@ -485,15 +505,20 @@ internal class СетьEditor : RunityEditor<Сеть>
         Пробел();
 
         Поле("Адрес", x => x.адрес, (title, value) => EditorGUILayout.TextField(title, value));
-        Поле("Порт", x => x.порт, (title, value) => Mathf.Clamp(EditorGUILayout.IntField(title, value), 1, 65535));
+        Поле("Порт игры", x => x.порт, (title, value) => Mathf.Clamp(EditorGUILayout.IntField(title, value), 1, 65535));
         Поле("Поле адреса", x => x.полеАдреса, (title, value) => ПолеОбъекта<ВводТекста>(title, value, true));
-        Поле("Название игры", x => x.названиеИгры, (title, value) => EditorGUILayout.TextField(title, value));
-        Поле("Видно в поиске", x => x.видноВПоиске, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Видно в поиске", x => x.видноВПоиске, ФлажокПоле);
+        ОсновноеЕсли(ЕстьВыбранный(x => x.видноВПоиске), nameof(Сеть.названиеИгры));
+        if (ЕстьВыбранный(x => x.видноВПоиске))
+            ПолеДля(x => x.видноВПоиске, "Название в поиске", x => x.названиеИгры, (title, value) => EditorGUILayout.TextField(title, value));
+        Отметить(nameof(Сеть.названиеИгры));
 
         Пробел();
         Текст(компонент.состояние);
+        if (ЕстьВыбранный(x => x.сетевыеОбразцы != null && x.сетевыеОбразцы.Exists(o => o == null || o.GetComponent<СетевойОбъект>() == null)))
+            Текст("В сетевых образцах есть пустая ссылка или объект без Сетевого объекта.", MessageType.Warning);
 
-        if (Application.isPlaying)
+        if (Application.isPlaying && targets.Length == 1)
         {
             НачатьГоризонтальнуюГруппу();
             if (!компонент.вИгре)

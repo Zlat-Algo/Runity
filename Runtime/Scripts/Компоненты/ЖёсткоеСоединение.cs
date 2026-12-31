@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(FixedJoint))]
-[AddComponentMenu("  Runity/Физика/Соединения/Жёсткое соединение 3D", 0)]
+[AddComponentMenu("  Runity/Физика/Соединения/Жёсткое соединение 3D", 516)]
 public class ЖёсткоеСоединение : Соединение3D
 {
 }
@@ -21,6 +21,9 @@ internal class ЖёсткоеСоединениеEditor : Соединение3D
     protected override void Отрисовать()
     {
 
+        ОсновноеЕсли(true, nameof(ЖёсткоеСоединение.прочность));
+        if (ЕстьВыбранный(x => x.связанС == null))
+            Текст("Без второго тела соединение крепится к миру. Точка крепления задана в локальных координатах объекта.", MessageType.Info);
         ОбщиеНастройки();
 
         Пробел();

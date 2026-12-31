@@ -32,7 +32,7 @@ public class СообщениеЧата
 /// Сетевой объект для чата не нужен
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Сеть/Сетевой Чат", 0)]
+[AddComponentMenu("  Runity/Сеть/Сетевой чат", 2002)]
 public class СетевойЧат : RunityComponent
 {
     protected override void OnEnable() { }
@@ -136,6 +136,9 @@ public class СетевойЧат : RunityComponent
     // Хозяин знает имена всех: номер подключения - имя
     readonly Dictionary<ulong, string> имена = new Dictionary<ulong, string>();
     NetworkManager сеть;
+    UnityEngine.UI.InputField подписанноеПоле;
+
+    void ПриЗавершенииВвода(string _) => ОтправитьИзПоля();
 
     void Awake()
     {
@@ -144,6 +147,11 @@ public class СетевойЧат : RunityComponent
 
     void Start()
     {
+        if (_полеВвода != null && _полеВвода.оригинал != null)
+        {
+            подписанноеПоле = _полеВвода.оригинал;
+            подписанноеПоле.onEndEdit.AddListener(ПриЗавершенииВвода);
+        }
         сеть = Сеть.главная != null ? Сеть.главная.оригинал : NetworkManager.Singleton;
         if (сеть == null)
         {
@@ -156,14 +164,13 @@ public class СетевойЧат : RunityComponent
         сеть.OnClientDisconnectCallback += ПриОтключении;
         if (сеть.IsListening) Подписаться();
 
-        if (_полеВвода != null && _полеВвода.оригинал != null)
-            _полеВвода.оригинал.onEndEdit.AddListener(_ => ОтправитьИзПоля());
         Показать();
     }
 
     void OnDestroy()
     {
         if (главный == this) главный = null;
+        if (подписанноеПоле != null) подписанноеПоле.onEndEdit.RemoveListener(ПриЗавершенииВвода);
         if (сеть == null) return;
         сеть.OnServerStarted -= ПриСтартеХозяина;
         сеть.OnClientStarted -= Подписаться;
@@ -363,23 +370,33 @@ internal class СетевойЧатEditor : RunityEditor<СетевойЧат>
 {
     protected override void Отрисовать()
     {
-        Текст("Чат сетевой игры. Нужен компонент Сеть на сцене. Имя игрока задаётся через СетевойЧат.имяИгрока - например, из поля ввода");
+        Текст("Чат отправляет сообщения всем подключённым игрокам. Имя задаётся через СетевойЧат.имяИгрока.");
+        if (!Application.isPlaying && Сеть.главная == null && Unity.Netcode.NetworkManager.Singleton == null)
+            Текст("Для сетевого обмена добавьте на сцену Сеть. Без подключения чат показывает сообщения локально.", MessageType.Info);
 
+        EditorGUILayout.LabelField("Интерфейс чата", EditorStyles.boldLabel);
         Синхрополе("Поле ввода", x => x.полеВвода,
             (title, value) => (ВводТекста)EditorGUILayout.ObjectField(title, value, typeof(ВводТекста), true));
         Синхрополе("Текст чата", x => x.текстЧата,
             (title, value) => (Текст)EditorGUILayout.ObjectField(title, value, typeof(Текст), true));
         Синхрополе("Текст игроков", x => x.текстИгроков,
             (title, value) => (Текст)EditorGUILayout.ObjectField(title, value, typeof(Текст), true));
+        EditorGUILayout.LabelField("Оформление сообщений", EditorStyles.boldLabel);
         Синхрополе("Сколько показывать", x => x.сколькоПоказывать,
             (title, value) => EditorGUILayout.IntField(title, value));
+        Синхрополе("Максимум символов сообщения", x => x.длинаСообщения,
+            (title, value) => EditorGUILayout.IntField(title, value));
+        Синхрополе("Показывать время", x => x.показыватьВремя,
+            ФлажокПоле);
         Синхрополе("Сообщать о входе", x => x.сообщатьОВходе,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         if (Application.isPlaying)
         {
             Пробел();
             Текст("Имя игрока: " + СетевойЧат.имяИгрока + "\nСообщений: " + компонент.сообщения.Count + "\nИгроки: " + string.Join(", ", компонент.игроки));
+            if (Unity.Netcode.NetworkManager.Singleton == null || !Unity.Netcode.NetworkManager.Singleton.IsListening)
+                Текст("Сеть не подключена. Сообщения видны локально.", MessageType.Info);
         }
     }
 }

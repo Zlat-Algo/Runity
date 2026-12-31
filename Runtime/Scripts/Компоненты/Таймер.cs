@@ -19,7 +19,7 @@ public enum ФорматВремени { Секунды, МинутыИСеку�
 /// <summary>
 /// Отсчитывает время, делает что-то, когда оно истекло, и может показывать его в тексте
 /// </summary>
-[AddComponentMenu("  Runity/Работа с объектами/Таймер", 0)]
+[AddComponentMenu("  Runity/Логика/Таймер", 1501)]
 public class Таймер : RunityComponent
 {
     protected override void OnEnable() { }
@@ -153,6 +153,7 @@ public class Таймер : RunityComponent
 
     // Обработчик события может начать или остановить новый отсчёт.
     int версияОтсчёта;
+    bool можноПродолжить;
 
     /// <summary>
     /// Время в том виде, в котором оно пишется в тексте
@@ -201,6 +202,7 @@ public class Таймер : RunityComponent
         {
             прошло = длительность;
             идёт = нет;
+            можноПродолжить = false;
         }
     }
 
@@ -212,6 +214,7 @@ public class Таймер : RunityComponent
         версияОтсчёта++;
         прошло = 0;
         идёт = да;
+        можноПродолжить = true;
         _пауза = false;
         _приЗапуске.ВызватьИз(this, "приЗапуске");
         ОбновитьТекст();
@@ -232,9 +235,17 @@ public class Таймер : RunityComponent
     public void Приостановить() => пауза = да;
 
     /// <summary>
-    /// Снимает таймер с паузы
+    /// Снимает таймер с паузы или продолжает остановленный отсчёт.
     /// </summary>
-    public void Продолжить() => пауза = нет;
+    public void Продолжить()
+    {
+        if (можноПродолжить && !идёт)
+        {
+            версияОтсчёта++;
+            идёт = да;
+        }
+        пауза = нет;
+    }
 
     /// <summary>
     /// Останавливает таймер. Действия при этом не выполняются
@@ -283,31 +294,34 @@ internal class ТаймерEditor : RunityEditor<Таймер>
     protected override void Отрисовать()
     {
 
-        Поле("Длительность", x => x.длительность, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Счёт", x => x.счёт, (title, value) => (СчётТаймера)EditorGUILayout.EnumPopup(title, value));
-        Поле("Запускать на старте", x => x.запускатьНаСтарте, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Повторять", x => x.повторять, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Учитывать скорость времени", x => x.учитыватьСкоростьВремени, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Пауза", x => x.пауза, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Режим отсчёта", x => x.счёт, (title, value) => (СчётТаймера)EditorGUILayout.EnumPopup(title, value));
+        Поле("Длительность (с)", x => x.длительность, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Запускать на старте", x => x.запускатьНаСтарте, ФлажокПоле);
+        Поле("Повторять", x => x.повторять, ФлажокПоле);
+        Поле("Учитывать скорость времени", x => x.учитыватьСкоростьВремени, ФлажокПоле);
+        Поле("Пауза", x => x.пауза, ФлажокПоле);
 
         Пробел();
 
         Поле("Текст", x => x.текст, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
 
-        if (компонент.текст != null && !ЗаписьТекста.Подходит(компонент.текст))
+        if (ЕстьВыбранный(x => x.текст != null && !ЗаписьТекста.Подходит(x.текст)))
         {
             Текст("Сюда нужен текст, а не картинка", MessageType.Warning);
         }
 
-        if (компонент.текст != null || ЗаписьТекста.НайтиРядом(компонент) != null)
+        if (ЕстьВыбранный(x => x.текст != null || ЗаписьТекста.НайтиРядом(x) != null))
+            ДляВыбранных(x => x.текст != null || ЗаписьТекста.НайтиРядом(x) != null, () =>
         {
             Поле("Формат", x => x.формат, (title, value) => (ФорматВремени)EditorGUILayout.EnumPopup(title, value));
-            Поле("Писать единицы", x => x.писатьЕдиницы, (title, value) => EditorGUILayout.Toggle(title, value));
+            Поле("Писать единицы", x => x.писатьЕдиницы, ФлажокПоле);
             Поле("Знаков после запятой", x => x.знаковПослеЗапятой, (title, value) => EditorGUILayout.IntSlider(title, value, 0, 3));
             Поле("Текст до", x => x.текстДо, (title, value) => EditorGUILayout.TextField(title, value));
             Поле("Текст после", x => x.текстПосле, (title, value) => EditorGUILayout.TextField(title, value));
             Текст("Будет написано: " + компонент.текстВремени);
-        }
+        });
+        Отметить(nameof(Таймер.формат), nameof(Таймер.писатьЕдиницы), nameof(Таймер.знаковПослеЗапятой),
+            nameof(Таймер.текстДо), nameof(Таймер.текстПосле));
 
         Пробел();
 
@@ -326,6 +340,9 @@ internal class ТаймерEditor : RunityEditor<Таймер>
         if (Application.isPlaying)
         {
             Пробел();
+            if (targets.Length == 1)
+                Текст((компонент.идёт ? (компонент.пауза ? "На паузе" : "Идёт") : "Остановлен") +
+                    " · Прошло: " + (float)компонент.прошло + " с");
 
             НачатьГоризонтальнуюГруппу();
             Кнопка("Запустить", x => x.Запустить());

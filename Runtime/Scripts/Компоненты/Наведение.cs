@@ -12,7 +12,7 @@ public enum ЦельНаведения { Объект, Мышка, Замече�
 /// Поворачивает объект к цели или к курсору: башня, глаз, оружие в руке
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Наведение", 0)]
+[AddComponentMenu("  Runity/Движение/Наведение", 5)]
 public class Наведение : RunityComponent
 {
     protected override void OnEnable() { }
@@ -133,29 +133,32 @@ internal class НаведениеEditor : RunityEditor<Наведение>
         Поле("На что", x => x.наЧто,
             (title, value) => (ЦельНаведения)EditorGUILayout.EnumPopup(title, value));
 
-        if (компонент.наЧто == ЦельНаведения.Объект)
+        if (ЕстьВыбранный(x => x.наЧто == ЦельНаведения.Объект))
         {
-            Поле("Цель", x => x.цель,
+            ПолеДля(x => x.наЧто == ЦельНаведения.Объект, "Цель", x => x.цель,
                 (title, value) => ПолеОбъекта<Transform>(title, value, true));
         }
 
-        Поле("Скорость поворота", x => x.скоростьПоворота,
+        if (ЕстьВыбранный(x => x.наЧто == ЦельНаведения.Замеченный && !x.TryGetComponent<ПолеЗрения>(out _)))
+            Текст("Для наведения на замеченного добавьте на объект Поле зрения.", MessageType.Warning);
+        Отметить(nameof(Наведение.цель), nameof(Наведение.взгляд2D), nameof(Наведение.толькоПоГоризонтали));
+        Поле("Скорость поворота (°/с, 0: сразу)", x => x.скоростьПоворота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
 
         Поле("Режим 2D", x => x.режим2D,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        if (компонент.режим2D)
+        if (ЕстьВыбранный(x => x.режим2D))
         {
-            Поле("Куда смотрит картинка", x => x.взгляд2D,
+            ПолеДля(x => x.режим2D, "Куда смотрит картинка", x => x.взгляд2D,
                 (title, value) => (НаправлениеВзгляда2D)EditorGUILayout.EnumPopup(title, value));
         }
-        else
+        if (ЕстьВыбранный(x => !x.режим2D))
         {
-            Поле("Только по горизонтали", x => x.толькоПоГоризонтали,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+            ПолеДля(x => !x.режим2D, "Только по горизонтали", x => x.толькоПоГоризонтали,
+                ФлажокПоле);
         }
     }
 }

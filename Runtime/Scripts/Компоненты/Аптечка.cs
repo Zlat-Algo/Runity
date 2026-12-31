@@ -9,7 +9,7 @@ using UnityEngine;
 /// Если игрок с полным здоровьем пробежал мимо, аптечка не тратится. Нужен коллайдер-триггер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Бой/Аптечка", 0)]
+[AddComponentMenu("  Runity/Бой и здоровье/Аптечка", 1401)]
 public class Аптечка : RunityComponent
 {
     protected override void OnEnable() { }
@@ -53,12 +53,6 @@ public class Аптечка : RunityComponent
     float готоваВ;
     readonly List<Renderer> спрятанные = new List<Renderer>();
     readonly List<Здоровье> внутри = new List<Здоровье>();
-
-    void Reset()
-    {
-        if (TryGetComponent(out Collider коллайдер)) коллайдер.isTrigger = true;
-        if (TryGetComponent(out Collider2D коллайдер2D)) коллайдер2D.isTrigger = true;
-    }
 
     void OnTriggerEnter(Collider другой) => Вошёл(ПоискОбъектов.Владелец(другой));
     void OnTriggerExit(Collider другой) => Вышел(ПоискОбъектов.Владелец(другой));
@@ -113,13 +107,14 @@ internal class АптечкаEditor : RunityEditor<Аптечка>
     protected override void Отрисовать()
     {
 
-        if (компонент.GetComponent<Collider>() == null && компонент.GetComponent<Collider2D>() == null)
-            Текст("Добавьте коллайдер и включите у него «Триггер»", MessageType.Warning);
+        ДиагностикаТриггераИнспектора.Отрисовать(components);
+        if (ЕстьВыбранный(x => (int)x.лечение <= 0))
+            Текст("Нулевое или отрицательное лечение не восстанавливает здоровье. Проверьте величину перед подбором.", MessageType.Warning);
 
         Пробел();
 
         Поле("Лечение", x => x.лечение, (title, value) => EditorGUILayout.IntField(title, value));
-        Поле("Пауза (0 - одноразовая)", x => x.пауза, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Пауза (с, 0: одноразовая)", x => x.пауза, (title, value) => EditorGUILayout.FloatField(title, value));
         ОтобразитьТеги("Кого лечит", "_теги");
 
         Пробел();

@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -7,7 +7,7 @@ using UnityEngine;
 /// Предмет на сцене: кладёт себя в Инвентарь того, кто его коснулся
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Инвентарь/Подбираемое", 0)]
+[AddComponentMenu("  Runity/Инвентарь/Подбираемое", 1701)]
 public class Подбираемое : RunityComponent
 {
     protected override void OnEnable() { }
@@ -110,19 +110,22 @@ internal class ПодбираемоеEditor : RunityEditor<Подбираемо�
         Поле("Вещь", x => x.вещь,
             (title, value) => ВещьDrawer.Выбрать(title, value));
 
-        if (компонент.вещь == null)
+        if (ЕстьВыбранный(x => x.вещь == null))
         {
-            Поле("Название", x => x.название,
+            ПолеДля(x => x.вещь == null, "Название", x => x.название,
                 (title, value) => EditorGUILayout.TextField(title, value));
         }
 
+        Отметить(nameof(Подбираемое.название));
         Поле("Количество", x => x.количество,
             (title, value) => EditorGUILayout.IntField(title, value));
 
         Поле("Удалить после подбора", x => x.удалитьПослеПодбора,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОтобразитьТеги("Кто подбирает", "_теги");
+        if (ЕстьВыбранный(x => x.вещь == null && string.IsNullOrWhiteSpace((string)x.название)))
+            Текст("Выберите файл вещи или укажите её название.", MessageType.Warning);
 
         Пробел();
 

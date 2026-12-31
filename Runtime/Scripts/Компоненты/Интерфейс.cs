@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -22,7 +22,7 @@ public enum ПодстройкаПодЭкран { ВсёВидно, БезПу�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster))]
-[AddComponentMenu("  Runity/Интерфейс/Интерфейс", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Интерфейс", 1100)]
 public class Интерфейс : RunityComponent
 {
     void Awake()
@@ -234,40 +234,45 @@ internal class ИнтерфейсEditor : RunityEditor<Интерфейс>
 {
     protected override void Отрисовать()
     {
-
-        Отметить(nameof(Интерфейс.вМире));
+        Отметить(nameof(Интерфейс.вМире), nameof(Интерфейс.камера), nameof(Интерфейс.расстояниеОтКамеры),
+            nameof(Интерфейс.попиксельно), nameof(Интерфейс.эталонноеРазрешение), nameof(Интерфейс.подстройка));
         Синхрополе("Режим", x => x.режим,
             (title, value) => (РежимИнтерфейса)EditorGUILayout.EnumPopup(title, value));
-        if (компонент.режим != РежимИнтерфейса.ПоверхЭкрана)
+        if (ЕстьВыбранный(x => x.режим != РежимИнтерфейса.ПоверхЭкрана))
         {
-            Синхрополе("Камера", x => x.камера,
+            СинхрополеДля(x => x.режим != РежимИнтерфейса.ПоверхЭкрана, "Камера (пусто: главная)", x => x.камера,
                 (title, value) => ПолеОбъекта<Camera>(title, value, true));
         }
-        if (компонент.режим == РежимИнтерфейса.ПередКамерой)
-        {
-            Синхрополе("Расстояние от камеры", x => x.расстояниеОтКамеры,
+        if (ЕстьВыбранный(x => x.режим == РежимИнтерфейса.ПередКамерой))
+            СинхрополеДля(x => x.режим == РежимИнтерфейса.ПередКамерой, "Расстояние от камеры (м)", x => x.расстояниеОтКамеры,
                 (title, value) => EditorGUILayout.FloatField(title, value));
-        }
-        if (компонент.режим != РежимИнтерфейса.ВМире)
-        {
-            Синхрополе("Попиксельно", x => x.попиксельно,
-                (title, value) => EditorGUILayout.Toggle(title, value));
-        }
-
+        if (ЕстьВыбранный(x => x.режим != РежимИнтерфейса.ВМире))
+            СинхрополеДля(x => x.режим != РежимИнтерфейса.ВМире, "По пикселям", x => x.попиксельно,
+                ФлажокПоле);
         Синхрополе("Порядок отрисовки", x => x.порядокОтрисовки,
             (title, value) => EditorGUILayout.IntField(title, value));
-
         Пробел();
-
-        Поле("Подстраивать под экран", x => x.подстраиватьПодЭкран,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-
-        if (компонент.подстраиватьПодЭкран)
+        ОсновноеЕсли(true, nameof(Интерфейс.подстраиватьПодЭкран));
+        Синхрополе("Подстраивать под экран", x => x.подстраиватьПодЭкран,
+            ФлажокПоле);
+        if (ЕстьВыбранный(x => x.подстраиватьПодЭкран))
         {
-            Поле("Эталонное разрешение", x => x.эталонноеРазрешение,
-                (title, value) => EditorGUILayout.Vector2Field(title, value));
-
-            Поле("Подстройка", x => x.подстройка,
+            ОсновноеЕсли(true, nameof(Интерфейс.эталонноеРазрешение), nameof(Интерфейс.подстройка));
+            СинхрополеДля(x => x.подстраиватьПодЭкран, "Размер макета (пикс.)", x => x.эталонноеРазрешение,
+                (title, value) =>
+                {
+                    Vector2 размер = value;
+                    EditorGUILayout.LabelField(title);
+                    EditorGUI.indentLevel++;
+                    try
+                    {
+                        размер.x = EditorGUILayout.FloatField("Ширина", размер.x);
+                        размер.y = EditorGUILayout.FloatField("Высота", размер.y);
+                    }
+                    finally { EditorGUI.indentLevel--; }
+                    return (Направление2D)размер;
+                });
+            СинхрополеДля(x => x.подстраиватьПодЭкран, "Подстройка", x => x.подстройка,
                 (title, value) => (ПодстройкаПодЭкран)EditorGUILayout.EnumPopup(title, value));
         }
     }

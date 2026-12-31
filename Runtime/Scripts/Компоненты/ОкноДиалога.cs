@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -24,7 +24,7 @@ public class РеакцияДиалога
 /// Окно в интерфейсе, которое показывает разговор: имя, портрет, текст по буквам и кнопки ответов
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Окно Диалога", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Окно диалога", 1116)]
 public class ОкноДиалога : RunityComponent, IPointerClickHandler
 {
     protected override void OnEnable()
@@ -456,21 +456,22 @@ internal class ОкноДиалогаEditor : RunityEditor<ОкноДиалог�
 {
     protected override void Отрисовать()
     {
-
+        EditorGUILayout.LabelField("Оформление", EditorStyles.boldLabel);
         Поле("Панель", x => x.панель, (title, value) => ПолеОбъекта<GameObject>(title, value, true));
         Поле("Текст имени", x => x.текстИмени, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
         Поле("Текст реплики", x => x.текстРеплики, (title, value) => ПолеОбъекта<Graphic>(title, value, true));
         Поле("Портрет", x => x.портрет, (title, value) => ПолеОбъекта<Image>(title, value, true));
         Поле("Фон", x => x.фон, (title, value) => ПолеОбъекта<Image>(title, value, true));
         Поле("Образец ответа", x => x.образецОтвета, (title, value) => ПолеОбъекта<Button>(title, value, true));
-        if (компонент.образецОтвета == null)
-            Текст("Без образца ответа у реплик с ответами не будет кнопок: игроку придётся выбирать ответ цифрами 1-9", MessageType.Warning);
+        if (ЕстьВыбранный(x => x.образецОтвета == null))
+            Текст("Без образца ответа у реплик с ответами не будет кнопок: игроку придётся выбирать ответ цифрами 1-9", MessageType.Info);
 
         Пробел();
 
+        EditorGUILayout.LabelField("Управление разговором", EditorStyles.boldLabel);
         Поле("Букв в секунду", x => x.буквВСекунду, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Клавиша «дальше»", x => x.клавишаДальше, (title, value) => ВыборКлавиши.Поле(title, value, "ОкноДиалога" + компонент.GetHashCode()));
-        Поле("Останавливать игру", x => x.останавливатьИгру, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Останавливать игру", x => x.останавливатьИгру, ФлажокПоле);
 
         Пробел();
 

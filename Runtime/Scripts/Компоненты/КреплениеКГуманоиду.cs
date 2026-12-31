@@ -5,7 +5,7 @@ using UnityEditor;
 
 /// <summary>Прикрепляет объект к выбранной части Humanoid с локальным смещением.</summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Персонажи/Крепление к гуманоиду")]
+[AddComponentMenu("  Runity/Персонажи/Крепление к гуманоиду", 108)]
 public class КреплениеКГуманоиду : RunityComponent
 {
     [SerializeField] Animator _гуманоид;
@@ -42,52 +42,78 @@ public class КреплениеКГуманоиду : RunityComponent
 }
 
 #if UNITY_EDITOR
+[CanEditMultipleObjects]
 [CustomEditor(typeof(КреплениеКГуманоиду))]
 internal class КреплениеКГуманоидуEditor : RunityEditor<КреплениеКГуманоиду>
 {
+    static string[] именаКостей;
+    static string[] ИменаКостей()
+    {
+        if (именаКостей != null) return именаКостей;
+        именаКостей = new string[ГуманоидныеКости.Все.Count];
+        for (int i = 0; i < именаКостей.Length; i++)
+            именаКостей[i] = ГуманоидныеКости.Название(ГуманоидныеКости.Все[i]);
+        return именаКостей;
+    }
+
     protected override void Отрисовать()
     {
         НачатьСобытия();
         ОтобразитьСвойство("Гуманоид", "_гуманоид");
-        if (компонент.гуманоид == null && GUILayout.Button("Найти аниматор в родителях"))
+        if (ЕстьВыбранный(x => x.гуманоид == null) && GUILayout.Button("Найти аниматор в родителях"))
         {
-            Undo.RecordObject(компонент, "Найти гуманоид");
-            компонент.гуманоид = компонент.GetComponentInParent<Animator>();
-            EditorUtility.SetDirty(компонент);
+            foreach (var выбранный in components)
+            {
+                if (выбранный.гуманоид != null) continue;
+                Animator аниматор = выбранный.GetComponentInParent<Animator>();
+                if (аниматор == null || !аниматор.isHuman) continue;
+                Undo.RecordObject(выбранный, "Найти гуманоид");
+                выбранный.гуманоид = аниматор;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(выбранный);
+                EditorUtility.SetDirty(выбранный);
+            }
+            serializedObject.Update();
         }
         Отметить("часть");
         SerializedProperty часть = serializedObject.FindProperty("_часть");
         EditorGUI.showMixedValue = часть.hasMultipleDifferentValues;
         int выбранная = 0;
-        var имена = new string[ГуманоидныеКости.Все.Count];
+        var имена = ИменаКостей();
         for (int i = 0; i < имена.Length; i++)
         {
             HumanBodyBones кость = ГуманоидныеКости.Все[i];
-            имена[i] = ГуманоидныеКости.Название(кость);
             if ((int)кость == часть.intValue) выбранная = i;
         }
         EditorGUI.BeginChangeCheck();
         выбранная = EditorGUILayout.Popup("Часть тела", выбранная, имена);
         if (EditorGUI.EndChangeCheck()) часть.intValue = (int)ГуманоидныеКости.Все[выбранная];
         EditorGUI.showMixedValue = false;
-        ОтобразитьСвойство("Смещение", "_смещение");
-        ОтобразитьСвойство("Поворот", "_поворот");
+        ОтобразитьСвойство("Локальное смещение", "_смещение");
+        ОтобразитьСвойство("Локальный поворот", "_поворот");
         ОтобразитьСвойство("Прикреплять при запуске", "_приЗапуске");
         ЗакончитьСобытия();
-        Transform цель = компонент.кость;
-        if (цель == null) EditorGUILayout.HelpBox("Назначьте Animator с действительным Humanoid Avatar и доступной костью.", MessageType.Info);
-        using (new EditorGUI.DisabledScope(цель == null || цель == компонент.transform || цель.IsChildOf(компонент.transform)))
+        bool МожноПрикрепить(КреплениеКГуманоиду выбранный)
+        {
+            Transform цель = выбранный.кость;
+            return цель != null && цель != выбранный.transform && !цель.IsChildOf(выбранный.transform);
+        }
+        if (ЕстьВыбранный(x => !МожноПрикрепить(x)))
+            EditorGUILayout.HelpBox("Для крепления нужен Animator с действительным Humanoid Avatar и доступной костью вне прикрепляемого объекта.", MessageType.Info);
+        using (new EditorGUI.DisabledScope(!ЕстьВыбранный(МожноПрикрепить)))
         {
             if (GUILayout.Button("Прикрепить сейчас"))
-            {
-                Undo.SetTransformParent(компонент.transform, цель, "Прикрепить к части тела");
-                Undo.RecordObject(компонент.transform, "Смещение крепления");
-                компонент.Прикрепить();
-                PrefabUtility.RecordPrefabInstancePropertyModifications(компонент.transform);
-            }
+                foreach (var выбранный in components)
+                {
+                    if (!МожноПрикрепить(выбранный)) continue;
+                    Undo.SetTransformParent(выбранный.transform, выбранный.кость, "Прикрепить к части тела");
+                    Undo.RecordObject(выбранный.transform, "Смещение крепления");
+                    выбранный.Прикрепить();
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(выбранный.transform);
+                }
         }
         if (GUILayout.Button("Отсоединить"))
-            Undo.SetTransformParent(компонент.transform, null, "Отсоединить предмет");
+            foreach (var выбранный in components)
+                Undo.SetTransformParent(выбранный.transform, null, "Отсоединить предмет");
     }
 }
 #endif

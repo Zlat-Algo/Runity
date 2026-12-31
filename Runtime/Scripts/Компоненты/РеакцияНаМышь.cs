@@ -7,7 +7,7 @@ using UnityEngine;
 /// Запускает события, когда игрок крутит колёсико или двигает мышь: влево, вправо, вверх, вниз. Код писать не нужно.
 /// Нажатия кнопок мыши - в компоненте Реакция на клавишу
 /// </summary>
-[AddComponentMenu("  Runity/Ввод/Реакция На Мышь", 0)]
+[AddComponentMenu("  Runity/Управление/Реакция на мышь", 1202)]
 public class РеакцияНаМышь : RunityComponent
 {
     protected override void OnEnable() { }
@@ -112,11 +112,13 @@ internal class РеакцияНаМышьEditor : RunityEditor<РеакцияН�
     protected override void Отрисовать()
     {
 
-        Поле("Порог", x => x.порог, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Только с кнопкой", x => x.толькоСКнопкой, (title, value) => EditorGUILayout.Toggle(title, value));
-        if (компонент.толькоСКнопкой)
-            Поле("Кнопка", x => x.кнопка, (title, value) => ВыборКлавиши.Поле(title, value, "РеакцияНаМышь.кнопка"));
+        ОсновноеЕсли(true, nameof(РеакцияНаМышь.порог), nameof(РеакцияНаМышь.толькоСКнопкой), nameof(РеакцияНаМышь.кнопка));
+        Поле("Порог движения (пикс.)", x => x.порог, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Только с кнопкой", x => x.толькоСКнопкой, ФлажокПоле);
+        if (ЕстьВыбранный(x => x.толькоСКнопкой))
+            ПолеДля(x => x.толькоСКнопкой, "Кнопка", x => x.кнопка, (title, value) => ВыборКлавиши.Поле(title, value, "РеакцияНаМышь.кнопка"));
 
+        Отметить(nameof(РеакцияНаМышь.кнопка));
         if (Application.isPlaying)
         {
             Пробел();

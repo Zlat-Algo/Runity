@@ -10,7 +10,7 @@ using UnityEngine;
 /// Проверка лёгкая: за кадр проверяется лишь часть объектов, и только те, что попадают в поле зрения камеры
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Графика/Оптимизация/Скрытие За Препятствиями", 0)]
+[AddComponentMenu("  Runity/Оптимизация/Скрытие за препятствиями", 2101)]
 public class СкрытиеЗаПрепятствиями : RunityComponent
 {
     protected override void OnEnable()
@@ -194,19 +194,36 @@ internal class СкрытиеЗаПрепятствиямиEditor : RunityEditor
 {
     public override bool RequiresConstantRepaint() => Application.isPlaying;
 
+    static UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset проверенный;
+    static double следующаяПроверка;
+    static bool отсечение;
+
+    static bool ЕстьОтсечение(UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp)
+    {
+        if (проверенный == urp && EditorApplication.timeSinceStartup < следующаяПроверка) return отсечение;
+        проверенный = urp;
+        следующаяПроверка = EditorApplication.timeSinceStartup + 1;
+        отсечение = false;
+        if (!urp.gpuResidentDrawerEnableOcclusionCullingInCameras) return false;
+        using var данные = new SerializedObject(urp);
+        var режим = данные.FindProperty("m_GPUResidentDrawerMode");
+        return отсечение = режим != null && режим.intValue != 0;
+    }
+
     protected override void Отрисовать()
     {
+        EditorGUILayout.HelpBox("Скрываются отрисовщики объекта. Дополнительно можно оставлять тени.", MessageType.Info);
         if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp && urp.gpuResidentDrawerEnableOcclusionCullingInCameras
             && new SerializedObject(urp).FindProperty("m_GPUResidentDrawerMode") is SerializedProperty режим && режим.intValue != 0)
             EditorGUILayout.HelpBox("В проекте включено «Отсечение заслонённых»: видеокарта сама не рисует закрытые обычные модели. Этот компонент всё ещё полезен для анимированных персонажей (их видеокарта так не скрывает), для событий «При скрытии» и на устройствах, где отсечение видеокартой не работает", MessageType.Info);
 
         Пробел();
 
-        Поле("Вместе с детьми", x => x.вместеСДетьми, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Вместе с детьми", x => x.вместеСДетьми, ФлажокПоле);
         Поле("Запас", x => x.запас, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Оставлять тени", x => x.оставлятьТени, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Оставлять тени", x => x.оставлятьТени, ФлажокПоле);
         Поле("Загораживающие слои", x => x.загораживающиеСлои, (title, value) => ПолеСлоёв(title, value));
-        Поле("Камера", x => x.камера, (title, value) => ПолеОбъекта<Camera>(title, value, true));
+        Поле("Камера (пусто: основная)", x => x.камера, (title, value) => ПолеОбъекта<Camera>(title, value, true));
 
         if (Application.isPlaying) Текст(компонент.скрыт ? "Сейчас спрятан" : "Сейчас виден");
 

@@ -36,7 +36,7 @@ public enum НаправлениеЗаполнения { Вправо, Влев�
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Image))]
-[AddComponentMenu("  Runity/Интерфейс/Элементы/Картинка", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Элементы/Картинка", 1106)]
 public class Картинка : RunityComponent, IMeshModifier
 {
     const string guidБелогоКвадрата = "1c08e50202374ce42bca6cb30aa4bbbf";
@@ -179,22 +179,28 @@ public class Картинка : RunityComponent, IMeshModifier
     public Дробное значение
     {
         get => _значение;
-        set
+        set => УстановитьЗначение(value, true);
+    }
+
+    // Для двусторонней связи с другим элементом интерфейса.
+    /// <summary>Меняет заполнение без события изменения, заполнения и опустошения.</summary>
+    public void УстановитьБезСобытия(Дробное новоеЗначение) => УстановитьЗначение(новоеЗначение, false);
+
+    void УстановитьЗначение(Дробное value, bool уведомить)
+    {
+        float прошлое = _значение;
+        _значение = Математика.Ограничить(value, 0, Mathf.Max(0, (float)максимум));
+        if (!Application.isPlaying)
         {
-            float прошлое = _значение;
-            _значение = Математика.Ограничить(value, 0, максимум);
-
-            if (!Application.isPlaying)
-            {
-                ПоказатьСразу();
-                return;
-            }
-            if (прошлое == _значение) return;
-
-            _приИзменении.ВызватьИз(this, "приИзменении");
-            if (_значение >= максимум) _приЗаполнении.ВызватьИз(this, "приЗаполнении");
-            if (_значение <= 0) _приОпустошении.ВызватьИз(this, "приОпустошении");
+            ПоказатьСразу();
+            return;
         }
+        if (!уведомить || прошлое == _значение) return;
+        float новое = _значение;
+        float предел = максимум;
+        _приИзменении.ВызватьИз(this, "приИзменении");
+        if (предел > 0 && новое >= предел) _приЗаполнении.ВызватьИз(this, "приЗаполнении");
+        if (новое <= 0) _приОпустошении.ВызватьИз(this, "приОпустошении");
     }
 
     [SerializeField] Дробное _максимум = 1;
@@ -206,7 +212,8 @@ public class Картинка : RunityComponent, IMeshModifier
         get => _максимум;
         set
         {
-            _максимум = value;
+            _максимум = Mathf.Max(0, (float)value);
+            if ((float)_значение > (float)_максимум) значение = _максимум;
             if (!Application.isPlaying) ПоказатьСразу();
         }
     }
@@ -556,6 +563,7 @@ internal class КартинкаEditor : RunityEditor<Картинка>
 
     protected override void Отрисовать()
     {
+        Отметить("приИзменении", "приЗаполнении", "приОпустошении");
         // Настройки других режимов не появляются повторно в «Прочее».
         Отметить(nameof(Картинка.цвет), nameof(Картинка.градиент), nameof(Картинка.направлениеГрадиента),
             nameof(Картинка.цветПоЗаполненности), nameof(Картинка.значениеИз), nameof(Картинка.значение),
@@ -566,7 +574,7 @@ internal class КартинкаEditor : RunityEditor<Картинка>
 
         EnumField("Режим", x => x.режим, (component, value) => component.режим = value);
 
-        if (компонент.режим == РежимКартинки.Рамка && компонент.оригинал.sprite != null && компонент.оригинал.sprite.border == Vector4.zero)
+        if (ЕстьВыбранный(x => x.режим == РежимКартинки.Рамка && x.оригинал != null && x.оригинал.sprite != null && x.оригинал.sprite.border == Vector4.zero))
         {
             Текст("У спрайта не размечены края. Разметьте их в Sprite Editor, иначе картинка будет растягиваться целиком", MessageType.Warning);
         }
@@ -576,46 +584,39 @@ internal class КартинкаEditor : RunityEditor<Картинка>
         Поле("Окраска", x => x.окраска,
             (title, value) => (ОкраскаКартинки)EditorGUILayout.EnumPopup(title, value));
 
-        switch (компонент.окраска)
+        if (ЕстьВыбранный(x => x.окраска == ОкраскаКартинки.Цвет))
+            СинхрополеДля(x => x.окраска == ОкраскаКартинки.Цвет, "Цвет", x => x.цвет, (title, value) => EditorGUILayout.ColorField(title, value));
+        if (ЕстьВыбранный(x => x.окраска == ОкраскаКартинки.Градиент))
         {
-            case ОкраскаКартинки.Цвет:
-                Синхрополе("Цвет", x => x.цвет,
-                    (title, value) => EditorGUILayout.ColorField(title, value));
-                break;
-
-            case ОкраскаКартинки.Градиент:
-                Поле("Градиент", x => x.градиент,
-                    (title, value) => EditorGUILayout.GradientField(title, value));
-                Поле("Направление градиента", x => x.направлениеГрадиента,
-                    (title, value) => (НаправлениеГрадиента)EditorGUILayout.EnumPopup(title, value));
-                break;
-
-            case ОкраскаКартинки.ПоЗаполненности:
-                Поле("Цвет по заполненности", x => x.цветПоЗаполненности,
-                    (title, value) => EditorGUILayout.GradientField(title, value));
-                if (компонент.режим != РежимКартинки.Заполнение)
-                {
-                    Текст("Цвет по заполненности работает в режиме Заполнение", MessageType.Info);
-                }
-                break;
+            ПолеДля(x => x.окраска == ОкраскаКартинки.Градиент, "Градиент", x => x.градиент, (title, value) => EditorGUILayout.GradientField(title, value));
+            ПолеДля(x => x.окраска == ОкраскаКартинки.Градиент, "Направление градиента", x => x.направлениеГрадиента,
+                (title, value) => (НаправлениеГрадиента)EditorGUILayout.EnumPopup(title, value));
+        }
+        if (ЕстьВыбранный(x => x.окраска == ОкраскаКартинки.ПоЗаполненности))
+        {
+            ПолеДля(x => x.окраска == ОкраскаКартинки.ПоЗаполненности, "Цвет по заполненности", x => x.цветПоЗаполненности,
+                (title, value) => EditorGUILayout.GradientField(title, value));
+            if (ЕстьВыбранный(x => x.окраска == ОкраскаКартинки.ПоЗаполненности && x.режим != РежимКартинки.Заполнение))
+                Текст("Цвет по заполненности виден в режиме «Заполнение».", MessageType.Info);
         }
 
-        if (компонент.режим == РежимКартинки.Заполнение)
+        if (ЕстьВыбранный(x => x.режим == РежимКартинки.Заполнение))
         {
             Пробел();
 
+            ОсновноеЕсли(true, nameof(Картинка.значениеИз));
             НачатьСобытия();
-            ОтобразитьСвойство("Источник числа", "_значениеИз");
+            ОтобразитьСвойствоДля(x => x.режим == РежимКартинки.Заполнение, "Источник числа", "_значениеИз");
             ЗакончитьСобытия();
 
-            if (компонент.источник != null && !компонент.значениеИз.выбран)
+            if (ЕстьВыбранный(x => x.режим == РежимКартинки.Заполнение && x.источник != null && !x.значениеИз.выбран))
             {
                 Текст("Используется старая привязка к здоровью. Она продолжает работать.", MessageType.Info);
                 if (GUILayout.Button("Перенести на долю здоровья"))
                 {
                     foreach (Картинка картинка in components)
                     {
-                        if (картинка.источник == null) continue;
+                        if (картинка.режим != РежимКартинки.Заполнение || картинка.источник == null || картинка.значениеИз.выбран) continue;
                         var варианты = Событие.ВариантыЧтения(картинка.источник.gameObject)
                             .Where(в => в.владелец == картинка.источник && в.член.Name == nameof(Здоровье.доля)).ToList();
                         if (варианты.Count != 1) continue;
@@ -628,29 +629,63 @@ internal class КартинкаEditor : RunityEditor<Картинка>
                     }
                 }
             }
-            if (компонент.источник == null && !компонент.значениеИз.выбран)
-                Поле("Значение", x => x.значение,
-                    (title, value) => EditorGUILayout.Slider(title, value, 0, компонент.максимум));
+            if (ЕстьВыбранный(x => x.режим == РежимКартинки.Заполнение && x.источник == null && !x.значениеИз.выбран))
+                ПолеДля(x => x.режим == РежимКартинки.Заполнение && x.источник == null && !x.значениеИз.выбран, "Значение", x => x.значение,
+                    (title, value) => IsChanged(x => (float)x.максимум) ? EditorGUILayout.FloatField(title, value) : EditorGUILayout.Slider(title, value, 0, компонент.максимум));
             else Отметить(nameof(Картинка.значение));
 
-            if (компонент.источник == null)
-                Поле("Полное заполнение", x => x.максимум,
+            if (ЕстьВыбранный(x => x.режим == РежимКартинки.Заполнение && x.источник == null))
+                ПолеДля(x => x.режим == РежимКартинки.Заполнение && x.источник == null, "Полное заполнение", x => x.максимум,
                     (title, value) => EditorGUILayout.FloatField(title, value));
             else Отметить(nameof(Картинка.максимум));
 
-            Поле("Направление", x => x.направление,
+            ПолеДля(x => x.режим == РежимКартинки.Заполнение, "Направление", x => x.направление,
                 (title, value) => (НаправлениеЗаполнения)EditorGUILayout.EnumPopup(title, value));
 
-            Поле("Плавность", x => x.плавность,
+            ОсновноеЕсли(true, nameof(Картинка.плавность));
+            ПолеДля(x => x.режим == РежимКартинки.Заполнение, "Плавность", x => x.плавность,
                 (title, value) => EditorGUILayout.FloatField(title, value));
         }
 
         Пробел();
 
-        Поле("Размер", x => x.размер,
-            (title, value) => (РазмерКартинки)EditorGUILayout.EnumPopup(title, value));
-        if (компонент.размер != РазмерКартинки.Свой && !Application.isPlaying)
-            foreach (Картинка картинка in components) картинка.ПодстроитьРазмер();
+        EditorGUI.showMixedValue = ЕстьВыбранный(x => x.размер != компонент.размер);
+        EditorGUI.BeginChangeCheck();
+        РазмерКартинки новыйРазмер = (РазмерКартинки)EditorGUILayout.EnumPopup("Размер", компонент.размер);
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.IncrementCurrentGroup();
+            int группа = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("Изменить размер картинок");
+            foreach (Картинка картинка in components)
+            {
+                Undo.RecordObjects(new Object[] { картинка, картинка.transform }, "Изменить размер картинки");
+                картинка.размер = новыйРазмер;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(картинка);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(картинка.transform);
+            }
+            Undo.CollapseUndoOperations(группа);
+        }
+        EditorGUI.showMixedValue = false;
+        Отметить(nameof(Картинка.размер));
+        // Отрисовка не меняет RectTransform. При выборе размера setter подстраивает его сам.
+        if (!Application.isPlaying && ЕстьВыбранный(x => x.размер != РазмерКартинки.Свой))
+        {
+            if (GUILayout.Button("Подстроить выбранные картинки"))
+            {
+                Undo.IncrementCurrentGroup();
+                int группа = Undo.GetCurrentGroup();
+                Undo.SetCurrentGroupName("Подстроить размер картинок");
+                foreach (Картинка картинка in components)
+                {
+                    if (картинка.размер == РазмерКартинки.Свой) continue;
+                    Undo.RecordObject(картинка.transform, "Подстроить размер");
+                    картинка.ПодстроитьРазмер();
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(картинка.transform);
+                }
+                Undo.CollapseUndoOperations(группа);
+            }
+        }
 
         Поле("Прокрутка", x => x.прокрутка,
             (title, value) => EditorGUILayout.Vector2Field(title, value));
@@ -660,7 +695,9 @@ internal class КартинкаEditor : RunityEditor<Картинка>
             if (текстура.wrapMode != TextureWrapMode.Repeat)
             {
                 Текст("Чтобы картинка прокручивалась по кругу, у текстуры должен быть включён повтор", MessageType.Warning);
-                if (GUILayout.Button("Включить повтор у текстуры") && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(текстура)) is TextureImporter импорт)
+                if (GUILayout.Button("Включить повтор у общей текстуры…") &&
+                    EditorUtility.DisplayDialog("Изменить импорт текстуры?", "Настройка повлияет на все объекты, использующие эту текстуру.", "Изменить", "Отмена") &&
+                    AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(текстура)) is TextureImporter импорт)
                 {
                     импорт.wrapMode = TextureWrapMode.Repeat;
                     импорт.SaveAndReimport();
@@ -675,23 +712,23 @@ internal class КартинкаEditor : RunityEditor<Картинка>
         Пробел();
 
         Синхрополе("Сохранять пропорции", x => x.сохранятьПропорции,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Ловит мышь", x => x.ловитМышь,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
         Кнопка("Подогнать размер", x => x.ПодогнатьРазмер());
 
-        if (компонент.режим == РежимКартинки.Заполнение)
+        if (ЕстьВыбранный(x => x.режим == РежимКартинки.Заполнение))
         {
             Пробел();
 
             НачатьСобытия();
-            ОтобразитьСобытие("При изменении", "_приИзменении");
-            ОтобразитьСобытие("При заполнении", "_приЗаполнении");
-            ОтобразитьСобытие("При опустошении", "_приОпустошении");
+            ОтобразитьСвойствоДля(x => x.режим == РежимКартинки.Заполнение, "При изменении", "_приИзменении", true);
+            ОтобразитьСвойствоДля(x => x.режим == РежимКартинки.Заполнение, "При заполнении", "_приЗаполнении", true);
+            ОтобразитьСвойствоДля(x => x.режим == РежимКартинки.Заполнение, "При опустошении", "_приОпустошении", true);
             ЗакончитьСобытия();
         }
     }

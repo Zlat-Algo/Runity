@@ -47,24 +47,38 @@ public class НарезкаАнимации : EditorWindow
     Vector2 поворотКамеры = new Vector2(150, 15);
     float приближение = 1;
 
-    [MenuItem("Runity/Анимация/Нарезка анимации", false, 20)]
+    [MenuItem("Runity/Редакторы/Нарезка анимации", false, 206)]
     static void Открыть() => GetWindow<НарезкаАнимации>("Нарезка анимации");
 
-    [MenuItem("Assets/Runity/Анимация/Нарезать", false, -894)]
-    static void ОткрытьДляВыбранного()
+    [MenuItem("Assets/Runity/Анимация/Нарезать анимацию", false, -1437)]
+    static void ОткрытьДляВыбранного() => ДействияRunity.ВыбратьЦель(
+        о => Клипы(о).Any(), ОткрытьВыбранныеКлипы, Открыть);
+
+    static void ОткрытьВыбранныеКлипы(Object объект)
     {
-        НарезкаАнимации окно = GetWindow<НарезкаАнимации>("Нарезка анимации");
-        окно.Загрузить(Клипы(Selection.activeObject).OrderByDescending(к => к.length).FirstOrDefault());
+        AnimationClip[] клипы = Клипы(объект).OrderBy(к => к.name).ToArray();
+        void ОткрытьКлип(AnimationClip клип) => GetWindow<НарезкаАнимации>("Нарезка анимации").Загрузить(клип);
+        if (клипы.Length == 1) { ОткрытьКлип(клипы[0]); return; }
+        if (клипы.Length == 0) return;
+        var меню = new GenericMenu();
+        foreach (AnimationClip клип in клипы)
+        {
+            AnimationClip цель = клип;
+            меню.AddItem(new GUIContent(цель.name.Replace("/", " ∕ ")), false, () => ОткрытьКлип(цель));
+        }
+        меню.ShowAsContext();
     }
 
-    [MenuItem("Assets/Runity/Анимация/Нарезать", true)]
-    static bool МожноНарезать() => Клипы(Selection.activeObject).Any();
+    [MenuItem("Assets/Runity/Анимация/Нарезать анимацию", true)]
+    static bool МожноНарезать() => Selection.objects.Length == 0 || Selection.objects.Any(
+        о => AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(о)) || Клипы(о).Any());
 
     static IEnumerable<AnimationClip> Клипы(Object выбранное)
     {
         if (выбранное is AnimationClip один) return new[] { один };
         string путь = выбранное != null ? AssetDatabase.GetAssetPath(выбранное) : null;
-        if (string.IsNullOrEmpty(путь)) return Enumerable.Empty<AnimationClip>();
+        if (string.IsNullOrEmpty(путь) || AssetDatabase.IsValidFolder(путь))
+            return Enumerable.Empty<AnimationClip>();
         return AssetDatabase.LoadAllAssetsAtPath(путь).OfType<AnimationClip>().Where(к => !к.name.StartsWith("__preview__"));
     }
 

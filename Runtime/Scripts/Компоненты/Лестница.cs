@@ -9,7 +9,7 @@ using UnityEngine;
 /// Работает с Персонажем (3D) и с физическим телом 2D (Передвижение 2D). Нужен коллайдер-триггер
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Лестница", 0)]
+[AddComponentMenu("  Runity/Персонажи/Лестница", 106)]
 public class Лестница : RunityComponent
 {
     protected override void OnEnable() { }
@@ -33,12 +33,6 @@ public class Лестница : RunityComponent
 
     readonly List<GameObject> лезут = new List<GameObject>();
     readonly Dictionary<Rigidbody2D, float> гравитация2D = new Dictionary<Rigidbody2D, float>();
-
-    void Reset()
-    {
-        if (TryGetComponent(out Collider коллайдер)) коллайдер.isTrigger = true;
-        if (TryGetComponent(out Collider2D коллайдер2D)) коллайдер2D.isTrigger = true;
-    }
 
     static GameObject Владелец(Component коллайдер, Rigidbody тело, Rigidbody2D тело2D) =>
         тело != null ? тело.gameObject : тело2D != null ? тело2D.gameObject : коллайдер.gameObject;
@@ -95,12 +89,11 @@ internal class ЛестницаEditor : RunityEditor<Лестница>
     protected override void Отрисовать()
     {
 
-        if (компонент.GetComponent<Collider>() == null && компонент.GetComponent<Collider2D>() == null)
-            Текст("Добавьте коллайдер на всю высоту лестницы и включите у него «Триггер»", MessageType.Warning);
+        ДиагностикаТриггераИнспектора.Отрисовать(components);
 
         Пробел();
 
-        Поле("Скорость лазания", x => x.скоростьЛазания, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Скорость лазания (м/с)", x => x.скоростьЛазания, (title, value) => EditorGUILayout.FloatField(title, value));
         ОтобразитьТеги("Кто лазит", "_теги");
     }
 }

@@ -15,7 +15,7 @@ using UnityEngine;
 static class УстановщикЗависимостей
 {
     const string ключВключено = "Runity.УстановщикЗависимостей";
-    const string пунктМеню = "Runity/Сами ставить нужные пакеты Unity";
+    const string пунктМеню = "Runity/Настройки/Автоматизация/Устанавливать нужные пакеты Unity";
 
     static ListRequest список;
     static AddAndRemoveRequest установка;
@@ -34,7 +34,7 @@ static class УстановщикЗависимостей
         set => EditorPrefs.SetBool(ключВключено, value);
     }
 
-    [MenuItem(пунктМеню, false, 52)]
+    [MenuItem(пунктМеню, false, 405)]
     static void Переключить()
     {
         включено = !включено;
@@ -48,7 +48,7 @@ static class УстановщикЗависимостей
         return true;
     }
 
-    [MenuItem("Runity/Проверить зависимости Unity", false, 53)]
+    [MenuItem("Runity/Диагностика/Проверить зависимости Unity", false, 503)]
     static void ПроверитьВручную() => Проверить(true);
 
     static void Проверить() => Проверить(false);

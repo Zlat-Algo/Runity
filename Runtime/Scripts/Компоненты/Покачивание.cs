@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Плавно качает объект туда-обратно: парящие монеты, пульсирующие кнопки, раскачивающиеся фонари
 /// </summary>
-[AddComponentMenu("  Runity/Движение/Покачивание", 0)]
+[AddComponentMenu("  Runity/Движение/Покачивание", 6)]
 public class Покачивание : RunityComponent
 {
     protected override void OnEnable() { }
@@ -83,22 +83,22 @@ internal class ПокачиваниеEditor : RunityEditor<Покачивани�
     protected override void Отрисовать()
     {
 
-        Поле("Сдвиг", x => x.сдвиг,
+        Поле("Сдвиг (м)", x => x.сдвиг,
             (title, value) => EditorGUILayout.Vector3Field(title, value));
 
-        Поле("Наклон", x => x.наклон,
+        Поле("Наклон (°)", x => x.наклон,
             (title, value) => EditorGUILayout.Vector3Field(title, value));
 
-        Поле("Пульсация", x => x.пульсация,
+        Поле("Пульсация (доля размера)", x => x.пульсация,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();
 
-        Поле("Частота", x => x.частота,
+        Поле("Частота (Гц)", x => x.частота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Случайное начало", x => x.случайноеНачало,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
     }
 }
 #endif

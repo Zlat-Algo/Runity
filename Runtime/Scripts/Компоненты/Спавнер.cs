@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>
 /// Создаёт копии объекта через равные промежутки времени
 /// </summary>
-[AddComponentMenu("  Runity/Работа с объектами/Создание и удаление/Спавнер", 0)]
+[AddComponentMenu("  Runity/Объекты/Спавнер", 1600)]
 public class Спавнер : RunityComponent, IОбновлениеДанных
 {
     protected override void OnEnable() { }
@@ -196,14 +196,20 @@ internal class СпавнерEditor : RunityEditor<Спавнер>
 
         //component.пауза = GUILayout.Toolbar(component.пауза ? 1 : 0, new GUIContent[] { new GUIContent("кря"), new GUIContent("zhr") }) == 1;
         Поле("Остановлен", x => x.пауза,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
         Поле("Кого копирует", x => x.когоКопирует,
             (title, value) => (GameObject)EditorGUILayout.ObjectField(title, value, typeof(GameObject), true));
 
-        Поле("Количество", x => x.количество,
+        if (ЕстьВыбранный(x => x.когоКопирует == null))
+            Текст("Укажите префаб или объект сцены для копирования.", MessageType.Warning);
+        if (ЕстьВыбранный(x => x.когоКопирует != null && !EditorUtility.IsPersistent(x.когоКопирует)))
+            Текст("Образец находится в сцене. При запуске он будет выключен, а копии появятся на месте спавнера.", MessageType.Info);
+        if (ЕстьВыбранный(x => x.когоКопирует != null && x.transform.IsChildOf(x.когоКопирует.transform)))
+            Текст("Спавнер находится внутри образца. Такой образец будет пропущен во избежание выключения спавнера.", MessageType.Warning);
+        Поле("Количество (−1: без ограничения)", x => x.количество,
             (title, value) => EditorGUILayout.IntField(title, value));
 
         Пробел();
@@ -216,11 +222,11 @@ internal class СпавнерEditor : RunityEditor<Спавнер>
         //    (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
 
         Поле("Поворачивать как спавнер", x => x.поворачиватьКакСпавнер,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
-        Кнопка("Срочный спавн", компонент.СрочныйСпавн);
+        if (Application.isPlaying) Кнопка("Создать копию сейчас", x => x.СрочныйСпавн());
 
         Пробел();
 

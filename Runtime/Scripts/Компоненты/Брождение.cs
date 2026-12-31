@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Объект сам ходит в случайные точки вокруг места, где появился
 /// </summary>
-[AddComponentMenu("  Runity/Движение/Брождение", 0)]
+[AddComponentMenu("  Runity/Навигация/Брождение", 200)]
 public class Брождение : ДвижениеКТочке
 {
     [SerializeField] Дробное _радиус = 5;
@@ -49,7 +49,7 @@ public class Брождение : ДвижениеКТочке
     {
         base.FixedUpdate();
 
-        if (пауза) return;
+        if (пауза || остановлен) return;
 
         if (идёт)
         {
@@ -90,16 +90,33 @@ internal class БрождениеEditor : ДвижениеКТочкеEditor<Б�
     protected override void Отрисовать()
     {
 
-        Поле("Радиус", x => x.радиус,
+        Поле("Радиус (м)", x => x.радиус,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Поле("Пауза минимальная", x => x.паузаМинимальная,
+        Поле("Пауза от (с)", x => x.паузаМинимальная,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Поле("Пауза максимальная", x => x.паузаМаксимальная,
+        Поле("До (с)", x => x.паузаМаксимальная,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Поле("Терпение", x => x.терпение,
+        if (ЕстьВыбранный(x => (float)x.паузаМинимальная > (float)x.паузаМаксимальная))
+        {
+            Текст("Начало диапазона паузы больше конца. Исправьте границы.", MessageType.Warning);
+            if (GUILayout.Button("Поменять границы местами"))
+            {
+                Undo.RecordObjects(targets, "Исправить диапазон паузы");
+                foreach (Брождение x in components)
+                {
+                    if ((float)x.паузаМинимальная <= (float)x.паузаМаксимальная) continue;
+                    var минимум = x.паузаМинимальная;
+                    x.паузаМинимальная = x.паузаМаксимальная;
+                    x.паузаМаксимальная = минимум;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(x);
+                }
+            }
+        }
+
+        Поле("Время до смены точки (с)", x => x.терпение,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Пробел();

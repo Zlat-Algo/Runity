@@ -26,17 +26,17 @@ internal sealed class ПакетыRunity : EditorWindow
     string КлючУстановки => "Runity.ProBuilder.Install." + Application.dataPath;
     bool проверяемУстановку;
 
-    [MenuItem("Runity/Проект/Пакеты и зависимости")]
+    [MenuItem("Runity/Проект/Пакеты и зависимости", false, 301)]
     static void Открыть() => GetWindow<ПакетыRunity>("Пакеты Runity");
 
-    [MenuItem("Runity/Редакторы/Модели и ProBuilder")]
+    [MenuItem("Runity/Редакторы/Модели и ProBuilder", false, 207)]
     static void Модели()
     {
         var установленные = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages();
         if (установленные.Any(п => п.name == "com.unity.probuilder") &&
             EditorApplication.ExecuteMenuItem("Tools/ProBuilder/ProBuilder Window")) return;
         var окно = GetWindow<ПакетыRunity>("Пакеты Runity");
-        окно.сообщение = "ProBuilder — необязательный редактор геометрии. Установите его здесь или откройте через меню Tools → ProBuilder.";
+        окно.сообщение = "ProBuilder: необязательный редактор геометрии. Установите его здесь или откройте через меню Tools → ProBuilder.";
     }
 
     string КлючКорней => "Runity.PackageRoots." + Application.dataPath;

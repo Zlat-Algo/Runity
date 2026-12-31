@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
-[AddComponentMenu("  Runity/Движение/Транспорт/Машина", 0)]
+[AddComponentMenu("  Runity/Транспорт/Машина", 400)]
 public class Машина : RunityComponent, IУправляемаяСкорость
 {
     protected override void OnEnable() { }
@@ -47,7 +47,7 @@ public class Машина : RunityComponent, IУправляемаяСкорос
 
     [SerializeField, Range(0, 2)] float _управлениеВВоздухе;
     /// <summary>
-    /// Сила газа, тормоза и руля в воздухе. 0 — управление выключено, 1 — как на земле, 2 — вдвое сильнее
+    /// Сила газа, тормоза и руля в воздухе. 0: управление выключено, 1: как на земле, 2: вдвое сильнее
     /// </summary>
     public Дробное управлениеВВоздухе { get => _управлениеВВоздухе; set => _управлениеВВоздухе = Mathf.Clamp(value, 0, 2); }
 
@@ -111,14 +111,6 @@ public class Машина : RunityComponent, IУправляемаяСкорос
             if (!коллайдер.isTrigger && коллайдер.sharedMaterial == null) коллайдер.sharedMaterial = безТрения;
     }
 
-    void Reset()
-    {
-        if (!TryGetComponent(out Rigidbody своё)) return;
-        своё.mass = 1000;
-        своё.interpolation = RigidbodyInterpolation.Interpolate;
-        своё.centerOfMass = new Vector3(0, -0.3f, 0);
-    }
-
     void FixedUpdate()
     {
         if (тело == null || тело.isKinematic) return;
@@ -170,19 +162,40 @@ internal class МашинаEditor : RunityEditor<Машина>
     protected override void Отрисовать()
     {
 
-        if (компонент.GetComponentInChildren<Collider>() == null)
-            Текст("Добавьте машине коллайдер (например, Коллайдер куб), иначе она провалится сквозь дорогу", MessageType.Warning);
+        foreach (Машина машина in components)
+        {
+            Rigidbody тело = машина.GetComponent<Rigidbody>();
+            bool форма = тело != null && System.Array.Exists(машина.GetComponentsInChildren<Collider>(),
+                c => c.enabled && !c.isTrigger && c.attachedRigidbody == тело);
+            if (!форма) Текст(машина.name + ": нужен включённый твёрдый коллайдер, связанный с телом машины.", MessageType.Warning);
+        }
+        Текст("Настройка кузова задаёт массу 1000, интерполяцию и центр масс (0, −0,3, 0).");
+        if (GUILayout.Button("Настроить кузов…") && EditorUtility.DisplayDialog("Настроить кузов?",
+            "Масса, интерполяция и центр масс выбранных тел будут заменены.", "Настроить", "Отмена"))
+        {
+            foreach (Машина машина in components)
+            {
+                Rigidbody тело = машина.GetComponent<Rigidbody>();
+                if (тело == null) continue;
+                Undo.RecordObject(тело, "Настроить кузов машины");
+                тело.mass = 1000;
+                тело.interpolation = RigidbodyInterpolation.Interpolate;
+                тело.centerOfMass = new Vector3(0, -0.3f, 0);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(тело);
+            }
+        }
 
         Пробел();
 
         ПредупреждениеПроУправление();
 
-        Поле("Максимальная скорость", x => x.максимальнаяСкорость, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Управление в воздухе", x => x.управлениеВВоздухе, (title, value) => EditorGUILayout.Slider(title, value, 0, 2));
-        Поле("Разгон", x => x.разгон, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Поворот", x => x.поворот, (title, value) => EditorGUILayout.FloatField(title, value));
+        ОсновноеЕсли(true, nameof(Машина.сцепление));
+        Поле("Максимальная скорость (м/с)", x => x.максимальнаяСкорость, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Управление в воздухе (0: нет, 1: как на земле)", x => x.управлениеВВоздухе, (title, value) => EditorGUILayout.Slider(title, value, 0, 2));
+        Поле("Разгон (м/с²)", x => x.разгон, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Поворот (°/с)", x => x.поворот, (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Сцепление с дорогой", x => x.сцепление, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Управляет игрок", x => x.управляетИгрок, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("Управляет игрок", x => x.управляетИгрок, ФлажокПоле);
     }
 }
 #endif

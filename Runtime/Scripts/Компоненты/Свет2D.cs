@@ -26,7 +26,7 @@ public enum ТипСвета2D
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Light2D))]
-[AddComponentMenu("  Runity/Графика/Свет 2D", 0)]
+[AddComponentMenu("  Runity/Графика/Свет 2D", 604)]
 public class Свет2D : RunityComponent
 {
     void Awake() => оригинальныйКомпонент = GetComponent<Light2D>();
@@ -180,51 +180,74 @@ public class Свет2D : RunityComponent
 [CustomEditor(typeof(Свет2D))]
 internal class Свет2DEditor : RunityEditor<Свет2D>
 {
+    static UniversalRenderPipelineAsset проверенный;
+    static Camera камераПроверки;
+    static string состояние;
+    static double следующаяПроверка;
+
+    static string СостояниеRenderer()
+    {
+        if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp)
+            return "Для 2D-света нужен URP с 2D Renderer.";
+        Camera камера = Camera.main;
+        if (проверенный == urp && камераПроверки == камера && EditorApplication.timeSinceStartup < следующаяПроверка)
+            return состояние;
+        проверенный = urp;
+        камераПроверки = камера;
+        следующаяПроверка = EditorApplication.timeSinceStartup + 1;
+        var список = urp.rendererDataList;
+        bool есть = false;
+        for (int i = 0; i < список.Length; i++) есть |= список[i] is Renderer2DData;
+        if (!есть) return состояние = "В URP нет 2D Renderer. Добавьте его в список отрисовщиков проекта.";
+        if (камера == null) return состояние = "2D Renderer есть в URP. Главная камера не назначена, её отрисовщик проверить нельзя.";
+        int индекс = -1;
+        var данныеКамеры = камера.GetComponent<UniversalAdditionalCameraData>();
+        if (данныеКамеры != null)
+        {
+            using var данные = new SerializedObject(данныеКамеры);
+            var свойство = данные.FindProperty("m_RendererIndex");
+            if (свойство != null) индекс = свойство.intValue;
+        }
+        if (индекс < 0)
+        {
+            using var данные = new SerializedObject(urp);
+            var свойство = данные.FindProperty("m_DefaultRendererIndex");
+            if (свойство == null) return состояние = "2D Renderer есть в URP. Проверьте отрисовщик главной камеры.";
+            индекс = свойство.intValue;
+        }
+        if (индекс >= список.Length || !(список[индекс] is Renderer2DData))
+            return состояние = "2D Renderer есть в URP, но главная камера использует другой отрисовщик.";
+        return состояние = null;
+    }
+
     protected override void Отрисовать()
     {
-
+        string состояние = СостояниеRenderer();
+        if (состояние != null) Текст(состояние, MessageType.Info);
         EnumField("Тип", x => x.тип, (component, value) => component.тип = value);
-
-        Синхрополе("Цвет", x => x.цвет,
-            (title, value) => EditorGUILayout.ColorField(title, value));
-
-        Синхрополе("Яркость", x => x.яркость,
-            (title, value) => EditorGUILayout.FloatField(title, value));
-
-        if (компонент.тип == ТипСвета2D.ИзТочки)
+        Синхрополе("Цвет", x => x.цвет, (t, v) => EditorGUILayout.ColorField(t, v));
+        Синхрополе("Яркость", x => x.яркость, (t, v) => EditorGUILayout.FloatField(t, v));
+        ОсновноеЕсли(true, nameof(Свет2D.радиус), nameof(Свет2D.внутреннийРадиус), nameof(Свет2D.угол), nameof(Свет2D.тени));
+        if (ЕстьВыбранный(x => x.тип == ТипСвета2D.ИзТочки))
         {
-            Синхрополе("Радиус", x => x.радиус,
-                (title, value) => EditorGUILayout.FloatField(title, value));
-
-            Синхрополе("Внутренний радиус", x => x.внутреннийРадиус,
-                (title, value) => EditorGUILayout.FloatField(title, value));
-
-            Синхрополе("Угол", x => x.угол,
-                (title, value) => EditorGUILayout.Slider(title, value, 1, 360));
+            СинхрополеДля(x => x.тип == ТипСвета2D.ИзТочки, "Радиус (м)", x => x.радиус, (t, v) => EditorGUILayout.FloatField(t, v));
+            СинхрополеДля(x => x.тип == ТипСвета2D.ИзТочки, "Внутренний радиус (м)", x => x.внутреннийРадиус, (t, v) => EditorGUILayout.FloatField(t, v));
+            СинхрополеДля(x => x.тип == ТипСвета2D.ИзТочки, "Угол (°)", x => x.угол, (t, v) => EditorGUILayout.Slider(t, v, 1, 360));
         }
-
-        if (компонент.тип != ТипСвета2D.Глобальный)
+        if (ЕстьВыбранный(x => x.тип != ТипСвета2D.Глобальный))
         {
-            Синхрополе("Мягкость", x => x.мягкость,
-                (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
-
-            Синхрополе("Тени", x => x.тени,
-                (title, value) => EditorGUILayout.Toggle(title, value));
+            СинхрополеДля(x => x.тип != ТипСвета2D.Глобальный, "Мягкость", x => x.мягкость, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
+            СинхрополеДля(x => x.тип != ТипСвета2D.Глобальный, "Тени", x => x.тени, ФлажокПоле);
         }
-
         Пробел();
-
-        Поле("Мерцание", x => x.мерцание,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-
-        if (компонент.мерцание)
+        Поле("Мерцание", x => x.мерцание, ФлажокПоле);
+        if (ЕстьВыбранный(x => x.мерцание))
         {
-            Поле("Сила мерцания", x => x.силаМерцания,
-                (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
-
-            Поле("Скорость мерцания", x => x.скоростьМерцания,
-                (title, value) => EditorGUILayout.FloatField(title, value));
+            ПолеДля(x => x.мерцание, "Сила мерцания", x => x.силаМерцания, (t, v) => EditorGUILayout.Slider(t, v, 0, 1));
+            ПолеДля(x => x.мерцание, "Скорость мерцания", x => x.скоростьМерцания, (t, v) => EditorGUILayout.FloatField(t, v));
         }
+        Отметить(nameof(Свет2D.радиус), nameof(Свет2D.внутреннийРадиус), nameof(Свет2D.угол), nameof(Свет2D.мягкость), nameof(Свет2D.тени),
+            nameof(Свет2D.силаМерцания), nameof(Свет2D.скоростьМерцания));
     }
 }
 #endif

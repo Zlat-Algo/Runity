@@ -55,7 +55,7 @@ public class ЗаписьИнвентаря
 /// Хранит вещи по ячейкам. Одинаковые вещи складываются в одну ячейку, пока она не заполнится
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Инвентарь/Инвентарь", 0)]
+[AddComponentMenu("  Runity/Инвентарь/Инвентарь", 1700)]
 public class Инвентарь : RunityComponent
 {
     protected override void OnEnable() { }
@@ -411,23 +411,29 @@ internal class ЗаписьИнвентаряDrawer : PropertyDrawer
         SerializedProperty название = property.FindPropertyRelative("название");
         SerializedProperty количество = property.FindPropertyRelative("количество");
 
-        Rect строка = new Rect(position.x, position.y, position.width - 70, EditorGUIUtility.singleLineHeight);
-        Rect число = new Rect(position.xMax - 65, position.y, 65, EditorGUIUtility.singleLineHeight);
-
+        float высота = EditorGUIUtility.singleLineHeight;
+        bool узко = Узко();
+        Rect строка = new Rect(position.x, position.y, position.width - (узко ? 0 : 70), высота);
+        Rect число = узко ? new Rect(position.x, position.y + высота + 2, position.width, высота) :
+            new Rect(position.xMax - 65, position.y, 65, высота);
         EditorGUI.PropertyField(строка, вещь, label);
-        EditorGUI.PropertyField(число, количество, GUIContent.none);
+        EditorGUI.PropertyField(число, количество, узко ? new GUIContent("Количество") : GUIContent.none);
 
         if (вещь.objectReferenceValue == null)
         {
-            Rect имя = new Rect(position.x, position.y + EditorGUIUtility.singleLineHeight + 2, position.width, EditorGUIUtility.singleLineHeight);
+            Rect имя = new Rect(position.x, position.y + (узко ? 2 : 1) * (высота + 2), position.width, высота);
             EditorGUI.PropertyField(имя, название, new GUIContent("  Или название"));
         }
     }
 
+    static bool Узко() => EditorGUIUtility.currentViewWidth - 40 - EditorGUI.indentLevel * 15 < 280;
+
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
     {
         bool безВещи = property.FindPropertyRelative("вещь").objectReferenceValue == null;
-        return EditorGUIUtility.singleLineHeight * (безВещи ? 2 : 1) + (безВещи ? 2 : 0);
+        // На узкой панели количество переносится на отдельную строку.
+        int строк = 1 + (безВещи ? 1 : 0) + (Узко() ? 1 : 0);
+        return EditorGUIUtility.singleLineHeight * строк + 2 * (строк - 1);
     }
 }
 
@@ -437,15 +443,61 @@ internal class ИнвентарьEditor : RunityEditor<Инвентарь>
 {
     protected override void Отрисовать()
     {
+        Поле("Количество ячеек (0: без ограничения)", x => x.количествоЯчеек,
+            (title, value) => Mathf.Max(0, EditorGUILayout.IntField(title, value)));
+        if (ЕстьВыбранный(x => (int)x.количествоЯчеек > 0 && x.предметы.Count > (int)x.количествоЯчеек))
+            Текст("В списке больше ячеек, чем задано в ограничении. Проверьте содержимое перед удалением лишних ячеек.", MessageType.Warning);
 
-        Поле("Количество ячеек", x => x.количествоЯчеек,
-            (title, value) => EditorGUILayout.IntField(title, value));
-
+        Отметить("предметы");
+        serializedObject.Update();
+        SerializedProperty список = serializedObject.FindProperty("_предметы");
+        if (targets.Length != 1)
+            Текст("Для изменения списка предметов выберите один инвентарь.", MessageType.Info);
+        else
+        {
+            список.isExpanded = EditorGUILayout.Foldout(список.isExpanded,
+                new GUIContent("Начальные предметы (" + список.arraySize + ")", "Вещь задаёт стабильную ссылку. Без файла используется название."), true);
+            if (список.isExpanded)
+            {
+                EditorGUI.indentLevel++;
+                int удалить = -1;
+                for (int i = 0; i < список.arraySize; i++)
+                {
+                    SerializedProperty запись = список.GetArrayElementAtIndex(i);
+                    SerializedProperty вещь = запись.FindPropertyRelative("вещь");
+                    SerializedProperty имя = запись.FindPropertyRelative("название");
+                    SerializedProperty число = запись.FindPropertyRelative("количество");
+                    EditorGUILayout.BeginHorizontal();
+                    EditorGUILayout.PropertyField(вещь, new GUIContent("Вещь " + (i + 1)));
+                    if (GUILayout.Button("−", GUILayout.Width(24))) удалить = i;
+                    EditorGUILayout.EndHorizontal();
+                    if (вещь.objectReferenceValue == null)
+                        EditorGUILayout.PropertyField(имя, new GUIContent("Название без файла"));
+                    EditorGUILayout.PropertyField(число, new GUIContent("Количество"));
+                }
+                if (удалить >= 0)
+                {
+                    список.DeleteArrayElementAtIndex(удалить);
+                    serializedObject.ApplyModifiedProperties();
+                    GUIUtility.ExitGUI();
+                }
+                if (GUILayout.Button("Добавить предмет"))
+                {
+                    int индекс = список.arraySize;
+                    список.InsertArrayElementAtIndex(индекс);
+                    var запись = список.GetArrayElementAtIndex(индекс);
+                    запись.FindPropertyRelative("вещь").objectReferenceValue = null;
+                    запись.FindPropertyRelative("название").stringValue = "";
+                    запись.FindPropertyRelative("количество").intValue = 1;
+                    serializedObject.ApplyModifiedProperties();
+                    GUIUtility.ExitGUI();
+                }
+                EditorGUI.indentLevel--;
+            }
+        }
+        serializedObject.ApplyModifiedProperties();
         Пробел();
-
         НачатьСобытия();
-        ОтобразитьСвойство("Предметы", "_предметы");
-        Пробел();
         ОтобразитьСобытие("При изменении", "_приИзменении");
         ОтобразитьСобытие("При добавлении", "_приДобавлении");
         ОтобразитьСобытие("При нехватке места", "_приНехваткеМеста");

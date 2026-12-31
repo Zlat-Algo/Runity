@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CanvasGroup))]
-[AddComponentMenu("  Runity/Интерфейс/Группа Интерфейса", 0)]
+[AddComponentMenu("  Runity/Интерфейс/Группа интерфейса", 1101)]
 public class ГруппаИнтерфейса : RunityComponent
 {
     protected override void OnEnable() { }
@@ -145,10 +145,11 @@ internal class ГруппаИнтерфейсаEditor : RunityEditor<Групп�
             (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
 
         Синхрополе("Активна", x => x.активна,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        Синхрополе("Ловит мышь", x => x.ловитМышь,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+        ОсновноеЕсли(true, nameof(ГруппаИнтерфейса.ловитМышь), nameof(ГруппаИнтерфейса.времяПерехода));
+        Синхрополе("Перехватывает указатель", x => x.ловитМышь,
+            ФлажокПоле);
 
         Поле("Время перехода", x => x.времяПерехода,
             (title, value) => EditorGUILayout.FloatField(title, value));

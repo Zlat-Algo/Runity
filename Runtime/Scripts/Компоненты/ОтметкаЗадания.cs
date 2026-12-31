@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Засчитывает цель задания: при касании, из события или кода. Например, ставится на точку, до которой надо дойти, или на врага
 /// </summary>
-[AddComponentMenu("  Runity/Задания/Отметка Задания", 0)]
+[AddComponentMenu("  Runity/Задания/Отметка задания", 1801)]
 public class ОтметкаЗадания : RunityComponent
 {
     protected override void OnEnable() { }
@@ -98,17 +98,19 @@ internal class ОтметкаЗаданияEditor : RunityEditor<Отметка�
     {
 
         Поле("Выдать задание", x => x.выдатьЗадание, (title, value) => ПолеОбъекта<Задание>(title, value));
-        if (компонент.выдатьЗадание == null)
+        if (ЕстьВыбранный(x => x.выдатьЗадание == null))
         {
-            Поле("Метка", x => x.метка, (title, value) => EditorGUILayout.TextField(title, value));
+            ПолеДля(x => x.выдатьЗадание == null, "Метка прогресса", x => x.метка, (title, value) => EditorGUILayout.TextField(title, value));
         }
 
         Пробел();
 
-        Поле("При касании", x => x.приКасании, (title, value) => EditorGUILayout.Toggle(title, value));
-        if (компонент.приКасании) ОтобразитьТеги("Теги", "_теги");
-        Поле("При удалении", x => x.приУдалении, (title, value) => EditorGUILayout.Toggle(title, value));
-        Поле("Только один раз", x => x.толькоОдинРаз, (title, value) => EditorGUILayout.Toggle(title, value));
+        Поле("При касании", x => x.приКасании, ФлажокПоле);
+        Отметить("метка", "теги");
+        ОтобразитьСвойствоДля(x => x.приКасании, "Теги", "_теги");
+        Поле("При удалении", x => x.приУдалении, ФлажокПоле);
+        ОсновноеЕсли(true, nameof(ОтметкаЗадания.толькоОдинРаз));
+        Поле("Только один раз", x => x.толькоОдинРаз, ФлажокПоле);
     }
 }
 #endif

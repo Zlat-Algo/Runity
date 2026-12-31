@@ -6,6 +6,13 @@ using UnityEngine;
 
 public static class RunityScriptCreator
 {
+    [MenuItem("Assets/Runity/Скрипт", false, -1288)]
+    private static void СкриптИзКонтекста() => ДействияRunity.ВыбратьПапкуИлиАссет(
+        CreateScriptInFolder, о => о is MonoScript, о => AssetDatabase.OpenAsset(о));
+
+    [MenuItem("Assets/Runity/Скрипт", true)]
+    private static bool МожноОткрытьСкрипт() => ДействияRunity.МожноСоздатьИлиОткрыть(о => о is MonoScript);
+
     private const string ScriptTemplate = @"using UnityEngine;
 
 public class #SCRIPTNAME# : Компонент
@@ -24,9 +31,10 @@ public class #SCRIPTNAME# : Компонент
 }";
 
     [MenuItem("Assets/Create/Runity/Скрипт", false, 10)]
-    private static void CreateMyClass()
+    private static void CreateMyClass() => CreateScriptInFolder(GetSelectedFolder());
+
+    private static void CreateScriptInFolder(string folder)
     {
-        string folder = GetSelectedFolder();
 
         string path = AssetDatabase.GenerateUniqueAssetPath(
             Path.Combine(folder, "НовыйСкрипт.cs")
@@ -145,6 +153,11 @@ public class #SCRIPTNAME# : Компонент
                 scriptName
             );
 
+            if (File.Exists(pathName) || AssetDatabase.LoadMainAssetAtPath(pathName) != null)
+            {
+                EditorUtility.DisplayDialog("Скрипт", "Файл с таким именем уже существует. Выберите другое имя.", "Закрыть");
+                return;
+            }
             File.WriteAllText(pathName, content);
 
             AssetDatabase.ImportAsset(

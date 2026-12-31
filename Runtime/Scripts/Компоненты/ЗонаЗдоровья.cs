@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -10,7 +10,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Касание))]
-[AddComponentMenu("  Runity/Бой/Зона Здоровья", 0)]
+[AddComponentMenu("  Runity/Бой и здоровье/Зона здоровья", 1402)]
 public class ЗонаЗдоровья : RunityComponent
 {
     protected override void OnEnable() { }
@@ -54,6 +54,8 @@ public class ЗонаЗдоровья : RunityComponent
 
     void Update()
     {
+        // Сброс нужен и во время паузы касания.
+        if (изменение == 0) { таймеры.Clear(); return; }
         // Касание на паузе (например, спрятанная ловушка) не действует
         if (касание.отдыхает) return;
         внутри.Clear();
@@ -102,13 +104,17 @@ internal class ЗонаЗдоровьяEditor : RunityEditor<ЗонаЗдоро�
 {
     protected override void Отрисовать()
     {
-        Текст(компонент.изменение < 0 ? "Эта зона ранит того, кто в ней стоит" : "Эта зона лечит того, кто в ней стоит, пока здоровье не станет полным");
+        Текст(компонент.изменение < 0 ? "Эта зона ранит того, кто в ней стоит" :
+            компонент.изменение > 0 ? "Эта зона лечит того, кто в ней стоит, пока здоровье не станет полным" :
+            "Нулевое изменение не оказывает воздействия.");
 
         Пробел();
 
-        Поле("Изменение", x => x.изменение, (title, value) => EditorGUILayout.IntField(title, value));
+        Поле("Изменение здоровья (− урон, + лечение)", x => x.изменение, (title, value) => EditorGUILayout.IntField(title, value));
         Поле("Интервал", x => x.интервал, (title, value) => EditorGUILayout.FloatField(title, value));
-        Поле("Задержка", x => x.задержка, (title, value) => EditorGUILayout.FloatField(title, value));
+        Поле("Задержка (с)", x => x.задержка, (title, value) => EditorGUILayout.FloatField(title, value));
+        if (ЕстьВыбранный(x => (float)x.интервал <= 0))
+            Текст("Нулевой интервал ограничен 0,01 с при выполнении. Укажите интервал между изменениями здоровья.", MessageType.Warning);
     }
 }
 #endif

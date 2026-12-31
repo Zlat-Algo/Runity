@@ -7,7 +7,7 @@ using UnityEngine;
 /// Физический объём в форме капсулы. Лучше всего подходит для персонажей
 /// </summary>
 [RequireComponent(typeof(CapsuleCollider))]
-[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер капсула 3D", 0)]
+[AddComponentMenu("  Runity/Физика/Коллайдеры 3D/Капсула", 509)]
 public class КоллайдерКапсула : Коллайдер3D
 {
     CapsuleCollider капсула => (CapsuleCollider)оригинальныйКомпонент;
@@ -22,6 +22,9 @@ public class КоллайдерКапсула : Коллайдер3D
     /// </summary>
     public Дробное высота { get => капсула.height; set => капсула.height = value; }
 
+    /// <summary>Ось, вдоль которой вытянута капсула. 0: X, 1: Y, 2: Z.</summary>
+    public int ось { get => капсула.direction; set => капсула.direction = Mathf.Clamp(value, 0, 2); }
+
     /// <summary>
     /// Смещение капсулы относительно объекта
     /// </summary>
@@ -35,9 +38,10 @@ internal class КоллайдерКапсулаEditor : ИнспекторКол
 {
     protected override void Отрисовать()
     {
+        ОсновноеЕсли(true, nameof(КоллайдерКапсула.центр));
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Отскок и трение можно задать прямо здесь, без физического материала
         Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
@@ -51,7 +55,10 @@ internal class КоллайдерКапсулаEditor : ИнспекторКол
         Синхрополе("Высота", x => x.высота,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Синхрополе("Центр", x => x.центр,
+        Синхрополе("Ось капсулы", x => x.ось, (title, value) =>
+            EditorGUILayout.Popup(title, value, new[] { "X: вбок", "Y: вверх", "Z: вперёд" }));
+
+        Синхрополе("Центр (м)", x => x.центр,
             (title, value) => EditorGUILayout.Vector3Field(title, value));
     }
 }

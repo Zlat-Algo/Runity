@@ -8,7 +8,7 @@ using UnityEngine;
 /// Физический объём точно по форме 3D-модели. Подходит для неподвижных стен, скал и зданий
 /// </summary>
 [RequireComponent(typeof(MeshCollider))]
-[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер модели 3D", 0)]
+[AddComponentMenu("  Runity/Физика/Коллайдеры 3D/Модель", 510)]
 [UnityEngine.Scripting.APIUpdating.MovedFrom(true, null, null, "КоллайдерМеш")]
 public class КоллайдерМодели : Коллайдер3D
 {
@@ -34,7 +34,7 @@ internal class КоллайдерМоделиEditor : ИнспекторКолл
     {
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Отскок и трение можно задать прямо здесь, без физического материала
         Поле("Отскок", x => x.упругость, (title, value) => EditorGUILayout.FloatField(title, value));
@@ -46,18 +46,14 @@ internal class КоллайдерМоделиEditor : ИнспекторКолл
             (title, value) => ПолеОбъекта<Mesh>(title, value));
 
         Синхрополе("Выпуклый", x => x.выпуклый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        if (компонент.модель == null)
-        {
-            Текст("Модель не выбрана: такой коллайдер ничего не делает", MessageType.Warning);
-            if (GUILayout.Button("Удалить пустые Коллайдеры Модели на всех сценах")) ДействияRunity.УдалитьПустыеКоллайдерыМодели();
-        }
+        if (ЕстьВыбранный(x => x.модель == null))
+            Текст("Без модели коллайдер не создаёт физический объём. Назначьте Mesh в поле «Модель».", MessageType.Warning);
 
-        if (!компонент.выпуклый && (!компонент.твёрдый || компонент.TryGetComponent(out ФизическоеТело _)))
-        {
-            Текст("Невыпуклый коллайдер может быть только твёрдым и неподвижным. Включите Выпуклый", MessageType.Warning);
-        }
+        if (ЕстьВыбранный(x => x.модель != null && !x.выпуклый && (!x.твёрдый ||
+            x.оригинал != null && x.оригинал.attachedRigidbody != null && !x.оригинал.attachedRigidbody.isKinematic)))
+            Текст("Для триггера или динамического Rigidbody включите выпуклую форму.", MessageType.Warning);
     }
 }
 #endif

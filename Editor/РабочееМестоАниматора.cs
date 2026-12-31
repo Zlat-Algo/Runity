@@ -324,7 +324,7 @@ public partial class РедакторАнимацийГуманоидов
         Handles.EndGUI();
         if (hit >= 0) GUI.Label(new Rect(e.mousePosition.x + 12, e.mousePosition.y + 8, 130, 20), части[hit].имя, EditorStyles.whiteMiniLabel);
         GUI.Label(new Rect(area.x + 8, area.yMax - 20, area.width - 16, 18),
-            "ЛКМ — точка · ПКМ — обзор · ЛКМ + ПКМ — поворот · колесо — масштаб", EditorStyles.whiteMiniLabel);
+            "ЛКМ: точка · ПКМ: обзор · ЛКМ + ПКМ: поворот · колесо: масштаб", EditorStyles.whiteMiniLabel);
     }
 
     void КомпактнаяШкала()

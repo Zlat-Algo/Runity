@@ -7,7 +7,7 @@ using UnityEngine;
 /// Зона, которая притягивает объекты к центру или отталкивает от него: магнит, чёрная дыра, взрывная волна
 /// </summary>
 [RequireComponent(typeof(PointEffector2D))]
-[AddComponentMenu("  Runity/Физика/Зоны/Притяжение 2D", 0)]
+[AddComponentMenu("  Runity/Физика/Зоны/Притяжение 2D", 520)]
 public class Притяжение2D : Эффектор2D
 {
     protected override bool нуженНетвёрдыйКоллайдер => true;
@@ -52,13 +52,13 @@ internal class Притяжение2DEditor : Эффектор2DEditor<Прит�
         ПроверитьКоллайдер();
 
         Синхрополе("Притягивает", x => x.притягивает,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Сила", x => x.сила,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Синхрополе("Сильнее в центре", x => x.сильнееВЦентре,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         ОбщиеНастройки();
     }

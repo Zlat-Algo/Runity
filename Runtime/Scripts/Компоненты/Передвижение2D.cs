@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело2D))]
-[AddComponentMenu("  Runity/Движение/Передвижение 2D", 0)]
+[AddComponentMenu("  Runity/Персонажи/Передвижение 2D", 101)]
 public class Передвижение2D : Передвижение
 {
     protected override void OnEnable() { }
@@ -133,50 +133,83 @@ public class Передвижение2D : Передвижение
 [CustomEditor(typeof(Передвижение2D))]
 internal class Передвижение2DСверхуEditor : ПередвижениеEditor<Передвижение2D>
 {
+    void ПрименитьСценарий(bool сверху)
+    {
+        foreach (var выбранный in components)
+        {
+            if (!выбранный.TryGetComponent(out Rigidbody2D тело)) continue;
+            Undo.RecordObjects(new Object[] { выбранный, тело }, "Настроить движение 2D");
+            выбранный.влево = true;
+            выбранный.вправо = true;
+            выбранный.вверх = сверху;
+            выбранный.вниз = сверху;
+            тело.gravityScale = сверху ? 0 : 1;
+            тело.freezeRotation = true;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(выбранный);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(тело);
+            EditorUtility.SetDirty(выбранный);
+            EditorUtility.SetDirty(тело);
+        }
+    }
+
     protected override void Отрисовать()
     {
 
         ПредупреждениеПроУправление();
 
-        Поле("Скорость", x => x.скорость,
+        Поле("Скорость (м/с)", x => x.скорость,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Не цепляться за стены", x => x.неЦеплятьсяЗаСтены,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
+        EditorGUILayout.LabelField("Сценарий движения", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox("Пресеты меняют направления, гравитацию и вращение выбранных тел.", MessageType.Info);
+        using (new EditorGUI.DisabledScope(Application.isPlaying))
+        {
+            bool узко = EditorGUIUtility.currentViewWidth < 330;
+            if (узко) EditorGUILayout.BeginVertical(); else EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Вид сверху")) ПрименитьСценарий(true);
+            if (GUILayout.Button("Платформер")) ПрименитьСценарий(false);
+            if (узко) EditorGUILayout.EndVertical(); else EditorGUILayout.EndHorizontal();
+        }
         GUILayout.Label("Объект сможет перемещаться");
 
         Поле("Вверх", x => x.вверх,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Вниз", x => x.вниз,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Влево", x => x.влево,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Вправо", x => x.вправо,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
         Поле("Отзеркаливать спрайт", x => x.отзеркаливатьСпрайт,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         // Вверх и вниз - это вид сверху: там гравитация тянула бы игрока вниз экрана, а задетые углы крутили бы его
-        if ((компонент.вверх || компонент.вниз) && компонент.TryGetComponent(out Rigidbody2D тело) && (тело.gravityScale != 0 || !тело.freezeRotation))
+        bool НужнаНастройка(Передвижение2D x) => (x.вверх || x.вниз) &&
+            x.TryGetComponent(out Rigidbody2D тело) && (тело.gravityScale != 0 || !тело.freezeRotation);
+        if (ЕстьВыбранный(НужнаНастройка))
         {
             Текст("Для движения вверх и вниз (вид сверху) у физического тела нужно убрать гравитацию и вращение, иначе объект будет сползать вниз и крутиться", MessageType.Warning);
             Кнопка("Убрать гравитацию и вращение", () =>
             {
                 foreach (Object цель in targets)
                 {
-                    if (!((Передвижение2D)цель).TryGetComponent(out Rigidbody2D т)) continue;
+                    if (!НужнаНастройка((Передвижение2D)цель) || !((Передвижение2D)цель).TryGetComponent(out Rigidbody2D т)) continue;
                     Undo.RecordObject(т, "Вид сверху");
                     т.gravityScale = 0;
                     т.freezeRotation = true;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(т);
+                    EditorUtility.SetDirty(т);
                 }
             });
         }

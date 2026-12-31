@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(AudioSource))]
-[AddComponentMenu("  Runity/Звук/Источник звука", 0)]
+[AddComponentMenu("  Runity/Звук/Источник звука", 1000)]
 public class ИсточникЗвука : RunityComponent
 {
     void Awake()
@@ -181,31 +181,68 @@ internal class ИсточникЗвукаEditor : RunityEditor<Источник�
     protected override void Отрисовать()
     {
 
+        ОсновноеЕсли(true, nameof(ИсточникЗвука.объёмныйЗвук), nameof(ИсточникЗвука.повторять), nameof(ИсточникЗвука.играетНаСтарте));
         Синхрополе("Звук", x => x.звук,
             (title, value) => ПолеОбъекта<AudioClip>(title, value));
 
         Синхрополе("Громкость", x => x.громкость,
             (title, value) => EditorGUILayout.Slider(title, value, 0, 1));
 
-        Синхрополе("Высота", x => x.высота,
+        Синхрополе("Высота тона", x => x.высота,
             (title, value) => EditorGUILayout.Slider(title, value, 0.1f, 3));
 
         Поле("Случайная высота", x => x.случайнаяВысота,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Пробел();
 
         Синхрополе("Повторять", x => x.повторять,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Синхрополе("Играет на старте", x => x.играетНаСтарте,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
-        Синхрополе("Объёмный звук", x => x.объёмныйЗвук,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+        // Spatial Blend допускает промежуточные значения между 2D и 3D.
+        float смешивание = компонент.оригинал.spatialBlend;
+        bool прежнийMixed = EditorGUI.showMixedValue;
+        EditorGUI.showMixedValue = ЕстьВыбранный(x => !Mathf.Approximately(x.оригинал.spatialBlend, смешивание));
+        EditorGUI.BeginChangeCheck();
+        float новое = EditorGUILayout.Slider(new GUIContent("Пространственность", "0: 2D, 1: 3D"), смешивание, 0, 1);
+        bool изменено = EditorGUI.EndChangeCheck();
+        EditorGUI.showMixedValue = прежнийMixed;
+        if (изменено)
+        {
+            var источники = new System.Collections.Generic.List<AudioSource>();
+            foreach (var к in components) источники.Add(к.оригинал);
+            Undo.RecordObjects(источники.ToArray(), "Изменить пространственность");
+            foreach (var источник in источники)
+            {
+                источник.spatialBlend = новое;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(источник);
+                EditorUtility.SetDirty(источник);
+            }
+        }
+        EditorGUILayout.LabelField("2D: везде · 3D: от позиции источника", EditorStyles.miniLabel);
+        Отметить(nameof(ИсточникЗвука.объёмныйЗвук));
+        if (ЕстьВыбранный(x => x.звук == null && x.играетНаСтарте))
+            Текст("Автозапуск включён, но основной звук не назначен.", MessageType.Info);
 
         Пробел();
 
+        if (Application.isPlaying)
+        {
+            string состояние = IsChanged(x => (bool)x.наПаузе ? 2 : (bool)x.играет ? 1 : 0)
+                ? "Разное" : компонент.наПаузе ? "На паузе" : компонент.играет ? "Воспроизводится" : "Остановлен";
+            EditorGUILayout.LabelField("Состояние", состояние);
+            bool узко = EditorGUIUtility.currentViewWidth < 400;
+            if (узко) EditorGUILayout.BeginVertical(); else EditorGUILayout.BeginHorizontal();
+            Кнопка("Играть", x => x.Играть());
+            Кнопка("Пауза", x => x.Приостановить());
+            Кнопка("Продолжить", x => x.Продолжить());
+            Кнопка("Стоп", x => x.Остановить());
+            if (узко) EditorGUILayout.EndVertical(); else EditorGUILayout.EndHorizontal();
+            Пробел();
+        }
         НачатьСобытия();
         ОтобразитьСобытие("При завершении", "_приЗавершении");
         ЗакончитьСобытия();

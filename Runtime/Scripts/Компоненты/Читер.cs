@@ -35,7 +35,7 @@ public class ЧитКод
 /// Следит за тем, что набирает игрок, и выполняет чит-коды
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Ввод/Читер", 0)]
+[AddComponentMenu("  Runity/Управление/Читер", 1204)]
 public class Читер : RunityComponent
 {
     protected override void OnEnable()
@@ -175,7 +175,10 @@ internal class ЧитерEditor : RunityEditor<Читер>
     protected override void Отрисовать()
     {
 
-        Поле("Пауза сброса", x => x.паузаСброса,
+        ОсновноеЕсли(true, nameof(Читер.паузаСброса));
+        ОсновноеЕсли(ЕстьВыбранный(x => x.коды != null && x.коды.Exists(c => c != null && c.действие == ДействиеЧита.УскоритьИгру)), nameof(Читер.ускорениеИгры));
+        ОсновноеЕсли(ЕстьВыбранный(x => x.коды != null && x.коды.Exists(c => c != null && c.действие == ДействиеЧита.ЗамедлитьИгру)), nameof(Читер.замедлениеИгры));
+        Поле("Пауза сброса (с)", x => x.паузаСброса,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Ускорение игры", x => x.ускорениеИгры,

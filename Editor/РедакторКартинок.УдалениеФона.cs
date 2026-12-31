@@ -4,7 +4,7 @@ using UnityEngine;
 
 public partial class РедакторКартинок
 {
-    [MenuItem("Assets/Runity/Изображения/Убрать фон", false, -897)]
+    [MenuItem("Assets/Runity/Изображения/Убрать фон", false, -1498)]
     static void ОткрытьУдалениеДляВыбранной()
     {
         Object выбранное = Selection.activeObject;

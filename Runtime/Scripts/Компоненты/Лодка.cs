@@ -7,7 +7,7 @@ using UnityEditor;
 /// <summary>Лодка движется по воде с помощью двигателя и руля. Добавьте на сцену воду и настройте физическое тело корпуса.</summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ФизическоеТело))]
-[AddComponentMenu("  Runity/Движение/Транспорт/Лодка", 0)]
+[AddComponentMenu("  Runity/Транспорт/Лодка", 401)]
 public class Лодка : RunityComponent, ISerializationCallbackReceiver
 {
     static readonly HashSet<Лодка> активные = new();
@@ -58,9 +58,9 @@ public class Лодка : RunityComponent, ISerializationCallbackReceiver
     void Reset() { _автоПоискВоды = true; _версияПоискаВоды = 1; }
     /// <summary>Искать воду по нижней и верхней границам корпуса. При выключении используется ручная дальность от центра.</summary>
     public Флажок автоПоискВоды { get => _автоПоискВоды; set => _автоПоискВоды = value; }
-    /// <summary>Управление двигателем из скрипта: 1 — вперёд, 0 — двигатель не толкает, -1 — назад. Работает, когда выключено управление игроком.</summary>
+    /// <summary>Управление двигателем из скрипта: 1: вперёд, 0: двигатель не толкает, -1: назад. Работает, когда выключено управление игроком.</summary>
     public float газ { get; set; }
-    /// <summary>Управление поворотом из скрипта: -1 — влево, 0 — прямо, 1 — вправо. Работает, когда выключено управление игроком.</summary>
+    /// <summary>Управление поворотом из скрипта: -1: влево, 0: прямо, 1: вправо. Работает, когда выключено управление игроком.</summary>
     public float руль { get; set; }
     Rigidbody тело;
     readonly List<Collider> части = new();
@@ -188,7 +188,7 @@ public class Лодка : RunityComponent, ISerializationCallbackReceiver
     }
 
 #if UNITY_EDITOR
-    [MenuItem("GameObject/Runity/3D/Транспорт/Лодка", false, -396)]
+    [MenuItem("GameObject/Runity/3D/Транспорт/Лодка", false, -754)]
     static void Создать(MenuCommand команда)
     {
         var лодка = new GameObject("Лодка");
@@ -234,19 +234,22 @@ internal class ЛодкаEditor : RunityEditor<Лодка>
 {
     protected override void Отрисовать()
     {
+        if (ЕстьВыбранный(x => x.GetComponent<Rigidbody>() == null))
+            Текст("Для тяги лодке нужно физическое тело 3D.", MessageType.Warning);
         Поле("Управление игроком", x => x.управляетИгрок,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
         Поле("Вырезать воду в корпусе", x => x.вырезатьВоду,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
         Поле("Макс. тяга двигателя (Н)", x => x.тяга,
             (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Действие руля", x => x.эффективностьРуля,
             (title, value) => EditorGUILayout.FloatField(title, value));
         Поле("Автопоиск воды по корпусу", x => x.автоПоискВоды,
-            (title, value) => EditorGUILayout.Toggle(title, value));
-        if (System.Array.Exists(components, x => !(bool)x.автоПоискВоды))
-            Поле("Поиск от центра (м)", x => x.запасДоВоды,
+            ФлажокПоле);
+        if (ЕстьВыбранный(x => !x.автоПоискВоды))
+            ПолеДля(x => !x.автоПоискВоды, "Поиск от центра (м)", x => x.запасДоВоды,
                 (title, value) => EditorGUILayout.FloatField(title, value));
+        Отметить(nameof(Лодка.запасДоВоды));
         EditorGUILayout.HelpBox("Газ из кода задайте от -1 до 1. Руль задайте от -1 влево до 1 вправо. " +
             "Руль действует при движении через воду. При малой скорости поворот слабее.", MessageType.Info);
     }

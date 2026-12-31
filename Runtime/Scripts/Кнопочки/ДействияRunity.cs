@@ -1,7 +1,8 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditorInternal;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -10,6 +11,116 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class ДействияRunity
 {
+    // Стандартное копирование обёртки Unity не переносит настройки её
+    // Rigidbody2D. Копируем связанный компонент отдельной явной командой.
+    static System.Type типСкопированногоОригинала;
+
+    [MenuItem("CONTEXT/Component/Копировать настройки компонента Unity", false, 1010)]
+    static void КопироватьОригинал(MenuCommand команда)
+    {
+        var оригинал = (команда.context as RunityComponent)?.оригинальныйКомпонент;
+        if (оригинал != null && ComponentUtility.CopyComponent(оригинал))
+            типСкопированногоОригинала = оригинал.GetType();
+    }
+
+    [MenuItem("CONTEXT/Component/Копировать настройки компонента Unity", true)]
+    static bool МожноКопироватьОригинал(MenuCommand команда) =>
+        (команда.context as RunityComponent)?.оригинальныйКомпонент != null;
+
+    [MenuItem("CONTEXT/Component/Вставить настройки компонента Unity", false, 1011)]
+    static void ВставитьОригинал(MenuCommand команда)
+    {
+        var оригинал = (команда.context as RunityComponent)?.оригинальныйКомпонент;
+        if (оригинал == null || оригинал.GetType() != типСкопированногоОригинала) return;
+        Undo.RecordObject(оригинал, "Вставить настройки компонента Unity");
+        if (!ComponentUtility.PasteComponentValues(оригинал)) return;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(оригинал);
+        EditorUtility.SetDirty(оригинал);
+    }
+
+    [MenuItem("CONTEXT/Component/Вставить настройки компонента Unity", true)]
+    static bool МожноВставитьОригинал(MenuCommand команда)
+    {
+        var оригинал = (команда.context as RunityComponent)?.оригинальныйКомпонент;
+        return оригинал != null && оригинал.GetType() == типСкопированногоОригинала;
+    }
+
+    // Unity передаёт статической команде всё выделение. При нескольких целях
+    // выбор конкретного ассета остаётся за пользователем.
+    public static void ВыбратьЦель(System.Func<Object, bool> подходит,
+        System.Action<Object> открыть, System.Action создать = null)
+    {
+        Object[] выбранные = Selection.objects;
+        bool Папка(Object объект) => объект != null && AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(объект));
+        if (создать != null && (выбранные.Length == 0 || выбранные.Length == 1 && Папка(выбранные[0])))
+        {
+            создать();
+            return;
+        }
+        if (выбранные.Length == 1 && подходит(выбранные[0]))
+        {
+            открыть(выбранные[0]);
+            return;
+        }
+        var меню = new GenericMenu();
+        bool естьПункты = создать != null;
+        if (создать != null) меню.AddItem(new GUIContent("Создать"), false, () => создать());
+        foreach (Object объект in выбранные.Where(подходит))
+        {
+            естьПункты = true;
+            Object цель = объект;
+            string путь = AssetDatabase.GetAssetPath(цель).Replace("/", " ∕ ");
+            меню.AddItem(new GUIContent("Открыть/" + путь + ": " + цель.name), false, () => открыть(цель));
+        }
+        if (естьПункты) меню.ShowAsContext();
+    }
+
+    public static bool МожноСоздатьИлиОткрыть(System.Func<Object, bool> подходит) =>
+        Selection.objects.Length == 0 || Selection.objects.Any(о => подходит(о) ||
+            AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(о)));
+
+    public static void ВыбратьПапкуИлиАссет(System.Action<string> создать,
+        System.Func<Object, bool> подходит, System.Action<Object> открыть)
+    {
+        Object[] объекты = Selection.objects;
+        if (объекты.Length == 0) { создать("Assets"); return; }
+        bool Папка(Object о) => AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(о));
+        if (объекты.Length == 1)
+        {
+            if (Папка(объекты[0])) создать(AssetDatabase.GetAssetPath(объекты[0]));
+            else if (подходит(объекты[0])) открыть(объекты[0]);
+            return;
+        }
+        var меню = new GenericMenu();
+        bool естьПункты = false;
+        foreach (Object объект in объекты)
+        {
+            Object цель = объект;
+            string путь = AssetDatabase.GetAssetPath(цель);
+            if (Папка(цель))
+            {
+                меню.AddItem(new GUIContent("Создать в/“" + путь.Replace("/", " ∕ ") + "”"), false, () => создать(путь));
+                естьПункты = true;
+            }
+            else if (подходит(цель))
+            {
+                меню.AddItem(new GUIContent("Открыть/" + путь.Replace("/", " ∕ ")), false, () => открыть(цель));
+                естьПункты = true;
+            }
+        }
+        if (естьПункты) меню.ShowAsContext();
+    }
+
+    [MenuItem("CONTEXT/Component/Справка Runity", false, 1001)]
+    static void СправкаКомпонента(MenuCommand команда)
+    {
+        if (команда.context is RunityComponent компонент)
+            ОкноСправки.ОткрытьТип(компонент.GetType());
+    }
+
+    [MenuItem("CONTEXT/Component/Справка Runity", true)]
+    static bool ЕстьСправкаКомпонента(MenuCommand команда) => команда.context is RunityComponent;
+
     #region Выделение
 
     // В меню шестерёнки (и по правому щелчку на заголовке) любого компонента
@@ -111,7 +222,7 @@ public static class ДействияRunity
 
     #region Распаковка
 
-    [MenuItem("Assets/Runity/Распаковать", false, -845)]
+    [MenuItem("Assets/Runity/Распаковать", false, -1286)]
     static void Распаковать()
     {
         foreach (Object выбранный in Selection.objects)
@@ -134,7 +245,7 @@ public static class ДействияRunity
 
     #region Коллайдеры модели
 
-    [MenuItem("CONTEXT/КоллайдерМодели/Удалить пустые Коллайдеры Модели")]
+    [MenuItem("CONTEXT/КоллайдерМодели/Удалить пустые коллайдеры модели")]
     static void УдалитьПустыеИзМеню() => УдалитьПустыеКоллайдерыМодели();
 
     /// <summary>

@@ -7,10 +7,22 @@ using UnityEngine;
 
 public static class SceneCreator
 {
+    [MenuItem("Assets/Runity/Сцены/Сцена", false, -1350)]
+    private static void СценаИзКонтекста() => ДействияRunity.ВыбратьПапкуИлиАссет(
+        CreateSceneInFolder, о => о is SceneAsset, о =>
+        {
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                EditorSceneManager.OpenScene(AssetDatabase.GetAssetPath(о));
+        });
+
+    [MenuItem("Assets/Runity/Сцены/Сцена", true)]
+    private static bool МожноОткрытьСцену() => ДействияRunity.МожноСоздатьИлиОткрыть(о => о is SceneAsset);
+
     [MenuItem("Assets/Create/Runity/Сцены/Сцена", false, 12)]
-    private static void CreateScene()
+    private static void CreateScene() => CreateSceneInFolder(GetSelectedFolder());
+
+    private static void CreateSceneInFolder(string parentFolder)
     {
-        string parentFolder = GetSelectedFolder();
 
         string path = AssetDatabase.GenerateUniqueAssetPath(
             Path.Combine(parentFolder, "Новая сцена.unity")

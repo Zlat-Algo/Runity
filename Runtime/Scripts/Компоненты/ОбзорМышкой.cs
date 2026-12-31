@@ -7,7 +7,7 @@ using UnityEngine;
 /// Вид от первого лица: мышка поворачивает объект влево-вправо, а камеру вверх-вниз
 /// </summary>
 [DisallowMultipleComponent]
-[AddComponentMenu("  Runity/Движение/Обзор Мышкой", 0)]
+[AddComponentMenu("  Runity/Камера/Обзор мышкой", 302)]
 public class ОбзорМышкой : RunityComponent
 {
     protected override void OnEnable()
@@ -85,17 +85,22 @@ internal class ОбзорМышкойEditor : RunityEditor<ОбзорМышко�
     protected override void Отрисовать()
     {
 
+        if (ЕстьВыбранный(x => x.камера == null))
+            Текст("Назначьте дочернюю камеру для вертикального поворота.", MessageType.Info);
+        if (ЕстьВыбранный(x => x.GetComponent<КамераВокругИгрока>() != null ||
+            (x.камера != null && x.камера.GetComponent<КамераВокругИгрока>() != null)))
+            Текст("Обзор мышью и Камера вокруг игрока могут одновременно менять поворот. Оставьте один способ управления камерой.", MessageType.Warning);
         Поле("Камера", x => x.камера,
             (title, value) => ПолеОбъекта<Transform>(title, value, true));
 
-        Поле("Чувствительность", x => x.чувствительность,
+        Поле("Чувствительность мыши", x => x.чувствительность,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
-        Поле("Предельный наклон", x => x.предельныйНаклон,
+        Поле("Предельный наклон (°)", x => x.предельныйНаклон,
             (title, value) => EditorGUILayout.FloatField(title, value));
 
         Поле("Спрятать курсор", x => x.спрятатьКурсор,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
     }
 }
 #endif

@@ -7,15 +7,10 @@ using UnityEngine;
 /// Физический объём в форме прямоугольника
 /// </summary>
 [RequireComponent(typeof(BoxCollider2D))]
-[AddComponentMenu("  Runity/Физика/Коллайдеры/Коллайдер прямоугольник 2D", 0)]
+[AddComponentMenu("  Runity/Физика/Коллайдеры 2D/Прямоугольник", 502)]
 public class КоллайдерПрямоугольник2D : Коллайдер2D
 {
-    protected override void Awake()
-    {
-        //оригинальныйКомпонент = GetComponent<BoxCollider2D>();
-        base.Awake();
-        if (оригинал is BoxCollider2D коробка) коробка.autoTiling = true;
-    }
+    // Автоподгонка сохраняет значение Unity и не включается при загрузке.
 
     /// <summary>
     /// Ширина и высота прямоугольника
@@ -57,9 +52,10 @@ internal class КоллайдерПрямоугольник2DEditor : Инспе
 {
     protected override void Отрисовать()
     {
+        ОсновноеЕсли(true, nameof(КоллайдерПрямоугольник2D.смещение));
 
         Синхрополе("Твёрдый", x => x.твёрдый,
-            (title, value) => EditorGUILayout.Toggle(title, value));
+            ФлажокПоле);
 
         Поле("Размер", x => x.размер, (title, value) => EditorGUILayout.Vector2Field(title, value));
         Поле("Смещение", x => x.смещение, (title, value) => EditorGUILayout.Vector2Field(title, value));

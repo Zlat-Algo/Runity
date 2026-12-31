@@ -21,6 +21,7 @@ public static class Справка
         public string имя;
         public string заголовок;
         public string описание;
+        public Событие.РольКаталога роль;
     }
 
     internal class Раздел
@@ -62,29 +63,46 @@ public static class Справка
             {
                 if (свойство.Name == "main") continue;
 
-                string описание = ПолитикаИнспектора.Подсказка(тип, свойство.Name, Описание(описания, свойство.Name, -1));
+                string описание = Описание(описания, свойство.Name, -1);
+                var подпись = ПолитикаИнспектора.Подпись(тип, свойство.Name, ПодписиЛогикиСобытия.Имя(свойство.Name), описание);
                 Запись запись = new Запись
                 {
                     имя = свойство.Name,
-                    заголовок = $"{Название(свойство.PropertyType)} {свойство.Name}{(свойство.GetSetMethod() == null ? " (только чтение)" : "")}",
-                    описание = описание
+                    роль = Событие.РольЧленаКаталога(свойство),
+                    заголовок = $"{Название(свойство.PropertyType)} {подпись.text}{(свойство.GetSetMethod() == null ? " (только чтение)" : "")}",
+                    описание = подпись.tooltip
                 };
 
                 bool этоСобытие = свойство.PropertyType == typeof(События) || typeof(UnityEventBase).IsAssignableFrom(свойство.PropertyType);
                 (этоСобытие ? раздел.события : раздел.поля).Add(запись);
             }
 
+            foreach (FieldInfo поле in текущий.GetFields(флаги))
+            {
+                string описание = ПолитикаИнспектора.Подсказка(тип, поле.Name, Описание(описания, поле.Name, -1));
+                var подпись = ПолитикаИнспектора.Подпись(тип, поле.Name, ПодписиЛогикиСобытия.Имя(поле.Name), описание);
+                var запись = new Запись
+                {
+                    имя = поле.Name,
+                    роль = Событие.РольЧленаКаталога(поле),
+                    заголовок = $"{Название(поле.FieldType)} {подпись.text}{(поле.IsInitOnly || поле.IsLiteral ? " (только чтение)" : "")}",
+                    описание = подпись.tooltip
+                };
+                (поле.FieldType == typeof(События) || typeof(UnityEventBase).IsAssignableFrom(поле.FieldType)
+                    ? раздел.события : раздел.поля).Add(запись);
+            }
+
             foreach (MethodInfo метод in текущий.GetMethods(флаги).Where(м => !м.IsSpecialName))
             {
                 ParameterInfo[] параметры = метод.GetParameters();
-                string аргументы = string.Join(", ", параметры.Select(п => $"{Название(п.ParameterType)} {п.Name}"));
-                string результат = метод.ReturnType == typeof(void) ? "" : Название(метод.ReturnType) + " ";
-
+                string описание = Описание(описания, метод.Name, параметры.Length);
                 раздел.методы.Add(new Запись
                 {
                     имя = метод.Name,
-                    заголовок = $"{результат}{метод.Name}({аргументы})",
-                    описание = Описание(описания, метод.Name, параметры.Length)
+                    роль = Событие.РольЧленаКаталога(метод),
+                    заголовок = (метод.ReturnType == typeof(void) ? "" : Название(метод.ReturnType) + " ")
+                        + ПолитикаИнспектора.СигнатураМетода(метод),
+                    описание = ПолитикаИнспектора.Подсказка(тип, метод.Name, описание)
                 });
             }
         }
@@ -120,7 +138,7 @@ public static class Справка
         return описания.TryGetValue(имя, out string общее) ? общее : "";
     }
 
-    static string Название(Type тип)
+    internal static string Название(Type тип)
     {
         if (тип == typeof(float)) return "Дробное";
         if (тип == typeof(int)) return "Число";
@@ -211,7 +229,14 @@ public static class Справка
     {
         Match совпадение = Regex.Match(комментарий, "<summary>(.*?)</summary>");
         string текст = совпадение.Success ? совпадение.Groups[1].Value : комментарий;
-        return Regex.Replace(текст, "<[^>]+>", "").Trim();
+        // Ссылки в XML-комментариях тоже содержат полезные для поиска названия.
+        текст = Regex.Replace(текст, @"<see\s+cref=""([^""]+)""\s*/>", м =>
+        {
+            string имя = м.Groups[1].Value;
+            return имя.Substring(имя.LastIndexOf('.') + 1);
+        });
+        текст = Regex.Replace(текст, @"<paramref\s+name=""([^""]+)""\s*/>", м => м.Groups[1].Value);
+        return System.Net.WebUtility.HtmlDecode(Regex.Replace(текст, "<[^>]+>", "")).Trim();
     }
 
     static void ЗапомнитьОписание(string объявление, string описание, string имяТипа, Dictionary<string, string> описания)
@@ -260,19 +285,20 @@ public static class Справка
         Раздел раздел = Получить(тип);
         bool Скрыт(Запись запись) => !видимые.Contains(запись.имя);
 
-        if (!раздел.поля.Concat(раздел.методы).Concat(раздел.события).Any(Скрыт)) return;
+        if (string.IsNullOrEmpty(раздел.описание) &&
+            !раздел.поля.Concat(раздел.методы).Concat(раздел.события).Any(Скрыт)) return;
 
         string ключ = $"Runity.Справка.{тип.Name}";
         bool открыта = SessionState.GetBool(ключ, false);
-        bool новое = EditorGUILayout.Foldout(открыта, new GUIContent("Скрытое", "Поля, методы и события этого компонента, которые доступны только из кода"), true);
+        bool новое = EditorGUILayout.Foldout(открыта, new GUIContent("Справка", "Назначение компонента и возможности, доступные через события или из кода"), true);
 
         if (новое != открыта) SessionState.SetBool(ключ, новое);
         if (!новое) return;
 
         ПодготовитьСтили();
-        ОтобразитьГруппу("Поля", раздел.поля.Where(Скрыт));
-        ОтобразитьГруппу("Методы", раздел.методы.Where(Скрыт));
-        ОтобразитьГруппу("События", раздел.события.Where(Скрыт));
+        if (!string.IsNullOrWhiteSpace(раздел.описание))
+            EditorGUILayout.LabelField(раздел.описание, EditorStyles.wordWrappedLabel);
+        ОтобразитьПоРолям(тип, раздел.поля.Concat(раздел.методы).Concat(раздел.события).Where(Скрыт), "Инспектор");
         EditorGUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
         if (GUILayout.Button(new GUIContent("Полное описание", "Все свойства, методы и события этого компонента"), EditorStyles.linkLabel))
@@ -289,9 +315,28 @@ public static class Справка
             EditorGUILayout.LabelField(раздел.описание, EditorStyles.wordWrappedLabel);
         }
 
-        ОтобразитьГруппу("Поля", раздел.поля);
-        ОтобразитьГруппу("Методы", раздел.методы);
-        ОтобразитьГруппу("События", раздел.события);
+        if (typeof(Компонент).IsAssignableFrom(раздел.тип) || typeof(RunityComponent).IsAssignableFrom(раздел.тип))
+            ОтобразитьПоРолям(раздел.тип, раздел.поля.Concat(раздел.методы).Concat(раздел.события), "Окно");
+        else
+        {
+            ОтобразитьГруппу("Поля", раздел.поля);
+            ОтобразитьГруппу("Методы", раздел.методы);
+            ОтобразитьГруппу("События", раздел.события);
+        }
+    }
+
+    static void ОтобразитьПоРолям(Type тип, IEnumerable<Запись> записи, string место)
+    {
+        var список = записи.ToList();
+        foreach (var роль in new[] { Событие.РольКаталога.Действие, Событие.РольКаталога.Настройка,
+            Событие.РольКаталога.Состояние, Событие.РольКаталога.Событие })
+            ОтобразитьГруппу(Событие.НазваниеРоли(роль), список.Where(з => з.роль == роль));
+        if (!список.Any(з => з.роль == Событие.РольКаталога.Технический)) return;
+        string ключ = "Runity.Справка.API." + место + "." + тип.FullName;
+        bool было = SessionState.GetBool(ключ, false);
+        bool открыто = EditorGUILayout.Foldout(было, "Технический API", true);
+        if (было != открыто) SessionState.SetBool(ключ, открыто);
+        if (открыто) ОтобразитьГруппу("Технический API", список.Where(з => з.роль == Событие.РольКаталога.Технический));
     }
 
     static void ОтобразитьГруппу(string название, IEnumerable<Запись> отобранные)
@@ -337,7 +382,7 @@ internal class ОкноСправки : EditorWindow
     List<Справка.Раздел> компоненты;
     List<Справка.Раздел> статика;
 
-    [MenuItem("Runity/Справка", false, 100)]
+    [MenuItem("Runity/Справка", false, 700)]
     static void Открыть()
     {
         GetWindow<ОкноСправки>("Справка Runity");
