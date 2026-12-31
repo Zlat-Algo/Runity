@@ -1,0 +1,8 @@
+2: Built from '6000.5/staging' branch; Version is '6000.5.5f1 (d16e074b49fd) revision 13725191'; Using compiler version '194234433'; Build Type 'Release'
+155: Application.AssetDatabase Initial Refresh Start
+161:     com.zlatalgo.runity@file:D:\UnityProject\RunityTemp\Stage6BValidationBasePackage (location: D:\UnityProject\RunityTemp\Stage6BValidationBasePackage)
+200: [Package Manager] Done registering packages in 0.22 seconds
+base pid 7364
+base pid 15120
+base pid 11988
+timeout base

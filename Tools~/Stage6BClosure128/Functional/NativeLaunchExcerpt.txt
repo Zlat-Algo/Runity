@@ -1,0 +1,10 @@
+acceptance-128-native.log
+74: [Licensing::Module] Error: Licensing initialization failed after 75.32s
+acceptance-128-native-recovery.log
+200: [Package Manager] Done resolving packages in 70.16 seconds
+202: [Package Manager] Lock file was modified
+205:     com.zlatalgo.runity@file:D:\UnityProject\RunityTemp\Acceptance128Current (location: D:\UnityProject\RunityTemp\Acceptance128Current)
+409: *** Tundra build success (96.61 seconds - 0:01:36), 32 items updated, 846 evaluated
+554: Asset Pipeline Refresh (id=4465f545ffe46064daa34c97099bf4d0): Total: 400.140 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+642: Application.AssetDatabase Initial Refresh End
+647: [MODES] Loading mode Default (0) for mode-current-id-project
