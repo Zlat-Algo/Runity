@@ -1,0 +1,4 @@
+157:     com.zlatalgo.runity@file:D:\UnityProject\RunityTemp\Acceptance128Current (location: D:\UnityProject\RunityTemp\Acceptance128Current)
+3604: *** Tundra build success (130.62 seconds - 0:02:10), 797 items updated, 856 evaluated
+12103: Application.AssetDatabase Initial Refresh End
+12108: [MODES] Loading mode Default (0) for mode-current-id-TouchNative128
