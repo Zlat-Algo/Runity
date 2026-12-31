@@ -1,0 +1,11 @@
+initial False count=1
+disable active while ignored overlaps False count=0
+reentry False count=1
+exit False count=0
+return False count=1
+initial True count=1
+disable active while ignored overlaps True count=0
+reentry True count=1
+exit True count=0
+return True count=1
+DONE

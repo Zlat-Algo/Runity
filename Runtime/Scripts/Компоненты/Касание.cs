@@ -285,6 +285,7 @@ public class Касание : RunityComponent, ISerializationCallbackReceiver
                 if (форма.attachedRigidbody != null && !форма.attachedRigidbody.detectCollisions) continue;
                 if (форма.attachedRigidbody != null && форма.attachedRigidbody == c3.attachedRigidbody) continue;
                 if ((форма.isTrigger || c3.isTrigger) != зона || !форма.bounds.Intersects(c3.bounds)) continue;
+                if (Physics.GetIgnoreCollision(форма, c3)) continue;
                 if (ПоддерживаетПроникновение(форма) || ПоддерживаетПроникновение(c3))
                 {
                     if (Physics.ComputePenetration(форма, форма.transform.position, форма.transform.rotation,
