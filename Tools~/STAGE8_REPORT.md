@@ -2,6 +2,8 @@
 
 База GitHub `a662320`, Runity 1.28.0. Работа в локальной ветке `stage8`. Версия кандидата 1.29.0. Ветки main и upm не обновлялись, выпуск не публиковался.
 
+Кандидат отправлен обычным push в `review/1.27` для независимой визуальной оценки. Ответ ChatGPT пока не получен.
+
 ## Результаты
 
 - [Инвентаризация](STAGE8_INVENTORY.md) и [дельта](STAGE8_INVENTORY_DIFF.json) охватывают 155 типов. Сравнение статических сигнатур выявило 57 добавлений и 0 удалений.
@@ -46,4 +48,4 @@ IL2CPP-проход проверил сложение с константой и
 
 Тестовые файлы из `Tests~` копируются в отдельный проект под `D:/UnityProject/RunityTemp`. Runtime-файлы Stage8PlayerActor, Stage8PlayerProbe и Stage8VisualHost размещаются в Assets, редакторские проверки в Assets/Editor. Для Stage8Suite также нужен Stage084InventoryCoverage. Для снимков контрактов задайте RUNITY_CONTRACT_OUTPUT. Для Play Mode задайте новый путь RUNITY_STAGE8_PLAYER_RESULT и запустите Unity с `-batchmode -nographics -executeMethod Stage8PlayMode.Run` без `-quit`. Для сборки задайте RUNITY_STAGE8_PLAYER_BUILD и запустите Stage8Il2CppBuild.Run. Перед запуском игрока задайте RUNITY_STAGE8_PLAYER_RESULT. Фильтрация вариантов шейдеров применялась только в тестовой копии URP.
 
-Журналы успешных проходов находятся в `RunityTemp/Stage8Validation/suite-verified.log` и `RunityTemp/Stage8Il2Cpp` с файлами `integration-final.log`, `play.log`, `build-probe.log`, `player.log` и `il2cpp-result.txt`. Снимки базового и нового контрактов находятся в Stage8Validation. Независимый просмотр кода выполнен отдельным проверяющим агентом. Оценка ChatGPT по визуальным материалам остаётся открытой до получения ответа.
+[Извлечённые маркеры](STAGE8_NATIVE_EVIDENCE.txt) доступны в репозитории. Журналы успешных проходов находятся в `RunityTemp/Stage8Validation/suite-verified.log` и `RunityTemp/Stage8Il2Cpp` с файлами `integration-final.log`, `play.log`, `build-probe.log`, `player.log` и `il2cpp-result.txt`. Снимки базового и нового контрактов находятся в Stage8Validation. Независимый просмотр кода выполнен отдельным проверяющим агентом. Оценка ChatGPT по визуальным материалам остаётся открытой до получения ответа.
