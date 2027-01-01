@@ -1,0 +1,27 @@
+Unity 6000.5.5f1 / Windows. Extracted log markers, not complete logs.
+
+Edit Mode suite / suite-verified.log
+STAGE8_RESULT arithmetic PASS
+STAGE8_RESULT event integration and prefab undo PASS
+STAGE8_RESULT directions PASS
+Can't add component 'Rigidbody2D' to Character and 2D solver because it conflicts with the existing 'CharacterController' derived component!
+STAGE8_RESULT movement PASS
+RUNITY_084_COVERAGE_PASS types=155 legacy=1194 primary=1319 advanced=26 unsupported=18
+STAGE8_RESULT inventory coverage PASS
+STAGE8_RESULT contract snapshot PASS
+STAGE8_RESULT visual fixture PASS
+
+Event integration / integration-final.log
+PASS Stage8EventIntegration
+
+Play Mode / play.log
+STAGE8_PLAY_MODE PASS: IL2CPP constant and dynamic arithmetic
+
+IL2CPP build / build-probe.log
+STAGE8_IL2CPP_BUILD PASS
+
+Theme restore / restore.log
+STAGE8_THEME_RESTORED
+
+IL2CPP player result
+PASS: IL2CPP constant and dynamic arithmetic

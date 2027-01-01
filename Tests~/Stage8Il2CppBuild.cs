@@ -5,11 +5,14 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.Rendering;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public static class Stage8Il2CppBuild
 {
+    internal static bool StripProbeShaders;
     static string Name(Type t) => t.Assembly.GetName().Name + ":" + t.FullName;
 
     public static string Prepare()
@@ -53,6 +56,7 @@ public static class Stage8Il2CppBuild
             PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.High);
             string path = Prepare();
             Directory.CreateDirectory(Path.GetDirectoryName(output));
+            StripProbeShaders = true;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = new[] { path }, locationPathName = output, target = BuildTarget.StandaloneWindows64
             });
@@ -62,9 +66,20 @@ public static class Stage8Il2CppBuild
         }
         finally
         {
+            StripProbeShaders = false;
             PlayerSettings.SetScriptingBackend(target, backend);
             PlayerSettings.SetManagedStrippingLevel(target, stripping);
         }
+    }
+}
+
+// The probe has no rendered content. Avoid compiling the package's graphics variants.
+public sealed class Stage8ProbeShaderStripper : IPreprocessShaders
+{
+    public int callbackOrder => int.MinValue;
+    public void OnProcessShader(Shader shader, ShaderSnippetData snippet, IList<ShaderCompilerData> data)
+    {
+        if (Stage8Il2CppBuild.StripProbeShaders) data.Clear();
     }
 }
 #endif

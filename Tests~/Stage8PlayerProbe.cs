@@ -18,7 +18,9 @@ public sealed class Stage8PlayerProbe : MonoBehaviour
             if (target.Value != 12) throw new Exception("Constant operation failed: " + target.Value);
             dynamicValue.Вызвать();
             if (target.Value != 15) throw new Exception("Dynamic operation failed: " + target.Value);
-            File.WriteAllText(output, "PASS: IL2CPP constant and dynamic arithmetic");
+            File.WriteAllText(output, Application.isEditor
+                ? "PASS: Play Mode constant and dynamic arithmetic"
+                : "PASS: IL2CPP constant and dynamic arithmetic");
             exit = 0;
         }
         catch (Exception e)
