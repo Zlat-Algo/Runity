@@ -73,6 +73,10 @@ public partial struct Событие
     [SerializeReference] public ЛогикаСобытия логика;
     /// <summary>Необязательные источники аргументов. Остальные аргументы берутся из прежних полей.</summary>
     public List<ПривязкаАргументаСобытия> аргументыИзИсточников;
+    /// <summary>Операция для числового назначения. По умолчанию сохраняется присваивание.</summary>
+    public ЧисловаяОперацияСобытия числоваяОперация;
+    /// <summary>Числовая константа для типов без старого слота int или float.</summary>
+    public string числоваяКонстанта;
     public GameObject объект;
     // Старое название сохраняется для чтения ранее записанных сцен и префабов.
     public string компонент;
@@ -313,9 +317,11 @@ public partial struct Событие
     {
         if (вариант.член == null || вариант.член.IsDefined(typeof(ObsoleteAttribute), true)) return false;
         if (вариант.член is PropertyInfo свойство)
-            return свойство.GetSetMethod(false) != null && свойство.GetIndexParameters().Length == 0 && ПоддерживаетсяВСобытии(свойство.PropertyType);
+            return свойство.GetSetMethod(false) != null && свойство.GetIndexParameters().Length == 0
+                && (ПоддерживаетсяВСобытии(свойство.PropertyType) || ЧисловыеОперацииСобытия.Поддерживается(свойство.PropertyType));
         if (вариант.член is FieldInfo поле)
-            return поле.IsPublic && !поле.IsInitOnly && !поле.IsLiteral && ПоддерживаетсяВСобытии(поле.FieldType);
+            return поле.IsPublic && !поле.IsInitOnly && !поле.IsLiteral
+                && (ПоддерживаетсяВСобытии(поле.FieldType) || ЧисловыеОперацииСобытия.Поддерживается(поле.FieldType));
         if (вариант.член is not MethodInfo метод || !метод.IsPublic) return false;
         // Эти функции возвращают результат, который вызов события не использует.
         // Для ветвления в событии предусмотрен редактор условий.
@@ -746,7 +752,37 @@ public partial struct Событие
         {
             try
             {
-                if (член is PropertyInfo свойство)
+                Type числовойТип = ЧисловыеОперацииСобытия.ТипЧлена(член);
+                bool числовой = ЧисловыеОперацииСобытия.Поддерживается(числовойТип);
+                bool старыйСлот = числовойТип == typeof(int) || числовойТип == typeof(float)
+                    || числовойТип == typeof(Число) || числовойТип == typeof(Дробное);
+                if (числовой && (числоваяОперация != 0 || !старыйСлот))
+                {
+                    if (член is PropertyInfo п && числоваяОперация != 0 && п.GetGetMethod(false) == null)
+                        throw new InvalidOperationException("Для операции нужно доступное для чтения свойство.");
+                    var свойствоЧисла = член as PropertyInfo;
+                    var полеЧисла = член as FieldInfo;
+                    object владелец = свойствоЧисла != null
+                        ? (свойствоЧисла.SetMethod.IsStatic ? null : цель)
+                        : (полеЧисла.IsStatic ? null : цель);
+                    object текущее = числоваяОперация == 0 ? null : свойствоЧисла != null
+                        ? свойствоЧисла.GetValue(владелец) : полеЧисла.GetValue(владелец);
+                    object аргумент;
+                    var привязка = аргументыИзИсточников != null && аргументыИзИсточников.Count > 0
+                        ? аргументыИзИсточников[0] : null;
+                    if (привязка != null && привязка.режим != РежимАргументаСобытия.ВведённоеЗначение)
+                    {
+                        if (привязка.режим != РежимАргументаСобытия.ИзКомпонента || привязка.источник == null
+                            || привязка.источник.Прочитать(другой, out аргумент) != СостояниеИсточника.Доступен)
+                            throw new InvalidOperationException("Числовой источник недоступен.");
+                    }
+                    else аргумент = старыйСлот ? ЗначениеДляТипа(числовойТип, 0)
+                        : ЧисловыеОперацииСобытия.ИзСтроки(числоваяКонстанта, числовойТип);
+                    object результат = ЧисловыеОперацииСобытия.Рассчитать(числовойТип, текущее, аргумент, числоваяОперация);
+                    if (свойствоЧисла != null) свойствоЧисла.SetValue(владелец, результат);
+                    else полеЧисла.SetValue(владелец, результат);
+                }
+                else if (член is PropertyInfo свойство)
                 {
                     свойство.SetValue(свойство.SetMethod.IsStatic ? null : цель, ЗначениеАргумента(свойство.PropertyType, 0, другой));
                 }
@@ -1351,6 +1387,8 @@ internal class СобытиеDrawer : PropertyDrawer
 
     internal static void ОчиститьДействие(SerializedProperty поле)
     {
+        поле.FindPropertyRelative("числоваяОперация").enumValueIndex = 0;
+        поле.FindPropertyRelative("числоваяКонстанта").stringValue = "";
         поле.FindPropertyRelative("аргументыИзИсточников").arraySize = 0;
         поле.FindPropertyRelative("компонент").stringValue = "";
         поле.FindPropertyRelative("компонентЦели").objectReferenceValue = null;
@@ -1508,7 +1546,7 @@ internal class СобытиеDrawer : PropertyDrawer
         данные.ApplyModifiedProperties();
     }
 
-    static void НарисоватьАргумент(Rect rect, SerializedProperty событие, int номер, Type тип, string подпись)
+    static void НарисоватьАргумент(Rect rect, SerializedProperty событие, int номер, Type тип, string подпись, bool отдельнаяКонстанта = false)
     {
         SerializedProperty привязка = Привязка(событие, номер);
         int режим = РежимАргумента(привязка);
@@ -1521,6 +1559,12 @@ internal class СобытиеDrawer : PropertyDrawer
         }
         else if (режим == 2)
             EditorGUI.LabelField(rect, подпись, "Объект события");
+        else if (отдельнаяКонстанта)
+        {
+            var константа = событие.FindPropertyRelative("числоваяКонстанта");
+            константа.stringValue = EditorGUI.TextField(rect, new GUIContent(подпись, "Число с точкой в качестве десятичного разделителя."),
+                константа.stringValue);
+        }
         else if (Событие.ТолькоИзИсточника(тип))
             EditorGUI.LabelField(rect, подпись, "Выберите источник");
         else
@@ -1756,18 +1800,29 @@ internal class СобытиеDrawer : PropertyDrawer
         }
         if (найдено)
         {
+            Type числовойТип = ЧисловыеОперацииСобытия.ТипЧлена(выбор.член);
+            bool отдельнаяКонстанта = ЧисловыеОперацииСобытия.Поддерживается(числовойТип)
+                && числовойТип != typeof(int) && числовойТип != typeof(float)
+                && числовойТип != typeof(Число) && числовойТип != typeof(Дробное);
+            if (ЧисловыеОперацииСобытия.Поддерживается(числовойТип)
+                && (выбор.член is FieldInfo || выбор.член is PropertyInfo п && п.GetGetMethod(false) != null))
+            {
+                var операция = property.FindPropertyRelative("числоваяОперация");
+                EditorGUI.PropertyField(Строка(), операция, new GUIContent("Операция", "Как изменить числовое значение."));
+            }
             List<(Type тип, string подпись)> значения = Значения(выбор.член);
             for (int i = 0; i < значения.Count; i++)
             {
                 var значение = значения[i];
                 Событие.ТипПоля тип = Событие.ПолеДляТипа(значение.тип);
-                if (тип == Событие.ТипПоля.Нет && !Событие.ТолькоИзИсточника(значение.тип) || i >= максимумПараметров) break;
+                if (!отдельнаяКонстанта && тип == Событие.ТипПоля.Нет && !Событие.ТолькоИзИсточника(значение.тип) || i >= максимумПараметров) break;
                 Rect rect = Строка();
+                Type типРедактора = отдельнаяКонстанта ? typeof(float) : значение.тип;
                 float добавка = ВысотаАргумента(property, i, значение.подпись);
                 rect.height += добавка;
-                НарисоватьАргумент(rect, property, i, значение.тип, значение.подпись);
+                НарисоватьАргумент(rect, property, i, типРедактора, значение.подпись, отдельнаяКонстанта);
                 добавочнаяВысота += добавка;
-                string ошибкаАргумента = ОшибкаАргумента(property, i, значение.тип);
+                string ошибкаАргумента = ОшибкаАргумента(property, i, типРедактора);
                 if (ошибкаАргумента != null)
                 {
                     Rect предупреждение = Строка();
@@ -1822,11 +1877,15 @@ internal class СобытиеDrawer : PropertyDrawer
         Событие.Вариант выбор = default;
         bool найдено = варианты != null && НайтиВыбор(событие, варианты, out выбор);
         var значенияДляВысоты = найдено ? Значения(выбор.член) : null;
+        Type числовойТип = найдено ? ЧисловыеОперацииСобытия.ТипЧлена(выбор.член) : null;
+        bool числовой = ЧисловыеОперацииСобытия.Поддерживается(числовойТип);
+        bool отдельнаяКонстанта = числовой && числовойТип != typeof(int) && числовойТип != typeof(float)
+            && числовойТип != typeof(Число) && числовойТип != typeof(Дробное);
         int аргументы = 0;
         if (значенияДляВысоты != null)
             foreach (var значение in значенияДляВысоты)
             {
-                if (Событие.ПолеДляТипа(значение.тип) == Событие.ТипПоля.Нет && !Событие.ТолькоИзИсточника(значение.тип)
+                if (!отдельнаяКонстанта && Событие.ПолеДляТипа(значение.тип) == Событие.ТипПоля.Нет && !Событие.ТолькоИзИсточника(значение.тип)
                     || аргументы >= максимумПараметров) break;
                 аргументы++;
             }
@@ -1836,11 +1895,13 @@ internal class СобытиеDrawer : PropertyDrawer
             высота += 2 * (EditorGUIUtility.singleLineHeight + 2f);
         if (найдено)
         {
+            if (числовой && (выбор.член is FieldInfo || выбор.член is PropertyInfo п && п.GetGetMethod(false) != null))
+                высота += EditorGUIUtility.singleLineHeight + 2f;
             var значения = Значения(выбор.член);
             for (int i = 0; i < аргументы; i++)
             {
                 высота += ВысотаАргумента(property, i, значения[i].подпись);
-                if (ОшибкаАргумента(property, i, значения[i].тип) != null)
+                if (ОшибкаАргумента(property, i, отдельнаяКонстанта ? typeof(float) : значения[i].тип) != null)
                     высота += 2 * (EditorGUIUtility.singleLineHeight + 2f);
             }
         }
