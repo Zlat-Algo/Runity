@@ -1,0 +1,189 @@
+{
+  "scope": "Public and serialized member signatures, inherited included; source lines and bodies excluded",
+  "typesAdded": [],
+  "typesRemoved": [],
+  "members": {
+    "Бег": {
+      "added": [
+        "Бег|field|_движение|MonoBehaviour||serialized|||no|candidate"
+      ],
+      "removed": []
+    },
+    "Брождение": {
+      "added": [
+        "ДвижениеКТочке|method|Остановить|void||public|public||yes-by-type|no",
+        "ДвижениеКТочке|property|остановлен|Флажок||public|public|get, private set|no|candidate"
+      ],
+      "removed": []
+    },
+    "ВводТекста": {
+      "added": [
+        "ВводТекста|method|УстановитьБезСобытия|void|Строка |public|public||yes-by-type|no"
+      ],
+      "removed": []
+    },
+    "Верёвка2D": {
+      "added": [
+        "Соединение2D|property|втораяТочкаКрепления|Направление2D||public|public|get, set|yes-by-type|candidate",
+        "Соединение2D|property|вычислятьВторуюТочку|Флажок||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "ВыпадающийСписок": {
+      "added": [
+        "ВыпадающийСписок|method|УстановитьБезСобытия|void|Число |public|public||yes-by-type|no"
+      ],
+      "removed": []
+    },
+    "Галочка": {
+      "added": [
+        "Галочка|method|УстановитьБезСобытия|void|Флажок |public|public||yes-by-type|no"
+      ],
+      "removed": []
+    },
+    "ГруппаЭлементов": {
+      "added": [
+        "ГруппаЭлементов|field|вертикальные|НастройкиЛинии||serialized|||no|no",
+        "ГруппаЭлементов|field|горизонтальные|НастройкиЛинии||serialized|||no|no",
+        "ГруппаЭлементов|field|настройкиСетки|НастройкиСетки||serialized|||no|no",
+        "ГруппаЭлементов|property|начальнаяОсь|GridLayoutGroup.Axis||public|public|get, set|source-candidate|candidate"
+      ],
+      "removed": []
+    },
+    "ДвижениеКТочке": {
+      "added": [
+        "ДвижениеКТочке|method|Остановить|void||public|public||yes-by-type|no",
+        "ДвижениеКТочке|property|остановлен|Флажок||public|public|get, private set|no|candidate"
+      ],
+      "removed": []
+    },
+    "Картинка": {
+      "added": [
+        "Картинка|method|УстановитьБезСобытия|void|Дробное |public|public||yes-by-type|no"
+      ],
+      "removed": []
+    },
+    "Касание": {
+      "added": [
+        "Касание|field|_версияРежима|int||serialized|||no|no",
+        "Касание|field|_режимКонтакта|РежимКонтакта||serialized|||no|no",
+        "Касание|method|OnAfterDeserialize|void||public|public||yes-by-type|no",
+        "Касание|method|OnBeforeSerialize|void||public|public||yes-by-type|no",
+        "Касание|property|режимКонтакта|РежимКонтакта||public|public|get, set|source-candidate|candidate"
+      ],
+      "removed": []
+    },
+    "КоллайдерКапсула": {
+      "added": [
+        "КоллайдерКапсула|property|ось|int||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "КоллайдерКапсула2D": {
+      "added": [
+        "КоллайдерКапсула2D|property|ось|CapsuleDirection2D||public|public|get, set|source-candidate|candidate",
+        "КоллайдерКапсула2D|property|размер|Направление2D||public|public|get, set|yes-by-type|candidate",
+        "КоллайдерКапсула2D|property|смещение|Направление2D||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "КоллайдерКруг2D": {
+      "added": [
+        "КоллайдерКруг2D|property|радиус|Дробное||public|public|get, set|yes-by-type|candidate",
+        "КоллайдерКруг2D|property|смещение|Направление2D||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "НавигационноеБрождение": {
+      "added": [
+        "НавигационноеБрождение|method|Остановить|void||public|public||yes-by-type|no",
+        "НавигационноеБрождение|method|Продолжить|void||public|public||yes-by-type|no",
+        "НавигационноеБрождение|property|остановлен|bool||public|public|get, private set|no|candidate"
+      ],
+      "removed": []
+    },
+    "НавигационноеПатрулирование": {
+      "added": [
+        "НавигационноеПатрулирование|method|Остановить|void||public|public||yes-by-type|no",
+        "НавигационноеПатрулирование|method|Продолжить|void||public|public||yes-by-type|no",
+        "НавигационноеПатрулирование|property|остановлен|bool||public|public|get, private set|no|candidate"
+      ],
+      "removed": []
+    },
+    "ОбъёмПлавучести": {
+      "added": [
+        "ОбъёмПлавучести|property|размер|Направление3D||public|public|get, set|yes-by-type|candidate",
+        "ОбъёмПлавучести|property|смещение|Направление3D||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "Патрулирование": {
+      "added": [
+        "ДвижениеКТочке|method|Остановить|void||public|public||yes-by-type|no",
+        "ДвижениеКТочке|property|остановлен|Флажок||public|public|get, private set|no|candidate"
+      ],
+      "removed": []
+    },
+    "ПлавноеДвижение": {
+      "added": [
+        "ПлавноеДвижение|method|Приостановить|void||public|public||yes-by-type|no",
+        "ПлавноеДвижение|method|Продолжить|void||public|public||yes-by-type|no",
+        "ПлавноеДвижение|property|пауза|Флажок||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "ПроверкаПредмета": {
+      "added": [
+        "ПроверкаПредмета|field|_сколько|Число||serialized|||no|no",
+        "ПроверкаПредмета|property|сколько|Число||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "Пружина2D": {
+      "added": [
+        "Соединение2D|property|втораяТочкаКрепления|Направление2D||public|public|get, set|yes-by-type|candidate",
+        "Соединение2D|property|вычислятьВторуюТочку|Флажок||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "Прыжок": {
+      "added": [
+        "Прыжок|field|_тело|ФизическоеТелоЛюбое||serialized|||no|candidate"
+      ],
+      "removed": []
+    },
+    "Соединение2D": {
+      "added": [
+        "Соединение2D|property|втораяТочкаКрепления|Направление2D||public|public|get, set|yes-by-type|candidate",
+        "Соединение2D|property|вычислятьВторуюТочку|Флажок||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "ФизическоеТело": {
+      "added": [
+        "ФизическоеТело|method|ПриложитьИмпульс|void|Направление3D |public|public||yes-by-type|no",
+        "ФизическоеТело|method|ПриложитьСилу|void|Направление3D |public|public||yes-by-type|no",
+        "ФизическоеТело|method|УстановитьПозицию|void|Направление3D |public|public||yes-by-type|no",
+        "ФизическоеТело|property|угловаяСкорость|Направление3D||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "ФизическоеТело2D": {
+      "added": [
+        "ФизическоеТело2D|method|ПриложитьИмпульс|void|Направление2D |public|public||yes-by-type|no",
+        "ФизическоеТело2D|method|ПриложитьСилу|void|Направление2D |public|public||yes-by-type|no",
+        "ФизическоеТело2D|method|Толкнуть|void|Направление2D |public|public||yes-by-type|no",
+        "ФизическоеТело2D|method|УстановитьПозицию|void|Направление2D |public|public||yes-by-type|no",
+        "ФизическоеТело2D|property|угловаяСкорость|Дробное||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    },
+    "Шарнир2D": {
+      "added": [
+        "Соединение2D|property|втораяТочкаКрепления|Направление2D||public|public|get, set|yes-by-type|candidate",
+        "Соединение2D|property|вычислятьВторуюТочку|Флажок||public|public|get, set|yes-by-type|candidate"
+      ],
+      "removed": []
+    }
+  }
+}
