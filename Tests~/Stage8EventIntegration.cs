@@ -40,23 +40,28 @@ public static class Stage8EventIntegration
         Check((int)target.начальное == 7, "legacy assignment");
 
         const string path = "Assets/Stage8TestPrefab.prefab";
-        var prefab = PrefabUtility.SaveAsPrefabAsset(target.gameObject, path);
+        var host = new GameObject("Event host").AddComponent<Stage8VisualHost>();
+        host.действие = action;
+        var prefab = PrefabUtility.SaveAsPrefabAsset(host.gameObject, path);
         var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-        var counter = instance.GetComponent<Счётчик>();
-        using (var serialized = new SerializedObject(counter))
+        var instanceHost = instance.GetComponent<Stage8VisualHost>();
+        using (var serialized = new SerializedObject(instanceHost))
         {
-            var value = serialized.FindProperty("_начальное");
-            int before = value.intValue;
-            value.intValue = before + 1;
+            var value = serialized.FindProperty("действие.числоваяОперация");
+            int before = value.enumValueIndex;
+            value.enumValueIndex = 1;
             serialized.ApplyModifiedProperties();
             Check(PrefabUtility.HasPrefabInstanceAnyOverrides(instance, false), "prefab override");
             Undo.PerformUndo();
             serialized.Update();
-            Check(value.intValue == before, "undo");
+            Check(value.enumValueIndex == before, "undo");
             Undo.PerformRedo();
             serialized.Update();
-            Check(value.intValue == before + 1, "redo");
+            Check(value.enumValueIndex == 1, "redo");
         }
+        using (var multiple = new SerializedObject(new UnityEngine.Object[] { host, instanceHost }))
+            Check(multiple.FindProperty("действие.числоваяОперация").hasMultipleDifferentValues,
+                "multi-selection must expose mixed event values");
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         AssetDatabase.DeleteAsset(path);
         Debug.Log("PASS Stage8EventIntegration");

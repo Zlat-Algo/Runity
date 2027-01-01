@@ -38,7 +38,12 @@ def compare(before, after):
 
 
 def snapshot(path):
-    return set(Path(path).read_text(encoding="utf-8-sig").splitlines()) - {""}
+    lines = set(Path(path).read_text(encoding="utf-8-sig").splitlines()) - {""}
+    enums = {line.split("|")[1] for line in lines if line.startswith("enum|")}
+    # Older exports may contain compiler-generated iterator and closure fields.
+    return {line for line in lines if not re.search(r"\|(?:[^|]*\+)?<", line)
+            and "|value__:" not in line
+            and not (line.startswith(("field|", "serialized|")) and line.split("|")[1] in enums)}
 
 
 def main():

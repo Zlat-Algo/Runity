@@ -46,12 +46,16 @@ public static class RunityStage8ContractSnapshot
         // Fail on loader errors so an incomplete snapshot cannot silently pass.
         foreach (var t in assembly.GetTypes())
         {
+            if (t.IsDefined(typeof(CompilerGeneratedAttribute), false) || t.Name.StartsWith("<", StringComparison.Ordinal)) continue;
             string owner = TypeName(t);
             if (t.IsVisible) lines.Add("type|" + owner + "|" + TypeName(t.BaseType));
             if (t.IsEnum)
+            {
                 foreach (var name in Enum.GetNames(t))
                     lines.Add("enum|" + owner + "|" + name + "=" +
                         Enum.Format(t, Enum.Parse(t, name), "D"));
+                continue;
+            }
             foreach (var f in t.GetFields(Declared))
             {
                 if (f.IsDefined(typeof(CompilerGeneratedAttribute), false)) continue;

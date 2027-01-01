@@ -8,6 +8,18 @@ public static class Stage8VisualSetup
 {
     static string Name(Type t) => t.Assembly.GetName().Name + ":" + t.FullName;
 
+    [InitializeOnLoadMethod]
+    static void OpenForReview()
+    {
+        if (Environment.GetEnvironmentVariable("RUNITY_STAGE8_VISUAL") != "1") return;
+        EditorApplication.delayCall += () =>
+        {
+            if (!Application.dataPath.Replace('\\', '/').Contains("/RunityTemp/")) return;
+            EditorSceneManager.OpenScene("Assets/Stage8Visual.unity");
+            Selection.activeGameObject = GameObject.Find("Stage 8 — событие");
+        };
+    }
+
     [MenuItem("Runity/Development/Stage 8/Prepare visual scene")]
     public static void Run()
     {
