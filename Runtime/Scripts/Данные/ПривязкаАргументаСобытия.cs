@@ -99,7 +99,7 @@ public partial struct Событие
         bool Числовой(Type т) => т == typeof(byte) || т == typeof(sbyte) || т == typeof(short) || т == typeof(ushort)
             || т == typeof(int) || т == typeof(uint) || т == typeof(long) || т == typeof(ulong)
             || т == typeof(float) || т == typeof(double) || т == typeof(decimal);
-        return Числовой(источник) && (назначение == typeof(int) || назначение == typeof(float));
+        return Числовой(источник) && Числовой(назначение);
     }
 
     internal static object ПреобразоватьАргументRunity(object значение, Type тип)
