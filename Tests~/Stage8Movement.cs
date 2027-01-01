@@ -16,18 +16,17 @@ public static class Stage8Movement
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var go = new GameObject("Character and 2D solver");
         var character = go.AddComponent<Персонаж>();
-        var body = go.AddComponent<Rigidbody2D>();
-        bool Conflict() => ДиагностикаRunity.Проверить(body).Any(p =>
-            p.взаимодействие == КатегорияВзаимодействия.ВозможныйКонфликт);
-        Check(Conflict(), "Dynamic 2D body and enabled character controller must warn.");
-        body.simulated = false;
-        Check(!Conflict(), "Disabled 2D solver must not warn.");
-        body.simulated = true;
-        body.bodyType = RigidbodyType2D.Kinematic;
-        Check(!Conflict(), "Kinematic 2D solver must not warn.");
-        body.bodyType = RigidbodyType2D.Dynamic;
-        go.GetComponent<CharacterController>().enabled = false;
-        Check(!Conflict(), "Disabled controller must not warn.");
+        // Unity rejects Rigidbody2D alongside CharacterController.
+        string rejection = null;
+        void Log(string message, string stack, LogType type)
+        {
+            if (message.Contains("Rigidbody2D") && message.Contains("CharacterController")) rejection = message;
+        }
+        Application.logMessageReceived += Log;
+        Rigidbody2D body;
+        try { body = go.AddComponent<Rigidbody2D>(); }
+        finally { Application.logMessageReceived -= Log; }
+        Check(body == null && rejection != null, "Unity must reject the incompatible 2D solver.");
 
         // Verify the stored character impulse without relying on frame timing in Edit Mode.
         character.Толкнуть(new Vector3(3, 4, 0));

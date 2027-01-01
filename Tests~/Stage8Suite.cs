@@ -19,6 +19,7 @@ public static class Stage8Suite
         Check("movement", Stage8Movement.Run);
         Check("inventory coverage", Stage084InventoryCoverage.Run);
         Check("contract snapshot", RunityStage8ContractSnapshot.Run);
+        Check("visual fixture", Stage8VisualSetup.Run);
         if (failures.Count > 0) throw new Exception(string.Join("\n", failures));
     }
 }
