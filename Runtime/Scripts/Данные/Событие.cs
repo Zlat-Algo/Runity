@@ -1612,6 +1612,22 @@ internal class СобытиеDrawer : PropertyDrawer
             "Значение источника не подходит для аргумента типа «" + ПодписиЛогикиСобытия.НазваниеТипа(тип) + "».";
     }
 
+    static string ОшибкаЧисловойКонстанты(SerializedProperty событие, Type тип)
+    {
+        if (РежимАргумента(Привязка(событие, 0)) != 0) return null;
+        try
+        {
+            object значение = ЧисловыеОперацииСобытия.ИзСтроки(
+                событие.FindPropertyRelative("числоваяКонстанта").stringValue, тип);
+            ЧисловыеОперацииСобытия.Рассчитать(тип, null, значение, 0);
+            return null;
+        }
+        catch (Exception)
+        {
+            return "Введите конечное число в пределах выбранного типа. Для целого типа нужна целая константа.";
+        }
+    }
+
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
     {
         if (property.serializedObject.isEditingMultipleObjects)
@@ -1822,7 +1838,9 @@ internal class СобытиеDrawer : PropertyDrawer
                 rect.height += добавка;
                 НарисоватьАргумент(rect, property, i, типРедактора, значение.подпись, отдельнаяКонстанта);
                 добавочнаяВысота += добавка;
-                string ошибкаАргумента = ОшибкаАргумента(property, i, типРедактора);
+                string ошибкаАргумента = отдельнаяКонстанта
+                    ? ОшибкаЧисловойКонстанты(property, числовойТип) ?? ОшибкаАргумента(property, i, типРедактора)
+                    : ОшибкаАргумента(property, i, типРедактора);
                 if (ошибкаАргумента != null)
                 {
                     Rect предупреждение = Строка();
@@ -1901,7 +1919,8 @@ internal class СобытиеDrawer : PropertyDrawer
             for (int i = 0; i < аргументы; i++)
             {
                 высота += ВысотаАргумента(property, i, значения[i].подпись);
-                if (ОшибкаАргумента(property, i, отдельнаяКонстанта ? typeof(float) : значения[i].тип) != null)
+                if (((отдельнаяКонстанта ? ОшибкаЧисловойКонстанты(property, числовойТип) : null)
+                    ?? ОшибкаАргумента(property, i, отдельнаяКонстанта ? typeof(float) : значения[i].тип)) != null)
                     высота += 2 * (EditorGUIUtility.singleLineHeight + 2f);
             }
         }

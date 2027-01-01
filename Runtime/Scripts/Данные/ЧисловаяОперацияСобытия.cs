@@ -22,6 +22,26 @@ internal static class ЧисловыеОперацииСобытия
         Число ч => (int)ч, Дробное д => (float)д, _ => значение
     };
 
+    // Convert.ToDecimal округляет double до 15 значащих цифр. Для целого
+    // назначения восстанавливаем точное целое из двоичного представления.
+    static decimal ЦелоеИзДвоичного(double значение)
+    {
+        if (double.IsNaN(значение) || double.IsInfinity(значение) || Math.Truncate(значение) != значение)
+            throw new InvalidOperationException("Для целого назначения нужно конечное целое число.");
+        if (значение == 0) return 0;
+        long биты = BitConverter.DoubleToInt64Bits(Math.Abs(значение));
+        int степень = (int)((биты >> 52) & 0x7ff) - 1023 - 52;
+        ulong мантисса = ((ulong)биты & 0x000fffffffffffffUL) | (1UL << 52);
+        decimal результат;
+        if (степень < 0) результат = мантисса >> -степень;
+        else
+        {
+            результат = мантисса;
+            for (int i = 0; i < степень; i++) результат *= 2;
+        }
+        return значение < 0 ? -результат : результат;
+    }
+
     internal static object ИзСтроки(string текст, Type тип)
     {
         if (string.IsNullOrWhiteSpace(текст)) текст = "0";
@@ -61,8 +81,10 @@ internal static class ЧисловыеОперацииСобытия
         else
         {
             decimal a = операция == 0 ? 0 : Convert.ToDecimal(текущее, CultureInfo.InvariantCulture);
-            decimal b = Convert.ToDecimal(аргумент, CultureInfo.InvariantCulture);
             bool целый = обычный != typeof(decimal);
+            decimal b = целый && (аргумент is float || аргумент is double)
+                ? ЦелоеИзДвоичного(Convert.ToDouble(аргумент, CultureInfo.InvariantCulture))
+                : Convert.ToDecimal(аргумент, CultureInfo.InvariantCulture);
             if (целый && decimal.Truncate(b) != b) throw new InvalidOperationException("Для целого назначения нужно целое число.");
             decimal c = операция switch
             {

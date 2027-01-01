@@ -27,6 +27,8 @@ public static class Stage8Arithmetic
         Check((int)Calculate(typeof(int), 8, 3, 3) == 24, "multiply");
         Check((int)Calculate(typeof(int), -8, 3, 4) == -2, "integer division");
         Check((ulong)Calculate(typeof(ulong), ulong.MaxValue, 1UL, 2) == ulong.MaxValue - 1, "ulong precision");
+        Check((int)Calculate(typeof(int), 0, 16777216f, 1) == 16777216, "float integer precision");
+        Check((long)Calculate(typeof(long), 0L, 9007199254740991d, 1) == 9007199254740991L, "double integer precision");
         Check((double)Calculate(typeof(double), 1.5, 2.0, 3) == 3, "double");
         Check((decimal)Calculate(typeof(decimal), 1.5m, 2m, 4) == .75m, "decimal");
         Check((int)(Число)Calculate(typeof(Число), new Число(3), 2, 1) == 5, "wrapper");
